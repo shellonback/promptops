@@ -33,7 +33,7 @@ const PLUGINS_LAYOUT_KEY = 'po.plugins.layout';
 const BUILTIN_SECTION: Record<BuiltinKey, string> = {
   'agent-evals': 'pages', 'git-writer': 'pages', browser: 'pages',
   ssh: 'data', database: 'data', docker: 'data', 'multi-session': 'agent',
-  'ai-squad': 'agent', goal: 'agent', worker: 'agent', 'auto-approve': 'agent', 'floor-plan': 'pages', 'agents-dashboard': 'agent',
+  'ai-squad': 'agent', goal: 'agent', worker: 'agent', 'auto-approve': 'agent', 'floor-plan': 'pages', 'agents-dashboard': 'agent', automations: 'agent', 'eco-mode': 'agent', 'check-provider': 'agent',
 };
 
 /** Publishers shown for the official plugins (see publisherOf). */

@@ -1171,6 +1171,20 @@
     onCtlAgentMove: function (cb) { return on('ctl:agent-move', cb); },
     // ctl/MCP: bench (agent_ctl::bench).
     onCtlAgentBench: function (cb) { return on('ctl:agent-bench', cb); },
+    // Scheduled automations (commands/automations.rs).
+    automationsList: function () { return call('automations_list'); },
+    automationsSave: function (automation) { return call('automations_save', { automation: automation }); },
+    automationsDelete: function (id) { return call('automations_delete', { id: id }); },
+    automationsRunNow: function (id) { return call('automations_run_now', { id: id }); },
+    automationsRecordRun: function (run) { return call('automations_record_run', { run: run }); },
+    automationsFinishRun: function (agentId, summary) { return call('automations_finish_run', { agentId: agentId, summary: summary }); },
+    onAutomationDue: function (cb) { return on('automation:due', cb); },
+    onAutomationChanged: function (cb) { return on('automation:changed', cb); },
+    // ctl/MCP: automation proposed by an agent (agent_ctl::automation_create); the reply uses the same registry as the board.
+    onCtlAutomationCreate: function (cb) { return on('ctl:automation-create', cb); },
+    ctlAutomationReply: function (requestId, result) {
+      return call('ctl_automation_reply', { requestId: requestId, result: result });
+    },
     onSubAgentUpdated: function (cb) { return on('subagent:updated', cb); },
     onSubAgentDestroyed: function (cb) { return on('subagent:destroyed', cb); },
     // Resume rejected by the CLI → relaunch + original prompt (warning toast).
@@ -1201,6 +1215,44 @@
     },
     onWorkerItem: function (cb) { return on('subagent:worker-item', cb); },
 
+    // ── Native chat view for an agent (alternative to the terminal) ───────
+    // Rust rejections → {ok:false, error}: the webapp does not try/catch.
+    agentChat: {
+      open: function (subAgentId) {
+        return call('agent_chat_open', { subAgentId: subAgentId })
+          .then(function (snapshot) { return { ok: true, snapshot: snapshot }; })
+          .catch(function (e) { return { ok: false, error: String(e) }; });
+      },
+      close: function (subAgentId) {
+        return call('agent_chat_close', { subAgentId: subAgentId })
+          .then(function () { return { ok: true }; })
+          .catch(function (e) { return { ok: false, error: String(e) }; });
+      },
+      snapshot: function (subAgentId) {
+        return call('agent_chat_snapshot', { subAgentId: subAgentId }).catch(function () { return null; });
+      },
+      active: function () {
+        return call('agent_chat_active').catch(function () { return []; });
+      },
+      send: function (subAgentId, text) {
+        return call('agent_chat_send', { subAgentId: subAgentId, text: text })
+          .then(function () { return { ok: true }; })
+          .catch(function (e) { return { ok: false, error: String(e) }; });
+      },
+      permission: function (subAgentId, requestId, decision) {
+        return call('agent_chat_permission', { subAgentId: subAgentId, requestId: requestId, decision: decision })
+          .then(function () { return { ok: true }; })
+          .catch(function (e) { return { ok: false, error: String(e) }; });
+      },
+      interrupt: function (subAgentId) {
+        return call('agent_chat_interrupt', { subAgentId: subAgentId })
+          .then(function () { return { ok: true }; })
+          .catch(function (e) { return { ok: false, error: String(e) }; });
+      },
+      onEvent: function (cb) { return on('agent-chat:event', cb); },
+      onMode: function (cb) { return on('agent-chat:mode', cb); },
+    },
+
     // ── Goal loop (goal-driven workers — autonomous evaluate-vs-goal) ────
     getGoalLoopState: function (subAgentId) {
       return call('subagent_goal_state', { subAgentId: subAgentId })
@@ -1226,6 +1278,13 @@
     // ── Session Assets ───────────────────────────────────────────────────
     listAssets: function (cwd) { return call('assets_list', { cwd: cwd }); },
     uploadAssets: function (cwd, files) { return call('assets_upload', { cwd: cwd, files: files }); },
+    // Chunked upload (large files): begin → chunk… → finish, abort on failure.
+    uploadAssetBegin: function (cwd, name, size) { return call('assets_upload_begin', { cwd: cwd, name: name, size: size }); },
+    uploadAssetChunk: function (uploadId, dataBase64) {
+      return call('assets_upload_chunk', { uploadId: uploadId, dataBase64: dataBase64 });
+    },
+    uploadAssetFinish: function (uploadId) { return call('assets_upload_finish', { uploadId: uploadId }); },
+    uploadAssetAbort: function (uploadId) { return call('assets_upload_abort', { uploadId: uploadId }); },
     deleteAsset: function (cwd, fileName) { return call('assets_delete', { cwd: cwd, fileName: fileName }); },
     renameAsset: function (cwd, oldName, newName) {
       return call('assets_rename', { cwd: cwd, oldName: oldName, newName: newName });
@@ -1235,7 +1294,11 @@
     importAssetFromUrl: function (cwd, url, fileName) {
       return call('assets_import_from_url', { cwd: cwd, url: url, fileName: fileName });
     },
-    importAssetPaths: function (cwd, paths) { return call('assets_import_paths', { cwd: cwd, paths: paths }); },
+    importAssetPaths: function (cwd, paths, expectedSizes) {
+      return call('assets_import_paths', { cwd: cwd, paths: paths, expectedSizes: expectedSizes || null });
+    },
+    // Native file picker + direct copy to disk (no content in the webview).
+    pickAndImportAssets: function (cwd) { return call('assets_pick_and_import', { cwd: cwd }); },
     openAssetsFolder: function (cwd) { return call('assets_open_folder', { cwd: cwd }); },
     fetchRemoteFile: function (cwd, path, open) { return call('remote_fetch_file', { cwd: cwd, path: path, open: open }); },
     remoteOutboxCollect: function (cwd, open) { return call('remote_outbox_collect', { cwd: cwd, open: open }); },
@@ -1322,6 +1385,8 @@
 
     // ── Claude Hooks (PUSH STREAMS) ──────────────────────────────────────
     onHookEvent: function (cb) { return on('hook:event', cb); },
+    // End of a sub-agent turn ({parentSessionId, agentId, lastMessage}): recap of automation runs.
+    onSubAgentTurnDone: function (cb) { return on('subagent:turn-done', cb); },
     onNavigateSession: function (cb) { return on('hook:navigate-session', cb); },
 
     // ── Usage Center ─────────────────────────────────────────────────────

@@ -33,6 +33,9 @@ export interface UiPreferences {
   // Desktop v2 (beta): agents run in the separate terminal host (termd), so a
   // crash or an update restart of the app does not stop them.
   terminal_persistent_agents?: boolean;
+  // Desktop v2 (beta, off by default): agents can be shown as a chat instead
+  // of a terminal, with a switch on each agent pane. Device-local.
+  agent_chat_view?: boolean;
   // Windows-only default terminal shell for NEW sessions
   // ('powershell' | 'pwsh' | 'cmd' | 'gitbash' | 'wsl:<distro>').
   // Device-specific (the shell roster differs per machine) → localStorage.

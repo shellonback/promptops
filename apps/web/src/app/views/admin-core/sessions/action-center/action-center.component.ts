@@ -1,6 +1,7 @@
 import { AgentWorktreePickerComponent } from './agent-worktree-picker.component';
 import { WorktreeCreateFormComponent } from './worktree-create-form.component';
 import { AgentWorktreeService } from '../services/agent-worktree.service';
+import { AgentChatService } from '../services/agent-chat.service';
 import { GitWorktree } from '../services/git.service';
 import { OrgPolicyService } from '@core/services/org-policy.service';
 import { SwalService } from '@core/services/swal.service';
@@ -1977,6 +1978,26 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       .effort-short { display: inline; }
     }
     .toolbar-row-top { flex-wrap: nowrap; }
+    /* Terminal | Chat in the composer: two icon-only segments. */
+    .spawn-view-switch {
+      display: inline-flex; align-items: center; flex: none;
+      padding: 1px; margin: 0 2px;
+      border: 1px solid var(--po-border-subtle);
+      border-radius: 8px;
+      background: var(--po-bg-0);
+    }
+    .spawn-view-opt {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 22px;
+      border: none; border-radius: 6px;
+      background: transparent;
+      color: var(--po-text-tertiary);
+      cursor: pointer;
+    }
+    .spawn-view-opt:hover:not(.active) { color: var(--po-text-primary); }
+    .spawn-view-opt.active { background: var(--po-bg-2); color: var(--po-text-primary); }
+    .spawn-view-opt.spawn-view-chat.active { background: var(--po-accent, #6366F1); color: var(--po-accent-on, #fff); }
+    .spawn-view-opt:focus-visible { outline: 2px solid var(--po-accent, #6366F1); outline-offset: 1px; }
     .provider-menu.effort-menu { min-width: 140px; right: 0; left: auto; }
     .provider-menu.worktree-menu { min-width: 220px; max-width: 280px; right: 0; left: auto; }
     .model-menu {
@@ -3577,6 +3598,7 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
   private assetsService = inject(SessionAssetsService);
   protected git = inject(GitService);
   protected agentWorktrees = inject(AgentWorktreeService);
+  private agentChat = inject(AgentChatService);
   protected gitSettings = inject(GitSettingsService);
 
   private quickActionsPanel = viewChild<ElementRef<HTMLElement>>('quickActionsPanel');
@@ -4181,6 +4203,26 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
     this.goalMode.set(!this.goalMode());
   }
 
+  /**
+   * Chat view opt-in: the new agent is born in chat view (same conversation,
+   * the terminal stays one click away). Remembered on this device.
+   */
+  private static readonly SPAWN_CHAT_KEY = 'promptops-spawn-chat-view';
+  spawnInChat = signal<boolean>(ActionCenterComponent.readSpawnInChat());
+
+  /** Only where the chat view exists: setting on, supported provider, PTY runtime. */
+  readonly chatSpawnAvailable = computed(() =>
+    this.agentChat.enabled() && this.agentChat.supports(this.newAgentProvider()) && !this.workerMode() && !this.goalMode());
+
+  setSpawnInChat(next: boolean): void {
+    this.spawnInChat.set(next);
+    try { localStorage.setItem(ActionCenterComponent.SPAWN_CHAT_KEY, next ? '1' : '0'); } catch { /* quota */ }
+  }
+
+  private static readSpawnInChat(): boolean {
+    try { return localStorage.getItem(ActionCenterComponent.SPAWN_CHAT_KEY) === '1'; } catch { return false; }
+  }
+
   /** Execution mode forwarded on spawn — undefined keeps the classic PTY path. */
   private spawnExecutionMode(): 'worker' | undefined {
     return this.workerMode() || this.goalMode() ? 'worker' : undefined;
@@ -4256,7 +4298,10 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
     { ...MODE_PRESETS.clean,     iconify: 'solar:magic-stick-3-bold-duotone',     color: '#bc8cff', hint: 'No overrides' },
     { ...MODE_PRESETS.plan_only, iconify: 'solar:clipboard-list-bold-duotone',    color: '#58a6ff', hint: 'Strategy without edits' },
     ...this.modeList,
-    { ...MODE_PRESETS.eco,       iconify: 'solar:leaf-bold-duotone',              color: '#3fb950', hint: 'Token-saving, this agent only' },
+    // Eco is a built-in plugin: the entry is there only if it is on when the composer opens.
+    ...(inject(BuiltinPluginsService).isOn('eco-mode')
+      ? [{ ...MODE_PRESETS.eco,     iconify: 'solar:leaf-bold-duotone',              color: '#3fb950', hint: 'Token-saving, this agent only' }]
+      : []),
   ];
 
   /** Iconify icon for the currently-selected mode / soft skill (drives the chip icon). */
@@ -4378,7 +4423,7 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
    * Undefined otherwise — the global eco toggle still applies on its own.
    */
   private spawnEcoLevel(): string | undefined {
-    return this.selectedMode() === 'eco' ? this.ecoService.level() : undefined;
+    return this.selectedMode() === 'eco' && this.ecoService.available() ? this.ecoService.level() : undefined;
   }
 
 
@@ -5054,6 +5099,7 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
         this.selectedEffort() ?? undefined,
         this.spawnSoftSkill(),
         provider === 'generic-shell' ? undefined : this.spawnWorktree()?.path,
+        this.chatSpawnAvailable() && this.spawnInChat(),
       );
       this.subAgentService.userSpawnedId.set(spawned?.id ?? null);
 

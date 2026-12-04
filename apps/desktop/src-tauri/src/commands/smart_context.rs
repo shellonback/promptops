@@ -1266,6 +1266,7 @@ pub async fn smart_action_run_terminal(
         custom_config: None,
         soft_skill: None,
         defer_prompt: None,
+        chat_view: None,
         eco_level: None,
         provider_account_id: None,
         restored: None,

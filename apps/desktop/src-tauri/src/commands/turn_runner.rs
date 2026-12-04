@@ -325,7 +325,7 @@ fn resolve_turn_binary(binary: &str) -> std::ffi::OsString {
 }
 
 // Load the user's shell profile so existing aliases/functions are available.
-fn alias_turn_command(alias: &str, argv: &[String]) -> Command {
+pub(crate) fn alias_turn_command(alias: &str, argv: &[String]) -> Command {
     #[cfg(unix)]
     {
         let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".into());
@@ -381,7 +381,7 @@ fn alias_unix_command(alias: &str, argv: &[String], shell: &str) -> Command {
 }
 
 /// buildTurnEnv — augmented PATH, nested session variables removed.
-fn apply_turn_env(cmd: &mut Command, extra: &HashMap<String, String>) {
+pub(crate) fn apply_turn_env(cmd: &mut Command, extra: &HashMap<String, String>) {
     let home = std::env::var("HOME").unwrap_or_default();
     // /opt/homebrew before /usr/local: on Apple Silicon the live CLI is in
     // homebrew, while /usr/local may have a stale npm shim.

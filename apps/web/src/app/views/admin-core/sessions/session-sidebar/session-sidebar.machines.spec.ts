@@ -12,6 +12,7 @@ import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
 import { PluginRuntimeService } from '../../plugins/plugin-runtime.service';
 import { FloorPlanService } from '../floor-plan/floor-plan.service';
 import { AgentsDashboardService } from '../agents-dashboard/agents-dashboard.service';
+import { AutomationsService } from '../automations/automations.service';
 import { DesktopSessionApiService } from '../services/desktop-session-api.service';
 import { EcoModeService } from '../services/eco-mode.service';
 import { InteractionService } from '../services/interaction.service';
@@ -96,6 +97,10 @@ describe('SessionSidebarComponent — machine level', () => {
       loading: signal(false),
       workspaceFolderMap: () => new Map(folders().flatMap((f) => f.workspaceIds.map((w) => [w, f.id] as [string, string]))),
       sessionFolderMap: () => new Map(folders().flatMap((f) => f.sessionIds.map((s) => [s, f.id] as [string, string]))),
+      workspaceHints: () => [],
+      remember: () => undefined,
+      folderOfSession: (s: { dbId?: string | null }) =>
+        folders().find((f) => !!s.dbId && f.sessionIds.includes(s.dbId))?.id ?? null,
       createFolder: jasmine.createSpy('createFolder').and.callFake(async () => {
         const f = folder(`new${++created}`);
         folders.update((list) => [...list, f]);
@@ -134,6 +139,7 @@ describe('SessionSidebarComponent — machine level', () => {
         { provide: BuiltinPluginsService, useValue: { isOn: () => false } },
         { provide: PluginRuntimeService, useValue: { sidebarPages: () => [] } },
         { provide: FloorPlanService, useValue: { mode: () => 'off', alertCount: () => 0, showFull: () => undefined, close: () => undefined } },
+        { provide: AutomationsService, useValue: { mode: () => 'off', open: () => undefined, close: () => undefined } },
         { provide: AgentsDashboardService, useValue: { mode: () => 'off', alertCount: () => 0, neverOpened: () => false, toggle: () => undefined, close: () => undefined } },
         { provide: SessionWindowsService, useValue: { open: () => undefined } },
         { provide: Router, useValue: { navigate: async () => true } },

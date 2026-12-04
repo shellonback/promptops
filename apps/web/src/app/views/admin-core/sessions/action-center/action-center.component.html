@@ -143,7 +143,7 @@
               </div>
             </div>
             <div class="agent-card-actions">
-              @if (ecoService.enabled()) {
+              @if (ecoService.available() && ecoService.enabled()) {
                 <button
                   class="btn-agent-eco"
                   [class.eco-on]="ecoService.isActiveForSession(sa.sessionId)"
@@ -1041,6 +1041,21 @@
                     }
                   </div>
                 }
+              </div>
+            }
+            <!-- Terminal | Chat: how the new agent starts (same conversation, two views). -->
+            @if (chatSpawnAvailable()) {
+              <div class="spawn-view-switch" role="group" [attr.aria-label]="'AGENT_CHAT.View' | translate">
+                <button type="button" class="spawn-view-opt" [class.active]="!spawnInChat()" [attr.aria-pressed]="!spawnInChat()"
+                        (mousedown)="$event.preventDefault()" (click)="setSpawnInChat(false)"
+                        [appTooltip]="'AGENT_CHAT.Terminal' | translate" [attr.aria-label]="'AGENT_CHAT.Terminal' | translate">
+                  <iconify-icon icon="tabler:terminal-2" width="14"></iconify-icon>
+                </button>
+                <button type="button" class="spawn-view-opt spawn-view-chat" [class.active]="spawnInChat()" [attr.aria-pressed]="spawnInChat()"
+                        (mousedown)="$event.preventDefault()" (click)="setSpawnInChat(true)"
+                        [appTooltip]="'AGENT_CHAT.Spawn in chat tip' | translate" [attr.aria-label]="'AGENT_CHAT.Chat' | translate">
+                  <iconify-icon icon="tabler:message-2" width="14"></iconify-icon>
+                </button>
               </div>
             }
             <button

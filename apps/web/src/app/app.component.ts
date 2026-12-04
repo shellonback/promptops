@@ -30,6 +30,7 @@ import { FocusSyncService } from "@core/services/focus-sync.service";
 import { NativeMenuService } from "@core/services/native-menu.service";
 import { NotificationCenterService } from "@core/services/notification-center.service";
 import { AgentMoveService } from "./views/admin-core/sessions/services/agent-move.service";
+import { AutomationsService } from "./views/admin-core/sessions/automations/automations.service";
 import { LinuxPerformanceService } from "@core/services/linux-performance.service";
 import { openExternal } from "@core/local-mode";
 
@@ -56,6 +57,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private nativeMenu = inject(NativeMenuService);
   private notificationCenter = inject(NotificationCenterService);
   private agentMove = inject(AgentMoveService);
+  private automations = inject(AutomationsService);
   private linuxPerf = inject(LinuxPerformanceService);
   private detachedBridge = inject(DetachedBridgeService);
   progressRef!: NgProgressRef;
@@ -82,6 +84,8 @@ export class AppComponent implements OnInit, OnDestroy {
     this.focusSync.init();
     // MCP "move me to a new session" (desktop only).
     this.agentMove.init();
+    // Scheduled automations (desktop app only): listens for `automation:due`.
+    this.automations.init();
     // Detached windows (Floor plan): their links to other pages open here.
     void this.detachedBridge.init();
     this.linuxPerf.init();

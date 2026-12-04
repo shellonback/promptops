@@ -46,6 +46,17 @@ describe('install-scripts — win32 npm.cmd invariant', () => {
     expect(script).not.toContain('\n');
   });
 
+  it('win32 Claude install tries the native installer in a child PowerShell and adds .local\\bin to the user PATH', () => {
+    const script = buildInstallScript('claude-code-cli', 'win32');
+    expect(script).toContain('powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm https://claude.ai/install.ps1 | iex"');
+    expect(script).toContain('$bin = Join-Path $env:USERPROFILE ".local\\bin"');
+    expect(script).toContain('[Environment]::SetEnvironmentVariable("Path"');
+    // npm stays only as the fallback, after the native attempt.
+    expect(script.indexOf('install.ps1')).toBeLessThan(script.indexOf('npm.cmd install -g'));
+    // Other providers keep the plain npm flow.
+    expect(buildInstallScript('codex', 'win32')).not.toContain('install.ps1');
+  });
+
   it('copilot installs the copilot CLI the app runs (npm @github/copilot), not the gh extension', () => {
     const copilotWin = buildInstallScript('copilot', 'win32');
     expect(copilotWin).toContain('npm.cmd install -g @github/copilot');

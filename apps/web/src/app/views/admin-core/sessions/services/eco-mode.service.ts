@@ -1,4 +1,5 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject } from '@angular/core';
+import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
 
 export type EcoLevel = 'lite' | 'full' | 'ultra';
 
@@ -18,6 +19,10 @@ const DEACTIVATE_INSTRUCTION = 'From now on, return to normal verbosity. Write c
  */
 @Injectable({ providedIn: 'root' })
 export class EcoModeService {
+  private builtins = inject(BuiltinPluginsService);
+  /** Eco Mode built-in plugin: off = no checks and no eco directive, even if it was armed. */
+  readonly available = computed(() => this.builtins.isOn('eco-mode'));
+
   /** Global eco mode toggle. */
   readonly enabled = signal(false);
 
@@ -34,7 +39,7 @@ export class EcoModeService {
   private readonly _enabledSessions = signal<Set<string>>(new Set());
 
   /** Whether any session has eco active. */
-  readonly hasActiveSession = computed(() => this.enabled() || this._enabledSessions().size > 0);
+  readonly hasActiveSession = computed(() => this.available() && (this.enabled() || this._enabledSessions().size > 0));
 
   private get api(): any {
     return (window as any).promptops;
@@ -50,6 +55,7 @@ export class EcoModeService {
 
   /** Check if eco mode is active for a specific session. */
   isActiveForSession(sessionId: string): boolean {
+    if (!this.available()) return false;
     if (this._enabledSessions().has(sessionId)) return true;
     return this.enabled() && !this._disabledSessions().has(sessionId);
   }
@@ -141,7 +147,7 @@ export class EcoModeService {
 
   /** Get the current eco level for passing to sub-agent spawn. */
   getSpawnEcoLevel(): EcoLevel | undefined {
-    return this.enabled() ? this.level() : undefined;
+    return this.available() && this.enabled() ? this.level() : undefined;
   }
 
   // ── Modal bridge ─────────────────────────────────────
@@ -155,6 +161,7 @@ export class EcoModeService {
 
   /** Ask the bottom bar to open the eco modal. */
   requestOpenModal(): void {
+    if (!this.available()) return;
     this.modalOpenRequest.update(n => n + 1);
   }
 

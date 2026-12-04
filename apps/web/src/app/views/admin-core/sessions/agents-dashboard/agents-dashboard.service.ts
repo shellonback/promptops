@@ -73,10 +73,13 @@ export const STATUS_ORDER: AwayStatus[] = ['waiting', 'error', 'idle', 'working'
 // Agents waiting for you come first, then errors, then finished ones, then the ones working.
 const RANK: Record<AwayStatus, number> = { waiting: 0, error: 1, idle: 2, working: 3 };
 const isActive = (s: SnapshotStatus): s is AwayStatus => s in RANK;
+/** Finished and already seen: nothing to follow right now. */
+const isQuiet = (a: AwayAgent): boolean => a.status === 'idle' && !a.fresh;
 
 const VIEW_KEY = 'po.agentsDashboard.view';
 const SEEN_KEY = 'po.agentsDashboard.lastSeen';
 const INTRO_KEY = 'po.agentsDashboard.opened';
+const ACTIVE_ONLY_KEY = 'po.agentsDashboard.activeOnly';
 
 /**
  * Built-in "Agents Dashboard" plugin: one brain over every session. Lists the active agents of every
@@ -100,6 +103,15 @@ export class AgentsDashboardService {
 
   /** Terminal requested by the panel: the sessions view consumes it. */
   readonly pendingGoto = signal<{ sessionId: string; paneId: string } | null>(null);
+  /**
+   * Only agents at work: hides those that finished their turn and you have already seen (Done with nothing new).
+   * Work, waits, errors and agents that just finished stay. On by default.
+   */
+  readonly activeOnly = signal(this.read(ACTIVE_ONLY_KEY) !== '0');
+  /** Agent open in the reply modal (`session/agent` key). */
+  readonly replyKey = signal<string | null>(null);
+  /** The terminal was reached from the panel: the sessions view shows "Back to Agents Dashboard". */
+  readonly canReturn = signal(false);
 
   private sinceByKey = signal<ReadonlyMap<string, number>>(new Map());
   private lastStatus = new Map<string, SnapshotStatus>();
@@ -159,7 +171,8 @@ export class AgentsDashboardService {
   readonly counts = computed(() => {
     const list = this.agents();
     const by = (s: AwayStatus) => list.filter((a) => a.status === s).length;
-    return { all: list.length, fresh: list.filter((a) => a.fresh).length, waiting: by('waiting'), error: by('error'), idle: by('idle'), working: by('working') };
+    const quiet = list.filter((a) => isQuiet(a)).length;
+    return { all: list.length, quiet, fresh: list.filter((a) => a.fresh).length, waiting: by('waiting'), error: by('error'), idle: by('idle'), working: by('working') };
   });
 
   /** Agents after search and filter. */
@@ -167,7 +180,8 @@ export class AgentsDashboardService {
     const q = this.query().trim().toLowerCase();
     const f = this.filter();
     return this.agents().filter((a) =>
-      (f === 'all' || (f === 'fresh' ? a.fresh : a.status === f))
+      // The explicit Done filter shows the quiet ones too: it is a direct request.
+      (f === 'all' ? !(this.activeOnly() && isQuiet(a)) : (f === 'fresh' ? a.fresh : a.status === f))
       && (!q || `${a.name} ${a.session} ${a.workspace} ${a.folder ?? ''} ${a.provider}`.toLowerCase().includes(q)));
   });
 
@@ -240,6 +254,7 @@ export class AgentsDashboardService {
   open(): void {
     this.floor.close();
     this.mode.set('full');
+    this.canReturn.set(false);
     if (this.neverOpened()) {
       this.neverOpened.set(false);
       this.write(INTRO_KEY, '1');
@@ -249,6 +264,7 @@ export class AgentsDashboardService {
   /** Closing counts as "seen": the status changes so far are no longer new. */
   close(): void {
     this.mode.set('off');
+    this.replyKey.set(null);
     this.markSeen();
   }
 
@@ -285,8 +301,23 @@ export class AgentsDashboardService {
     }
   }
 
+  setActiveOnly(on: boolean): void {
+    this.activeOnly.set(on);
+    this.write(ACTIVE_ONLY_KEY, on ? '1' : '0');
+  }
+
+  /** Quick reply: the agent's terminal in a modal, without leaving the panel. */
+  openReply(a: AwayAgent): void {
+    this.replyKey.set(a.key);
+  }
+
+  closeReply(): void {
+    this.replyKey.set(null);
+  }
+
   goTo(a: AwayAgent): void {
     this.close();
+    this.canReturn.set(true);
     this.pendingGoto.set({ sessionId: a.sessionId, paneId: a.paneId });
   }
 

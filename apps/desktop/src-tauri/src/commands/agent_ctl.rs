@@ -135,6 +135,10 @@ const ATTENDED_KEYS: &[&str] = &[
     "pagedown",
 ];
 
+const MAX_AUTOMATIONS_PER_WINDOW: usize = 10;
+const MAX_AUTOMATION_PROMPT_CHARS: usize = 20_000;
+/// The user reviews the form and presses Create or Cancel.
+const AUTOMATION_REPLY_TIMEOUT: Duration = Duration::from_secs(180);
 const RATE_WINDOW: Duration = Duration::from_secs(600);
 const MAX_SPAWNS_PER_WINDOW: usize = 20;
 const MAX_PROMPTS_PER_WINDOW: usize = 60;
@@ -169,6 +173,9 @@ static FILE_TOKEN: OnceLock<String> = OnceLock::new();
 static LIFECYCLE: OnceLock<Mutex<HashMap<String, Lifecycle>>> = OnceLock::new();
 /// Sliding rate-limit windows keyed by (scope, kind).
 type RateWindows = HashMap<(String, &'static str), VecDeque<Instant>>;
+/// UI answers to `ctl:automation-create`, by requestId (see `ctl_automation_reply`).
+static CTL_REPLIES: OnceLock<Mutex<HashMap<String, std::sync::mpsc::Sender<Value>>>> =
+    OnceLock::new();
 static RATES: OnceLock<Mutex<RateWindows>> = OnceLock::new();
 
 /// Sliding window: `true` and records the event if under the cap.
@@ -243,6 +250,19 @@ fn clean_label(raw: &str) -> String {
         .chars()
         .take(MAX_NAME_CHARS)
         .collect()
+}
+
+/// The UI answers a `ctl:automation-create`: the result goes back to the MCP
+/// caller (`{error, code}` = failed). Unknown or expired id: ignored.
+#[tauri::command]
+pub fn ctl_automation_reply(request_id: String, result: Value) {
+    if let Some(tx) = CTL_REPLIES
+        .get_or_init(Default::default)
+        .lock()
+        .remove(&request_id)
+    {
+        let _ = tx.send(result);
+    }
 }
 
 /// Opaque identifier (role, mode): lowercase, digits, `-`, `_`.
@@ -569,6 +589,7 @@ pub fn handle(app: &AppHandle, method: &str, url: &str, body: &str, header_token
         "/ctl/agent/move" => ctx.move_to_session(&payload),
         "/ctl/agent/bench" => ctx.bench(&payload),
         "/ctl/cli/llm-key" => cli_llm_key(credential),
+        "/ctl/automation/create" => ctx.automation_create(&payload),
         _ => fail("404 Not Found", "not_found", "unknown control endpoint"),
     }
 }
@@ -1134,6 +1155,117 @@ impl Ctx<'_> {
                 "The agent is back in the grid."
             },
         }))
+    }
+
+    /// Proposes a scheduled automation on the caller's session. Nothing is
+    /// saved: the UI opens the Automations panel with the form filled in and
+    /// the user confirms (Create) or cancels; the answer comes back through
+    /// `ctl_automation_reply` (same reply registry, keyed by requestId).
+    fn automation_create(&self, payload: &Value) -> Reply {
+        let name = clean_label(&text(payload, "name"));
+        let prompt: String = clean_text(&text(payload, "prompt"))
+            .chars()
+            .take(MAX_AUTOMATION_PROMPT_CHARS)
+            .collect();
+        if name.trim().is_empty() || prompt.trim().is_empty() {
+            return fail(
+                "400 Bad Request",
+                "invalid_request",
+                "name and prompt are required",
+            );
+        }
+        let repeat = text(payload, "repeat");
+        let repeat = if repeat.is_empty() {
+            "daily".to_string()
+        } else {
+            repeat
+        };
+        if !["daily", "weekdays", "weekly", "interval"].contains(&repeat.as_str()) {
+            return fail(
+                "400 Bad Request",
+                "invalid_request",
+                "repeat must be daily, weekdays, weekly or interval",
+            );
+        }
+        let time = text(payload, "time");
+        let time = if time.is_empty() {
+            "09:00".to_string()
+        } else {
+            time
+        };
+        let b = time.as_bytes();
+        let time_ok = b.len() == 5
+            && b[2] == b':'
+            && [0, 1, 3, 4].iter().all(|i| b[*i].is_ascii_digit())
+            && time[..2].parse::<u8>().is_ok_and(|h| h < 24)
+            && time[3..].parse::<u8>().is_ok_and(|m| m < 60);
+        if !time_ok {
+            return fail(
+                "400 Bad Request",
+                "invalid_request",
+                "time must be HH:MM (24h)",
+            );
+        }
+        let weekday = payload.get("weekday").and_then(|v| v.as_u64()).unwrap_or(0);
+        let minutes = payload
+            .get("minutes")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(60);
+        if weekday > 6 || !(5..=10_080).contains(&minutes) {
+            return fail(
+                "400 Bad Request",
+                "invalid_request",
+                "weekday must be 0-6 and minutes 5-10080",
+            );
+        }
+        if !rate_allows(
+            &self.parent,
+            "automation",
+            MAX_AUTOMATIONS_PER_WINDOW,
+            RATE_WINDOW,
+        ) {
+            return rate_limited("automations");
+        }
+        let request_id = uuid::Uuid::new_v4().to_string();
+        let (tx, rx) = std::sync::mpsc::channel();
+        CTL_REPLIES
+            .get_or_init(Default::default)
+            .lock()
+            .insert(request_id.clone(), tx);
+        let event = json!({
+            "requestId": request_id,
+            "sessionId": self.parent,
+            "name": name,
+            "prompt": prompt,
+            "schedule": { "kind": repeat, "time": time, "weekday": weekday, "minutes": minutes },
+        });
+        use tauri::Emitter;
+        if let Err(e) = self.app.emit("ctl:automation-create", event) {
+            CTL_REPLIES
+                .get_or_init(Default::default)
+                .lock()
+                .remove(&request_id);
+            return fail("409 Conflict", "automation_failed", e.to_string());
+        }
+        let reply = rx.recv_timeout(AUTOMATION_REPLY_TIMEOUT);
+        CTL_REPLIES
+            .get_or_init(Default::default)
+            .lock()
+            .remove(&request_id);
+        match reply {
+            Ok(result) => match result.get("error").and_then(|e| e.as_str()) {
+                Some(message) => {
+                    let code = text(&result, "code");
+                    fail("409 Conflict", if code.is_empty() { "automation_failed" } else { &code }, message.to_string())
+                }
+                None => ok(result),
+            },
+            Err(_) => fail(
+                "504 Gateway Timeout",
+                "timeout",
+                "the user has not confirmed yet: the filled form is still open in the Automations panel, nothing is scheduled until they press Create. Do not call again: tell the user",
+            ),
+        }
     }
 
     fn target(&self, payload: &Value) -> Result<SubAgentView, Reply> {

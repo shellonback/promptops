@@ -38,6 +38,13 @@ const GITIGNORE_ENTRY: &str = ".promptops-assets/";
 const EXTENSIONS_GITIGNORE_ENTRY: &str = ".promptops/";
 /// Maximum upload: 50 MB (MAX_UPLOAD_SIZE).
 const MAX_UPLOAD_SIZE: u64 = 50 * 1024 * 1024;
+/// Cap for local streaming uploads (chunked or by path): the file is
+/// never held in memory whole, so the limit is just a sanity bound.
+const MAX_STREAM_UPLOAD_SIZE: u64 = 4 * 1024 * 1024 * 1024;
+/// Prefix/suffix of the partial files of a chunked upload (dotfiles: the
+/// asset list already skips them).
+const PART_PREFIX: &str = ".po-upload-";
+const PART_SUFFIX: &str = ".part";
 
 /// Relative path of the extensions lock manifest (EXTENSIONS_LOCK_REL_PATH).
 const EXTENSIONS_LOCK_REL_PATH: &str = ".promptops/extensions/extensions.lock.json";
@@ -223,23 +230,65 @@ pub async fn assets_import_from_url(
     }
 }
 
-/// Per-file cap of `assets_import_paths` (same order of magnitude as the
-/// picker uploads, which travel whole as base64 over IPC).
-const IMPORT_PATH_MAX_BYTES: u64 = 512 * 1024 * 1024;
-
 /// assets:import-paths — copies local files (absolute paths) into the assets
 /// folder. Needed for drops from the file manager on Linux: WebKitGTK often
 /// delivers only `text/uri-list` with no `File` in `dataTransfer.files`, so the
 /// webview passes the paths and Rust reads the content. Regular files only.
+/// Local: copies to disk on a blocking thread (no file held in memory).
+/// `expected_sizes` (optional, parallel to `paths`): the webview passes it
+/// when the path comes from a native drag resolved by file name, so a path
+/// left over from an earlier drag with the same name does not import the wrong file.
 #[tauri::command]
-pub async fn assets_import_paths(app: tauri::AppHandle, cwd: String, paths: Vec<String>) -> Value {
+pub async fn assets_import_paths(
+    app: tauri::AppHandle,
+    cwd: String,
+    paths: Vec<String>,
+    expected_sizes: Option<Vec<u64>>,
+) -> Value {
+    import_local_paths(&app, &cwd, paths, expected_sizes).await
+}
+
+/// assets:pick-and-import — native file picker + direct copy to disk:
+/// the content never goes through the webview. `{ ok, assets }` (empty if
+/// the user cancels).
+#[tauri::command]
+pub async fn assets_pick_and_import(app: tauri::AppHandle, cwd: String) -> Value {
+    use tauri_plugin_dialog::DialogExt as _;
+    // Non-blocking picker: see workspace_select (deadlock with the main loop).
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    app.dialog().file().pick_files(move |fp| {
+        let _ = tx.send(fp);
+    });
+    let picked = match rx.await {
+        Ok(p) => p.unwrap_or_default(),
+        Err(e) => return json!({ "ok": false, "error": e.to_string() }),
+    };
+    let paths: Vec<String> = picked
+        .into_iter()
+        .filter_map(|f| f.into_path().ok())
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect();
+    if paths.is_empty() {
+        return json!({ "ok": true, "assets": [] });
+    }
+    import_local_paths(&app, &cwd, paths, None).await
+}
+
+async fn import_local_paths(
+    app: &tauri::AppHandle,
+    cwd: &str,
+    paths: Vec<String>,
+    expected_sizes: Option<Vec<u64>>,
+) -> Value {
+    let app = app.clone();
+    let cwd = cwd.to_string();
     let remote = match remote_assets(&app, &cwd) {
         Some(Ok(r)) => Some(r),
         Some(Err(e)) => return json!({ "ok": false, "error": e }),
         None => None,
     };
     let mut uploaded: Vec<AssetInfo> = Vec::new();
-    for raw in paths {
+    for (idx, raw) in paths.into_iter().enumerate() {
         let path = PathBuf::from(&raw);
         if !path.is_absolute() {
             return json!({ "ok": false, "error": "Only absolute paths are allowed" });
@@ -252,19 +301,39 @@ pub async fn assets_import_paths(app: tauri::AppHandle, cwd: String, paths: Vec<
         if !meta.is_file() {
             continue;
         }
-        if meta.len() > IMPORT_PATH_MAX_BYTES {
-            return json!({ "ok": false, "error": "File too large" });
+        if let Some(expected) = expected_sizes.as_ref().and_then(|s| s.get(idx)) {
+            if *expected != meta.len() {
+                return json!({ "ok": false, "error": "Size mismatch" });
+            }
+        }
+        let limit = if remote.is_some() {
+            MAX_UPLOAD_SIZE
+        } else {
+            MAX_STREAM_UPLOAD_SIZE
+        };
+        if meta.len() > limit {
+            return json!({ "ok": false, "error": too_large_error(meta.len(), limit) });
         }
         let Some(name) = path.file_name().map(|n| n.to_string_lossy().into_owned()) else {
             continue;
         };
-        let bytes = match std::fs::read(&path) {
-            Ok(b) => b,
-            Err(e) => return json!({ "ok": false, "error": e.to_string() }),
-        };
         let res = match &remote {
-            Some(r) => r.upload(&app, &name, &bytes).await,
-            None => upload_asset(&cwd, &name, &base64_encode(&bytes)),
+            Some(r) => match tokio::fs::read(&path).await {
+                Ok(bytes) => r.upload(&app, &name, &bytes).await,
+                Err(e) => Err(e.to_string()),
+            },
+            None => {
+                let cwd = cwd.clone();
+                tokio::task::spawn_blocking(move || {
+                    let assets_dir = ensure_assets_dir(&cwd)?;
+                    let name = asset_name(&name)?;
+                    let (final_name, target) = unique_asset_path(&assets_dir, &name);
+                    fs::copy(&path, &target).map_err(|e| e.to_string())?;
+                    local_asset_info(&final_name, &target)
+                })
+                .await
+                .unwrap_or_else(|e| Err(e.to_string()))
+            }
         };
         match res {
             Ok(asset) => uploaded.push(asset),
@@ -272,6 +341,210 @@ pub async fn assets_import_paths(app: tauri::AppHandle, cwd: String, paths: Vec<
         }
     }
     json!({ "ok": true, "assets": uploaded })
+}
+
+// ── Chunked upload ──────────────────────────────────────────────────────────
+// Large files no longer travel whole as base64 in a single IPC message
+// (it froze the webview for the whole transfer): the webview sends chunks of
+// a few MB, Rust appends them to a partial file on a blocking thread and
+// renames it at the end. Local: no file in memory. Remote: the partial lives
+// in the system temp dir and is sent over the same transport as before (50 MB cap).
+
+struct PendingUpload {
+    cwd: String,
+    name: String,
+    tmp: PathBuf,
+    written: u64,
+    limit: u64,
+    remote: bool,
+}
+
+static PENDING_UPLOADS: OnceLock<Mutex<HashMap<String, PendingUpload>>> = OnceLock::new();
+
+fn pending_uploads() -> &'static Mutex<HashMap<String, PendingUpload>> {
+    PENDING_UPLOADS.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn too_large_error(size: u64, limit: u64) -> String {
+    let mb = size as f64 / 1024.0 / 1024.0;
+    format!(
+        "File too large ({mb:.1} MB). Maximum: {} MB",
+        limit / 1024 / 1024
+    )
+}
+
+/// Partials left over from an interrupted upload (app closed midway): removed after 24h.
+fn sweep_stale_parts(dir: &Path) {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().to_string();
+        if !name.starts_with(PART_PREFIX) || !name.ends_with(PART_SUFFIX) {
+            continue;
+        }
+        let old = entry
+            .metadata()
+            .and_then(|m| m.modified())
+            .ok()
+            .and_then(|t| t.elapsed().ok())
+            .is_some_and(|age| age > Duration::from_secs(24 * 3600));
+        if old {
+            let _ = fs::remove_file(entry.path());
+        }
+    }
+}
+
+/// assets:upload-begin — opens a chunked upload → `{ ok, uploadId }`.
+/// `size` is the declared size: it lets files over the cap be rejected
+/// right away, before a single byte is read.
+#[tauri::command]
+pub async fn assets_upload_begin(
+    app: tauri::AppHandle,
+    cwd: String,
+    name: String,
+    size: u64,
+) -> Value {
+    let remote = match remote_assets(&app, &cwd) {
+        Some(Ok(_)) => true,
+        Some(Err(e)) => return json!({ "ok": false, "error": e }),
+        None => false,
+    };
+    let limit = if remote {
+        MAX_UPLOAD_SIZE
+    } else {
+        MAX_STREAM_UPLOAD_SIZE
+    };
+    if size > limit {
+        return json!({ "ok": false, "error": too_large_error(size, limit) });
+    }
+    let name = match asset_name(&name) {
+        Ok(name) => name,
+        Err(e) => return json!({ "ok": false, "error": e }),
+    };
+    let id = uuid::Uuid::new_v4().to_string();
+    let part = format!("{PART_PREFIX}{id}{PART_SUFFIX}");
+    let cwd_c = cwd.clone();
+    let created = tokio::task::spawn_blocking(move || -> Result<PathBuf, String> {
+        let dir = if remote {
+            std::env::temp_dir()
+        } else {
+            ensure_assets_dir(&cwd_c)?
+        };
+        sweep_stale_parts(&dir);
+        let tmp = dir.join(part);
+        fs::File::create(&tmp).map_err(|e| e.to_string())?;
+        Ok(tmp)
+    })
+    .await
+    .unwrap_or_else(|e| Err(e.to_string()));
+    match created {
+        Ok(tmp) => {
+            pending_uploads().lock().insert(
+                id.clone(),
+                PendingUpload {
+                    cwd,
+                    name,
+                    tmp,
+                    written: 0,
+                    limit,
+                    remote,
+                },
+            );
+            json!({ "ok": true, "uploadId": id })
+        }
+        Err(e) => json!({ "ok": false, "error": e }),
+    }
+}
+
+/// assets:upload-chunk — appends a chunk (base64) to the partial → `{ ok, written }`.
+/// Chunks arrive in order: the webview waits for each reply.
+#[tauri::command]
+pub async fn assets_upload_chunk(upload_id: String, data_base64: String) -> Value {
+    let Some((tmp, written, limit)) = pending_uploads()
+        .lock()
+        .get(&upload_id)
+        .map(|u| (u.tmp.clone(), u.written, u.limit))
+    else {
+        return json!({ "ok": false, "error": "Unknown upload" });
+    };
+    let res = tokio::task::spawn_blocking(move || -> Result<u64, String> {
+        let bytes = base64_decode(&data_base64)?;
+        let total = written + bytes.len() as u64;
+        if total > limit {
+            return Err(too_large_error(total, limit));
+        }
+        let mut f = fs::OpenOptions::new()
+            .append(true)
+            .open(&tmp)
+            .map_err(|e| e.to_string())?;
+        f.write_all(&bytes).map_err(|e| e.to_string())?;
+        Ok(total)
+    })
+    .await
+    .unwrap_or_else(|e| Err(e.to_string()));
+    match res {
+        Ok(total) => {
+            if let Some(u) = pending_uploads().lock().get_mut(&upload_id) {
+                u.written = total;
+            }
+            json!({ "ok": true, "written": total })
+        }
+        Err(e) => {
+            discard_upload(&upload_id);
+            json!({ "ok": false, "error": e })
+        }
+    }
+}
+
+/// assets:upload-finish — closes the upload → `{ ok, asset }`.
+#[tauri::command]
+pub async fn assets_upload_finish(app: tauri::AppHandle, upload_id: String) -> Value {
+    let Some(up) = pending_uploads().lock().remove(&upload_id) else {
+        return json!({ "ok": false, "error": "Unknown upload" });
+    };
+    let res = if up.remote {
+        let res = match remote_assets(&app, &up.cwd) {
+            Some(Ok(r)) => match tokio::fs::read(&up.tmp).await {
+                Ok(bytes) => r.upload(&app, &up.name, &bytes).await,
+                Err(e) => Err(e.to_string()),
+            },
+            Some(Err(e)) => Err(e),
+            None => Err("Remote session is not available".to_string()),
+        };
+        let _ = tokio::fs::remove_file(&up.tmp).await;
+        res
+    } else {
+        let (cwd, name, tmp) = (up.cwd, up.name, up.tmp);
+        tokio::task::spawn_blocking(move || {
+            let assets_dir = ensure_assets_dir(&cwd)?;
+            let (final_name, target) = unique_asset_path(&assets_dir, &name);
+            if let Err(e) = fs::rename(&tmp, &target) {
+                let _ = fs::remove_file(&tmp);
+                return Err(e.to_string());
+            }
+            local_asset_info(&final_name, &target)
+        })
+        .await
+        .unwrap_or_else(|e| Err(e.to_string()))
+    };
+    match res {
+        Ok(asset) => json!({ "ok": true, "asset": asset }),
+        Err(e) => json!({ "ok": false, "error": e }),
+    }
+}
+
+/// assets:upload-abort — cancels the upload and discards the partial.
+#[tauri::command]
+pub async fn assets_upload_abort(upload_id: String) -> Value {
+    discard_upload(&upload_id);
+    json!({ "ok": true })
+}
+
+fn discard_upload(upload_id: &str) {
+    if let Some(up) = pending_uploads().lock().remove(upload_id) {
+        let _ = fs::remove_file(&up.tmp);
+    }
 }
 
 /// assets:read-base64 — reads the asset as base64 (image preview / AI).
@@ -1002,6 +1275,34 @@ fn read_asset_bytes(file_path: &Path, label: &str) -> Result<Vec<u8>, String> {
     Ok(bytes)
 }
 
+/// Free name in the asset folder: base_1.ext, base_2.ext, …
+fn unique_asset_path(assets_dir: &Path, file_name: &str) -> (String, PathBuf) {
+    let ext = ext_lower(file_name);
+    let mut final_name = file_name.to_string();
+    let mut counter = 1u32;
+    while fs::symlink_metadata(assets_dir.join(&final_name)).is_ok() {
+        let base = file_stem(file_name, &ext);
+        final_name = format!("{base}_{counter}{ext}");
+        counter += 1;
+    }
+    let path = assets_dir.join(&final_name);
+    (final_name, path)
+}
+
+fn local_asset_info(final_name: &str, file_path: &Path) -> Result<AssetInfo, String> {
+    let ext = ext_lower(final_name);
+    let stat = fs::metadata(file_path).map_err(|e| e.to_string())?;
+    Ok(AssetInfo {
+        name: final_name.to_string(),
+        relative_path: format!("{ASSETS_DIR}/{final_name}"),
+        size: stat.len(),
+        mime_type: get_mime_type(&ext),
+        is_image: is_image_ext(&ext),
+        created_at: birthtime_iso(&stat),
+        modified_at: mtime_iso(&stat),
+    })
+}
+
 /// AssetManager.uploadAsset — name dedup, size check, write.
 fn upload_asset(
     workspace_path: &str,
@@ -1011,37 +1312,15 @@ fn upload_asset(
     let file_name = asset_name(file_name)?;
     let file_name = file_name.as_str();
     let assets_dir = ensure_assets_dir(workspace_path)?;
-    let ext = ext_lower(file_name);
-
-    // Dedup the name: base_1.ext, base_2.ext, …
-    let mut final_name = file_name.to_string();
-    let mut counter = 1u32;
-    while fs::symlink_metadata(assets_dir.join(&final_name)).is_ok() {
-        let base = file_stem(file_name, &ext);
-        final_name = format!("{base}_{counter}{ext}");
-        counter += 1;
-    }
-
-    let file_path = assets_dir.join(&final_name);
+    let (final_name, file_path) = unique_asset_path(&assets_dir, file_name);
     let buffer = base64_decode(data_base64).map_err(|e| e.to_string())?;
 
     if buffer.len() as u64 > MAX_UPLOAD_SIZE {
-        let mb = buffer.len() as f64 / 1024.0 / 1024.0;
-        return Err(format!("File too large ({mb:.1} MB). Maximum: 50 MB"));
+        return Err(too_large_error(buffer.len() as u64, MAX_UPLOAD_SIZE));
     }
 
     fs::write(&file_path, &buffer).map_err(|e| e.to_string())?;
-
-    let stat = fs::metadata(&file_path).map_err(|e| e.to_string())?;
-    Ok(AssetInfo {
-        name: final_name.clone(),
-        relative_path: format!("{ASSETS_DIR}/{final_name}"),
-        size: stat.len(),
-        mime_type: get_mime_type(&ext),
-        is_image: is_image_ext(&ext),
-        created_at: birthtime_iso(&stat),
-        modified_at: mtime_iso(&stat),
-    })
+    local_asset_info(&final_name, &file_path)
 }
 
 /// AssetManager.deleteAsset.

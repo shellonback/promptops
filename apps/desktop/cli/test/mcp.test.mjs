@@ -184,6 +184,20 @@ test('the open-source server lists only local tools', async () => {
   await server.handle(request(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {} }));
   const listed = await server.handle(request(2, 'tools/list', {}));
   const names = listed.result.tools.map(tool => tool.name);
-  assert.ok(names.every(name => name.startsWith('promptops_agent_')), names.join(', '));
+  assert.ok(names.every(name => name.startsWith('promptops_agent_') || name === 'promptops_automation_create'), names.join(', '));
   assert.ok(!/board|team/i.test(INSTRUCTIONS));
+});
+
+test('automation_create validates the schedule and forwards only known fields', async () => {
+  const { calls, fetchImpl } = recorder([reply({ created: true, id: 'a1' })]);
+  const server = createServer({ resolveCtx: async () => ctx, fetchImpl, send: () => {} });
+  const bad = await server.handle(request(1, 'tools/call', { name: 'promptops_automation_create', arguments: { name: 'N', prompt: 'P', repeat: 'interval' } }));
+  assert.equal(bad.result.isError, true);
+  const badTime = await server.handle(request(2, 'tools/call', { name: 'promptops_automation_create', arguments: { name: 'N', prompt: 'P', time: '25:00' } }));
+  assert.equal(badTime.result.isError, true);
+  assert.equal(calls.length, 0);
+  const good = await server.handle(request(3, 'tools/call', { name: 'promptops_automation_create', arguments: { name: ' Weekly triage ', prompt: 'Triage the open issues.', repeat: 'weekly', weekday: 'friday', time: '08:30', extra: 'x' } }));
+  assert.equal(good.result.structuredContent.created, true);
+  assert.equal(calls[0].url, 'automation/create');
+  assert.deepEqual(calls[0].body, { name: 'Weekly triage', prompt: 'Triage the open issues.', repeat: 'weekly', time: '08:30', weekday: 4, minutes: 60, caller: 'parent-1' });
 });

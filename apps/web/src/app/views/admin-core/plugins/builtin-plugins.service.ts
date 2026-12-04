@@ -8,7 +8,7 @@ import { Injectable, inject, signal } from '@angular/core';
  * disappears from the interface (menu item, badge, button or chip), nothing is deleted.
  * The choice stays on this device.
  */
-export type BuiltinKey = 'agent-evals' | 'git-writer' | 'browser' | 'ssh' | 'database' | 'docker' | 'ai-squad' | 'goal' | 'worker' | 'auto-approve' | 'multi-session' | 'floor-plan' | 'agents-dashboard';
+export type BuiltinKey = 'agent-evals' | 'git-writer' | 'browser' | 'ssh' | 'database' | 'docker' | 'ai-squad' | 'goal' | 'worker' | 'auto-approve' | 'multi-session' | 'floor-plan' | 'agents-dashboard' | 'automations' | 'eco-mode' | 'check-provider';
 
 export interface BuiltinPlugin {
   key: BuiltinKey;
@@ -28,6 +28,8 @@ export interface BuiltinPlugin {
 export const BUILTIN_PLUGINS: BuiltinPlugin[] = [
   { key: 'agents-dashboard', pluginId: 'promptops.agents-dashboard', name: 'Agents Dashboard', category: 'Session sidebar', where: 'Session sidebar › Agents Dashboard, at the top', isNew: true,
     description: 'One brain over every session: all your active agents as a list or a pipeline (needs you, error, done, working), what changed since your last look, and a button that takes you straight to each terminal.' },
+  { key: 'automations', pluginId: 'promptops.automations', name: 'Automations', category: 'Session sidebar', where: 'Session sidebar › Automations, at the top', isNew: true,
+    description: 'Schedule a prompt on a session: every day, on weekdays, once a week or every N minutes. Each run starts an agent you can follow like any other.' },
   { key: 'floor-plan', pluginId: 'promptops.floor-plan', name: 'Floor Plan', category: 'Session sidebar', where: 'Session sidebar › Floor plan, at the top',
     description: 'Your whole PromptOps from above, as a 3D virtual office: folders are rooms, workspaces are desks, with the agents at work. Click a desk to open it.' },
   { key: 'agent-evals', pluginId: 'promptops.agent-evals-builtin', name: 'AI Agent Evals', category: 'Menu page', where: 'Side menu › AI Agent Evals',
@@ -46,6 +48,10 @@ export const BUILTIN_PLUGINS: BuiltinPlugin[] = [
     description: 'The containers of your project, from the session header.' },
   { key: 'auto-approve', pluginId: 'promptops.auto-approve', name: 'Auto Approve', category: 'Action Center + terminal toolbar', where: 'Action Center › Auto Approve, and the shield under each terminal',
     description: 'Answers the confirmation prompts of your agents for you, in Quick or AI mode. Off by default: turn it on to get the controls. Turning it off also stops it on every session.' },
+  { key: 'check-provider', pluginId: 'promptops.check-provider', name: 'Check with another provider', category: 'Terminal toolbar', where: 'The eye button under each terminal and on each agent card',
+    description: 'Asks a second provider to review what an agent just did, and shows its verdict next to the terminal. Off by default: turn it on to get the button.' },
+  { key: 'eco-mode', pluginId: 'promptops.eco-mode', name: 'Eco Mode', category: 'Bottom bar + terminal toolbar', where: 'Bottom bar › Eco, the leaf under each terminal, and the Eco mode of the spawn composer',
+    description: 'Tells your agents to answer in a terse style to save tokens, in three levels. Off by default: turn it on to get the controls. Turning it off also stops it on every session.' },
   { key: 'ai-squad', pluginId: 'promptops.ai-squad', name: 'AI Squad', category: 'Squad · Goal · Worker row', where: 'Spawn composer › AI Squad',
     description: 'Turns an intent into a small team of agents working in waves.' },
   { key: 'goal', pluginId: 'promptops.goal', name: 'Goal', category: 'Squad · Goal · Worker row', where: 'Spawn composer › Goal',
@@ -77,7 +83,7 @@ export const ABSORBED_BY_BUILTIN: Record<string, BuiltinKey> = {
 
 const STORAGE_KEY = 'po.builtinPlugins.off';
 /** Built-ins that start off: they turn on only by an explicit choice, saved in ENABLED_KEY. */
-const DEFAULT_OFF: ReadonlySet<BuiltinKey> = new Set<BuiltinKey>(['auto-approve', 'floor-plan']);
+const DEFAULT_OFF: ReadonlySet<BuiltinKey> = new Set<BuiltinKey>(['auto-approve', 'floor-plan', 'eco-mode', 'check-provider']);
 const ENABLED_KEY = 'po.builtinPlugins.on';
 /** Uninstalled: they disappear from Installed and stay in the Catalog with "Install". They are also off. */
 const REMOVED_KEY = 'po.builtinPlugins.removed';

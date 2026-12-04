@@ -1041,7 +1041,28 @@ export class SessionAssetsPanelComponent {
     }
   }
 
-  openFilePicker(): void {
+  async openFilePicker(): Promise<void> {
+    const ws = this.workspacePath();
+    if (ws) {
+      // Desktop: native picker, Rust does the copy straight to disk.
+      this.uploading.set(true);
+      try {
+        const added = await this.assetsService.pickAndImport(ws);
+        if (added) {
+          if (added.length > 0) {
+            await this.loadThumbnails();
+            this.highlightedAssets.set(new Set(added.map(a => a.name)));
+            setTimeout(() => this.highlightedAssets.set(new Set()), 1600);
+          }
+          return;
+        }
+      } catch (err) {
+        console.warn('[assets] import from the native picker failed', err);
+        return;
+      } finally {
+        this.uploading.set(false);
+      }
+    }
     this.fileInputRef?.nativeElement.click();
   }
 

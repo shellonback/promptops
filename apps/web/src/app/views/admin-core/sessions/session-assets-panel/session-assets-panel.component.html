@@ -84,7 +84,7 @@
       @if (uploading()) {
         <div class="uploading-overlay">
           <iconify-icon icon="solar:refresh-bold" width="16" class="spinner" style="color: #58a6ff;"></iconify-icon>
-          <span class="uploading-text">{{ 'ASSETS.Uploading' | translate }}</span>
+          <span class="uploading-text">{{ 'ASSETS.Uploading' | translate }}@if (assetsService.uploadProgress() !== null) { {{ assetsService.uploadProgress() }}% }</span>
         </div>
       }
 

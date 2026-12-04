@@ -1,7 +1,9 @@
 // Tauri command domains.
+pub mod agent_chat;
 pub mod agent_ctl;
 pub mod agents;
 pub mod assets_ext;
+pub mod automations;
 pub mod browser;
 pub mod codex_rollout;
 pub mod cursor;

@@ -1737,7 +1737,8 @@
       "Filter": "Filter worktrees",
       "StartFrom": "Start from",
       "SpawnTip": "Starting worktree for the new agent",
-      "Repo": "Repository"
+      "Repo": "Repository",
+      "InUse": "Working in worktree {{name}} · branch {{branch}}"
     },
     "IMPORT_FOLDER": {
       "Title": "Import folder of projects",
@@ -2352,7 +2353,9 @@
     "Terminal Persistent Agents": "Agents survive crashes and updates",
     "Terminal Persistent Agents Hint": "Agents run in a separate terminal process: if the app crashes or restarts to update, they keep working and you find them where you left them. Closing the app still stops them. Applies to new agents.",
     "Terminal Host Screen": "Fast session switching",
-    "Terminal Host Screen Hint": "The app keeps every terminal's screen and redraws it instantly when you switch session or workspace. Turn off only if a terminal looks wrong after a switch."
+    "Terminal Host Screen Hint": "The app keeps every terminal's screen and redraws it instantly when you switch session or workspace. Turn off only if a terminal looks wrong after a switch.",
+    "Agent Chat View": "Chat view for agents",
+    "Agent Chat View Hint": "Adds a chat/terminal switch to Claude Code agents: the same conversation shown as messages, with streaming answers, tool calls and permission requests as cards. You can go back to the terminal at any time."
   },
   "SSH": {
     "Security note": "All SSH connections are stored locally on your machine, encrypted (AES-256-GCM), inside the PromptOps application folder. No data is sent externally.",
@@ -3524,7 +3527,9 @@
       "Menu page + terminal button": "Menu page + terminal button",
       "Session header": "Session header",
       "Action Center + terminal toolbar": "Action Center + terminal toolbar",
-      "Squad · Goal · Worker row": "Squad · Goal · Worker row"
+      "Squad · Goal · Worker row": "Squad · Goal · Worker row",
+      "Terminal toolbar": "Terminal toolbar",
+      "Bottom bar + terminal toolbar": "Bottom bar + terminal toolbar"
     },
     "agents-dashboard": {
       "Name": "Agents Dashboard",
@@ -3590,6 +3595,21 @@
       "Name": "Worker",
       "Where": "Spawn composer › Worker",
       "Description": "Headless runtime: structured output, real token usage, native mode flags."
+    },
+    "automations": {
+      "Name": "Automations",
+      "Where": "Session sidebar › Automations, at the top",
+      "Description": "Schedule a prompt on a session: every day, on weekdays, once a week or every N minutes. Each run starts an agent you can follow like any other."
+    },
+    "check-provider": {
+      "Name": "Check with another provider",
+      "Where": "The eye button under each terminal and on each agent card",
+      "Description": "Asks a second provider to review what an agent just did, and shows its verdict next to the terminal. Off by default: turn it on to get the button."
+    },
+    "eco-mode": {
+      "Name": "Eco Mode",
+      "Where": "Bottom bar › Eco, the leaf under each terminal, and the Eco mode of the spawn composer",
+      "Description": "Tells your agents to answer in a terse style to save tokens, in three levels. Off by default: turn it on to get the controls. Turning it off also stops it on every session."
     }
   },
   "STORE_HEALTH": {
@@ -4717,5 +4737,45 @@
     "Stage file": "Stage file",
     "Unstage folder": "Unstage entire folder",
     "Unstage file": "Unstage file"
+  },
+  "AGENT_CHAT": {
+    "Empty": "Write a message to continue this conversation here.",
+    "Placeholder": "Message the agent…",
+    "Send": "Send",
+    "Stop": "Stop",
+    "Working for": "Working for {{time}}",
+    "Thinking for": "Thinking for {{time}}",
+    "Waiting for you": "Waiting for your answer",
+    "Worked for": "Worked for {{time}}",
+    "Stopped": "Stopped",
+    "Turn failed": "The turn ended with an error",
+    "Permission needed": "Permission needed",
+    "Allow": "Allow",
+    "Always allow": "Always allow",
+    "Deny": "Deny",
+    "Decision allow": "Allowed",
+    "Decision allow_always": "Always allowed for this session",
+    "Decision deny": "Denied",
+    "Decision cancelled": "No longer needed",
+    "Jump to latest": "Jump to latest",
+    "Open chat": "Switch to chat",
+    "Back to terminal": "Back to terminal",
+    "Switching": "Switching view…",
+    "Queued": "Queued messages",
+    "Edit queued": "Edit",
+    "Remove queued": "Remove from queue",
+    "Queue": "Queue message",
+    "Attach": "Attach files",
+    "Dictate": "Dictate",
+    "Listening": "Listening… click to stop",
+    "Hint": "@ files · / commands · Enter to send",
+    "Hint queue": "The agent is working: Enter queues your message",
+    "View": "Agent view",
+    "Terminal": "Terminal",
+    "Chat": "Chat",
+    "Spawn in chat tip": "Open the new agent as a chat instead of a terminal. Same conversation: you can switch back to the terminal at any time.",
+    "Copy code": "Copy",
+    "Copied": "Copied",
+    "Copy message": "Copy message"
   }
 }

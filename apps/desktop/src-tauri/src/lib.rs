@@ -298,12 +298,17 @@ pub fn run() {
             // assets_ext
             commands::assets_ext::assets_list,
             commands::assets_ext::assets_upload,
+            commands::assets_ext::assets_upload_begin,
+            commands::assets_ext::assets_upload_chunk,
+            commands::assets_ext::assets_upload_finish,
+            commands::assets_ext::assets_upload_abort,
             commands::assets_ext::assets_delete,
             commands::assets_ext::assets_rename,
             commands::assets_ext::assets_read,
             commands::assets_ext::assets_read_base64,
             commands::assets_ext::assets_import_from_url,
             commands::assets_ext::assets_import_paths,
+            commands::assets_ext::assets_pick_and_import,
             commands::assets_ext::assets_open_folder,
             commands::assets_ext::remote_fetch_file,
             commands::assets_ext::download_url_to_downloads,
@@ -623,10 +628,24 @@ pub fn run() {
             commands::subagent::subagent_resize,
             commands::subagent::subagent_list_archived,
             commands::open_state::open_state_last_closure,
+            commands::automations::automations_list,
+            commands::automations::automations_save,
+            commands::automations::automations_delete,
+            commands::automations::automations_run_now,
+            commands::automations::automations_record_run,
+            commands::automations::automations_finish_run,
+            commands::agent_ctl::ctl_automation_reply,
             commands::subagent::subagent_clear_archived,
             commands::subagent::subagent_worker_transcript,
             commands::subagent::subagent_worker_send,
             commands::subagent::subagent_worker_cancel,
+            commands::agent_chat::agent_chat_open,
+            commands::agent_chat::agent_chat_close,
+            commands::agent_chat::agent_chat_snapshot,
+            commands::agent_chat::agent_chat_active,
+            commands::agent_chat::agent_chat_send,
+            commands::agent_chat::agent_chat_permission,
+            commands::agent_chat::agent_chat_interrupt,
             commands::goal_loop::subagent_goal_state,
             commands::goal_loop::subagent_goal_stop,
             commands::agents::agents_meta_get,
@@ -847,6 +866,17 @@ pub fn run() {
                 std::thread::spawn(move || loop {
                     std::thread::sleep(std::time::Duration::from_secs(15));
                     tracker.flush_tick(&app_for_flush);
+                });
+            }
+
+            // Scheduled automations: a clock that emits `automation:due`.
+            {
+                let app_for_automations = app.handle().clone();
+                std::thread::spawn(move || loop {
+                    std::thread::sleep(std::time::Duration::from_secs(
+                        commands::automations::TICK_SECS,
+                    ));
+                    commands::automations::tick(&app_for_automations);
                 });
             }
 
@@ -1079,6 +1109,19 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             if demo_mode::enabled() {
                 win_builder = win_builder.data_store_identifier(demo_mode::DATA_STORE_ID);
+                // Recording with the autopilot: the demo window often sits BEHIND
+                // others and WebKit throttles its timers (jerky typing).
+                win_builder = win_builder.background_throttling(
+                    tauri::utils::config::BackgroundThrottlingPolicy::Disabled,
+                );
+                // `npm run dev:demo -- --on-top`: window always visible. When covered
+                // by another one, WebKit stops requestAnimationFrame and the terminals
+                // (xterm) do not paint: the recording would come out black.
+                if std::env::var("PROMPTOPS_DEMO_ON_TOP").as_deref() == Ok("1") {
+                    win_builder = win_builder
+                        .always_on_top(true)
+                        .visible_on_all_workspaces(true);
+                }
             }
 
             // Titlebar: we stay on the default `TitleBarStyle::Visible`, i.e. the

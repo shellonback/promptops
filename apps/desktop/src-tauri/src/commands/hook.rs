@@ -756,6 +756,19 @@ fn dispatch_hook_event(app: &AppHandle, manager: &Arc<HookManager>, payload: &Va
         // forever after the first turn.
         crate::commands::agent_ctl::note_hook(&session_id, event_name, &event);
         subs.hook_status(app, &session_id, event_name, &event);
+        // End of a sub-agent turn: only the id and the last message, for whoever
+        // keeps a log of the runs (Automations: run recap). It is not a hook:event,
+        // so no toasts or system notifications for children.
+        if event_name == "Stop" {
+            let _ = app.emit(
+                "subagent:turn-done",
+                json!({
+                    "parentSessionId": sub_parent,
+                    "agentId": manager.resolve_sub_agent(&session_id).unwrap_or_else(|| session_id.clone()),
+                    "lastMessage": event.get("last_assistant_message").and_then(|v| v.as_str()).unwrap_or(""),
+                }),
+            );
+        }
         if event_name == "SessionStart" {
             if let Some(csid) = event.get("session_id").and_then(|v| v.as_str()) {
                 if let Some(parent) = subs.set_claude_session_id(&session_id, csid) {
@@ -799,6 +812,7 @@ fn dispatch_hook_event(app: &AppHandle, manager: &Arc<HookManager>, payload: &Va
                     "type": "notification",
                     "sessionId": resolved,
                     "workspace": workspace,
+                    "cwd": event.get("cwd"),
                     "timestamp": timestamp,
                     "message": message,
                     "title": title,
@@ -840,6 +854,7 @@ fn dispatch_hook_event(app: &AppHandle, manager: &Arc<HookManager>, payload: &Va
                     "type": "stop",
                     "sessionId": resolved,
                     "workspace": workspace,
+                    "cwd": event.get("cwd"),
                     "timestamp": timestamp,
                     "lastMessage": last_message,
                 }),
@@ -876,6 +891,7 @@ fn dispatch_hook_event(app: &AppHandle, manager: &Arc<HookManager>, payload: &Va
                     "type": "tool-use",
                     "sessionId": resolved,
                     "workspace": workspace,
+                    "cwd": event.get("cwd"),
                     "timestamp": timestamp,
                     "hookEvent": event_name,
                     "toolName": tool_name,
@@ -900,6 +916,7 @@ fn dispatch_hook_event(app: &AppHandle, manager: &Arc<HookManager>, payload: &Va
                     "type": "session-start",
                     "sessionId": session_id,
                     "workspace": workspace,
+                    "cwd": event.get("cwd"),
                     "timestamp": timestamp,
                     "claudeSessionId": claude_session_id,
                 }),
@@ -937,6 +954,7 @@ fn dispatch_hook_event(app: &AppHandle, manager: &Arc<HookManager>, payload: &Va
                     "type": "session-end",
                     "sessionId": session_id,
                     "workspace": workspace,
+                    "cwd": event.get("cwd"),
                     "timestamp": timestamp,
                     "reason": reason,
                 }),
@@ -952,6 +970,7 @@ fn dispatch_hook_event(app: &AppHandle, manager: &Arc<HookManager>, payload: &Va
                     "type": "generic",
                     "sessionId": session_id,
                     "workspace": workspace,
+                    "cwd": event.get("cwd"),
                     "timestamp": timestamp,
                     "hookEvent": hook_event,
                     "data": event,

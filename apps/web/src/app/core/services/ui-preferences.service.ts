@@ -32,12 +32,14 @@ const LOCAL_TERMINAL_FLAG_KEYS: (keyof UiPreferences)[] = [
   "terminal_safe_mode",
   "terminal_host_screen",
   "terminal_persistent_agents",
+  "agent_chat_view",
 ];
 /** Device-local string prefs (same localStorage routing as the boolean flags). */
 const LOCAL_TERMINAL_STRING_KEYS: (keyof UiPreferences)[] = [
   "terminal_default_shell",
 ];
 const LOCAL_TERMINAL_FLAGS_KEY = "po_terminal_flags";
+const CHAT_VIEW_DEFAULT_ON_KEY = "po_agent_chat_default_on";
 
 const DEFAULTS: ResolvedUiPreferences = {
   theme: "dark",
@@ -57,6 +59,7 @@ const DEFAULTS: ResolvedUiPreferences = {
   terminal_host_screen: true,
   // On by default on macOS/Linux; Windows waits for real-machine testing.
   terminal_persistent_agents: !isWindowsDesktop(),
+  agent_chat_view: true,
   terminal_default_shell: "powershell",
   sidebar_size: "sm-hover-active",
 };
@@ -114,6 +117,16 @@ export class UiPreferencesService {
       const raw = localStorage.getItem(LOCAL_TERMINAL_FLAGS_KEY);
       if (!raw) return {};
       const parsed = JSON.parse(raw);
+      // The chat view became on by default (2.2.10-beta.3). While it was off by
+      // default, saving any setting stored `false` next to the other flags, so a
+      // stored `false` is not a choice: drop it once, later choices are kept.
+      if (!localStorage.getItem(CHAT_VIEW_DEFAULT_ON_KEY)) {
+        localStorage.setItem(CHAT_VIEW_DEFAULT_ON_KEY, "1");
+        if (parsed && parsed.agent_chat_view === false) {
+          delete parsed.agent_chat_view;
+          localStorage.setItem(LOCAL_TERMINAL_FLAGS_KEY, JSON.stringify(parsed));
+        }
+      }
       const out: Record<string, boolean | string> = {};
       for (const k of LOCAL_TERMINAL_FLAG_KEYS) {
         if (typeof parsed?.[k] === "boolean") out[k] = parsed[k];

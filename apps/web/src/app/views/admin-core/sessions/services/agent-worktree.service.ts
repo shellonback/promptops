@@ -5,6 +5,7 @@ import { SubAgent, SubAgentService } from './sub-agent.service';
 const CLAUDE_FAMILY = ['claude-code-cli', 'zai', 'kimi'];
 const BUSY_STATUSES = ['spawning', 'in_progress', 'waiting_input'];
 const LIST_TTL_MS = 5000;
+const BADGE_REFRESH_MS = 60000;
 const LEAD_CWDS_KEY = 'po:agent-worktree:lead';
 
 /** Per-agent worktree selection: the choice is the folder the agent works in. */
@@ -17,13 +18,25 @@ export class AgentWorktreeService {
   private lists = signal<Record<string, GitWorktree[] | null>>({});
   /** Main session folder after a switch: the session keeps its workspace. */
   private leadCwds = signal<Record<string, string>>(this.readLeadCwds());
+  /** Actual folder of the main terminal, from the hooks: wins over the remembered one. */
+  private liveLeadCwds = signal<Record<string, string>>({});
   private loadedAt = new Map<string, number>();
   /** Real git error (not "folder without a repo"): a single line in the sidebar. */
   loadError = signal<string | null>(null);
 
   cwdOf(agent: SubAgent): string | undefined {
-    if (agent.id === '__main__') return this.leadCwds()[agent.sessionId] ?? agent.cwd;
-    return agent.cwd;
+    if (agent.id === '__main__') return this.leadCwdOf(agent.sessionId) ?? agent.cwd;
+    return agent.liveCwd ?? agent.cwd;
+  }
+
+  private leadCwdOf(sessionId: string): string | undefined {
+    return this.liveLeadCwds()[sessionId] ?? this.leadCwds()[sessionId];
+  }
+
+  /** A hook from the main terminal reports the folder it is really in. */
+  noteLeadCwd(sessionId: string, cwd: unknown): void {
+    if (!sessionId || typeof cwd !== 'string' || !cwd || this.liveLeadCwds()[sessionId] === cwd) return;
+    this.liveLeadCwds.update(all => ({ ...all, [sessionId]: cwd }));
   }
 
   /** A plain shell has no worktree: every agent with a provider does. */
@@ -55,11 +68,50 @@ export class AgentWorktreeService {
   listFor(agent: SubAgent, root: string | undefined): GitWorktree[] | null {
     const cwd = this.cwdOf(agent);
     if (!this.isMultiRepo(root)) return this.listOf(cwd);
-    return this.listOf(root)!.map(w => ({ ...w, current: w.path === cwd }));
+    const at = [...this.listOf(root)!].sort((a, b) => b.path.length - a.path.length)
+      .find(w => !!cwd && (cwd === w.path || cwd.startsWith(`${w.path}/`)))?.path;
+    return this.listOf(root)!.map(w => ({ ...w, current: w.path === at }));
   }
 
   currentOf(agent: SubAgent, root?: string): GitWorktree | null {
     return this.listFor(agent, root)?.find(w => w.current) ?? null;
+  }
+
+  /**
+   * Worktree chosen for a terminal, or null if it works in the session
+   * folder. Null `agent` = main. Loads the list the first time it is needed.
+   */
+  selectedFor(sessionId: string, agent: SubAgent | null | undefined, root: string | undefined): GitWorktree | null {
+    const at = this.locate(sessionId, agent, root);
+    return at?.specific ? at.wt : null;
+  }
+
+  /**
+   * Where a terminal really works. `specific` = a worktree chosen on purpose:
+   * in the main checkout it is just the session's current branch.
+   */
+  locate(sessionId: string, agent: SubAgent | null | undefined, root: string | undefined): { wt: GitWorktree; specific: boolean } | null {
+    const main = !agent || agent.id === '__main__';
+    const cwd = main ? this.leadCwdOf(sessionId) ?? agent?.cwd ?? root : agent.liveCwd ?? agent.cwd;
+    if (!cwd || /^(ssh|cmd):\/\//.test(cwd) || (agent && !this.hasProvider(agent))) return null;
+    // Only for on-screen terminals, at most one read per minute per
+    // folder: this picks up worktrees created later and branch changes.
+    const now = Date.now();
+    for (const path of [cwd, root]) {
+      if (path && now - (this.loadedAt.get(path) ?? 0) > BADGE_REFRESH_MS) void this.load(path);
+    }
+    const multi = this.isMultiRepo(root);
+    // The actual folder can be a subfolder of the worktree.
+    const inside = (dir: string, base: string) => dir === base || dir.startsWith(`${base}/`);
+    const wt = multi
+      ? [...this.listOf(root)!].sort((a, b) => b.path.length - a.path.length).find(w => inside(cwd, w.path)) ?? null
+      : this.listOf(cwd)?.find(w => w.path === cwd || w.current) ?? null;
+    if (!wt) return null;
+    if (!wt.main || multi) return { wt, specific: true };
+    // Main checkout: it is just the current branch, not a chosen worktree.
+    // Shown only if the session lives in another worktree.
+    const rootWt = this.listOf(root)?.find(w => w.current);
+    return { wt, specific: !!rootWt && rootWt.path !== wt.path };
   }
 
   /** Folder + branch with several repos, otherwise just the branch. */
@@ -101,6 +153,8 @@ export class AgentWorktreeService {
     } else {
       this.loadError.set(res.error ?? 'Worktree list failed');
     }
+    // Identical list: no write, no repaint.
+    if (cwd in this.lists() && JSON.stringify(this.lists()[cwd]) === JSON.stringify(list)) return;
     this.lists.update(all => ({ ...all, [cwd]: list }));
     if (!list) this.forgetLeadCwd(cwd);
   }
@@ -136,6 +190,7 @@ export class AgentWorktreeService {
       ? await this.subAgents.switchLeadWorktree(agent.sessionId, wt.path)
       : await this.subAgents.switchWorktree(agent.id, wt.path, this.handoffPrompt(agent, wt));
     if (res.ok && agent.id === '__main__') {
+      this.liveLeadCwds.update(({ [agent.sessionId]: _, ...rest }) => rest);
       this.leadCwds.update(all => ({ ...all, [agent.sessionId]: wt.path }));
       localStorage.setItem(LEAD_CWDS_KEY, JSON.stringify(this.leadCwds()));
     }

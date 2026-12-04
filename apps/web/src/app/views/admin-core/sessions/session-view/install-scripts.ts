@@ -15,6 +15,9 @@ const NPM_PACKAGES: Record<string, string> = {
 /** Official Claude Code native installer (no Node, no root, installs to ~/.local/bin). */
 export const CLAUDE_NATIVE_INSTALL = 'curl -fsSL https://claude.ai/install.sh | bash';
 
+/** Same installer for Windows PowerShell (installs to %USERPROFILE%\\.local\\bin). */
+export const CLAUDE_NATIVE_INSTALL_WIN = 'irm https://claude.ai/install.ps1 | iex';
+
 /**
  * One-line npm install command for the manual tab (shown text = executed text).
  * Never `sudo` on Linux: with Node from apt the global prefix is /usr, and the
@@ -204,19 +207,52 @@ export function buildInstallScript(provider: string, platform: string): string {
 
   if (platform === 'win32') {
     if (!pkg) return '';
+    const npmInstall = [
+      'if (!(Get-Command node -ErrorAction SilentlyContinue)) {',
+      '  Write-Host "Node.js not found. Installing..." -ForegroundColor Yellow',
+      '  winget install OpenJS.NodeJS.LTS --accept-package-agreements --accept-source-agreements',
+      '  $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")',
+      '} else {',
+      '  Write-Host "Node.js found" -ForegroundColor Green',
+      '}',
+      `Write-Host "Installing ${pkg}..." -ForegroundColor Yellow`,
+      `npm.cmd install -g ${pkg}`,
+    ];
+    // Claude: official native installer first, as on macOS/Linux. It runs in
+    // a child PowerShell because install.ps1 calls `exit` on failure, which
+    // through a bare `iex` would close the install terminal. The installer
+    // puts claude.exe in ~\.local\bin without touching the user PATH, so the
+    // script adds it (once): a second npm copy next to a native install is
+    // what left users with a `claude` that no longer starts.
+    const body = provider === 'claude-code-cli'
+      ? [
+          '$bin = Join-Path $env:USERPROFILE ".local\\bin"',
+          '$native = $false',
+          'try {',
+          '  Write-Host "Installing Claude Code with the official native installer..." -ForegroundColor Yellow',
+          `  powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "${CLAUDE_NATIVE_INSTALL_WIN}"`,
+          '  $native = ($LASTEXITCODE -eq 0) -and (Test-Path (Join-Path $bin "claude.exe"))',
+          '} catch {',
+          '  Write-Host $_ -ForegroundColor Red',
+          '}',
+          'if ($native) {',
+          '  $userPath = [string][Environment]::GetEnvironmentVariable("Path","User")',
+          '  if (($userPath -split ";") -notcontains $bin) {',
+          '    [Environment]::SetEnvironmentVariable("Path", ($userPath.TrimEnd(";") + ";" + $bin).TrimStart(";"), "User")',
+          '    Write-Host "Added $bin to your user PATH" -ForegroundColor Green',
+          '  }',
+          '  if (($env:Path -split ";") -notcontains $bin) { $env:Path += ";$bin" }',
+          '} else {',
+          '  Write-Host "Native installer unavailable or failed: falling back to npm." -ForegroundColor Yellow',
+          ...npmInstall.map((l) => '  ' + l),
+          '}',
+        ]
+      : npmInstall;
     return [
       '& {',
       '  $ErrorActionPreference = "Stop"',
       '  Write-Host "=== PromptOps Auto-Installer ===" -ForegroundColor Cyan',
-      '  if (!(Get-Command node -ErrorAction SilentlyContinue)) {',
-      '    Write-Host "Node.js not found. Installing..." -ForegroundColor Yellow',
-      '    winget install OpenJS.NodeJS.LTS --accept-package-agreements --accept-source-agreements',
-      '    $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")',
-      '  } else {',
-      '    Write-Host "Node.js found" -ForegroundColor Green',
-      '  }',
-      `  Write-Host "Installing ${pkg}..." -ForegroundColor Yellow`,
-      `  npm.cmd install -g ${pkg}`,
+      ...body.map((l) => '  ' + l),
       '  Write-Host ""',
       '  Write-Host "Done! Click Retry to verify." -ForegroundColor Green',
       '}',

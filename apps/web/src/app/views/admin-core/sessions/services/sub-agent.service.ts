@@ -1,6 +1,7 @@
 import { agentOrderKeys, orderAgents, rememberAgentOrder } from './agent-display-order';
 import { Injectable, inject, signal, computed, effect, untracked } from '@angular/core';
 import { OrgPolicyService } from '@core/services/org-policy.service';
+import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
 import { firstValueFrom, filter, take, timeout } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Actions, ofType } from '@ngrx/effects';
@@ -105,6 +106,8 @@ export interface SubAgent {
   icon: string;
   /** Folder the agent works in: the worktree selected on its card. */
   cwd?: string;
+  /** Real folder of the terminal (from hooks) when it differs from `cwd`. */
+  liveCwd?: string | null;
   createdAt?: string;
   mode?: SubAgentMode;
   config?: SubAgentConfig;
@@ -278,6 +281,7 @@ export interface SubAgentReplay {
 @Injectable({ providedIn: 'root' })
 export class SubAgentService {
   private orgPolicy = inject(OrgPolicyService);
+  private builtinPlugins = inject(BuiltinPluginsService);
   private historyService = inject(SessionHistoryService);
   private eventService = inject(SessionEventService);
   private store = inject(Store);
@@ -1324,7 +1328,7 @@ export class SubAgentService {
 
     try {
       await this.ensureParentAwake(suggestion.parentSessionId);
-      const ecoLevel = localStorage.getItem('po-eco-mode') === 'true'
+      const ecoLevel = this.builtinPlugins.isOn('eco-mode') && localStorage.getItem('po-eco-mode') === 'true'
         ? (localStorage.getItem('po-eco-level') || 'full')
         : undefined;
       const result = await this.api.requestSpawnSubAgent({
@@ -1373,6 +1377,7 @@ export class SubAgentService {
     effort?: string,
     softSkill?: SoftSkillPayload,
     worktreePath?: string,
+    chatView?: boolean,
   ): Promise<SubAgent | null> {
     if (!this.isDesktop) return null;
     // Organization policy (Enterprise): refuse providers the admin disallowed.
@@ -1401,7 +1406,7 @@ export class SubAgentService {
 
     // Eco can arrive two ways: the global toggle, or the composer's Eco
     // pseudo-mode (explicit override) which greens up ONLY this sub-agent.
-    const ecoLevel = ecoLevelOverride
+    const ecoLevel = !this.builtinPlugins.isOn('eco-mode') ? undefined : ecoLevelOverride
       ?? (mode === 'eco' ? (localStorage.getItem('po-eco-level') || 'full') : undefined)
       ?? (localStorage.getItem('po-eco-mode') === 'true'
         ? (localStorage.getItem('po-eco-level') || 'full')
@@ -1428,6 +1433,8 @@ export class SubAgentService {
       ...(model ? { model } : {}),
       ...(effort ? { effort } : {}),
       ...(goalSpec ? { goalSpec } : {}),
+      // The agent is born in chat view: the prompt is its first chat message.
+      ...(chatView ? { chatView: true } : {}),
       // Soft skill rides the mode preamble on the desktop side — never as a textual prompt injection from here.
       ...(softSkill?.instructions?.trim() ? { softSkill: { ...(softSkill.id ? { id: softSkill.id } : {}), name: softSkill.name, instructions: softSkill.instructions } } : {}),
     });

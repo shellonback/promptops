@@ -126,6 +126,10 @@ pub struct SpawnSubAgentRequest {
     pub claude_session_id: Option<String>,
     #[serde(default)]
     pub defer_prompt: Option<bool>,
+    /// The agent starts in chat view: no TUI in the terminal, the initial
+    /// prompt is the first chat message (chosen in the composer).
+    #[serde(default)]
+    pub chat_view: Option<bool>,
     #[serde(default)]
     pub eco_level: Option<String>,
     #[serde(default)]
@@ -168,6 +172,10 @@ pub struct SubAgentView {
     /// Folder the agent works in: the worktree selected on its card.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cwd: Option<String>,
+    /// Actual folder of the terminal, from the hooks: differs from `cwd` when
+    /// the agent moved into a worktree on its own. Always serialized, so
+    /// the renderer merge can clear it.
+    pub live_cwd: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub defer_prompt: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -513,6 +521,7 @@ pub(crate) fn destroy_by_parent(
     for id in ids {
         let entry = manager.agents.lock().remove(&id);
         let Some(entry) = entry else { continue };
+        crate::commands::agent_chat::forget(&id);
         if let Some(tailer) = crate::commands::session_tailer::global_tailer() {
             tailer.stop_tailing(&id);
         }
@@ -921,6 +930,21 @@ impl AgentEntry {
     }
 }
 
+/// Does the terminal tail show the Claude CLI exit message?
+pub(crate) fn chat_tui_left(tail: &str) -> bool {
+    tail.contains("Resume this session with") || tail.contains("claude --resume ")
+}
+
+/// What the chat process needs to continue the agent's conversation.
+pub(crate) struct ChatTarget {
+    pub provider: String,
+    pub cwd: String,
+    pub session_id: String,
+    pub model: Option<String>,
+    pub effort: Option<String>,
+    pub account: Option<Option<String>>,
+}
+
 /// Per-sub-agent state of the activity monitor (lives in the monitor thread).
 #[derive(Default)]
 pub struct SubActivity {
@@ -1112,6 +1136,253 @@ impl SubAgentManager {
             .map(|e| e.view.parent_session_id.clone())
     }
 
+    // ── Chat view (agent_chat) ──────────────────────────────────────────
+
+    /// Data and checks for moving an agent to chat view. Only local
+    /// interactive agents that are idle, with a conversation resumable by id.
+    pub(crate) fn chat_target(&self, sub_agent_id: &str) -> Result<ChatTarget, String> {
+        let agents = self.agents.lock();
+        let entry = agents
+            .get(sub_agent_id)
+            .ok_or_else(|| format!("Agent not found: {sub_agent_id}"))?;
+        if entry.interactive.is_none() {
+            return Err("Chat view is only available for terminal agents".into());
+        }
+        if !crate::commands::agent_chat::supports_chat(&entry.view.provider) {
+            return Err(format!(
+                "Chat view is not available for {}",
+                entry.view.provider
+            ));
+        }
+        // "Waiting for input" counts as idle: Claude at an empty prompt sends the
+        // idle_prompt notification, and it is the most common state of a waiting agent.
+        if !matches!(
+            entry.view.status,
+            SubAgentStatus::Idle | SubAgentStatus::Running | SubAgentStatus::WaitingInput
+        ) {
+            return Err("The agent is busy: wait until it stops".into());
+        }
+        let cwd = entry
+            .cwd
+            .clone()
+            .ok_or("The agent has no working directory")?;
+        if crate::commands::remote::parse_remote_path(&cwd).is_some()
+            || crate::commands::remote::parse_cmd_path(&cwd).is_some()
+        {
+            return Err("Chat view is not available on remote agents".into());
+        }
+        let session_id = entry
+            .view
+            .claude_session_id
+            .clone()
+            .filter(|sid| crate::commands::session::is_safe_session_id(sid))
+            .ok_or("The agent has no conversation to continue yet")?;
+        Ok(ChatTarget {
+            provider: entry.view.provider.clone(),
+            cwd,
+            session_id,
+            model: sanitize_model_flag(entry.view.model.as_deref()),
+            effort: valid_effort(
+                &entry.view.provider,
+                entry.view.effort.as_deref(),
+                entry.view.model.as_deref(),
+            )
+            .map(str::to_string),
+            account: entry.provider_account_id.clone(),
+        })
+    }
+
+    /// Makes the TUI exit the PTY (the shell stays): from here on the conversation
+    /// belongs to the chat process. Blocking. The tailer stops: with the TUI closed,
+    /// one of its automatic replies would end up executed by the shell.
+    pub(crate) fn chat_exit_tui(self: &Arc<Self>, sub_agent_id: &str) -> Result<(), String> {
+        let writer = self
+            .agents
+            .lock()
+            .get(sub_agent_id)
+            .and_then(|e| e.interactive.as_ref().map(|i| i.writer.clone()))
+            .ok_or("Agent has no PTY")?;
+        if let Some(tailer) = crate::commands::session_tailer::global_tailer() {
+            tailer.stop_tailing(sub_agent_id);
+        }
+        // Two Ctrl+C, then wait for the signal that the TUI has really exited:
+        // the shell prompt, or the message the CLI prints on exit
+        // ("Resume this session with: claude --resume …"). The prompt alone is
+        // not enough: custom ones (starship, p10k, `dir ❯`) have no
+        // recognizable shape.
+        let sample = || {
+            let agents = self.agents.lock();
+            agents
+                .get(sub_agent_id)
+                .and_then(|e| e.interactive.as_ref())
+                .map(|inter| {
+                    let from = inter.buffer.len().saturating_sub(1_500);
+                    let tail = crate::commands::session::strip_ansi(&String::from_utf8_lossy(
+                        &inter.buffer[from..],
+                    ));
+                    shell_prompt_visible(&inter.buffer) || chat_tui_left(&tail)
+                })
+        };
+        let mut at_shell = false;
+        'attempts: for _ in 0..2 {
+            let _ = writer.lock().write_all(b"\x03");
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            let _ = writer.lock().write_all(b"\x03");
+            let start = std::time::Instant::now();
+            while start.elapsed() < std::time::Duration::from_millis(4_000) {
+                std::thread::sleep(std::time::Duration::from_millis(100));
+                match sample() {
+                    None => return Err("Agent has no PTY".into()),
+                    Some(true) => {
+                        // The exit message comes before the prompt: let the shell come up.
+                        std::thread::sleep(std::time::Duration::from_millis(500));
+                        at_shell = true;
+                        break 'attempts;
+                    }
+                    Some(false) => {}
+                }
+            }
+        }
+        if at_shell {
+            return Ok(());
+        }
+        // The TUI is still there: never two processes on the same conversation.
+        if let Some(tailer) = crate::commands::session_tailer::global_tailer() {
+            let (provider, cwd) = self
+                .agents
+                .lock()
+                .get(sub_agent_id)
+                .map(|e| (e.view.provider.clone(), e.cwd.clone().unwrap_or_default()))
+                .unwrap_or_default();
+            tailer.start_tailing(sub_agent_id, &provider, &cwd);
+        }
+        Err("The terminal did not return to the shell: close the agent CLI and retry".into())
+    }
+
+    /// Back to the terminal: the TUI restarts in the same shell and resumes the
+    /// conversation carried on in chat. Blocking.
+    pub(crate) fn chat_relaunch_tui(
+        self: &Arc<Self>,
+        app: &tauri::AppHandle,
+        sub_agent_id: &str,
+    ) -> Result<(), String> {
+        let (provider, cwd, mode, custom_config, sid, model, effort, account, parent, writer) = {
+            let agents = self.agents.lock();
+            let entry = agents
+                .get(sub_agent_id)
+                .ok_or_else(|| format!("Agent not found: {sub_agent_id}"))?;
+            (
+                entry.view.provider.clone(),
+                entry.cwd.clone().unwrap_or_default(),
+                entry.view.mode.clone().unwrap_or_else(|| {
+                    crate::commands::subagent_modes::default_mode_for_role(&entry.view.role)
+                        .to_string()
+                }),
+                entry.view.custom_config.clone(),
+                entry.view.claude_session_id.clone(),
+                entry.view.model.clone(),
+                entry.view.effort.clone(),
+                entry.provider_account_id.clone(),
+                entry.view.parent_session_id.clone(),
+                entry
+                    .interactive
+                    .as_ref()
+                    .map(|i| i.writer.clone())
+                    .ok_or("Agent has no PTY")?,
+            )
+        };
+        let cfg = crate::commands::subagent_modes::resolve_config(&mode, custom_config.as_ref());
+        let launch_flags =
+            crate::commands::subagent_modes::build_native_mode_flags(&cfg, &provider);
+        let parent_auto_approve = {
+            use tauri::Manager;
+            app.state::<Arc<crate::commands::session::SessionManager>>()
+                .parent_info(&parent)
+                .map(|i| i.auto_approve)
+                .unwrap_or(false)
+        };
+        let alias =
+            crate::commands::provider_account::resolve_account_command(&provider, account.clone());
+        // Started in chat and never used: there is nothing to resume, so the TUI
+        // starts fresh on the same id instead of failing the `--resume`.
+        let unwritten = sid.as_deref().is_some_and(|sid| {
+            crate::commands::agent_chat::transcript_missing(&provider, sid, account.clone())
+        });
+        let (resume_sid, fresh_sid) = if unwritten {
+            (None, sid.as_deref())
+        } else {
+            (sid.as_deref(), None)
+        };
+        let launch = build_subagent_launch(
+            &provider,
+            resume_sid,
+            &launch_flags,
+            model.as_deref(),
+            effort.as_deref(),
+            parent_auto_approve,
+            fresh_sid,
+            alias.as_deref(),
+            Some(sub_agent_id),
+        )
+        .ok_or_else(|| format!("No launch command for provider {provider}"))?;
+        if let Some(inter) = self
+            .agents
+            .lock()
+            .get_mut(sub_agent_id)
+            .and_then(|e| e.interactive.as_mut())
+        {
+            inter.buffer.clear();
+        }
+        if let Some(tailer) = crate::commands::session_tailer::global_tailer() {
+            tailer.start_tailing(sub_agent_id, &provider, &cwd);
+        }
+        let line = crate::commands::session::guarded_launch_line(&launch);
+        writer
+            .lock()
+            .write_all(line.as_bytes())
+            .map_err(|e| e.to_string())?;
+        match wait_launch_outcome(self, sub_agent_id) {
+            LaunchOutcome::Alive => {
+                self.chat_set_status(app, sub_agent_id, SubAgentStatus::Idle);
+                Ok(())
+            }
+            LaunchOutcome::Destroyed => Ok(()),
+            LaunchOutcome::Exited => Err("The agent CLI did not start in the terminal".into()),
+        }
+    }
+
+    /// Sub-agent state driven by the chat events.
+    pub(crate) fn chat_set_status(
+        &self,
+        app: &tauri::AppHandle,
+        sub_agent_id: &str,
+        status: SubAgentStatus,
+    ) {
+        let mut agents = self.agents.lock();
+        let unchanged = agents
+            .get(sub_agent_id)
+            .is_none_or(|e| e.view.status == status);
+        if !unchanged {
+            update_status(app, &mut agents, sub_agent_id, status);
+        }
+    }
+
+    /// A message sent in chat counts like an Enter in the terminal: same
+    /// credit to the parent.
+    pub(crate) fn chat_credit_prompt(&self, sub_agent_id: &str, _text: &str) {
+        let Some(parent) = self
+            .agents
+            .lock()
+            .get(sub_agent_id)
+            .map(|e| e.view.parent_session_id.clone())
+        else {
+            return;
+        };
+        if let Some(credit) = self.credit_fn.lock().clone() {
+            credit(&parent, 1);
+        }
+    }
+
     /// Write to a sub-agent's PTY (renderer + remote access data plane).
     ///
     /// With `count_prompt=true` it counts prompts the same way a main session
@@ -1217,6 +1488,37 @@ impl SubAgentManager {
             .unwrap_or(0)
     }
 
+    /// Actual folder reported by the hook: the worktree badge follows the
+    /// terminal, not the launch folder.
+    fn note_live_cwd(&self, app: &tauri::AppHandle, session_id: &str, event: &serde_json::Value) {
+        let Some(cwd) = event
+            .get("cwd")
+            .and_then(|v| v.as_str())
+            .filter(|c| !c.is_empty())
+        else {
+            return;
+        };
+        let updated = {
+            let mut agents = self.agents.lock();
+            let Some(entry) = agents
+                .values_mut()
+                .find(|e| e.interactive.is_some() && e.view.session_id == session_id)
+            else {
+                return;
+            };
+            let live = (entry.view.cwd.as_deref() != Some(cwd)).then(|| cwd.to_string());
+            if entry.view.live_cwd == live || entry.view.ephemeral.unwrap_or(false) {
+                return;
+            }
+            entry.view.live_cwd = live;
+            UpdatedEvent {
+                sub_agent: entry.view.clone(),
+                parent_session_id: entry.view.parent_session_id.clone(),
+            }
+        };
+        let _ = app.emit("subagent:updated", updated);
+    }
+
     /// Claude hooks of a child session → sub-agent state. They used to be
     /// discarded along with the noise-leak and an interactive agent stayed "running"
     /// forever after the first turn (no Stop reached the view).
@@ -1227,6 +1529,7 @@ impl SubAgentManager {
         event_name: &str,
         event: &serde_json::Value,
     ) {
+        self.note_live_cwd(app, session_id, event);
         let next = match event_name {
             "UserPromptSubmit" | "PreToolUse" | "PostToolUse" => SubAgentStatus::InProgress,
             "Stop" => SubAgentStatus::Idle,
@@ -1298,6 +1601,10 @@ impl SubAgentManager {
             let Some(inter) = e.interactive.as_ref() else {
                 continue;
             };
+            // In chat view the PTY is an idle shell: the state comes from the chat.
+            if crate::commands::agent_chat::is_chat(id) {
+                continue;
+            }
             let current = match e.view.status {
                 SubAgentStatus::Running => "running",
                 SubAgentStatus::Idle => "idle",
@@ -1666,7 +1973,9 @@ fn new_claude_session_id() -> String {
 /// sub-agent is real damage.
 pub(crate) fn claude_supports_session_id() -> bool {
     static SUPPORTED: OnceLock<bool> = OnceLock::new();
-    *SUPPORTED.get_or_init(|| crate::commands::session::cli_help_mentions("claude", "--session-id"))
+    *SUPPORTED.get_or_init(|| {
+        crate::commands::session::cli_help_mentions_login_shell("claude", "--session-id")
+    })
 }
 
 fn valid_effort<'a>(
@@ -2874,6 +3183,7 @@ pub(crate) fn do_spawn(
     }
 
     let view = SubAgentView {
+        live_cwd: None,
         cwd: cwd.clone(),
         id: sub_agent_id.clone(),
         role: request.role.clone(),
@@ -3053,6 +3363,7 @@ pub(crate) fn do_spawn(
             {
                 let mut agents = pump_manager.agents.lock();
                 update_status(&pump_app, &mut agents, &pump_id, SubAgentStatus::Exited);
+                crate::commands::agent_chat::forget(&pump_id);
             }
             // Refresh the mirror: a dead agent must not come back
             // from the next restore (same as the push on status-changed).
@@ -3166,7 +3477,18 @@ pub(crate) fn do_spawn(
     let provider_spawned_at_ms = crate::commands::provider_session_probe::now_ms();
     // Re-attach to a live agent in termd: the provider is already running, the
     // launch line would land INSIDE the TUI.
-    let launch_line = if reattached {
+    // Starting in chat view: the conversation is started by the chat process with
+    // the id already chosen here, so only the shell stays in the terminal. This
+    // needs the forced id (`--session-id`): without it, the classic path is used.
+    let chat_spawn = request.chat_view.unwrap_or(false)
+        && fresh_claude_session_id.is_some()
+        && !reattached
+        && !ephemeral
+        && !goal_native
+        && !request.defer_prompt.unwrap_or(false)
+        && should_inject_initial_prompt(skip_prompt_replay, is_resume)
+        && crate::commands::agent_chat::supports_chat(&provider);
+    let launch_line = if reattached || chat_spawn {
         None
     } else {
         build_subagent_launch(
@@ -3289,7 +3611,27 @@ pub(crate) fn do_spawn(
 
     // Only a fresh user request may inject the initial prompt. Restores
     // without a usable resume ID remain idle rather than repeat the task.
-    if should_inject_initial_prompt(skip_prompt_replay, is_resume) {
+    if chat_spawn {
+        let (chat_app, chat_manager, chat_id, chat_prompt) = (
+            app.clone(),
+            Arc::clone(manager),
+            sub_agent_id.clone(),
+            full_prompt.clone(),
+        );
+        let credit = request.credit_prompt.unwrap_or(true);
+        std::thread::spawn(move || {
+            if let Err(err) = crate::commands::agent_chat::open_fresh(
+                &chat_app,
+                &chat_manager,
+                &chat_id,
+                &chat_prompt,
+                credit,
+            ) {
+                eprintln!("[SubAgentManager] chat spawn failed for {chat_id}: {err}");
+                chat_manager.chat_set_status(&chat_app, &chat_id, SubAgentStatus::Error);
+            }
+        });
+    } else if should_inject_initial_prompt(skip_prompt_replay, is_resume) {
         inject_prompt(
             app,
             manager,
@@ -3914,6 +4256,7 @@ fn spawn_worker(
     }
 
     let view = SubAgentView {
+        live_cwd: None,
         cwd: request.workspace_override.clone().or_else(|| {
             manager
                 .parents
@@ -4096,6 +4439,7 @@ pub async fn subagent_destroy(
     manager: tauri::State<'_, Arc<SubAgentManager>>,
     sub_agent_id: String,
 ) -> Result<(), String> {
+    crate::commands::agent_chat::forget(&sub_agent_id);
     let mut agents = manager.agents.lock();
     let Some(entry) = agents.remove(&sub_agent_id) else {
         // Already destroyed / stale id: emit destroyed anyway so the UI cleans up.
@@ -4762,6 +5106,7 @@ pub async fn subagent_switch_provider(
             entry.cwd = cwd.clone();
             entry.view.cwd = cwd.clone();
         }
+        entry.view.live_cwd = None;
         entry.shell_cwd_stale = false;
         entry.view.claude_session_id = resume_sid.clone().or_else(|| fresh_sid.clone());
         entry.view.auto_prompt = full_prompt.clone();
@@ -5119,6 +5464,7 @@ pub async fn subagent_switch_worktree(
             .ok_or_else(|| format!("Agent not found: {}", request.sub_agent_id))?;
         entry.cwd = Some(path.clone());
         entry.view.cwd = Some(path.clone());
+        entry.view.live_cwd = None;
         entry.shell_cwd_stale = !is_worker;
         if let Some(w) = entry.worker.as_mut() {
             w.cwd = path.clone();
@@ -5969,6 +6315,7 @@ pub async fn subagent_restore_stash(
                     soft_skill: crate::commands::subagent_modes::sanitize_soft_skill(e.soft_skill),
                     claude_session_id: e.claude_session_id,
                     defer_prompt: None,
+                    chat_view: None,
                     eco_level: None,
                     provider_account_id: None,
                     restored: Some(true),
@@ -6452,6 +6799,7 @@ mod lock_order_tests {
         let m = Arc::new(SubAgentManager::default());
         let view = SubAgentView {
             cwd: None,
+            live_cwd: None,
             id: "a".into(),
             role: "custom".into(),
             title: "t".into(),

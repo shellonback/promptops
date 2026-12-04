@@ -1737,7 +1737,8 @@
       "Filter": "worktree を絞り込む",
       "StartFrom": "開始元",
       "SpawnTip": "新しいエージェントの開始 worktree",
-      "Repo": "リポジトリ"
+      "Repo": "リポジトリ",
+      "InUse": "ワークツリー {{name}} で作業中 · ブランチ {{branch}}"
     },
     "IMPORT_FOLDER": {
       "Title": "プロジェクトフォルダーをインポート",
@@ -2352,7 +2353,9 @@
     "Terminal Persistent Agents": "クラッシュや更新でもエージェントが止まらない",
     "Terminal Persistent Agents Hint": "エージェントは別のターミナルプロセスで動作します。アプリがクラッシュしたり更新のために再起動したりしても作業を続け、元の場所でそのまま再開できます。アプリを閉じると停止します。新しいエージェントに適用されます。",
     "Terminal Host Screen": "セッションの高速切り替え",
-    "Terminal Host Screen Hint": "アプリが各ターミナルの画面を保持し、セッションやワークスペースを切り替えるとすぐに再描画します。切り替え後にターミナルの表示がおかしい場合のみオフにしてください。"
+    "Terminal Host Screen Hint": "アプリが各ターミナルの画面を保持し、セッションやワークスペースを切り替えるとすぐに再描画します。切り替え後にターミナルの表示がおかしい場合のみオフにしてください。",
+    "Agent Chat View": "エージェントのチャット表示",
+    "Agent Chat View Hint": "Claude Code エージェントにチャット/ターミナルの切り替えを追加します。同じ会話をメッセージとして表示し、回答はストリーミング、ツール呼び出しと許可リクエストはカードで表示します。いつでもターミナルに戻れます。"
   },
   "SSH": {
     "Security note": "すべてのSSH接続はPromptOpsアプリケーションフォルダ内に暗号化（AES-256-GCM）されてローカルに保存されます。データが外部に送信されることはありません。",
@@ -3524,7 +3527,9 @@
       "Menu page + terminal button": "メニューページ + ターミナルボタン",
       "Session header": "セッションヘッダー",
       "Action Center + terminal toolbar": "Action Center + ターミナルツールバー",
-      "Squad · Goal · Worker row": "Squad · Goal · Worker 行"
+      "Squad · Goal · Worker row": "Squad · Goal · Worker 行",
+      "Terminal toolbar": "ターミナルツールバー",
+      "Bottom bar + terminal toolbar": "下部バー + ターミナルツールバー"
     },
     "agents-dashboard": {
       "Name": "Agents Dashboard",
@@ -3590,6 +3595,21 @@
       "Name": "Worker",
       "Where": "起動コンポーザー › Worker",
       "Description": "ヘッドレスランタイム: 構造化された出力、実際のトークン使用量、ネイティブのモードフラグ。"
+    },
+    "automations": {
+      "Name": "Automations",
+      "Where": "セッションサイドバー › Automations（上部）",
+      "Description": "セッションにプロンプトをスケジュールします：毎日、平日、週に1回、または N 分ごと。実行のたびにエージェントが起動し、ほかのエージェントと同じように追跡できます。"
+    },
+    "check-provider": {
+      "Name": "別のプロバイダーで確認",
+      "Where": "各ターミナル下と各エージェントカードの目のボタン",
+      "Description": "エージェントが行った作業を別のプロバイダーにレビューさせ、その判定をターミナルの横に表示します。既定ではオフ：オンにするとボタンが表示されます。"
+    },
+    "eco-mode": {
+      "Name": "Eco Mode",
+      "Where": "下部バー › エコ、各ターミナル下の葉、および起動コンポーザーのエコモード",
+      "Description": "トークンを節約するため、エージェントに簡潔な文体で答えるよう指示します（3 段階）。既定ではオフ：オンにするとコントロールが表示されます。オフにするとすべてのセッションでも停止します。"
     }
   },
   "STORE_HEALTH": {
@@ -4717,5 +4737,45 @@
     "Stage file": "ファイルをステージ",
     "Unstage folder": "フォルダー全体のステージを解除",
     "Unstage file": "ファイルのステージを解除"
+  },
+  "AGENT_CHAT": {
+    "Empty": "メッセージを書いて、ここで会話を続けましょう。",
+    "Placeholder": "エージェントにメッセージ…",
+    "Send": "送信",
+    "Stop": "停止",
+    "Working for": "作業中 {{time}}",
+    "Thinking for": "思考中 {{time}}",
+    "Waiting for you": "あなたの回答を待っています",
+    "Worked for": "{{time}} 作業しました",
+    "Stopped": "停止しました",
+    "Turn failed": "このターンはエラーで終了しました",
+    "Permission needed": "許可が必要です",
+    "Allow": "許可",
+    "Always allow": "常に許可",
+    "Deny": "拒否",
+    "Decision allow": "許可しました",
+    "Decision allow_always": "このセッションでは常に許可",
+    "Decision deny": "拒否しました",
+    "Decision cancelled": "不要になりました",
+    "Jump to latest": "最新のメッセージへ",
+    "Open chat": "チャットに切り替え",
+    "Back to terminal": "ターミナルに戻る",
+    "Switching": "ビューを切り替え中…",
+    "Queued": "キュー内のメッセージ",
+    "Edit queued": "編集",
+    "Remove queued": "キューから削除",
+    "Queue": "キューに追加",
+    "Attach": "ファイルを添付",
+    "Dictate": "音声入力",
+    "Listening": "聞き取り中…クリックで停止",
+    "Hint": "@ ファイル · / コマンド · Enter で送信",
+    "Hint queue": "エージェントが作業中：Enter でメッセージをキューに追加",
+    "View": "エージェントの表示",
+    "Terminal": "ターミナル",
+    "Chat": "チャット",
+    "Spawn in chat tip": "新しいエージェントをターミナルではなくチャットで開きます。会話は同じで、いつでもターミナルに戻れます。",
+    "Copy code": "コピー",
+    "Copied": "コピーしました",
+    "Copy message": "メッセージをコピー"
   }
 }

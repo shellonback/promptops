@@ -138,6 +138,23 @@
         }
       }
       <div class="term-toolbar" (click)="$event.stopPropagation()">
+        @if (sa && agentChat.enabled() && agentChat.supports(sa.provider) && sa.executionMode !== 'worker' && !isMainPane(sa.id)) {
+          <!-- Terminal | Chat: same conversation, two views. Bottom left, always visible. -->
+          <div class="sa-view-switch" role="group" [attr.aria-label]="'AGENT_CHAT.View' | translate" [class.switching]="agentChat.isSwitching(sa.id)">
+            <button type="button" class="sa-view-opt" [class.active]="!agentChat.isChat(sa.id)"
+                    [disabled]="agentChat.isSwitching(sa.id) || !agentChat.isChat(sa.id)"
+                    (click)="toggleAgentChat(sa, $event)" [appTooltip]="'AGENT_CHAT.Back to terminal' | translate" [attr.aria-label]="'AGENT_CHAT.Back to terminal' | translate">
+              <iconify-icon icon="tabler:terminal-2" width="13"></iconify-icon>
+              <span class="sa-view-label">{{ 'AGENT_CHAT.Terminal' | translate }}</span>
+            </button>
+            <button type="button" class="sa-view-opt sa-view-chat" [class.active]="agentChat.isChat(sa.id)"
+                    [disabled]="agentChat.isSwitching(sa.id) || agentChat.isChat(sa.id)"
+                    (click)="toggleAgentChat(sa, $event)" [appTooltip]="'AGENT_CHAT.Open chat' | translate" [attr.aria-label]="'AGENT_CHAT.Open chat' | translate">
+              <iconify-icon icon="tabler:message-2" width="13"></iconify-icon>
+              <span class="sa-view-label">{{ 'AGENT_CHAT.Chat' | translate }}</span>
+            </button>
+          </div>
+        }
         @if (terminalModelLabel(sessionId, provider, sa); as modelLabel) {
           <!-- The picker itself is NOT here: it renders once at page root as a
                fixed overlay (see #modelPickerOverlay), so a narrow pane's
@@ -154,6 +171,15 @@
             <span class="tb-model-text">{{ modelLabel }}</span>
           </button>
         }
+        @if (terminalWorktree(sessionId, sa); as at) {
+          <span class="tb-model tb-worktree"
+                [appTooltip]="(at.specific ? ('SESSIONS.AGENT_WORKTREE.InUse' | translate: { name: at.wt.name, branch: at.wt.branch ?? at.wt.shortHead }) : agentWorktrees.title(at.wt)) + ' — ' + at.wt.path">
+            <iconify-icon icon="mdi:pine-tree" width="12"></iconify-icon>
+            @if (at.specific) {
+              <span class="tb-model-text">{{ agentWorktrees.title(at.wt) }}</span>
+            }
+          </span>
+        }
         @if (terminalEffortOptions(sessionId, provider, sa).length > 0) {
           <button class="tb-model tb-effort tb-model-actionable"
                   [class.tb-model-open]="modelMenu()?.sessionId === sessionId && modelMenu()?.kind === 'effort'"
@@ -168,7 +194,9 @@
             <span class="tb-effort-short" aria-hidden="true">{{ terminalEffortShortLabel(sessionId, provider, sa) }}</span>
           </button>
         }
-        @if (!sa || isMainPane(sa.id)) {
+        @if (!builtins.isOn('check-provider')) {
+          <!-- Check with another provider plugin off: no button. -->
+        } @else if (!sa || isMainPane(sa.id)) {
           <!-- Main (classic or roster tile): the reviewer receives
                `main:<sessionId>` and reads the session's provider + transcript. -->
           <button class="btn-review-overlay"
@@ -185,12 +213,14 @@
         }
         <!-- Eco — always available: one click flips eco for this terminal
              (injects the prompt straight away) and opens the eco panel. -->
+        @if (ecoService.available()) {
         <button class="btn-eco-overlay"
                 [class.eco-on]="ecoService.isActiveForSession(sessionId)"
                 (click)="toggleTerminalEco(sessionId, $event)"
                 [appTooltip]="ecoService.isActiveForSession(sessionId) ? ('SESSIONS.ACTION_CENTER.Eco on' | translate) : ('SESSIONS.ACTION_CENTER.Eco off' | translate)">
           <iconify-icon [icon]="ecoService.isActiveForSession(sessionId) ? 'solar:leaf-bold' : 'solar:leaf-bold-duotone'" width="14"></iconify-icon>
         </button>
+        }
         @if (!sa || sa.executionMode !== 'worker') {
           <!-- Browser mode: full-screen terminal + real Chrome mirror; the
                agent is asked "Cosa navighiamo?" and proposes what to open. -->
@@ -306,7 +336,20 @@
 
       <!-- Main area -->
       <div class="sessions-main">
-        @if (builtins.isOn('agents-dashboard') && agentsDashboard.mode() === 'full') {
+        @if (builtins.isOn('agents-dashboard') && agentsDashboard.canReturn() && agentsDashboard.mode() === 'off') {
+          <!-- Arrived here from Agents Dashboard: one click to go back to the control tower -->
+          <div class="ad-return" role="group" aria-label="Agents Dashboard">
+            <button type="button" class="ad-return-go" (click)="automations.close(); agentsDashboard.open()" title="Back to Agents Dashboard">
+              <i class="ti ti-arrow-left" aria-hidden="true"></i><i class="ti ti-brain" aria-hidden="true"></i><span>Agents Dashboard</span>
+              @if (agentsDashboard.alertCount()) { <b>{{ agentsDashboard.alertCount() }}</b> }
+            </button>
+            <button type="button" class="ad-return-x" (click)="agentsDashboard.canReturn.set(false)" title="Hide" aria-label="Hide"><i class="ti ti-x" aria-hidden="true"></i></button>
+          </div>
+        }
+        @if (builtins.isOn('automations') && automations.mode() === 'full') {
+          <!-- Automations built-in plugin: scheduled prompts, takes the place of the agents -->
+          <app-automations-view class="fp-main" />
+        } @else if (builtins.isOn('agents-dashboard') && agentsDashboard.mode() === 'full') {
           <!-- Built-in Agents Dashboard plugin: all the active agents, it takes the place of the agents -->
           <app-agents-dashboard-view class="fp-main" />
         } @else if (builtins.isOn('floor-plan') && floorPlan.mode() === 'full') {
@@ -1141,6 +1184,8 @@
                                 @if (isMainPane(sa.id)) {
                                   <!-- The demoted main: same place, same tile, no privileges. -->
                                   <app-session-terminal [sessionId]="sa.sessionId" [workspacePath]="$safeNavigationMigration(activeSession()?.workspace?.path)" [expanded]="expandedSubAgentId() === sa.id" (escapePressed)="expandedSubAgentId.set(null)" (openFileRequest)="onTerminalFileLink($event)"></app-session-terminal>
+                                } @else if (agentChat.isChat(sa.id)) {
+                                  <app-agent-chat [subAgentId]="sa.id" [workspacePath]="sa.cwd || activeSession()?.workspace?.path || null"></app-agent-chat>
                                 } @else if (sa.executionMode === 'worker') {
                                   <app-worker-chat [subAgentId]="sa.id" [status]="sa.status"></app-worker-chat>
                                 } @else {
@@ -1222,6 +1267,8 @@
                                 @if (isMainPane(sa.id)) {
                                   <!-- The demoted main: same place, same tile, no privileges. -->
                                   <app-session-terminal [sessionId]="sa.sessionId" [workspacePath]="$safeNavigationMigration(activeSession()?.workspace?.path)" [expanded]="expandedSubAgentId() === sa.id" (escapePressed)="expandedSubAgentId.set(null)" (openFileRequest)="onTerminalFileLink($event)"></app-session-terminal>
+                                } @else if (agentChat.isChat(sa.id)) {
+                                  <app-agent-chat [subAgentId]="sa.id" [workspacePath]="sa.cwd || activeSession()?.workspace?.path || null"></app-agent-chat>
                                 } @else if (sa.executionMode === 'worker') {
                                   <app-worker-chat [subAgentId]="sa.id" [status]="sa.status"></app-worker-chat>
                                 } @else {
@@ -1320,6 +1367,8 @@
                                 @if (isMainPane(sa.id)) {
                                   <!-- The demoted main: same place, same tile, no privileges. -->
                                   <app-session-terminal [sessionId]="sa.sessionId" [workspacePath]="$safeNavigationMigration(activeSession()?.workspace?.path)" [expanded]="expandedSubAgentId() === sa.id" (escapePressed)="expandedSubAgentId.set(null)" (openFileRequest)="onTerminalFileLink($event)"></app-session-terminal>
+                                } @else if (agentChat.isChat(sa.id)) {
+                                  <app-agent-chat [subAgentId]="sa.id" [workspacePath]="sa.cwd || activeSession()?.workspace?.path || null"></app-agent-chat>
                                 } @else if (sa.executionMode === 'worker') {
                                   <app-worker-chat [subAgentId]="sa.id" [status]="sa.status"></app-worker-chat>
                                 } @else {
@@ -1582,6 +1631,8 @@
                                     @if (isMainPane(sa.id)) {
                                   <!-- The demoted main: same place, same tile, no privileges. -->
                                   <app-session-terminal [sessionId]="sa.sessionId" [workspacePath]="$safeNavigationMigration(activeSession()?.workspace?.path)" [expanded]="expandedSubAgentId() === sa.id" (escapePressed)="expandedSubAgentId.set(null)" (openFileRequest)="onTerminalFileLink($event)"></app-session-terminal>
+                                } @else if (agentChat.isChat(sa.id)) {
+                                  <app-agent-chat [subAgentId]="sa.id" [workspacePath]="sa.cwd || activeSession()?.workspace?.path || null"></app-agent-chat>
                                 } @else if (sa.executionMode === 'worker') {
                                   <app-worker-chat [subAgentId]="sa.id" [status]="sa.status"></app-worker-chat>
                                 } @else {

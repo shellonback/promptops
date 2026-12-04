@@ -597,6 +597,12 @@ img[src*="shellonback"] {
   transform: translateY(0);
 }
 
+/* Short notice anchored to a control (in place of an error modal). */
+.po-tooltip-notice {
+  max-width: 280px;
+  border-left: 2px solid var(--po-warning, #f5a524);
+}
+
 /* ================================
  * Bootstrap Tooltips — aligned with --po-* (no glass)
  * ================================ */

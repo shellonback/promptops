@@ -29,6 +29,7 @@ import { PluginMenuPage, PluginRuntimeService } from '../../plugins/plugin-runti
 import { Router } from '@angular/router';
 import { FloorPlanService } from '../floor-plan/floor-plan.service';
 import { AgentsDashboardService } from '../agents-dashboard/agents-dashboard.service';
+import { AutomationsService } from '../automations/automations.service';
 import { SidebarExpandStateService } from './sidebar-expand-state.service';
 import { SessionWindowsService } from '../services/session-windows.service';
 import { canDetach } from '@/app/detached/detached-window';
@@ -1358,15 +1359,24 @@ export class SessionSidebarComponent {
   protected floorPlan = inject(FloorPlanService);
   private sessionWindows = inject(SessionWindowsService);
   protected agentsDashboard = inject(AgentsDashboardService);
-  readonly hasTopEntries = computed(() => this.builtins.isOn('agents-dashboard') || this.builtins.isOn('floor-plan') || this.pluginEntries().length > 0);
+  protected automations = inject(AutomationsService);
+  readonly hasTopEntries = computed(() => this.builtins.isOn('agents-dashboard') || this.builtins.isOn('automations') || this.builtins.isOn('floor-plan') || this.pluginEntries().length > 0);
 
   toggleFloorPlan(): void {
     if (this.floorPlan.mode() === 'full') this.floorPlan.close();
-    else { this.agentsDashboard.close(); this.floorPlan.showFull(); }
+    else { this.agentsDashboard.close(); this.automations.close(); this.floorPlan.showFull(); }
   }
 
   toggleAgentsDashboard(): void {
+    this.automations.close();
     this.agentsDashboard.toggle();
+  }
+
+  toggleAutomations(): void {
+    if (this.automations.mode() === 'full') { this.automations.close(); return; }
+    this.agentsDashboard.close();
+    this.floorPlan.close();
+    this.automations.open();
   }
 
   openPluginEntry(entry: PluginMenuPage): void {
@@ -1483,7 +1493,13 @@ export class SessionSidebarComponent {
    * so the auto-collapse effect below can write expandedMap without looping.
    */
   private groupedSessions = computed<Omit<WorkspaceGroup, 'expanded'>[]>(() => {
-    const wsList = this.workspaces();
+    // A filed workspace missing from the list (short or late response) is drawn
+    // from its last known shape: its sessions stay grouped, in their folder.
+    const listed = this.workspaces();
+    const listedIds = new Set(listed.map(w => w.id));
+    const wsList = this.minimal()
+      ? [...listed, ...this.foldersService.workspaceHints().filter(w => !listedIds.has(w.id))]
+      : listed;
     const sessions = this.sessions();
     const assigned = new Set<string>();
     // Minimal: workspaces filed in a sidebar folder stay visible even with no
@@ -1546,6 +1562,14 @@ export class SessionSidebarComponent {
 
   constructor() {
     this.initMachineLevel();
+    // Keep the local folder copy aware of what its members look like.
+    effect(() => {
+      if (!this.minimal()) return;
+      const workspaces = this.workspaces();
+      const sessions = this.sessions();
+      this.foldersService.folders(); // membership changed → refresh what is remembered
+      untracked(() => this.foldersService.remember(workspaces, sessions));
+    });
     // Attention timer: records WHEN each session/sub-agent entered
     // waiting_input (first observation) and forgets the id as soon as it leaves. Sessions
     // in standby do not count: they are parked, not waiting.
@@ -1758,11 +1782,10 @@ export class SessionSidebarComponent {
     const query = this.activeQuery();
     const sections = folders.map((folder) => {
       const wsSet = new Set(folder.workspaceIds);
-      const sessionSet = new Set(folder.sessionIds);
       return {
         folder,
         groups: groups.filter((g) => wsSet.has(g.workspace.id)),
-        standalone: standalone.filter((s) => !!s.dbId && sessionSet.has(s.dbId)),
+        standalone: standalone.filter((s) => this.foldersService.folderOfSession(s) === folder.id),
       };
     });
     if (!query) return sections;
@@ -1790,7 +1813,7 @@ export class SessionSidebarComponent {
     const all = this.standaloneSessions();
     if (!this.minimal()) return all;
     const map = this.foldersService.sessionFolderMap();
-    return this.filterStandalone(map.size === 0 ? all : all.filter((s) => !s.dbId || !map.has(s.dbId)), this.activeQuery());
+    return this.filterStandalone(map.size === 0 ? all : all.filter((s) => !this.foldersService.folderOfSession(s)), this.activeQuery());
   });
 
   // ── Machine level: machine → folders → workspaces → sessions (minimal + Tauri) ──

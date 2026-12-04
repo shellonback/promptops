@@ -7387,6 +7387,26 @@ pub(crate) fn apply_terminal_env(cmd: &mut portable_pty::CommandBuilder) {
         }
     }
     crate::commands::promptops_cli::apply_env(cmd);
+    // Windows: the Claude Code native installer puts the CLI in ~\.local\bin
+    // without touching the user PATH, and a PATH changed by an installer does
+    // not reach an app that is already open. provider_check finds the CLI through
+    // the extra dirs, so the terminal must see them too (fb 223). Appended: it never
+    // shadows what the user already has in PATH. On Unix the login shell handles it.
+    if cfg!(windows) {
+        let current = cmd
+            .get_env("PATH")
+            .map(|s| s.to_os_string())
+            .or_else(|| std::env::var_os("PATH"))
+            .unwrap_or_default();
+        let extra = default_extra_paths()
+            .into_iter()
+            .map(std::path::PathBuf::from)
+            .filter(|dir| dir.is_dir())
+            .collect();
+        if let Some(path) = path_with_missing_dirs(&current, extra) {
+            cmd.env("PATH", path);
+        }
+    }
     if std::env::var("TERM").is_err() {
         cmd.env("TERM", "xterm-256color");
     }
@@ -7396,6 +7416,31 @@ pub(crate) fn apply_terminal_env(cmd: &mut portable_pty::CommandBuilder) {
     if std::env::var("LANG").is_err() {
         cmd.env("LANG", "en_US.UTF-8");
     }
+}
+
+/// PATH with the `extra` dirs it does not already contain appended, or `None` if
+/// nothing is missing. Windows-style comparison: case-insensitive, trailing separator ignored.
+fn path_with_missing_dirs(
+    current: &std::ffi::OsStr,
+    extra: Vec<std::path::PathBuf>,
+) -> Option<std::ffi::OsString> {
+    let key = |p: &std::path::Path| {
+        p.to_string_lossy()
+            .trim_end_matches(['\\', '/'])
+            .to_lowercase()
+    };
+    let mut paths: Vec<std::path::PathBuf> = std::env::split_paths(current).collect();
+    let mut seen: std::collections::HashSet<String> = paths.iter().map(|p| key(p)).collect();
+    let before = paths.len();
+    for dir in extra {
+        if seen.insert(key(&dir)) {
+            paths.push(dir);
+        }
+    }
+    if paths.len() == before {
+        return None;
+    }
+    std::env::join_paths(paths).ok()
 }
 
 /// Environment changes that undo an AppImage launch for child processes:
@@ -7640,6 +7685,30 @@ fn merge_view_state(base: Option<SessionViewState>, next: SessionViewState) -> S
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn terminal_path_gets_missing_cli_dirs_appended_once() {
+        use super::path_with_missing_dirs as merge;
+        use std::path::PathBuf;
+        let dirs = |v: &[&str]| v.iter().map(PathBuf::from).collect::<Vec<_>>();
+        let current =
+            std::env::join_paths(dirs(&["/sys", "/Users/Me/AppData/Roaming/npm/"])).unwrap();
+        // Missing: appended, after what the user already has.
+        let merged = merge(&current, dirs(&["/Users/me/.local/bin"])).unwrap();
+        assert_eq!(
+            std::env::split_paths(&merged).collect::<Vec<_>>(),
+            dirs(&[
+                "/sys",
+                "/Users/Me/AppData/Roaming/npm/",
+                "/Users/me/.local/bin"
+            ])
+        );
+        // Already present (different case and trailing separator) or repeated: no duplicate.
+        assert!(merge(&current, dirs(&["/users/me/appdata/roaming/npm"])).is_none());
+        let merged = merge(&current, dirs(&["/a", "/A/"])).unwrap();
+        assert_eq!(std::env::split_paths(&merged).count(), 3);
+        assert!(merge(&current, Vec::new()).is_none());
+    }
+
     #[test]
     fn activity_closes_open_turn_on_quiet_for_every_provider() {
         use super::next_activity_status as next;

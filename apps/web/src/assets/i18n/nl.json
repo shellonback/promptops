@@ -1737,7 +1737,8 @@
       "Filter": "Worktrees filteren",
       "StartFrom": "Starten vanaf",
       "SpawnTip": "Start-worktree van de nieuwe agent",
-      "Repo": "Repository"
+      "Repo": "Repository",
+      "InUse": "Werkt in worktree {{name}} · branch {{branch}}"
     },
     "IMPORT_FOLDER": {
       "Title": "Map met projecten importeren",
@@ -2352,7 +2353,9 @@
     "Terminal Persistent Agents": "Agents overleven crashes en updates",
     "Terminal Persistent Agents Hint": "Agents draaien in een apart terminalproces: als de app crasht of herstart voor een update, werken ze door en vind je ze terug waar je ze liet. De app sluiten stopt ze nog steeds. Geldt voor nieuwe agents.",
     "Terminal Host Screen": "Snel van sessie wisselen",
-    "Terminal Host Screen Hint": "De app bewaart het scherm van elke terminal en tekent het direct opnieuw als je van sessie of werkruimte wisselt. Zet alleen uit als een terminal er na een wissel verkeerd uitziet."
+    "Terminal Host Screen Hint": "De app bewaart het scherm van elke terminal en tekent het direct opnieuw als je van sessie of werkruimte wisselt. Zet alleen uit als een terminal er na een wissel verkeerd uitziet.",
+    "Agent Chat View": "Chatweergave voor agents",
+    "Agent Chat View Hint": "Voegt aan Claude Code-agents een chat/terminal-schakelaar toe: hetzelfde gesprek als berichten, met gestreamde antwoorden, tool-aanroepen en toestemmingsverzoeken als kaarten. Je kunt op elk moment terug naar de terminal."
   },
   "SSH": {
     "Security note": "Alle SSH-verbindingen worden lokaal op je machine opgeslagen, versleuteld (AES-256-GCM), in de PromptOps applicatiemap. Er worden geen gegevens extern verzonden.",
@@ -3524,7 +3527,9 @@
       "Menu page + terminal button": "Menupagina + terminalknop",
       "Session header": "Sessiekop",
       "Action Center + terminal toolbar": "Action Center + terminalbalk",
-      "Squad · Goal · Worker row": "Rij Squad · Goal · Worker"
+      "Squad · Goal · Worker row": "Rij Squad · Goal · Worker",
+      "Terminal toolbar": "Terminalbalk",
+      "Bottom bar + terminal toolbar": "Onderbalk + terminalbalk"
     },
     "agents-dashboard": {
       "Name": "Agents Dashboard",
@@ -3590,6 +3595,21 @@
       "Name": "Worker",
       "Where": "Spawn-composer › Worker",
       "Description": "Headless runtime: gestructureerde uitvoer, echt tokenverbruik, native modusflags."
+    },
+    "automations": {
+      "Name": "Automations",
+      "Where": "Sessiezijbalk › Automations, bovenaan",
+      "Description": "Plan een prompt in op een sessie: elke dag, op werkdagen, één keer per week of elke N minuten. Elke run start een agent die je net als elke andere kunt volgen."
+    },
+    "check-provider": {
+      "Name": "Controleren met andere provider",
+      "Where": "De oogknop onder elke terminal en op elke agentkaart",
+      "Description": "Vraagt een tweede provider om te beoordelen wat een agent zojuist heeft gedaan en toont het oordeel naast de terminal. Standaard uit: zet het aan om de knop te krijgen."
+    },
+    "eco-mode": {
+      "Name": "Eco Mode",
+      "Where": "Onderbalk › Eco, het blaadje onder elke terminal en de Eco-modus van de spawn-composer",
+      "Description": "Laat je agents kort en bondig antwoorden om tokens te besparen, in drie niveaus. Standaard uit: zet het aan om de bediening te krijgen. Uitzetten stopt het ook in elke sessie."
     }
   },
   "STORE_HEALTH": {
@@ -4717,5 +4737,45 @@
     "Stage file": "Bestand stagen",
     "Unstage folder": "Hele map unstagen",
     "Unstage file": "Bestand unstagen"
+  },
+  "AGENT_CHAT": {
+    "Empty": "Schrijf een bericht om het gesprek hier voort te zetten.",
+    "Placeholder": "Bericht aan de agent…",
+    "Send": "Verzenden",
+    "Stop": "Stoppen",
+    "Working for": "Bezig sinds {{time}}",
+    "Thinking for": "Denkt na sinds {{time}}",
+    "Waiting for you": "Wacht op je antwoord",
+    "Worked for": "Werkte {{time}}",
+    "Stopped": "Gestopt",
+    "Turn failed": "De beurt eindigde met een fout",
+    "Permission needed": "Toestemming nodig",
+    "Allow": "Toestaan",
+    "Always allow": "Altijd toestaan",
+    "Deny": "Weigeren",
+    "Decision allow": "Toegestaan",
+    "Decision allow_always": "Altijd toegestaan in deze sessie",
+    "Decision deny": "Geweigerd",
+    "Decision cancelled": "Niet meer nodig",
+    "Jump to latest": "Naar het laatste bericht",
+    "Open chat": "Naar chat schakelen",
+    "Back to terminal": "Terug naar terminal",
+    "Switching": "Weergave wisselen…",
+    "Queued": "Berichten in de wachtrij",
+    "Edit queued": "Bewerken",
+    "Remove queued": "Uit de wachtrij halen",
+    "Queue": "In de wachtrij zetten",
+    "Attach": "Bestanden bijvoegen",
+    "Dictate": "Dicteren",
+    "Listening": "Luistert… klik om te stoppen",
+    "Hint": "@ bestanden · / opdrachten · Enter om te verzenden",
+    "Hint queue": "De agent is bezig: Enter zet je bericht in de wachtrij",
+    "View": "Agentweergave",
+    "Terminal": "Terminal",
+    "Chat": "Chat",
+    "Spawn in chat tip": "Opent de nieuwe agent als chat in plaats van in de terminal. Hetzelfde gesprek: je kunt altijd terug naar de terminal.",
+    "Copy code": "Kopiëren",
+    "Copied": "Gekopieerd",
+    "Copy message": "Bericht kopiëren"
   }
 }

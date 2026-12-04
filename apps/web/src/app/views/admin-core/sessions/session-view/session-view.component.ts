@@ -36,6 +36,8 @@ import { InteractionService } from '../services/interaction.service';
 import { EcoModeService } from '../services/eco-mode.service';
 import { ClaudeHookService } from '../services/claude-hook.service';
 import { SubAgentService, SubAgent } from '../services/sub-agent.service';
+import { AgentWorktreeService } from '../services/agent-worktree.service';
+import { GitWorktree } from '../services/git.service';
 import { SessionModelService } from '../services/session-model.service';
 import { SessionEffortService } from '../services/session-effort.service';
 import { effortOptions, validEffort } from '../services/reasoning-effort';
@@ -55,6 +57,8 @@ import { SessionHeaderComponent } from '../session-header/session-header.compone
 import { SessionTerminalComponent } from '../session-terminal/session-terminal.component';
 import { SubAgentTerminalComponent } from '../sub-agent-terminal/sub-agent-terminal.component';
 import { WorkerChatComponent } from '../worker-chat/worker-chat.component';
+import { AgentChatComponent } from '../agent-chat/agent-chat.component';
+import { AgentChatService } from '../services/agent-chat.service';
 import { ActionCenterComponent } from '../action-center/action-center.component';
 import { SessionGitPanelComponent } from '../session-git-panel/session-git-panel.component';
 import { SessionSshPanelComponent } from '../session-ssh-panel/session-ssh-panel.component';
@@ -158,6 +162,8 @@ import { sessionWindowId, tauri } from '@/app/detached/detached-window';
 import { FloorPlanViewComponent } from '../floor-plan/floor-plan-view.component';
 import { AgentsDashboardViewComponent } from '../agents-dashboard/agents-dashboard-view.component';
 import { AgentsDashboardService } from '../agents-dashboard/agents-dashboard.service';
+import { AutomationsViewComponent } from '../automations/automations-view.component';
+import { AutomationsService } from '../automations/automations.service';
 import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
 import { ForwardPortsPanelComponent } from '../forward-ports-panel/forward-ports-panel.component';
 import { ForwardPortsService } from '@core/services/forward-ports.service';
@@ -181,6 +187,7 @@ function safeSetItem(key: string, value: string): void {
   imports: [
     FloorPlanViewComponent,
     AgentsDashboardViewComponent,
+    AutomationsViewComponent,
     PluginSessionButtonsComponent,
     CommonModule,
     TranslateModule,
@@ -189,6 +196,7 @@ function safeSetItem(key: string, value: string): void {
     SessionTerminalComponent,
     SubAgentTerminalComponent,
     WorkerChatComponent,
+    AgentChatComponent,
     ActionCenterComponent,
     SessionGitPanelComponent,
     SessionAssetsPanelComponent,
@@ -265,7 +273,17 @@ function safeSetItem(key: string, value: string): void {
       display: flex;
       flex-direction: column;
       min-width: 0;
+      position: relative;
     }
+    /* Back to Agents Dashboard after "Go to terminal": floating pill, does not shift the layout */
+    .ad-return { position: absolute; right: 16px; bottom: 56px; z-index: 60; display: inline-flex; align-items: stretch;
+      border-radius: 4px; border: 1px solid var(--po-accent); background: var(--po-bg-1, #161b22); box-shadow: 0 6px 22px rgba(0,0,0,.3); overflow: hidden; }
+    .ad-return button { border: 0; background: transparent; color: var(--po-accent); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .ad-return-go { height: 26px; padding: 0 10px; font-size: 0.68rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+    .ad-return-go b { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 2px; background: var(--po-warning, #d29922); color: #fff; font-family: var(--po-font-mono, ui-monospace, Menlo, monospace);
+      font-size: 11px; display: inline-grid; place-items: center; }
+    .ad-return-x { padding: 0 9px; border-left: 1px solid var(--po-border-subtle) !important; color: var(--po-text-secondary) !important; }
+    .ad-return button:hover { background: var(--po-accent-muted-bg); }
 
     .sessions-content {
       flex: 1;
@@ -633,6 +651,9 @@ function safeSetItem(key: string, value: string): void {
       align-items: center;
       gap: 0.25rem;
       flex-shrink: 0;
+      /* Button height reserved even when they are hidden: on hover
+         the header does not grow and the terminal below stays put. */
+      min-height: 18px;
     }
 
     /* ── Collapsed actions (6+ panes on narrow viewports) ──
@@ -754,6 +775,7 @@ function safeSetItem(key: string, value: string): void {
     .subagent-pane-terminal > app-sub-agent-terminal,
     .subagent-pane-terminal > app-session-terminal,
     .subagent-pane-terminal > app-worker-chat,
+    .subagent-pane-terminal > app-agent-chat,
     .main-pane > app-session-terminal,
     .ide-terminal-area > app-session-terminal {
       flex: 1 1 auto;
@@ -849,6 +871,13 @@ function safeSetItem(key: string, value: string): void {
     .tb-model-logo {
       flex: 0 0 auto;
       border-radius: 2px;
+    }
+    .tb-worktree {
+      max-width: 150px;
+      color: var(--po-accent);
+    }
+    .tb-worktree iconify-icon {
+      flex: 0 0 auto;
     }
     .tb-model.tb-model-actionable {
       cursor: pointer;
@@ -1225,6 +1254,12 @@ function safeSetItem(key: string, value: string): void {
     .subagents-terminals.has-focus:not(.tab-mode) > .subagent-pane:not(.pane-focused) > .subagent-pane-header .subagent-pane-title {
       opacity: 0.72;
     }
+    /* With a pane focused, the bottom bar of the others disappears and comes back when
+       you focus them again. The space stays reserved: the terminal does not resize. */
+    .sessions-page:has(.pane-focused) .main-pane:not(.pane-focused):not(:hover) .term-toolbar,
+    .sessions-page:has(.pane-focused) .subagents-terminals:not(.tab-mode) .subagent-pane:not(.pane-focused):not(:hover) .term-toolbar {
+      visibility: hidden;
+    }
     /* Spawn that arrived while the user was typing elsewhere: a single glow, no caret stealing. */
     .subagent-pane.pane-just-spawned {
       animation: pane-just-spawned 1.2s ease-out 1;
@@ -1583,6 +1618,58 @@ function safeSetItem(key: string, value: string): void {
     .btn-expand-subagent:hover {
       background: rgba(99, 102, 241, 0.2);
       color: var(--po-accent);
+    }
+    /* Terminal | Chat: two-segment control, bottom left in the pane bar. */
+    .sa-view-switch {
+      display: inline-flex; align-items: center; flex: none;
+      margin-right: auto;
+      padding: 1px;
+      border: 1px solid var(--po-border-subtle);
+      border-radius: 6px;
+      background: var(--po-bg-0);
+    }
+    .sa-view-switch.switching { opacity: 0.6; }
+    /* At rest the switch is not visible: it appears on pane hover or on
+       keyboard focus (space reserved, the bar does not move). Always visible
+       during the switch and on touch screens. */
+    @media (hover: hover) {
+      .subagent-pane:not(:hover) .term-toolbar:not(:focus-within) .sa-view-switch:not(.switching) {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+    /* Narrow pane: only the icons stay (the name is in the tooltip and the aria-label). */
+    @container term-toolbar (max-width: 420px) {
+      .sa-view-label { display: none; }
+      .sa-view-opt { padding: 0 5px; }
+    }
+    .sa-view-opt {
+      display: inline-flex; align-items: center; gap: 3px;
+      height: 18px; padding: 0 6px;
+      border: none; border-radius: 4px;
+      background: transparent;
+      color: var(--po-text-tertiary);
+      font-size: 10px; font-weight: 600; letter-spacing: 0.02em;
+      cursor: pointer;
+    }
+    .sa-view-opt:hover:not(.active):not(:disabled) { color: var(--po-text-primary); }
+    .sa-view-opt.active { background: var(--po-bg-2); color: var(--po-text-primary); cursor: default; }
+    .sa-view-opt.sa-view-chat.active { background: var(--po-accent, #6366F1); color: var(--po-accent-on, #fff); }
+    .sa-view-opt:disabled:not(.active) { cursor: default; }
+    .sa-view-opt:focus-visible { outline: 2px solid var(--po-accent, #6366F1); outline-offset: 1px; }
+    /* Header actions (top right), lead star included:
+       they appear on header hover or on keyboard focus. When hidden
+       they take no space, so the status slides to the right edge. The
+       status, the active lock and, on touch screens, everything stay visible.
+       Out of flow rather than display:none: that way Tab still reaches them. */
+    @media (hover: hover) {
+      .subagent-pane-header:not(:hover):not(:focus-within) .subagent-pane-actions > button:not(.sa-btn-locked),
+      .subagent-pane-header:not(:hover):not(:focus-within) .subagent-pane-actions > .sa-actions-flyout,
+      .subagent-pane-header:not(:hover):not(:focus-within) .subagent-pane-actions > .sa-lead-badge {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
     }
     .btn-expand-subagent.sa-btn-locked {
       color: var(--po-warning);
@@ -3623,6 +3710,52 @@ export class SessionViewComponent implements OnInit, OnDestroy {
   private sessionShortcuts = inject(SessionShortcutsService);
   private hookService = inject(ClaudeHookService);
   protected subAgentService = inject(SubAgentService);
+  protected readonly agentChat = inject(AgentChatService);
+
+  /** Chat ⇄ terminal for an agent: the conversation is the same. */
+  protected async toggleAgentChat(sa: { id: string }, event: Event): Promise<void> {
+    event.stopPropagation();
+    const btn = event.currentTarget as HTMLElement | null;
+    const anchor = btn?.closest<HTMLElement>('.sa-view-switch') ?? btn;
+    const ok = this.agentChat.isChat(sa.id)
+      ? await this.agentChat.openTerminal(sa.id)
+      : await this.agentChat.openChat(sa.id);
+    const error = this.agentChat.lastError();
+    if (!ok && error?.subAgentId === sa.id) this.showViewSwitchNotice(anchor, error.message);
+  }
+
+  private viewSwitchNotice: { el: HTMLElement; timer: ReturnType<typeof setTimeout> } | null = null;
+
+  /** Light notice above the Terminal | Chat switch: no modal. */
+  private showViewSwitchNotice(anchor: HTMLElement | null, message: string): void {
+    if (this.viewSwitchNotice) {
+      clearTimeout(this.viewSwitchNotice.timer);
+      this.viewSwitchNotice.el.remove();
+      this.viewSwitchNotice = null;
+    }
+    if (!anchor?.isConnected) return;
+    const tip = document.createElement('div');
+    tip.className = 'po-tooltip po-tooltip-notice';
+    tip.setAttribute('role', 'status');
+    tip.textContent = message;
+    document.body.appendChild(tip);
+    requestAnimationFrame(() => {
+      const rect = anchor.getBoundingClientRect();
+      const tipRect = tip.getBoundingClientRect();
+      let top = rect.top - tipRect.height - 8;
+      if (top < 4) top = rect.bottom + 8;
+      const left = Math.max(4, Math.min(rect.left, window.innerWidth - tipRect.width - 4));
+      tip.style.top = `${top}px`;
+      tip.style.left = `${left}px`;
+      tip.classList.add('po-tooltip-visible');
+    });
+    const timer = setTimeout(() => {
+      tip.remove();
+      if (this.viewSwitchNotice?.el === tip) this.viewSwitchNotice = null;
+    }, 3500);
+    this.viewSwitchNotice = { el: tip, timer };
+  }
+  protected agentWorktrees = inject(AgentWorktreeService);
   protected sessionModels = inject(SessionModelService);
   protected sessionEfforts = inject(SessionEffortService);
   private subAgentStash = inject(SubAgentStashService);
@@ -4149,6 +4282,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
   protected builtins = inject(BuiltinPluginsService);
   protected floorPlan = inject(FloorPlanService);
   protected agentsDashboard = inject(AgentsDashboardService);
+  protected automations = inject(AutomationsService);
   /** Sessions opened in their dedicated window: here the placeholder sits in place of the terminals. */
   protected sessionWindows = inject(SessionWindowsService);
   /**
@@ -5438,6 +5572,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     this.floorPlan.acknowledge(sessionId);
     // Full-screen Agents Dashboard: opening a session closes it.
     if (this.agentsDashboard.mode() !== 'off') this.agentsDashboard.close();
+    if (this.automations.mode() !== 'off') this.automations.close();
     if (sessionId === this.activeSessionId()) {
       // Active-but-parked (Tauri lazy landing): the early-return would make
       // the session unwakeable by click — wake it here instead.
@@ -6994,6 +7129,12 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     return provider === 'claude-code-cli' || provider === 'zai' || provider === 'kimi';
   }
 
+  /** Worktree the terminal works in, when it is not the session folder. */
+  protected terminalWorktree(sessionId: string, sa?: SubAgent | null): { wt: GitWorktree; specific: boolean } | null {
+    const root = this.sessions().find(s => s.id === sessionId)?.workspace?.path;
+    return this.agentWorktrees.locate(sessionId, sa, root);
+  }
+
   protected terminalModelLabel(sessionId: string, provider?: string, sa?: SubAgent | null): string | null {
     const switching = this.sessionModels.switchingTo(sessionId);
     if (switching) return formatModelLabel(provider, switching);
@@ -7691,7 +7832,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     if (!id) return;
     if (this.agentsEnabled) {
       // Agents model: respawn of the session PTY with resume (via wake on the Rust side).
-      if (this.agentRoster.leadClosed(id)) void this.reopenLeadOrSay(id);
+      if (this.agentRoster.leadClosed(id)) void this.reopenLeadAndResync(id);
       return;
     }
     if (!this.dismissedMains().has(id)) return;
@@ -7710,14 +7851,27 @@ export class SessionViewComponent implements OnInit, OnDestroy {
   async sidebarReopenLead(sessionId: string): Promise<void> {
     if (!this.agentsEnabled || !this.agentRoster.leadClosed(sessionId)) return;
     await this.selectSession(sessionId);
-    await this.reopenLeadOrSay(sessionId);
+    await this.reopenLeadAndResync(sessionId);
   }
 
-  /** Reopens the closed lead; a failure was silent (the empty-state just stayed). */
-  private async reopenLeadOrSay(sessionId: string): Promise<void> {
+  /**
+   * Reopens the closed lead and, once its PTY is back, re-attaches its terminal
+   * (same as wakeSessionSuccess). `agents:changed` arrives BEFORE the spawn: the
+   * tile mounts on a PTY that does not exist yet and would stay black until the
+   * next session switch. A failure is reported instead of staying silent.
+   */
+  private async reopenLeadAndResync(sessionId: string): Promise<void> {
     if (!(await this.agentRoster.reopenLead(sessionId))) {
       this.swalService.error(this.translateService.instant('SUBAGENTS.Reopen lead failed'));
+      return;
     }
+    if (!this.sessionService.isTauri || this.agentRoster.leadClosed(sessionId)) return;
+    // One change detection pass: the lead tile can only mount now.
+    setTimeout(() => {
+      if (sessionId !== this.activeSessionId()) return;
+      (this.terminalRef ?? this.flattenedMainTerminal())?.resyncAfterWake();
+      this.nudgeLayoutForRefit(250);
+    }, 0);
   }
 
   /** Agents model: the pane is the effective lead of the active session. */
@@ -7840,6 +7994,10 @@ export class SessionViewComponent implements OnInit, OnDestroy {
   async onSidebarSelectSubAgent(sa: SubAgent): Promise<void> {
     if (sa.parentSessionId !== this.activeSessionId()) {
       await this.selectSession(sa.parentSessionId);
+    } else {
+      // Same session: selectSession does nothing, but a full-view panel (Agents Dashboard, Automations) covers the agents and must be closed.
+      if (this.agentsDashboard.mode() !== 'off') this.agentsDashboard.close();
+      if (this.automations.mode() !== 'off') this.automations.close();
     }
     this.scheduleSidebarSubAgentFocus(sa);
   }

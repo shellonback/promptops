@@ -41,6 +41,12 @@ export class SessionAssetsService {
   assets = signal<AssetInfo[]>([]);
   loading = signal(false);
   lastUploadedNames = signal<string[]>([]);
+  /** Progress of the upload in flight (0-100), null when nothing is uploading. */
+  uploadProgress = signal<number | null>(null);
+
+  /** Above this threshold the file travels in chunks instead of a single message. */
+  private static readonly CHUNKED_FROM_BYTES = 4 * 1024 * 1024;
+  private static readonly CHUNK_BYTES = 3 * 1024 * 1024;
 
   /** Bumped by each loadAssets(): only the latest answer is shown. */
   private loadSeq = 0;
@@ -84,27 +90,126 @@ export class SessionAssetsService {
   }
 
   async uploadFiles(cwd: string, files: File[]): Promise<AssetInfo[]> {
-    const filePayloads: Array<{ name: string; dataBase64: string }> = [];
+    const chunked = typeof this.api.uploadAssetBegin === 'function';
+    const uploaded: AssetInfo[] = [];
+    const small: Array<{ name: string; dataBase64: string }> = [];
+    const total = files.reduce((sum, f) => sum + f.size, 0);
+    let done = 0;
+    let firstError: unknown = null;
 
-    for (const file of files) {
-      const buffer = await file.arrayBuffer();
-      const bytes = new Uint8Array(buffer);
-      let binary = '';
-      for (let i = 0; i < bytes.length; i++) {
-        binary += String.fromCharCode(bytes[i]);
+    this.uploadProgress.set(total > 0 ? 0 : null);
+    try {
+      for (const file of files) {
+        try {
+          const native = await this.importDropped(cwd, file);
+          if (native) {
+            uploaded.push(native);
+          } else if (chunked && file.size > SessionAssetsService.CHUNKED_FROM_BYTES) {
+            const base = done;
+            uploaded.push(await this.uploadChunked(cwd, file, sent => this.setProgress(base + sent, total)));
+          } else {
+            small.push({ name: file.name, dataBase64: await this.blobToBase64(file) });
+          }
+        } catch (err) {
+          firstError ??= err;
+        }
+        done += file.size;
+        this.setProgress(done, total);
       }
-      const base64 = btoa(binary);
-      filePayloads.push({ name: file.name, dataBase64: base64 });
+
+      if (small.length > 0) {
+        const result = await this.api.uploadAssets(cwd, small);
+        if (result.ok) uploaded.push(...(result.assets as AssetInfo[]));
+        else firstError ??= new Error(result.error || 'Upload failed');
+      }
+    } finally {
+      this.uploadProgress.set(null);
     }
 
-    const result = await this.api.uploadAssets(cwd, filePayloads);
-    if (result.ok) {
+    if (uploaded.length > 0) {
       await this.loadAssets(cwd);
-      const names = (result.assets as AssetInfo[]).map(a => a.name);
-      this.lastUploadedNames.set(names);
-      return result.assets;
+      this.lastUploadedNames.set(uploaded.map(a => a.name));
     }
-    throw new Error(result.error || this.unknownError());
+    if (firstError) throw firstError instanceof Error ? firstError : new Error(this.unknownError());
+    return uploaded;
+  }
+
+  /**
+   * Native path: if the file comes from a drag whose absolute path the desktop app
+   * knows, the copy is done by the system from Rust and the content never goes
+   * through the webview. The size acts as a check (the path is resolved by file name).
+   * null = unknown path or failed copy: falls back to the chunked upload.
+   */
+  private async importDropped(cwd: string, file: File): Promise<AssetInfo | null> {
+    const api = this.api;
+    if (typeof api.getDroppedPath !== 'function' || typeof api.importAssetPaths !== 'function') return null;
+    const path = api.getDroppedPath(file);
+    if (!path) return null;
+    try {
+      const result = await api.importAssetPaths(cwd, [path], [file.size]);
+      return result?.ok && result.assets?.length ? (result.assets[0] as AssetInfo) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Native file picker + direct copy to disk. null when the desktop app does
+   * not expose it (the webview file input is used); [] if the user cancels.
+   */
+  async pickAndImport(cwd: string): Promise<AssetInfo[] | null> {
+    if (typeof this.api.pickAndImportAssets !== 'function') return null;
+    const result = await this.api.pickAndImportAssets(cwd);
+    if (!result?.ok) throw new Error(result?.error || this.unknownError());
+    const assets = result.assets as AssetInfo[];
+    if (assets.length > 0) {
+      await this.loadAssets(cwd);
+      this.lastUploadedNames.set(assets.map(a => a.name));
+    }
+    return assets;
+  }
+
+  /**
+   * Large file: in chunks, one at a time. Each chunk is read and encoded by the
+   * browser off the UI thread and written to disk by Rust, so the app
+   * stays usable and the file is never held in memory whole.
+   */
+  private async uploadChunked(cwd: string, file: File, onProgress: (sent: number) => void): Promise<AssetInfo> {
+    const begin = await this.api.uploadAssetBegin(cwd, file.name, file.size);
+    if (!begin?.ok) throw new Error(begin?.error || this.unknownError());
+    const uploadId: string = begin.uploadId;
+    try {
+      for (let offset = 0; offset < file.size; offset += SessionAssetsService.CHUNK_BYTES) {
+        const end = Math.min(offset + SessionAssetsService.CHUNK_BYTES, file.size);
+        const dataBase64 = await this.blobToBase64(file.slice(offset, end));
+        const res = await this.api.uploadAssetChunk(uploadId, dataBase64);
+        if (!res?.ok) throw new Error(res?.error || this.unknownError());
+        onProgress(end);
+      }
+      const fin = await this.api.uploadAssetFinish(uploadId);
+      if (!fin?.ok) throw new Error(fin?.error || this.unknownError());
+      return fin.asset as AssetInfo;
+    } catch (err) {
+      try { await this.api.uploadAssetAbort(uploadId); } catch { /* best-effort */ }
+      throw err;
+    }
+  }
+
+  /** Base64 of a blob via FileReader: native encoding, does not block the UI. */
+  private blobToBase64(blob: Blob): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const url = String(reader.result ?? '');
+        resolve(url.slice(url.indexOf(',') + 1));
+      };
+      reader.onerror = () => reject(reader.error ?? new Error('Read failed'));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  private setProgress(sent: number, total: number): void {
+    if (total > 0) this.uploadProgress.set(Math.min(100, Math.round((sent / total) * 100)));
   }
 
   /**

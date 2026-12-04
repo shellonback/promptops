@@ -1737,7 +1737,8 @@
       "Filter": "筛选 worktree",
       "StartFrom": "起始于",
       "SpawnTip": "新代理的起始 worktree",
-      "Repo": "仓库"
+      "Repo": "仓库",
+      "InUse": "正在工作树 {{name}} 中工作 · 分支 {{branch}}"
     },
     "IMPORT_FOLDER": {
       "Title": "导入项目文件夹",
@@ -2352,7 +2353,9 @@
     "Terminal Persistent Agents": "代理在崩溃和更新后继续运行",
     "Terminal Persistent Agents Hint": "代理在独立的终端进程中运行：应用崩溃或为更新而重启时，它们会继续工作，你会在原处找到它们。关闭应用仍会停止它们。适用于新代理。",
     "Terminal Host Screen": "快速切换会话",
-    "Terminal Host Screen Hint": "应用会保存每个终端的屏幕，切换会话或工作区时立即重绘。仅当切换后终端显示异常时才关闭。"
+    "Terminal Host Screen Hint": "应用会保存每个终端的屏幕，切换会话或工作区时立即重绘。仅当切换后终端显示异常时才关闭。",
+    "Agent Chat View": "智能体聊天视图",
+    "Agent Chat View Hint": "为 Claude Code 智能体添加聊天/终端切换：同一段对话以消息形式显示，回答流式输出，工具调用和权限请求以卡片呈现。你可以随时返回终端。"
   },
   "SSH": {
     "Security note": "所有 SSH 连接均以 AES-256-GCM 加密方式存储在本机的 PromptOps 应用文件夹中，不会向外部发送任何数据。",
@@ -3524,7 +3527,9 @@
       "Menu page + terminal button": "菜单页面 + 终端按钮",
       "Session header": "会话标题栏",
       "Action Center + terminal toolbar": "Action Center + 终端工具栏",
-      "Squad · Goal · Worker row": "Squad · Goal · Worker 行"
+      "Squad · Goal · Worker row": "Squad · Goal · Worker 行",
+      "Terminal toolbar": "终端工具栏",
+      "Bottom bar + terminal toolbar": "底部栏 + 终端工具栏"
     },
     "agents-dashboard": {
       "Name": "Agents Dashboard",
@@ -3590,6 +3595,21 @@
       "Name": "Worker",
       "Where": "启动编辑器 › Worker",
       "Description": "无界面运行时：结构化输出、真实的 token 用量、原生模式参数。"
+    },
+    "automations": {
+      "Name": "Automations",
+      "Where": "会话侧边栏 › Automations（顶部）",
+      "Description": "在会话上定时运行提示词：每天、工作日、每周一次或每 N 分钟。每次运行都会启动一个代理，你可以像跟进其他代理一样跟进它。"
+    },
+    "check-provider": {
+      "Name": "使用其他提供商验证",
+      "Where": "每个终端下方和每张代理卡片上的眼睛按钮",
+      "Description": "让第二个提供商审查代理刚刚完成的工作，并在终端旁显示其结论。默认关闭：开启后才会显示该按钮。"
+    },
+    "eco-mode": {
+      "Name": "Eco Mode",
+      "Where": "底部栏 › 节能、每个终端下方的叶子，以及启动编辑器的节能模式",
+      "Description": "让你的代理以简洁的风格回答以节省 token，共三个级别。默认关闭：开启后才会显示相关控件。关闭后它也会在所有会话中停止。"
     }
   },
   "STORE_HEALTH": {
@@ -4717,5 +4737,45 @@
     "Stage file": "暂存文件",
     "Unstage folder": "取消暂存整个文件夹",
     "Unstage file": "取消暂存文件"
+  },
+  "AGENT_CHAT": {
+    "Empty": "在此输入消息以继续这段对话。",
+    "Placeholder": "给智能体发消息…",
+    "Send": "发送",
+    "Stop": "停止",
+    "Working for": "已工作 {{time}}",
+    "Thinking for": "已思考 {{time}}",
+    "Waiting for you": "正在等待你的回答",
+    "Worked for": "工作了 {{time}}",
+    "Stopped": "已停止",
+    "Turn failed": "本轮以错误结束",
+    "Permission needed": "需要权限",
+    "Allow": "允许",
+    "Always allow": "始终允许",
+    "Deny": "拒绝",
+    "Decision allow": "已允许",
+    "Decision allow_always": "本次会话始终允许",
+    "Decision deny": "已拒绝",
+    "Decision cancelled": "已不再需要",
+    "Jump to latest": "跳到最新消息",
+    "Open chat": "切换到聊天",
+    "Back to terminal": "返回终端",
+    "Switching": "正在切换视图…",
+    "Queued": "排队中的消息",
+    "Edit queued": "编辑",
+    "Remove queued": "从队列中移除",
+    "Queue": "加入队列",
+    "Attach": "附加文件",
+    "Dictate": "语音输入",
+    "Listening": "正在聆听…点击停止",
+    "Hint": "@ 文件 · / 命令 · 回车发送",
+    "Hint queue": "智能体正在工作：回车会将消息加入队列",
+    "View": "智能体视图",
+    "Terminal": "终端",
+    "Chat": "聊天",
+    "Spawn in chat tip": "以聊天方式而非终端打开新代理。同一段对话：可随时切换回终端。",
+    "Copy code": "复制",
+    "Copied": "已复制",
+    "Copy message": "复制消息"
   }
 }

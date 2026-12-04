@@ -54,14 +54,7 @@ export class SessionProfilesService {
 
     const b = this.bridge();
 
-    // Active profile is owned by the desktop app (per-device).
-    if (b?.getActiveSessionProfile) {
-      try {
-        this.activeProfileId.set((await b.getActiveSessionProfile()) ?? null);
-      } catch {
-        /* default Standard */
-      }
-    }
+    await this.whenActiveResolved();
 
     // Keep the signal in sync if the desktop app switches the profile out of band.
     if (b?.onSessionProfileChanged) {
@@ -76,6 +69,36 @@ export class SessionProfilesService {
     }
 
     await this.loadProfiles();
+  }
+
+  private activeResolved: Promise<void> | null = null;
+
+  /**
+   * Resolves once the per-device active profile has been read from the desktop
+   * runtime (immediately on the web). The HTTP interceptor waits on this: a
+   * profile-scoped request sent before the read would go out without the
+   * header, come back with the Standard profile's workspaces/sessions/folders
+   * and overwrite the store and the local caches — every project then shows
+   * up outside its folder, as standalone. Capped so a stuck bridge never
+   * blocks the requests.
+   */
+  whenActiveResolved(): Promise<void> {
+    if (this.activeResolved) return this.activeResolved;
+    const b = this.bridge();
+    if (!b?.getActiveSessionProfile) return (this.activeResolved = Promise.resolve());
+    let capped = false;
+    const read = b.getActiveSessionProfile()
+      .then((id) => {
+        this.activeProfileId.set(id ?? null);
+        // Answer after the cap: the lists already went out as Standard, load them again.
+        if (capped && id) {
+          this.store.dispatch(loadSessions());
+          this.store.dispatch(loadWorkspaces());
+        }
+      })
+      .catch(() => { /* default Standard */ });
+    const cap = new Promise<void>((resolve) => setTimeout(() => { capped = true; resolve(); }, 3000));
+    return (this.activeResolved = Promise.race([read, cap]));
   }
 
   async loadProfiles(): Promise<void> {

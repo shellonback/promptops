@@ -327,6 +327,20 @@ const MONO_FONT_OPTIONS = [
                 <span class="po-switch-slider"></span>
               </label>
             </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label">
+                  {{ "SETTINGS.Agent Chat View" | translate }}
+                  <span class="setting-beta">beta</span>
+                </span>
+                <span class="setting-hint">{{ "SETTINGS.Agent Chat View Hint" | translate }}</span>
+              </div>
+              <label class="po-switch">
+                <input type="checkbox" [(ngModel)]="form.agent_chat_view" (ngModelChange)="previewAndSave()">
+                <span class="po-switch-slider"></span>
+              </label>
+            </div>
             }
 
             <div class="setting-row">

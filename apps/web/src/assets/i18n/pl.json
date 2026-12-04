@@ -1737,7 +1737,8 @@
       "Filter": "Filtruj worktree",
       "StartFrom": "Zacznij od",
       "SpawnTip": "Początkowy worktree nowego agenta",
-      "Repo": "Repozytorium"
+      "Repo": "Repozytorium",
+      "InUse": "Pracuje w worktree {{name}} · gałąź {{branch}}"
     },
     "IMPORT_FOLDER": {
       "Title": "Importuj folder projektów",
@@ -2352,7 +2353,9 @@
     "Terminal Persistent Agents": "Agenci przetrwają awarie i aktualizacje",
     "Terminal Persistent Agents Hint": "Agenci działają w osobnym procesie terminala: gdy aplikacja się zawiesi lub uruchomi ponownie po aktualizacji, pracują dalej i znajdziesz ich tam, gdzie ich zostawiłeś. Zamknięcie aplikacji nadal ich zatrzymuje. Dotyczy nowych agentów.",
     "Terminal Host Screen": "Szybkie przełączanie sesji",
-    "Terminal Host Screen Hint": "Aplikacja przechowuje ekran każdego terminala i od razu go odrysowuje, gdy zmieniasz sesję lub obszar roboczy. Wyłącz tylko, jeśli terminal wygląda źle po przełączeniu."
+    "Terminal Host Screen Hint": "Aplikacja przechowuje ekran każdego terminala i od razu go odrysowuje, gdy zmieniasz sesję lub obszar roboczy. Wyłącz tylko, jeśli terminal wygląda źle po przełączeniu.",
+    "Agent Chat View": "Widok czatu dla agentów",
+    "Agent Chat View Hint": "Dodaje agentom Claude Code przełącznik czat/terminal: ta sama rozmowa pokazana jako wiadomości, z odpowiedziami na żywo, wywołaniami narzędzi i prośbami o uprawnienia w formie kart. W każdej chwili możesz wrócić do terminala."
   },
   "SSH": {
     "Security note": "Wszystkie połączenia SSH są przechowywane lokalnie na Twoim komputerze, zaszyfrowane (AES-256-GCM), w folderze aplikacji PromptOps. Żadne dane nie są wysyłane zewnętrznie.",
@@ -3524,7 +3527,9 @@
       "Menu page + terminal button": "Strona w menu + przycisk terminala",
       "Session header": "Nagłówek sesji",
       "Action Center + terminal toolbar": "Action Center + pasek terminala",
-      "Squad · Goal · Worker row": "Wiersz Squad · Goal · Worker"
+      "Squad · Goal · Worker row": "Wiersz Squad · Goal · Worker",
+      "Terminal toolbar": "Pasek terminala",
+      "Bottom bar + terminal toolbar": "Dolny pasek + pasek terminala"
     },
     "agents-dashboard": {
       "Name": "Agents Dashboard",
@@ -3590,6 +3595,21 @@
       "Name": "Worker",
       "Where": "Kreator uruchamiania › Worker",
       "Description": "Runtime headless: ustrukturyzowane wyjście, rzeczywiste zużycie tokenów, natywne flagi trybu."
+    },
+    "automations": {
+      "Name": "Automations",
+      "Where": "Pasek boczny sesji › Automations, na górze",
+      "Description": "Zaplanuj prompt w sesji: codziennie, w dni robocze, raz w tygodniu lub co N minut. Każde uruchomienie startuje agenta, którego możesz śledzić jak każdego innego."
+    },
+    "check-provider": {
+      "Name": "Sprawdź z innym dostawcą",
+      "Where": "Przycisk z okiem pod każdym terminalem i na każdej karcie agenta",
+      "Description": "Prosi drugiego dostawcę o sprawdzenie tego, co agent właśnie zrobił, i pokazuje jego werdykt obok terminala. Domyślnie wyłączone: włącz, aby pojawił się przycisk."
+    },
+    "eco-mode": {
+      "Name": "Eco Mode",
+      "Where": "Dolny pasek › Eko, liść pod każdym terminalem oraz tryb Eco w kreatorze uruchamiania",
+      "Description": "Każe twoim agentom odpowiadać zwięźle, aby oszczędzać tokeny, na trzech poziomach. Domyślnie wyłączone: włącz, aby pojawiły się kontrolki. Wyłączenie zatrzymuje go też w każdej sesji."
     }
   },
   "STORE_HEALTH": {
@@ -4717,5 +4737,45 @@
     "Stage file": "Dodaj plik do stage",
     "Unstage folder": "Usuń cały folder ze stage",
     "Unstage file": "Usuń plik ze stage"
+  },
+  "AGENT_CHAT": {
+    "Empty": "Napisz wiadomość, aby kontynuować rozmowę tutaj.",
+    "Placeholder": "Napisz do agenta…",
+    "Send": "Wyślij",
+    "Stop": "Zatrzymaj",
+    "Working for": "Pracuje od {{time}}",
+    "Thinking for": "Myśli od {{time}}",
+    "Waiting for you": "Czeka na Twoją odpowiedź",
+    "Worked for": "Pracował przez {{time}}",
+    "Stopped": "Zatrzymano",
+    "Turn failed": "Tura zakończyła się błędem",
+    "Permission needed": "Wymagane uprawnienie",
+    "Allow": "Zezwól",
+    "Always allow": "Zawsze zezwalaj",
+    "Deny": "Odmów",
+    "Decision allow": "Zezwolono",
+    "Decision allow_always": "Zawsze dozwolone w tej sesji",
+    "Decision deny": "Odmówiono",
+    "Decision cancelled": "Już niepotrzebne",
+    "Jump to latest": "Przejdź do najnowszej wiadomości",
+    "Open chat": "Przełącz na czat",
+    "Back to terminal": "Wróć do terminala",
+    "Switching": "Przełączanie widoku…",
+    "Queued": "Wiadomości w kolejce",
+    "Edit queued": "Edytuj",
+    "Remove queued": "Usuń z kolejki",
+    "Queue": "Dodaj do kolejki",
+    "Attach": "Załącz pliki",
+    "Dictate": "Dyktuj",
+    "Listening": "Słucham… kliknij, aby zatrzymać",
+    "Hint": "@ pliki · / polecenia · Enter wysyła",
+    "Hint queue": "Agent pracuje: Enter dodaje wiadomość do kolejki",
+    "View": "Widok agenta",
+    "Terminal": "Terminal",
+    "Chat": "Czat",
+    "Spawn in chat tip": "Otwiera nowego agenta jako czat zamiast terminala. To ta sama rozmowa: w każdej chwili możesz wrócić do terminala.",
+    "Copy code": "Kopiuj",
+    "Copied": "Skopiowano",
+    "Copy message": "Kopiuj wiadomość"
   }
 }

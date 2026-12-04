@@ -147,7 +147,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
       }
 
       <!-- Eco Mode (energy saving) -->
-      @if (inSession() && activeSessionId()) {
+      @if (ecoService.available() && inSession() && activeSessionId()) {
         <button class="eco-btn" [class.active]="ecoMode()" (click)="openEcoModal()">
           <iconify-icon [icon]="ecoMode() ? 'solar:leaf-bold' : 'solar:leaf-bold-duotone'" width="12"></iconify-icon>
           {{ 'BOTTOM_BAR.Eco' | translate }}

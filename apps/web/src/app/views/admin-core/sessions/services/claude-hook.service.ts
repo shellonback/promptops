@@ -6,6 +6,7 @@ import { wakeSession } from '../../../../../store/sessions/session.actions';
 import { SessionService } from './session.service';
 import { InteractionService } from './interaction.service';
 import { SubAgentService } from './sub-agent.service';
+import { AgentWorktreeService } from './agent-worktree.service';
 import { SessionTokenStats } from '../../../../../store/token-efficiency/token-efficiency.state';
 import { UiStyleService } from '../../../../core/services/ui-style.service';
 
@@ -254,6 +255,8 @@ export class ClaudeHookService implements OnDestroy {
     this.unsubscribe = this.sessionService.onHookEvent((data: HookEvent) => {
       // Log the event
       this.hookEvents.update((events) => [data, ...events].slice(0, 50));
+      this.injector.get(AgentWorktreeService).noteLeadCwd(
+        data.sessionId, (data as { cwd?: unknown }).cwd);
 
       // Track PreToolUse events for context enrichment (no modal/navigation)
       if (data.type === 'tool-use' && data.hookEvent === 'PreToolUse' && data.toolName) {
@@ -483,6 +486,9 @@ export class ClaudeHookService implements OnDestroy {
   }
 
   private hookToastSeq = 0;
+
+  /** Toast from another service (e.g. an automation recap): same queue and same preferences as the others. */
+  notify(data: HookEvent): void { void this.enqueueInteraction(data); }
 
   private async enqueueInteraction(data: HookEvent): Promise<void> {
     const workspaceName = data.workspace?.split('/').pop() ?? data.workspace ?? '';

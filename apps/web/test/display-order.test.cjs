@@ -93,41 +93,48 @@ test('reorder on an inactive parent does not replace the active parent order', a
   await f.reorderSubAgents('p2', ['other']);
   assert.deepEqual(f.customOrder(), ['b', 'a']);
 });
+const foldersLocal = {};
+new Function('exports', compile(fs.readFileSync(path.join(dir, 'services/sidebar-folders-local.ts'), 'utf8')))(foldersLocal);
+const folder = id => ({ id, workspaceIds: [], sessionIds: [] });
 function folderFixture() {
   const cache = new Map();
-  const proto = methods('services/sidebar-folders.service.ts', 'SidebarFoldersService', ['load', 'cacheFolders', 'reorderFolders'],
-    { firstValueFrom, FOLDERS_CACHE_KEY: 'folders', localStorage: { setItem: (k, v) => cache.set(k, v) }, console: { error() {} } });
+  const proto = methods('services/sidebar-folders.service.ts', 'SidebarFoldersService', ['load', 'commit', 'selectCopy', 'sync', 'reorderFolders'],
+    { firstValueFrom, ...foldersLocal, currentUserId: () => 'user1', localKey: (user, profile) => `folders:${user}:${profile}`,
+      readLocalState: () => foldersLocal.emptyLocalState(), isNotFound: () => false,
+      localStorage: { setItem: (k, v) => cache.set(k, v) }, console: { error() {} } });
+  const state = signal({ ...foldersLocal.emptyLocalState(), folders: [folder('a'), folder('b')] });
   const f = Object.assign(Object.create(proto), {
-    folders: signal([{ id: 'a' }, { id: 'b' }]), loading: signal(false), loadRevision: 0, pendingReorders: 0,
-    reorderQueue: Promise.resolve(), profiles: { activeProfileId: signal('profile1') },
-    api: { list: () => of([{ id: 'a' }, { id: 'b' }]), reorder: () => of(undefined) },
+    state, folders: () => state().folders, loading: signal(false), loadRevision: 0, pendingReorders: 0,
+    stateUser: 'user1', stateProfile: 'profile1', attempted: new Set(),
+    reorderQueue: Promise.resolve(), profiles: { activeProfileId: signal('profile1'), whenActiveResolved: async () => {} },
+    api: { list: () => of([folder('a'), folder('b')]), reorder: () => of(undefined), assign: () => of(undefined), delete: () => of(undefined) },
   });
-  return { f, cache };
+  return { f, cache, setFolders: folders => state.set({ ...state(), folders }) };
 }
 test('folder refresh begun before drag cannot overwrite optimistic order', async () => {
   const { f, cache } = folderFixture(); const stale = new Subject(); const save = new Subject();
   f.api.list = () => stale; f.api.reorder = () => save;
   const load = f.load(); const reorder = f.reorderFolders(['b', 'a']); await Promise.resolve();
-  stale.next([{ id: 'a' }, { id: 'b' }]); stale.complete(); await load;
+  stale.next([folder('a'), folder('b')]); stale.complete(); await load;
   assert.deepEqual(ids(f.folders()), ['b', 'a']);
-  assert.deepEqual(ids(JSON.parse(cache.get('folders'))), ['b', 'a']);
-  f.api.list = () => of([{ id: 'b' }, { id: 'a' }]);
+  assert.deepEqual(ids(JSON.parse(cache.get('folders:user1:profile1')).folders), ['b', 'a']);
+  f.api.list = () => of([folder('b'), folder('a')]);
   save.next(undefined); save.complete(); await reorder;
   assert.deepEqual(ids(f.folders()), ['b', 'a']); assert.equal(f.loading(), false);
 });
 test('rapid folder drags serialize and reload only after the final write', async () => {
   const { f } = folderFixture(); const pending = new Subject(); const calls = []; let loads = 0;
   f.api.reorder = order => { calls.push(order); return calls.length === 1 ? pending : of(undefined); };
-  f.api.list = () => { loads++; return of([{ id: 'a' }, { id: 'b' }]); };
+  f.api.list = () => { loads++; return of([folder('a'), folder('b')]); };
   const first = f.reorderFolders(['b', 'a']); const second = f.reorderFolders(['a', 'b']);
   await Promise.resolve(); assert.equal(calls.length, 1); assert.deepEqual(ids(f.folders()), ['a', 'b']);
   pending.next(undefined); pending.complete(); await Promise.all([first, second]);
   assert.deepEqual(calls, [['b', 'a'], ['a', 'b']]); assert.equal(loads, 1);
 });
 test('stale folder loads from an old profile are ignored', async () => {
-  const { f } = folderFixture(); const old = new Subject(); f.api.list = () => old;
-  const load = f.load(); f.profiles.activeProfileId.set('profile2'); f.folders.set([{ id: 'other' }]);
-  old.next([{ id: 'a' }]); old.complete(); await load; assert.deepEqual(ids(f.folders()), ['other']);
+  const { f, setFolders } = folderFixture(); const old = new Subject(); f.api.list = () => old;
+  const load = f.load(); await Promise.resolve(); f.profiles.activeProfileId.set('profile2'); setFolders([folder('other')]);
+  old.next([folder('a')]); old.complete(); await load; assert.deepEqual(ids(f.folders()), ['other']);
 });
 test('invalid folder order does not write and a failed save reloads authoritative order', async () => {
   const { f } = folderFixture(); let calls = 0;

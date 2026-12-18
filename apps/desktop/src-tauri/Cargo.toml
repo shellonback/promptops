@@ -46,7 +46,7 @@ arboard = "3"
 image = "0.25"
 # ssh domain
 # ring instead of the default aws-lc-rs: no CMake/NASM needed to build on Windows.
-russh = { version = "0.65", default-features = false, features = ["flate2", "ring", "rsa"] }
+russh = { version = "0.66", default-features = false, features = ["flate2", "ring", "rsa"] }
 async-trait = "0.1"
 # db explorer domain
 sqlx = { version = "0.9", default-features = false, features = [
@@ -69,10 +69,10 @@ reqwest = { version = "0.13", features = ["json", "blocking"] }
 # Plugin runtime: SHA-256 check of the bundle (already in the lock as a transitive dependency)
 sha2 = "0.11"
 # Cookie import from Chrome (AES-128-CBC + PBKDF2-SHA1).
-aes = "0.8"
-cbc = { version = "0.1", features = ["alloc"] }
-pbkdf2 = "0.12"
-sha1 = "0.10"
+aes = "0.9"
+cbc = { version = "0.2", features = ["alloc"] }
+pbkdf2 = "0.13"
+sha1 = "0.11"
 # Plugin runtime: encrypted secrets on disk (AES-256-GCM), key in the system keychain.
 # aes-gcm and getrandom are already in the lock as transitive dependencies.
 aes-gcm = "0.11"

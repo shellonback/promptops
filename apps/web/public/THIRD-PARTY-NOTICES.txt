@@ -511,7 +511,7 @@ const-oid 0.10.2
   Source: https://github.com/RustCrypto/formats
   License text: [4], [76]
 
-cookie 0.18.1
+cookie 0.18.4
   License: MIT OR Apache-2.0
   Source: https://github.com/SergioBenitez/cookie-rs
   License text: [77], [78]
@@ -4330,7 +4330,7 @@ deepmerge 4.3.1
   Source: git://github.com/TehShrike/deepmerge.git
   License text: [477]
 
-dompurify 3.4.17
+dompurify 3.5.1
   License: (MPL-2.0 OR Apache-2.0)
   Source: git://github.com/cure53/DOMPurify.git
   License text: [4], [92]

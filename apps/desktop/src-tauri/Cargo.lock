@@ -4736,7 +4736,7 @@ dependencies = [
 
 [[package]]
 name = "promptops-oss"
-version = "2.2.4"
+version = "2.3.0"
 dependencies = [
  "aes 0.9.3",
  "aes-gcm",

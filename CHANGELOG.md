@@ -5,8 +5,35 @@ PromptOps Desktop, the hosted edition, have their own release notes.
 
 ## Unreleased
 
+## 2.3.0 — 2026-12-18
+
 ### Added
 
+- Browser per session: a Browser tab next to Editor and Brief mirrors a real
+  Chrome with a dedicated agent profile. Pick an element on the page and send
+  it to the agent. Agents drive it through the `promptops_browser_*` MCP tools
+  and `promptops ctl browser`; a local URL opened from a terminal lands there.
+- State restore after an update: open sessions, panes and layout are saved to
+  a restore point before the installer runs and come back at the next start,
+  with a notice for any session that could not be restored.
+- Chat view for Claude Code agents: a native conversation in place of the
+  terminal (messages, tool calls, permission prompts, interrupt), switchable
+  per agent and on by default in Settings > Terminal.
+- Automations built-in plugin: schedule a prompt on a session (daily,
+  weekdays, weekly or every N minutes). Each run starts an agent, with a
+  notification and a recap when it ends. Agents can propose one through the
+  `promptops_automation_create` MCP tool; you confirm it in the panel.
+- Agents Dashboard built-in plugin: every agent that waits for you in one
+  place, with a Reply modal that shows the live terminal and a pill to jump
+  back to the dashboard.
+- Brief tab next to the editor: the provider instruction files, memories and
+  context files of the project in one view.
+- Context usage per terminal, conversation history search in the top bar and
+  a list view with search in the Assets panel.
+- Plugins: a detail drawer, HTML panel pages and the `sessions:questions`
+  permission.
+- Voice: the language is picked among the candidates you set, and a sentence
+  that is not a command is dictated to the focused agent.
 - KodinnCli as an agent provider: launch (`kodinn`), resume by session id
   (`kodinn --resume <id>`, discovered by probing `kodinn --sessions` in the
   session's folder) and auto-approve (`--dangerously-skip-permissions`). Model,
@@ -22,14 +49,42 @@ PromptOps Desktop, the hosted edition, have their own release notes.
 - Clean restart: starts a fresh conversation with the same provider, command
   and arguments from an editable handoff draft.
 
+### Changed
+
+- Icons move to the Lucide outline set; icon names saved earlier keep
+  rendering. Accent colors are neutral and interactive rows are reachable
+  from the keyboard.
+- Bottom bar: usage chips, and one menu for language, shortcuts, support and
+  updates.
+- Eco Mode and Check with another provider are built-in plugins, off by
+  default.
+- Spawning an agent sends the prompt as soon as the input box is on screen.
+
 ### Fixed
 
+- Auto-standby no longer parks a session while a background task is running.
+- Large assets no longer freeze the app: uploads are written to disk in
+  chunks.
+- A project no longer falls out of its sidebar folder after a reload.
+- Reopening a closed lead re-attaches its terminal instead of leaving it
+  black.
+- The pane order stays the same across restarts.
+- Windows: the webview is hidden while the window is minimized and idle
+  animations pause, which lowers CPU and GPU use. Claude Code installs with
+  the native installer first and `~\.local\bin` is on the terminal PATH.
+- Linux: the lighter graphics fallbacks follow the operating system reported
+  by the native side.
 - Changing the folder of an existing session now applies on the next spawn or
   wake and is no longer written back to the old path on exit.
 - The "context is heavy" notice starts its 15-minute cooldown when it is
   shown, so a session that was off screen still gets it.
 - Tooltips on agents in the sidebar open beside the row, and long tooltips are
   cut at eight lines.
+
+### Security
+
+- Updated vite, dompurify, terser, css-what, semver and cookie to the patched
+  versions, and refreshed the Rust and web dependency groups.
 
 ## 2.2.1 — 2026-11-01
 

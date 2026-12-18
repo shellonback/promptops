@@ -242,7 +242,18 @@ async function main() {
     if (response && event.hook_event_name === 'PreToolUse') {
       try {
         const parsed = JSON.parse(response);
-        if (parsed.autoApprove) {
+        if (typeof parsed.deny === 'string' && parsed.deny) {
+          // The app handled the command itself (e.g. a local URL opened in its browser pane).
+          process.stdout.write(
+            JSON.stringify({
+              hookSpecificOutput: {
+                hookEventName: 'PreToolUse',
+                permissionDecision: 'deny',
+                permissionDecisionReason: parsed.deny,
+              },
+            }),
+          );
+        } else if (parsed.autoApprove) {
           process.stdout.write(
             JSON.stringify({
               hookSpecificOutput: {

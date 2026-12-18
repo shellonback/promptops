@@ -7,6 +7,8 @@ import { SessionService } from '../sessions/services/session.service';
 import { SubAgentService } from '../sessions/services/sub-agent.service';
 import { ChromeMirrorComponent } from './chrome-mirror.component';
 import { BrowserAgentService, BrowserProvider } from './browser.service';
+import { GrabbedElement } from './element-grab';
+import { ElementGrabService } from './element-grab.service';
 
 /**
  * Kick-off prompt typed into the agent when Browser mode opens: the agent
@@ -40,6 +42,7 @@ export class BrowserModeModalComponent implements OnInit {
   private readonly translate = inject(TranslateService);
   /** Hand-shake question the agent is asked to answer (user's language). */
   readonly handshake = this.translate.instant('BROWSER_PAGE.Handshake') as string;
+  private readonly grab = inject(ElementGrabService);
 
   /** Session-backed terminal (main pane / promoted sub-agent). */
   @Input() sessionId: string | null = null;
@@ -76,6 +79,11 @@ export class BrowserModeModalComponent implements OnInit {
   }
 
   close(): void { this.activeModal.dismiss('user'); }
+
+  /** Picked page element → this agent's prompt (no Enter: the user adds the request). */
+  onGrab(g: GrabbedElement): void {
+    void this.grab.deliver(g, { cwd: this.workspacePath, sessionId: this.sessionId, subAgentId: this.subAgentId });
+  }
 
   /** Writes text + Enter into whichever terminal backs this agent. */
   private async write(text: string): Promise<void> {

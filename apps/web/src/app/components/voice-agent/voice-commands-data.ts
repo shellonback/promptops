@@ -63,7 +63,7 @@ export interface VoiceCommand {
 }
 
 export const VOICE_COMMANDS: VoiceCommand[] = [
-  // ── Navigation ───────────────────────────────────────────────
+  // Navigation
   {
     id: 'nav.sessions',
     category: 'navigation',
@@ -137,7 +137,7 @@ export const VOICE_COMMANDS: VoiceCommand[] = [
     },
   },
 
-  // ── Session ──────────────────────────────────────────────────
+  // Session
   {
     id: 'session.open',
     category: 'session',
@@ -224,7 +224,7 @@ export const VOICE_COMMANDS: VoiceCommand[] = [
     },
   },
 
-  // ── Focus ────────────────────────────────────────────────────
+  // Focus
   {
     id: 'focus.subagent',
     category: 'focus',
@@ -321,7 +321,7 @@ export const VOICE_COMMANDS: VoiceCommand[] = [
     },
   },
 
-  // ── Prompt (sends to currently focused target) ───────────────
+  // Prompt (sends to currently focused target)
   {
     id: 'prompt.send',
     category: 'prompt',
@@ -396,7 +396,7 @@ export const VOICE_COMMANDS: VoiceCommand[] = [
     },
   },
 
-  // ── Control ──────────────────────────────────────────────────
+  // Control
   {
     id: 'control.cancel',
     category: 'control',

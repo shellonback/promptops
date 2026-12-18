@@ -27,8 +27,9 @@ import { SessionService } from '../services/session.service';
 import { SessionTerminalComponent } from '../session-terminal/session-terminal.component';
 import { isPdfPath, isRasterImagePath, toDataUrl } from '../services/image-file.util';
 import { SwalService } from '@core/services/swal.service';
+import { A11yClickDirective } from '@common/a11y-click.directive';
 
-/* ───────────────────── Interfaces ───────────────────── */
+/* Interfaces */
 
 interface FileNode {
   name: string;
@@ -81,11 +82,11 @@ interface SearchResultGroup {
   expanded: boolean;
 }
 
-/* ───────────────── Helper: promptops bridge ─────────── */
+/* Helper: promptops bridge */
 
 const api = () => (window as any).promptops;
 
-/* ───────────────── Helper: file icon map ────────────── */
+/* Helper: file icon map */
 
 const EXT_ICON_MAP: Record<string, string> = {
   ts: 'vscode-icons:file-type-typescript',
@@ -120,11 +121,11 @@ const EXT_ICON_MAP: Record<string, string> = {
   vue: 'vscode-icons:file-type-vue',
   sql: 'vscode-icons:file-type-sql',
   graphql: 'vscode-icons:file-type-graphql',
-  lock: 'solar:file-lock-bold',
+  lock: 'lucide:file-lock',
   toml: 'vscode-icons:file-type-toml',
 };
 
-/* ───────────────── Helper: language detection ───────── */
+/* Helper: language detection */
 
 const EXT_LANG_MAP: Record<string, string> = {
   ts: 'typescript', tsx: 'typescript', js: 'javascript', jsx: 'javascript',
@@ -160,7 +161,7 @@ function folderIcon(expanded: boolean): string {
 /** Tabs reopened per workspace on return (text files only). */
 const MAX_RESTORED_TABS = 15;
 
-/* ───────────────── Monaco loader ────────────────────── */
+/* Monaco loader */
 
 let monacoLoaded = false;
 let monacoLoadPromise: Promise<void> | null = null;
@@ -293,21 +294,21 @@ function setupMonacoTheme(): void {
   });
 }
 
-/* ─────────────────────── Component ──────────────────── */
+/* Component */
 
 @Component({
   selector: 'app-session-code-editor',
   standalone: true,
-  imports: [FormsModule, TranslatePipe, TooltipDirective, SessionTerminalComponent, TerminalBootLoaderComponent],
+  imports: [FormsModule, TranslatePipe, TooltipDirective, SessionTerminalComponent, TerminalBootLoaderComponent, A11yClickDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <!-- ====== FULLSCREEN WRAPPER ====== -->
+    <!-- FULLSCREEN WRAPPER -->
     <div class="code-editor-root" [class.inline-mode]="inline()">
       @if (booting()) {
         <app-terminal-boot-loader [label]="'CODE_EDITOR.Opening workspace' | translate" />
       }
 
-      <!-- ── TOP BAR ── -->
+      <!-- TOP BAR -->
       @if (!inline()) {
         <div class="top-bar">
           <div class="top-bar-left">
@@ -320,7 +321,7 @@ function setupMonacoTheme(): void {
           <div class="top-bar-right">
             <span class="save-status" [class]="'status-' + saveStatus()">
               @switch (saveStatus()) {
-                @case ('saved')   { <iconify-icon icon="mdi:check-circle" width="14"></iconify-icon> {{ 'CODE_EDITOR.Saved' | translate }} }
+                @case ('saved')   { <iconify-icon icon="lucide:circle-check" width="14"></iconify-icon> {{ 'CODE_EDITOR.Saved' | translate }} }
                 @case ('saving')  { <iconify-icon icon="mdi:loading" width="14" class="spin"></iconify-icon> {{ 'CODE_EDITOR.Saving' | translate }} }
                 @case ('unsaved') { <iconify-icon icon="mdi:circle" width="14"></iconify-icon> {{ 'CODE_EDITOR.Unsaved' | translate }} }
                 @case ('error')   { <iconify-icon icon="mdi:alert-circle" width="14"></iconify-icon> {{ 'CODE_EDITOR.Error' | translate }} }
@@ -335,7 +336,7 @@ function setupMonacoTheme(): void {
         </div>
       }
 
-      <!-- ── MAIN BODY ── -->
+      <!-- MAIN BODY -->
       <div class="main-body">
 
         <!-- LEFT: SIDEBAR -->
@@ -354,11 +355,11 @@ function setupMonacoTheme(): void {
               </button>
             </div>
             @if (sidebarTab() === 'explorer') {
-              <!-- ═══ EXPLORER TAB ═══ -->
+              <!-- EXPLORER TAB -->
               <div class="sidebar-header">
                 <span class="sidebar-title">{{ 'CODE_EDITOR.Explorer' | translate }}</span>
                 <button class="icon-btn" (click)="refreshTree()" [appTooltip]="'CODE_EDITOR.Refresh' | translate" [attr.aria-label]="'CODE_EDITOR.Refresh' | translate">
-                  <iconify-icon icon="mdi:refresh" width="14"></iconify-icon>
+                  <iconify-icon icon="lucide:refresh-cw" width="14"></iconify-icon>
                 </button>
               </div>
               <div
@@ -388,7 +389,7 @@ function setupMonacoTheme(): void {
                     (contextmenu)="onTreeNodeContext($event, node)"
                   >
                     @if (renameTarget()?.path === node.path) {
-                      <input
+                      <input [attr.aria-label]="'CODE_EDITOR.Rename' | translate"
                         class="rename-input"
                         [value]="renameTarget()!.name"
                         (keydown.enter)="confirmRename($event)"
@@ -417,7 +418,7 @@ function setupMonacoTheme(): void {
                 }
               </div>
             } @else if (sidebarTab() === 'search') {
-              <!-- ═══ SEARCH TAB ═══ -->
+              <!-- SEARCH TAB -->
               <div class="sidebar-header">
                 <span class="sidebar-title">{{ 'CODE_EDITOR.Search' | translate }}</span>
                 @if (globalSearchResults().length > 0) {
@@ -427,7 +428,7 @@ function setupMonacoTheme(): void {
               <div class="search-panel">
                 <div class="search-field-row">
                   <div class="search-field-wrap">
-                    <input
+                    <input [attr.aria-label]="'CODE_EDITOR.Search placeholder' | translate"
                       class="search-input"
                       [placeholder]="'CODE_EDITOR.Search placeholder' | translate"
                       [(ngModel)]="globalSearchQuery"
@@ -450,7 +451,7 @@ function setupMonacoTheme(): void {
                 </div>
                 <div class="search-field-row">
                   <div class="search-field-wrap">
-                    <input class="search-input" [placeholder]="'CODE_EDITOR.Replace placeholder' | translate" [(ngModel)]="replaceQuery" (keydown.enter)="replaceNext()" />
+                    <input [attr.aria-label]="'CODE_EDITOR.Replace placeholder' | translate" class="search-input" [placeholder]="'CODE_EDITOR.Replace placeholder' | translate" [(ngModel)]="replaceQuery" (keydown.enter)="replaceNext()" />
                   </div>
                   <button class="icon-btn replace-btn" (click)="replaceNext()" [appTooltip]="'CODE_EDITOR.Replace next' | translate" [attr.aria-label]="'CODE_EDITOR.Replace next' | translate">
                     <iconify-icon icon="mdi:find-replace" width="14"></iconify-icon>
@@ -475,7 +476,7 @@ function setupMonacoTheme(): void {
                   }
                   @for (group of searchResultGroups(); track group.filePath) {
                     <div class="sr-group">
-                      <div class="sr-group-header" (click)="toggleSearchGroup(group.filePath)" [appTooltip]="group.filePath">
+                      <div appA11yClick class="sr-group-header" (click)="toggleSearchGroup(group.filePath)" [appTooltip]="group.filePath">
                         <iconify-icon [icon]="group.expanded ? 'mdi:chevron-down' : 'mdi:chevron-right'" width="14" class="node-chevron"></iconify-icon>
                         <iconify-icon [icon]="fileIcon(group.fileName)" width="14" class="node-icon"></iconify-icon>
                         <span class="sr-group-name">{{ group.fileName }}</span>
@@ -486,7 +487,7 @@ function setupMonacoTheme(): void {
                       </div>
                       @if (group.expanded) {
                         @for (result of group.results; track result.line + ':' + result.column) {
-                          <div class="search-result-item"
+                          <div appA11yClick class="search-result-item"
                                [class.sr-active]="isActiveSearchResult(group.filePath, result.line, result.column)"
                                (click)="goToSearchResult(result)"
                                [appTooltip]="group.filePath + ':' + result.line + ':' + result.column">
@@ -514,7 +515,7 @@ function setupMonacoTheme(): void {
             <div class="tabs-bar">
               <div class="tabs-scroll">
                 @for (file of openFiles(); track file.path) {
-                  <div class="tab" [class.active]="activeFilePath() === file.path" (click)="switchTab(file.path)">
+                  <div appA11yClick a11yRole="tab" class="tab" [class.active]="activeFilePath() === file.path" (click)="switchTab(file.path)">
                     <iconify-icon [icon]="fileIcon(file.name)" width="14"></iconify-icon>
                     <span class="tab-name">{{ file.name }}</span>
                     @if (file.modified) {
@@ -605,7 +606,7 @@ function setupMonacoTheme(): void {
         </div>
       </div>
 
-      <!-- ====== FILE CONTEXT MENU ====== -->
+      <!-- FILE CONTEXT MENU -->
       @if (ctxNode()) {
         <div class="ctx-backdrop" (click)="closeCtxMenu()" (contextmenu)="closeCtxMenu()"></div>
         <div class="ctx-menu" [style.left.px]="ctxPos().x" [style.top.px]="ctxPos().y">
@@ -652,13 +653,13 @@ function setupMonacoTheme(): void {
         </div>
       }
 
-      <!-- ====== QUICK SEARCH OVERLAY (CMD+P) ====== -->
+      <!-- QUICK SEARCH OVERLAY (CMD+P) -->
       @if (showQuickSearch()) {
         <div class="quick-search-overlay" (click)="showQuickSearch.set(false)">
           <div class="quick-search-box" (click)="$event.stopPropagation()">
             <div class="qs-input-row">
               <iconify-icon icon="mdi:magnify" width="18"></iconify-icon>
-              <input
+              <input [attr.aria-label]="'CODE_EDITOR.Search files' | translate"
                 class="qs-input"
                 [placeholder]="'CODE_EDITOR.Search files' | translate"
                 [(ngModel)]="quickSearchQueryText"
@@ -685,7 +686,7 @@ function setupMonacoTheme(): void {
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
-    /* ─── Reset & Root ─── */
+    /* Reset & Root */
     :host { display: block; height: 100%; }
 
     .diff-wrapper { position: absolute; inset: 0; z-index: 2; visibility: hidden; }
@@ -707,7 +708,7 @@ function setupMonacoTheme(): void {
       width: 100%;
     }
 
-    /* ─── Top Bar ─── */
+    /* Top Bar */
     .top-bar {
       display: flex;
       align-items: center;
@@ -758,20 +759,20 @@ function setupMonacoTheme(): void {
     }
     .close-btn:hover { background: rgba(255,255,255,0.08); color: var(--po-text-primary); }
 
-    /* ─── Main Body ─── */
+    /* Main Body */
     .main-body {
       flex: 1;
       display: flex;
       overflow: hidden;
     }
 
-    /* ─── Sidebar Wrapper ─── */
+    /* Sidebar Wrapper */
     .sidebar-wrapper {
       display: flex;
       flex-shrink: 0;
     }
 
-    /* ─── Sidebar Horizontal Tabs ─── */
+    /* Sidebar Horizontal Tabs */
     .sidebar-tabs {
       display: flex;
       background: #111219;
@@ -802,7 +803,7 @@ function setupMonacoTheme(): void {
       flex-shrink: 0;
     }
 
-    /* ─── Sidebar ─── */
+    /* Sidebar */
     .sidebar {
       width: 240px;
       min-width: 180px;
@@ -842,7 +843,7 @@ function setupMonacoTheme(): void {
     }
     .icon-btn:hover { color: var(--po-text-primary); background: rgba(255,255,255,0.06); }
 
-    /* ─── File Tree ─── */
+    /* File Tree */
     .file-tree {
       flex: 1;
       overflow-y: auto;
@@ -879,6 +880,7 @@ function setupMonacoTheme(): void {
       outline-offset: -1px;
     }
     .file-tree:focus { outline: none; }
+    .file-tree:focus-visible { outline: 2px solid var(--po-accent-text, #6366F1); outline-offset: -2px; }
     .node-chevron {
       flex-shrink: 0;
       color: var(--po-text-tertiary);
@@ -891,7 +893,7 @@ function setupMonacoTheme(): void {
     .node-name { overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
     .node-name.is-dir { color: var(--po-text-primary); font-weight: 500; }
 
-    /* ─── Git Status ─── */
+    /* Git Status */
     .git-modified .node-name { color: var(--po-warning); }
     .git-added .node-name { color: var(--po-success); }
     .git-deleted .node-name { color: var(--po-error); text-decoration: line-through; }
@@ -912,7 +914,7 @@ function setupMonacoTheme(): void {
     .git-badge-D { color: var(--po-error); background: var(--po-error-bg); }
     .git-badge-R { color: #a371f7; background: rgba(163,113,247,0.12); }
 
-    /* ─── Search Panel ─── */
+    /* Search Panel */
     .search-panel {
       flex: 1;
       display: flex;
@@ -959,7 +961,7 @@ function setupMonacoTheme(): void {
     .search-clear-btn:hover { color: var(--po-text-primary); }
     .replace-btn { flex-shrink: 0; padding: 3px; }
 
-    /* ─── Search Option Buttons ─── */
+    /* Search Option Buttons */
     .search-options-row {
       display: flex;
       gap: 2px;
@@ -1011,7 +1013,7 @@ function setupMonacoTheme(): void {
       color: var(--po-text-secondary);
     }
 
-    /* ─── Search Results ─── */
+    /* Search Results */
     .search-results-list {
       flex: 1;
       overflow-y: auto;
@@ -1084,7 +1086,7 @@ function setupMonacoTheme(): void {
     .search-result-item.sr-active .sr-match { background: var(--po-info, #6366f1); color: #fff; }
     .search-empty { padding: 16px; text-align: center; color: var(--po-text-tertiary); font-size: 0.78rem; }
 
-    /* ─── Editor + Terminal Wrapper ─── */
+    /* Editor + Terminal Wrapper */
     .editor-terminal-wrapper {
       flex: 1;
       display: flex;
@@ -1093,7 +1095,7 @@ function setupMonacoTheme(): void {
       min-width: 0;
     }
 
-    /* ─── Editor Area ─── */
+    /* Editor Area */
     .editor-area {
       display: flex;
       flex-direction: column;
@@ -1101,7 +1103,7 @@ function setupMonacoTheme(): void {
       min-height: 120px;
     }
 
-    /* ─── Tabs ─── */
+    /* Tabs */
     .tabs-bar {
       display: flex;
       align-items: stretch;
@@ -1165,7 +1167,7 @@ function setupMonacoTheme(): void {
     }
     .tab-close:hover { color: var(--po-text-primary); background: rgba(255,255,255,0.1); }
 
-    /* ─── Monaco Wrapper ─── */
+    /* Monaco Wrapper */
     .editor-canvas {
       position: relative;
       flex: 1;
@@ -1201,7 +1203,7 @@ function setupMonacoTheme(): void {
       color: var(--po-text-secondary);
     }
 
-    /* ─── PDF preview (native WebView viewer) ─── */
+    /* PDF preview (native WebView viewer) */
     .pdf-preview-pane {
       position: absolute;
       inset: 0;
@@ -1214,7 +1216,7 @@ function setupMonacoTheme(): void {
       border: 0;
     }
 
-    /* ─── Image preview (raster files) ─── */
+    /* Image preview (raster files) */
     .image-preview-pane {
       position: absolute;
       inset: 0;
@@ -1225,6 +1227,7 @@ function setupMonacoTheme(): void {
       justify-content: center;
       gap: 10px;
       padding: 24px;
+      /* reason: checkerboard behind images shows transparency */
       background: repeating-conic-gradient(#23242e 0% 25%, #1e1f27 0% 50%) 0 0 / 20px 20px;
     }
     .image-preview-pane img {
@@ -1245,7 +1248,7 @@ function setupMonacoTheme(): void {
       gap: 6px;
     }
 
-    /* ─── Terminal Resize Handle ─── */
+    /* Terminal Resize Handle */
     .terminal-resize-handle {
       height: 4px;
       background: var(--po-border-subtle);
@@ -1269,7 +1272,7 @@ function setupMonacoTheme(): void {
       background: #fff;
     }
 
-    /* ─── Terminal Panel ─── */
+    /* Terminal Panel */
     .terminal-panel {
       display: flex;
       flex-direction: column;
@@ -1302,7 +1305,7 @@ function setupMonacoTheme(): void {
       min-height: 0;
     }
 
-    /* ─── Quick Search Overlay ─── */
+    /* Quick Search Overlay */
     .quick-search-overlay {
       position: fixed;
       inset: 0;
@@ -1358,7 +1361,7 @@ function setupMonacoTheme(): void {
     .qs-result-path { color: var(--po-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .qs-empty { padding: 16px; text-align: center; color: var(--po-text-tertiary); font-size: 0.8rem; }
 
-    /* ─── File Context Menu ─── */
+    /* File Context Menu */
     .ctx-backdrop {
       position: fixed;
       inset: 0;
@@ -1398,7 +1401,7 @@ function setupMonacoTheme(): void {
       margin: 4px 0;
     }
 
-    /* ─── Rename Input ─── */
+    /* Rename Input */
     .rename-input {
       flex: 1;
       background: var(--po-bg-1);
@@ -1411,7 +1414,7 @@ function setupMonacoTheme(): void {
       min-width: 0;
     }
 
-    /* ─── Utilities ─── */
+    /* Utilities */
     .spin { animation: spin 1s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
   `,
@@ -1477,7 +1480,7 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
   /** Single gutter-diff collection, re-set per file instead of stacking new ones. */
   private gutterDecorations: any = null;
 
-  /* ── Diff with HEAD ── */
+  /* Diff with HEAD */
   diffMode = signal(false);
   private diffEditor: any = null;
   private diffOriginalModel: any = null;
@@ -1490,7 +1493,7 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
     return this.diffMode() || !!this.gitStatusMap().get(af.path);
   });
 
-  /* ── Per-workspace state (open tabs, expanded folders, cursor/scroll) ── */
+  /* Per-workspace state (open tabs, expanded folders, cursor/scroll) */
   private stateRestoredFor: string | null = null;
   private persistTimer: any = null;
   private readonly persistEffect = effect(() => {
@@ -1505,13 +1508,13 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
   /** Set by parent — session ID for terminal */
   @Input() sessionId = '';
 
-  /* ── Monaco Editor Instance ── */
+  /* Monaco Editor Instance */
   private editor: any = null;
   private editorModels = new Map<string, any>(); // path → ITextModel
   private monacoReady = false;
   private pendingFileSwitch: string | null = null;
 
-  /* ── State Signals ── */
+  /* State Signals */
   openFiles = signal<OpenFile[]>([]);
   activeFilePath = signal<string | null>(null);
   fileTree = signal<FileNode[]>([]);
@@ -1567,14 +1570,14 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
   private globalSearchDebounce: any;
   private editorResizeObserver: ResizeObserver | null = null;
 
-  /* ── Computed ── */
+  /* Computed */
 
   activeFile = computed(() => {
     const path = this.activeFilePath();
     return this.openFiles().find(f => f.path === path) ?? null;
   });
 
-  /* ── Image preview ── */
+  /* Image preview */
 
   imagePreviewDims = signal<string | null>(null);
 
@@ -1603,11 +1606,11 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
     return result;
   });
 
-  /* ── Exposed helpers for template ── */
+  /* Exposed helpers for template */
   fileIcon = fileIcon;
   folderIcon = folderIcon;
 
-  /* ── Lifecycle ── */
+  /* Lifecycle */
 
   ngOnInit(): void {}
 
@@ -1633,7 +1636,7 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
     for (const f of this.openFiles()) if (f.pdfBlobUrl) URL.revokeObjectURL(f.pdfBlobUrl);
   }
 
-  /* ── FS Watcher ── */
+  /* FS Watcher */
 
   private restartFsWatcher(): void {
     this.stopFsWatcher();
@@ -1785,7 +1788,7 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
     this.monacoReady = false;
   }
 
-  /* ── Monaco Init ── */
+  /* Monaco Init */
 
   private async initMonaco(): Promise<void> {
     await loadMonaco();
@@ -1942,7 +1945,7 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
     this.updateSaveStatus();
   }
 
-  /* ── Diff with HEAD ── */
+  /* Diff with HEAD */
 
   toggleDiff(): void {
     if (this.diffMode()) {
@@ -2020,7 +2023,7 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
     this.diffOriginalModel = null;
   }
 
-  /* ── Workspace state persistence ── */
+  /* Workspace state persistence */
 
   private stateKey(cwd: string): string {
     return 'po.codeEditor.ws:' + cwd;
@@ -2145,7 +2148,7 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
     });
   }
 
-  /* ── Keyboard shortcuts ── */
+  /* Keyboard shortcuts */
 
   @HostListener('document:keydown', ['$event'])
   handleKeydown(e: KeyboardEvent): void {
@@ -2179,7 +2182,7 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
     }
   }
 
-  /* ── Terminal ── */
+  /* Terminal */
 
   toggleTerminal(): void {
     if (!this.sessionId) return;
@@ -2223,7 +2226,7 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
     document.addEventListener('mouseup', onUp);
   }
 
-  /* ── File Tree ── */
+  /* File Tree */
 
   async loadFileTree(): Promise<void> {
     if (!this.cwd) return;
@@ -2653,7 +2656,7 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
     }
   }
 
-  /* ── File Operations ── */
+  /* File Operations */
 
   /** Builds a PDF tab from an fsReadFileBase64 result (or a notice tab on failure). */
   private addPdfTab(tabPath: string, name: string, result: any): void {
@@ -2842,7 +2845,7 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
     }
   }
 
-  /* ── Tabs ── */
+  /* Tabs */
 
   switchTab(path: string): void {
     this.activeFilePath.set(path);
@@ -2897,7 +2900,7 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
     this.updateSaveStatus();
   }
 
-  /* ── Quick Search (CMD+P) ── */
+  /* Quick Search (CMD+P) */
 
   toggleQuickSearch(): void {
     this.showQuickSearch.update(v => !v);
@@ -2953,7 +2956,7 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
     this.openFile(path);
   }
 
-  /* ── Global Search (CMD+SHIFT+F) ── */
+  /* Global Search (CMD+SHIFT+F) */
 
   switchToSearchTab(): void {
     this.sidebarTab.set('search');
@@ -3132,7 +3135,7 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
     return active.filePath === filePath && active.line === line && (column == null || active.column === column);
   }
 
-  /* ── Replace ── */
+  /* Replace */
 
   private async getFileContent(filePath: string): Promise<string | null> {
     const open = this.openFiles().find(f => f.path === filePath);
@@ -3246,7 +3249,7 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
     this.onGlobalSearchChange(this.globalSearchQuery);
   }
 
-  /* ── Context Menu ── */
+  /* Context Menu */
 
   onTreeNodeContext(event: MouseEvent, node: FileNode): void {
     event.preventDefault();
@@ -3449,7 +3452,7 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
     }
   }
 
-  /* ── Helpers ── */
+  /* Helpers */
 
   getFileName(path: string): string {
     return path.split('/').pop() ?? path;

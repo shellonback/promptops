@@ -39,6 +39,7 @@ import { SessionHostsService, commandHost } from '../services/session-host';
 import { LOCAL_MACHINE, MachineBucket, UNKNOWN_REMOTE_MACHINE, bucketItemCount, buildMachineTree, isRemoteMachine, machineKeyForPath } from './machine-tree';
 import { SidebarMachineStateService } from './sidebar-machine-state.service';
 import { filterWorkspaceGroup, matchesProjectQuery, normalizeProjectQuery, pathBasename, shouldShowProjectSearch } from './project-search';
+import { A11yClickDirective } from '@common/a11y-click.directive';
 
 export interface WorkspaceGroup {
   workspace: WorkspaceSummary;
@@ -87,7 +88,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
 @Component({
   selector: 'app-session-sidebar',
   standalone: true,
-  imports: [CommonModule, TranslateModule, TooltipDirective, FileDropZoneDirective, ScrollHitTestFixDirective, SessionProfileSwitcherComponent, FloorPlanViewComponent],
+  imports: [CommonModule, TranslateModule, TooltipDirective, FileDropZoneDirective, ScrollHitTestFixDirective, SessionProfileSwitcherComponent, FloorPlanViewComponent, A11yClickDirective],
   templateUrl: './session-sidebar.component.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -102,7 +103,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
     .project-search-clear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; justify-content: center;
       width: 20px; height: 20px; padding: 0; border: none; border-radius: 5px; background: transparent; color: var(--po-text-secondary); cursor: pointer; }
     .project-search-clear:hover { color: var(--po-text-primary); }
-    .project-search-clear:focus-visible { outline: 2px solid var(--po-accent, #6366F1); outline-offset: 1px; }
+    .project-search-clear:focus-visible { outline: 2px solid var(--po-accent-text, #6366F1); outline-offset: 1px; }
 
     /* ── Plugin entries ("sidebar" zone): detached from the list, with a thin border and puzzle icon ── */
     .plugin-entries { display: flex; flex-direction: column; gap: 4px; padding: 2px 8px 8px; margin-bottom: 4px;
@@ -121,10 +122,10 @@ const NO_SUB_AGENTS: SubAgent[] = [];
     .plugin-entry-new { font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 0 6px; border-radius: 8px; background: var(--promptops-primary, #6366f1); color: #fff; }
     .plugin-entry-alert { font-size: 10px; font-weight: 700; min-width: 16px; padding: 0 5px; border-radius: 8px; text-align: center;
       background: rgba(245,158,11,.18); color: #d97706; border: 1px solid rgba(245,158,11,.45); flex: none; }
-    .collapsed-plugin-alert { position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; }
+    .collapsed-plugin-alert { position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--po-warning); }
     .collapsed-plugin-entry .plugin-entry-puzzle { position: absolute; right: 1px; bottom: 0; font-size: 9px; }
 
-    /* ── Base ── */
+    /* Base */
     .session-sidebar {
       display: flex;
       flex-direction: column;
@@ -135,7 +136,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       position: relative;
     }
 
-    /* ── Drag a folder onto the sidebar (minimal UI) ── */
+    /* Drag a folder onto the sidebar (minimal UI) */
     .session-sidebar.drag-over {
       outline: 2px dashed var(--po-accent, #2dd4bf);
       outline-offset: -4px;
@@ -152,19 +153,18 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       gap: 0.5rem;
       padding: 1rem;
       text-align: center;
-      background: color-mix(in srgb, var(--po-bg-2) 78%, transparent);
-      backdrop-filter: blur(2px);
-      color: var(--po-accent, #2dd4bf);
+      background: var(--po-bg-2);
+      color: var(--po-accent-text, #2dd4bf);
       font-size: 0.78rem;
       font-weight: 600;
       pointer-events: none;
     }
 
     .drop-overlay iconify-icon {
-      color: var(--po-accent, #2dd4bf);
+      color: var(--po-accent-text, #2dd4bf);
     }
 
-    /* ── Header ── */
+    /* Header */
     .sidebar-header {
       display: flex;
       align-items: center;
@@ -216,7 +216,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       border: 1px solid var(--po-accent);
       border-radius: 5px;
       background: var(--po-accent-muted-bg);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       font-size: 0.7rem;
       font-weight: 600;
       letter-spacing: 0.02em;
@@ -237,7 +237,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       transform: translateY(0.5px);
     }
 
-    /* ── Compact header buttons (minimal UI only — classic keeps btn-new-session) ── */
+    /* Compact header buttons (minimal UI only — classic keeps btn-new-session) */
     .btn-new-vert {
       display: inline-flex;
       flex-direction: column;
@@ -250,7 +250,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       border: 1px solid var(--po-accent);
       border-radius: 6px;
       background: var(--po-accent-muted-bg);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
     }
@@ -317,7 +317,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       color: var(--po-text-primary);
     }
 
-    /* ── Session list ── */
+    /* Session list */
     .sidebar-floor-plan { flex: 1; min-height: 0; display: flex; flex-direction: column; }
     .session-list {
       flex: 1;
@@ -334,18 +334,18 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       border-radius: 4px;
     }
 
-    /* ── Section label ── */
+    /* Section label */
     .section-label {
       padding: 0.5rem 0.75rem 0.25rem;
       font-size: 0.62rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.04em;
       color: var(--po-text-secondary);
       opacity: 0.7;
     }
 
-    /* ── Workspace group ── */
+    /* Workspace group */
     .workspace-group {
       margin-bottom: 0.15rem;
     }
@@ -373,7 +373,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
 
     .workspace-icon {
       flex-shrink: 0;
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
 
     .workspace-name {
@@ -395,7 +395,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       padding: 1px 5px;
       border-radius: 10px;
       background: var(--po-accent-muted-bg);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       flex-shrink: 0;
     }
 
@@ -436,7 +436,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       padding-left: 1.9rem;
     }
 
-    /* ── Sidebar folders (minimal UI only — the markup never renders in classic) ── */
+    /* Sidebar folders (minimal UI only — the markup never renders in classic) */
     .folder-section {
       margin-bottom: 0.15rem;
       border-radius: 8px;
@@ -471,7 +471,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
 
     .folder-icon {
       flex-shrink: 0;
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
 
     .folder-name {
@@ -506,7 +506,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       border-left: 1px solid rgba(255, 255, 255, 0.07);
     }
 
-    /* ── Machine level (this computer / remote machines) ── */
+    /* Machine level (this computer / remote machines) */
     .machine-section + .machine-section {
       margin-top: 0.3rem;
       padding-top: 0.2rem;
@@ -524,7 +524,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       transition: background 0.12s;
     }
     .machine-header:hover { background: var(--promptops-tertiary-bg, rgba(128, 128, 128, 0.1)); }
-    .machine-header:focus-visible { outline: 2px solid var(--po-accent, #6366F1); outline-offset: -2px; }
+    .machine-header:focus-visible { outline: 2px solid var(--po-accent-text, #6366F1); outline-offset: -2px; }
     .machine-icon { flex-shrink: 0; color: var(--po-text-secondary); font-size: 0; }
     .machine-name {
       flex: 1;
@@ -557,7 +557,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
     .machine-header:hover .machine-add-folder,
     .machine-add-folder:focus-visible { opacity: 1; }
     .machine-add-folder:hover { color: var(--po-text-primary); }
-    .machine-add-folder:focus-visible { outline: 2px solid var(--po-accent, #6366F1); }
+    .machine-add-folder:focus-visible { outline: 2px solid var(--po-accent-text, #6366F1); }
     .machine-content { padding-bottom: 0.2rem; }
 
     .folder-empty-hint {
@@ -598,10 +598,10 @@ const NO_SUB_AGENTS: SubAgent[] = [];
     .folder-unfile-zone.drop-target {
       background: var(--po-accent-muted-bg);
       border-color: var(--po-accent);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
 
-    /* ── Session item ── */
+    /* Session item */
     .session-item {
       display: flex;
       align-items: center;
@@ -638,7 +638,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       align-items: center;
     }
     .session-item.active .session-icon {
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
 
     .session-info {
@@ -673,7 +673,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       gap: 0.3rem;
     }
 
-    /* ── Status dots ── */
+    /* Status dots */
     .status-dot {
       width: 7px;
       height: 7px;
@@ -754,7 +754,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       box-shadow: inset 2px 0 0 var(--po-warning);
     }
 
-    /* ── Device workspace status (icon-based, distinct from session status dot) ── */
+    /* Device workspace status (icon-based, distinct from session status dot) */
     .device-status-icon {
       display: inline-flex;
       align-items: center;
@@ -765,7 +765,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
     .device-status-icon.device-not_configured { color: var(--po-warning); }
     .device-status-icon.device-invalid_path { color: var(--po-error); }
 
-    /* ── Sub-agents ── */
+    /* Sub-agents */
     .sub-agent-item {
       display: flex;
       align-items: center;
@@ -783,7 +783,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       background: rgba(255, 255, 255, 0.04);
     }
     .sub-agent-item.active {
-      background: linear-gradient(90deg, rgba(99, 102, 241, 0.18), rgba(168, 85, 247, 0.12));
+      background: var(--po-accent-muted-bg);
       color: var(--po-text-primary);
     }
 
@@ -815,7 +815,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       opacity: 1;
     }
 
-    /* ── Empty state ── */
+    /* Empty state */
     .empty-state {
       display: flex;
       flex-direction: column;
@@ -837,7 +837,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       line-height: 1.4;
     }
 
-    /* ── Collapsed sidebar ── */
+    /* Collapsed sidebar */
     .session-sidebar.collapsed {
       width: 100%;
     }
@@ -860,7 +860,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       border: none;
       border-radius: 8px;
       background: transparent;
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       cursor: pointer;
       margin-bottom: 0.5rem;
       transition: background 0.15s;
@@ -906,7 +906,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
     }
     .collapsed-session-icon.active {
       background: var(--po-accent-muted-bg);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       border-left-color: var(--po-accent);
     }
     .collapsed-session-icon.attention {
@@ -932,7 +932,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       animation: pulse-attention 1.5s ease-in-out infinite;
     }
 
-    /* ── Collapsed rail: workspace groups & monogram avatars ── */
+    /* Collapsed rail: workspace groups & monogram avatars */
     .collapsed-ws-group {
       display: flex;
       flex-direction: column;
@@ -959,7 +959,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       background: color-mix(in oklab, var(--po-text-secondary) 12%, transparent);
       color: var(--po-text-primary);
     }
-    .collapsed-ws-node { color: var(--po-accent); }
+    .collapsed-ws-node { color: var(--po-accent-text); }
     .collapsed-ws-node.standby { opacity: 0.55; }
     .collapsed-ws-node.attention { color: var(--po-warning); }
     .collapsed-folder-node { color: var(--rail-folder-color, var(--po-text-secondary)); }
@@ -1061,14 +1061,13 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       filter: grayscale(1);
     }
 
-    /* ── Auto-Approve warning indicator ── */
+    /* Auto-Approve warning indicator */
     .aa-indicator {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
       color: var(--po-error);
-      filter: drop-shadow(0 0 3px rgba(248, 81, 73, 0.55));
       animation: aa-indicator-pulse 1.6s ease-in-out infinite;
     }
     .aa-indicator.small {
@@ -1078,22 +1077,19 @@ const NO_SUB_AGENTS: SubAgent[] = [];
     @keyframes aa-indicator-pulse {
       0%, 100% {
         opacity: 1;
-        filter: drop-shadow(0 0 3px rgba(248, 81, 73, 0.55));
       }
       50% {
         opacity: 0.72;
-        filter: drop-shadow(0 0 6px rgba(248, 81, 73, 0.85));
       }
     }
 
-    /* ── Eco Mode indicator ── */
+    /* Eco Mode indicator */
     .eco-indicator {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
       color: var(--po-success);
-      filter: drop-shadow(0 0 2px rgba(63, 185, 80, 0.4));
     }
     .eco-indicator.small {
       font-size: 0;
@@ -1130,7 +1126,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       animation: aa-indicator-pulse 1.6s ease-in-out infinite;
     }
 
-    /* ── Context menu ── */
+    /* Context menu */
     .ctx-backdrop {
       position: fixed;
       inset: 0;
@@ -1190,7 +1186,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       color: var(--po-error);
     }
 
-    /* ── Folder entries in the context menu ── */
+    /* Folder entries in the context menu */
     .ctx-grow {
       flex: 1;
       min-width: 0;
@@ -1236,12 +1232,13 @@ const NO_SUB_AGENTS: SubAgent[] = [];
     }
     /* "No color" swatch: accent-tinted with a diagonal cut */
     .ctx-color-swatch.none {
+      /* reason: the diagonal stroke is the "no color" glyph */
       background:
         linear-gradient(135deg, transparent 44%, color-mix(in oklab, var(--po-text-primary) 55%, transparent) 46%, color-mix(in oklab, var(--po-text-primary) 55%, transparent) 54%, transparent 56%),
         var(--po-accent-muted-bg);
     }
 
-    /* ── Pending interaction badge ── */
+    /* Pending interaction badge */
     .pending-badge {
       display: inline-flex;
       align-items: center;
@@ -1253,19 +1250,12 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       font-weight: 700;
       line-height: 1;
       color: #fff;
-      background: linear-gradient(135deg, #f59e0b, #f97316);
+      background: var(--po-warning);
       border-radius: 9px;
-      box-shadow: 0 0 8px rgba(245, 158, 11, 0.5), 0 0 2px rgba(245, 158, 11, 0.3);
-      animation: badge-glow 2s ease-in-out infinite;
       flex-shrink: 0;
     }
 
-    @keyframes badge-glow {
-      0%, 100% { box-shadow: 0 0 8px rgba(245, 158, 11, 0.5), 0 0 2px rgba(245, 158, 11, 0.3); }
-      50% { box-shadow: 0 0 14px rgba(245, 158, 11, 0.7), 0 0 4px rgba(245, 158, 11, 0.5); }
-    }
-
-    /* ── Standby (parked) — minimal UI only ── */
+    /* Standby (parked) — minimal UI only */
     .standby-icon {
       display: inline-flex;
       align-items: center;
@@ -1292,6 +1282,27 @@ const NO_SUB_AGENTS: SubAgent[] = [];
     :host-context([data-po-ui='minimal']) .collapsed-session-icon.standby:hover {
       opacity: 0.8;
     }
+    /* ── Quiet chrome (minimal UI only) ──────────────────────────────────
+       The list is navigation, not content: entries sit at secondary text and
+       only the hovered or open one steps up to primary. No accent fills. */
+    :host-context([data-po-ui='minimal']) .btn-new-vert,
+    :host-context([data-po-ui='minimal']) .btn-new-session {
+      border-color: var(--po-border-subtle); background: var(--po-bg-2); color: var(--po-text-secondary);
+    }
+    :host-context([data-po-ui='minimal']) .btn-new-vert:hover,
+    :host-context([data-po-ui='minimal']) .btn-new-session:hover {
+      background: var(--po-bg-3); border-color: var(--po-border-strong, var(--po-border-subtle));
+      color: var(--po-text-primary); box-shadow: none;
+    }
+    :host-context([data-po-ui='minimal']) .plugin-entry { color: var(--po-text-secondary); border-color: transparent; }
+    :host-context([data-po-ui='minimal']) .plugin-entry-title { font-weight: 400; }
+    :host-context([data-po-ui='minimal']) .plugin-entry > .ti:first-child { color: inherit; }
+    :host-context([data-po-ui='minimal']) .plugin-entry:hover { background: var(--po-bg-2); border-color: transparent; color: var(--po-text-primary); }
+    :host-context([data-po-ui='minimal']) .plugin-entry.active,
+    :host-context([data-po-ui='minimal']) .collapsed-plugin-entry.active { background: var(--po-bg-3); border-color: transparent; color: var(--po-text-primary); }
+    :host-context([data-po-ui='minimal']) .plugin-entry:focus-visible { outline-color: var(--po-text-tertiary); }
+    :host-context([data-po-ui='minimal']) .plugin-entry-new { background: var(--po-bg-3); color: var(--po-text-secondary); }
+
   `,
 })
 export class SessionSidebarComponent {
@@ -1299,6 +1310,8 @@ export class SessionSidebarComponent {
   workspaces = input<WorkspaceSummary[]>([]);
   activeSessionId = input<string | null>(null);
   collapsed = input<boolean>(false);
+  /** Closed but opened on hover: the button at the top pins it open. */
+  peek = input<boolean>(false);
 
   selectSession = output<string>();
   /**
@@ -1394,11 +1407,11 @@ export class SessionSidebarComponent {
   protected statusIcon(status: string): string {
     switch (status) {
       case 'running':
-      case 'in_progress': return 'solar:play-circle-bold';
-      case 'completed': return 'solar:check-circle-bold';
-      case 'error': return 'solar:danger-circle-bold';
-      case 'exited': return 'solar:stop-circle-bold';
-      default: return 'solar:pause-circle-linear';
+      case 'in_progress': return 'lucide:circle-play';
+      case 'completed': return 'lucide:circle-check';
+      case 'error': return 'lucide:circle-alert';
+      case 'exited': return 'lucide:circle-stop';
+      default: return 'lucide:circle-pause';
     }
   }
 
@@ -1408,7 +1421,7 @@ export class SessionSidebarComponent {
   /** Feature flag for the session-profile switcher (off when disabled in the environment). */
   readonly profilesEnabled = environment.sessionProfiles;
 
-  // ── Drag a folder onto the sidebar → create a standalone session ──
+  // Drag a folder onto the sidebar → create a standalone session
   /** True while an OS folder is being dragged over the sidebar (minimal only). */
   readonly dragOver = signal(false);
 
@@ -1726,7 +1739,7 @@ export class SessionSidebarComponent {
     }
   }
 
-  // ── Sidebar folders (minimal UI only — classic is frozen) ──
+  // Sidebar folders (minimal UI only — classic is frozen)
 
   /** localStorage key for persisting per-folder expand/collapse state (device-local). */
   private static readonly FOLDER_EXPAND_STORAGE_KEY = 'promptops_folder_expanded';
@@ -1816,7 +1829,7 @@ export class SessionSidebarComponent {
     return this.filterStandalone(map.size === 0 ? all : all.filter((s) => !this.foldersService.folderOfSession(s)), this.activeQuery());
   });
 
-  // ── Machine level: machine → folders → workspaces → sessions (minimal + Tauri) ──
+  // Machine level: machine → folders → workspaces → sessions (minimal + Tauri)
 
   private sessionKey(s: SessionSummary): string {
     return s.dbId || s.id;
@@ -2008,7 +2021,7 @@ export class SessionSidebarComponent {
     }
   }
 
-  // ── Folder inline rename ──
+  // Folder inline rename
 
   folderEditingId = signal<string | null>(null);
 
@@ -2035,8 +2048,8 @@ export class SessionSidebarComponent {
     this.folderEditingId.set(null);
   }
 
-  // ── Folders drag & drop (native HTML5, text/plain — the window-level OS-file
-  //    guards above ignore it by design, same as the tab-reorder DnD) ──
+  // Folders drag & drop (native HTML5, text/plain — the window-level OS-file
+  //    guards above ignore it by design, same as the tab-reorder DnD)
 
   readonly draggedItem = signal<DraggedSidebarItem | null>(null);
   /** Folder id currently highlighted as drop target, or UNFILE_ZONE. */
@@ -2160,7 +2173,7 @@ export class SessionSidebarComponent {
     return SessionSidebarComponent.PROVIDER_LABEL[provider] ?? 'Shell';
   }
 
-  // ── Collapsed rail: workspace identity helpers ──
+  // Collapsed rail: workspace identity helpers
 
   /** Collapsed rail: a closed folder carries the active-session ring of anything inside it. */
   folderHasActive(fs: FolderSection): boolean {
@@ -2178,7 +2191,7 @@ export class SessionSidebarComponent {
     return this.groupAttention(group) !== null;
   }
 
-  // ── Attention timer ────────────────────────────────────────────────────
+  // Attention timer
 
   /** Stable key for a sub-agent: its session if it has one, otherwise the id. */
   private attentionKey(sa: SubAgent): string {
@@ -2334,7 +2347,7 @@ export class SessionSidebarComponent {
       status: session.status,
       autoPrompt: '',
       provider: session.provider,
-      icon: 'solar:monitor-bold',
+      icon: 'lucide:monitor',
     } as unknown as SubAgent;
     return [main, ...subs];
   }
@@ -2408,13 +2421,13 @@ export class SessionSidebarComponent {
 
   getDeviceStatusIcon(status: DeviceWorkspaceStatus): string {
     switch (status) {
-      case 'configured': return 'solar:monitor-bold';
-      case 'not_configured': return 'solar:monitor-smartphone-line-duotone';
-      case 'invalid_path': return 'solar:danger-triangle-bold';
+      case 'configured': return 'lucide:monitor';
+      case 'not_configured': return 'lucide:monitor-smartphone';
+      case 'invalid_path': return 'lucide:triangle-alert';
     }
   }
 
-  // ── Context menu ──
+  // Context menu
 
   /** 'main' = regular items; 'move' = the "move to folder" picker (minimal only). */
   ctxView = signal<'main' | 'move'>('main');
@@ -2509,32 +2522,42 @@ export class SessionSidebarComponent {
     this.closeCtxMenu();
   }
 
-  // ── Folder context actions (minimal UI only) ──
+  // Folder context actions (minimal UI only)
 
   /** Preset palette for folder colors; null = accent default (no explicit color). */
   readonly folderColors: (string | null)[] = [
     null, '#6366f1', '#8b5cf6', '#ec4899', '#ef4444', '#f59e0b', '#10b981', '#3b82f6',
   ];
 
+  /**
+   * What "Move to folder" actually files for the ctx target. A session shown
+   * inside a workspace (including the single-session row, whose right-click
+   * targets the session) lives wherever its workspace lives, so the workspace
+   * is the item to move: filing the session alone changes nothing on screen.
+   */
+  private ctxFolderItem(): { kind: 'workspace' | 'session'; id: string } | null {
+    const t = this.ctxTarget();
+    if (t?.type === 'workspace') return { kind: 'workspace', id: t.workspace.id };
+    if (t?.type !== 'session') return null;
+    const sessionId = t.session.id;
+    const group = this.groupedSessions().find((g) => g.sessions.some((s) => s.id === sessionId));
+    if (group) return { kind: 'workspace', id: group.workspace.id };
+    return t.session.dbId ? { kind: 'session', id: t.session.dbId } : null;
+  }
+
   /** True when the ctx target can be moved into a folder (minimal UI, has a stored id). */
   ctxCanMoveToFolder(): boolean {
-    if (!this.minimal()) return false;
-    const t = this.ctxTarget();
-    if (t?.type === 'workspace') return true;
-    if (t?.type === 'session') return !!t.session.dbId;
-    return false;
+    return this.minimal() && this.ctxFolderItem() !== null;
   }
 
   /** Folder currently containing the ctx target (null = none). */
   ctxCurrentFolderId(): string | null {
-    const t = this.ctxTarget();
-    if (t?.type === 'workspace') {
-      return this.foldersService.workspaceFolderMap().get(t.workspace.id) ?? null;
-    }
-    if (t?.type === 'session' && t.session.dbId) {
-      return this.foldersService.sessionFolderMap().get(t.session.dbId) ?? null;
-    }
-    return null;
+    const item = this.ctxFolderItem();
+    if (!item) return null;
+    const map = item.kind === 'workspace'
+      ? this.foldersService.workspaceFolderMap()
+      : this.foldersService.sessionFolderMap();
+    return map.get(item.id) ?? null;
   }
 
   ctxOpenMoveView(): void {
@@ -2542,30 +2565,29 @@ export class SessionSidebarComponent {
     this.scheduleCtxClamp();
   }
 
+  private ctxAssign(item: { kind: 'workspace' | 'session'; id: string } | null, folderId: string | null): Promise<void> {
+    if (!item) return Promise.resolve();
+    return item.kind === 'workspace'
+      ? this.foldersService.assignWorkspace(item.id, folderId)
+      : this.foldersService.assignSession(item.id, folderId);
+  }
+
   ctxMoveTo(folderId: string | null): void {
-    const t = this.ctxTarget();
+    const item = this.ctxFolderItem();
     this.closeCtxMenu();
-    if (t?.type === 'workspace') {
-      void this.foldersService.assignWorkspace(t.workspace.id, folderId);
-    } else if (t?.type === 'session' && t.session.dbId) {
-      void this.foldersService.assignSession(t.session.dbId, folderId);
-    }
+    void this.ctxAssign(item, folderId);
   }
 
   /** Create a folder, move the target into it, then open the inline rename. */
   async ctxMoveToNewFolder(): Promise<void> {
-    const t = this.ctxTarget();
+    const item = this.ctxFolderItem();
     const machine = this.machineLevel() ? this.ctxTargetMachine() : null;
     this.closeCtxMenu();
     const name = this.translateService.instant('SESSIONS.FOLDERS.Default name');
     const folder = await this.foldersService.createFolder(name);
     if (!folder) return;
     if (machine) this.machineState.setFolderHome(folder.id, machine);
-    if (t?.type === 'workspace') {
-      await this.foldersService.assignWorkspace(t.workspace.id, folder.id);
-    } else if (t?.type === 'session' && t.session.dbId) {
-      await this.foldersService.assignSession(t.session.dbId, folder.id);
-    }
+    await this.ctxAssign(item, folder.id);
     this.startFolderRename(folder.id);
   }
 
@@ -2617,7 +2639,7 @@ export class SessionSidebarComponent {
     void this.foldersService.deleteFolder(t.folder.id);
   }
 
-  // ── Standby (park/wake) context actions — minimal UI only ──
+  // Standby (park/wake) context actions — minimal UI only
 
   /** Sessions belonging to a workspace (FK or legacy path match). */
   private workspaceSessions(ws: WorkspaceSummary): SessionSummary[] {
@@ -2705,7 +2727,7 @@ export class SessionSidebarComponent {
     this.closeCtxMenu();
   }
 
-  // ── Path-related context menu actions ──
+  // Path-related context menu actions
 
   private getTargetPath(): string | null {
     const target = this.ctxTarget();

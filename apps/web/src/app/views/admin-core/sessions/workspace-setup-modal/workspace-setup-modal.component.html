@@ -1,6 +1,6 @@
 <div class="modal-header">
   <h5 class="modal-title">
-    <iconify-icon icon="solar:monitor-smartphone-bold-duotone" width="20"></iconify-icon>
+    <iconify-icon icon="lucide:monitor-smartphone" width="20"></iconify-icon>
     {{ 'SESSIONS.DEVICE_WORKSPACE.Title' | translate }}
   </h5>
   <button type="button" class="btn-close" (click)="modal.dismiss()" [attr.aria-label]="'COMMON.Close' | translate"></button>
@@ -22,31 +22,31 @@
 
   @if (mode() === 'not_configured') {
     <div class="alert-banner warning">
-      <iconify-icon icon="solar:info-circle-bold" width="18"></iconify-icon>
+      <iconify-icon icon="lucide:info" width="18"></iconify-icon>
       <span>{{ 'SESSIONS.DEVICE_WORKSPACE.Not configured message' | translate }}</span>
     </div>
   }
 
   @if (mode() === 'invalid_path') {
     <div class="alert-banner error">
-      <iconify-icon icon="solar:danger-triangle-bold" width="18"></iconify-icon>
+      <iconify-icon icon="lucide:triangle-alert" width="18"></iconify-icon>
       <span>{{ 'SESSIONS.DEVICE_WORKSPACE.Invalid path message' | translate }}</span>
     </div>
   }
 
   @if (error()) {
     <div class="alert-banner error">
-      <iconify-icon icon="solar:close-circle-bold" width="18"></iconify-icon>
+      <iconify-icon icon="lucide:circle-x" width="18"></iconify-icon>
       <span>{{ error() }}</span>
     </div>
   }
 
   @if (selectedPath()) {
     <div class="selected-path">
-      <iconify-icon icon="solar:folder-check-bold-duotone" width="18"></iconify-icon>
+      <iconify-icon icon="lucide:folder-check" width="18"></iconify-icon>
       <span class="path-text">{{ selectedPath() }}</span>
       <button type="button" class="btn-clear" (click)="clearSelection()" [title]="'ASSETS.Clear selection' | translate" [attr.aria-label]="'ASSETS.Clear selection' | translate">
-        <iconify-icon icon="solar:close-circle-line-duotone" width="16"></iconify-icon>
+        <iconify-icon icon="lucide:circle-x" width="16"></iconify-icon>
       </button>
     </div>
   }
@@ -55,7 +55,7 @@
   @if (isWindowsDesktop && terminalShells().length) {
     <div class="shell-field">
       <label>{{ 'SESSIONS.Shell terminal label' | translate }}</label>
-      <select
+      <select [attr.aria-label]="'SESSIONS.Shell terminal label' | translate"
         class="form-select form-select-sm"
         [ngModel]="shellId()"
         (ngModelChange)="shellId.set($event)"
@@ -75,7 +75,7 @@
   @if (!showCloneForm() && !showNewFolderForm()) {
     <div class="action-cards">
       <button class="action-card" (click)="selectFolder()" [disabled]="saving()">
-        <iconify-icon icon="solar:folder-open-bold-duotone" width="28"></iconify-icon>
+        <iconify-icon icon="lucide:folder-open" width="28"></iconify-icon>
         <div class="action-text">
           <strong>{{ 'SESSIONS.DEVICE_WORKSPACE.Select folder' | translate }}</strong>
           <span>{{ 'SESSIONS.DEVICE_WORKSPACE.Select folder desc' | translate }}</span>
@@ -83,7 +83,7 @@
       </button>
 
       <button class="action-card" (click)="openCloneForm()" [disabled]="saving()">
-        <iconify-icon icon="solar:cloud-download-bold-duotone" width="28"></iconify-icon>
+        <iconify-icon icon="lucide:cloud-download" width="28"></iconify-icon>
         <div class="action-text">
           <strong>{{ 'SESSIONS.DEVICE_WORKSPACE.Clone repository' | translate }}</strong>
           <span>{{ 'SESSIONS.DEVICE_WORKSPACE.Clone repository desc' | translate }}</span>
@@ -91,7 +91,7 @@
       </button>
 
       <button class="action-card" (click)="openNewFolderForm()" [disabled]="saving()">
-        <iconify-icon icon="solar:add-folder-bold-duotone" width="28"></iconify-icon>
+        <iconify-icon icon="lucide:folder-plus" width="28"></iconify-icon>
         <div class="action-text">
           <strong>{{ 'SESSIONS.DEVICE_WORKSPACE.Create folder' | translate }}</strong>
           <span>{{ 'SESSIONS.DEVICE_WORKSPACE.Create folder desc' | translate }}</span>
@@ -102,10 +102,10 @@
     <!-- New folder form: pick the location, type the folder name -->
     <div class="clone-form">
       <div class="clone-form-header">
-        <iconify-icon icon="solar:add-folder-bold-duotone" width="22"></iconify-icon>
+        <iconify-icon icon="lucide:folder-plus" width="22"></iconify-icon>
         <strong>{{ 'SESSIONS.DEVICE_WORKSPACE.Create folder' | translate }}</strong>
         <button type="button" class="btn-back" (click)="closeNewFolderForm()" [disabled]="creatingFolder()" [title]="'BUTTONS.Back' | translate" [attr.aria-label]="'BUTTONS.Back' | translate">
-          <iconify-icon icon="solar:arrow-left-line-duotone" width="18"></iconify-icon>
+          <iconify-icon icon="lucide:arrow-left" width="18"></iconify-icon>
         </button>
       </div>
 
@@ -123,7 +123,7 @@
 
       <div class="clone-field">
         <label>{{ 'SESSIONS.DEVICE_WORKSPACE.New folder name label' | translate }}</label>
-        <input
+        <input [attr.aria-label]="'SESSIONS.DEVICE_WORKSPACE.New folder name label' | translate"
           type="text"
           [ngModel]="newFolderName()"
           (ngModelChange)="newFolderName.set($event)"
@@ -137,7 +137,7 @@
 
       @if (newFolderPreview) {
         <div class="clone-progress">
-          <iconify-icon icon="solar:folder-path-connect-bold-duotone" width="16"></iconify-icon>
+          <iconify-icon icon="lucide:folder-tree" width="16"></iconify-icon>
           <span class="repo-url">{{ newFolderPreview }}</span>
         </div>
       }
@@ -153,16 +153,16 @@
     <!-- Clone form -->
     <div class="clone-form">
       <div class="clone-form-header">
-        <iconify-icon icon="solar:cloud-download-bold-duotone" width="22"></iconify-icon>
+        <iconify-icon icon="lucide:cloud-download" width="22"></iconify-icon>
         <strong>{{ 'SESSIONS.DEVICE_WORKSPACE.Clone repository' | translate }}</strong>
         <button type="button" class="btn-back" (click)="closeCloneForm()" [disabled]="cloning()" [title]="'BUTTONS.Back' | translate" [attr.aria-label]="'BUTTONS.Back' | translate">
-          <iconify-icon icon="solar:arrow-left-line-duotone" width="18"></iconify-icon>
+          <iconify-icon icon="lucide:arrow-left" width="18"></iconify-icon>
         </button>
       </div>
 
       <div class="clone-field">
         <label>{{ 'SESSIONS.DEVICE_WORKSPACE.Clone url label' | translate }}</label>
-        <input
+        <input [attr.aria-label]="'SESSIONS.DEVICE_WORKSPACE.Clone url label' | translate"
           type="text"
           [ngModel]="cloneUrl()"
           (ngModelChange)="cloneUrl.set($event)"
@@ -176,7 +176,7 @@
 
       <div class="clone-field">
         <label>{{ 'SESSIONS.DEVICE_WORKSPACE.Clone branch label' | translate }}</label>
-        <input
+        <input [attr.aria-label]="'SESSIONS.DEVICE_WORKSPACE.Clone branch label' | translate"
           type="text"
           [ngModel]="cloneBranch()"
           (ngModelChange)="cloneBranch.set($event)"
@@ -223,7 +223,7 @@
       @if (creatingFolder()) {
         <span class="spinner-border spinner-border-sm me-1"></span>
       }
-      <iconify-icon icon="solar:add-folder-bold" width="14" class="me-1"></iconify-icon>
+      <iconify-icon icon="lucide:folder-plus" width="14" class="me-1"></iconify-icon>
       {{ 'SESSIONS.DEVICE_WORKSPACE.Create folder confirm' | translate }}
     </button>
   } @else if (showCloneForm()) {
@@ -231,7 +231,7 @@
       @if (cloning()) {
         <span class="spinner-border spinner-border-sm me-1"></span>
       }
-      <iconify-icon icon="solar:cloud-download-bold" width="14" class="me-1"></iconify-icon>
+      <iconify-icon icon="lucide:cloud-download" width="14" class="me-1"></iconify-icon>
       {{ 'SESSIONS.DEVICE_WORKSPACE.Clone and configure' | translate }}
     </button>
   } @else {

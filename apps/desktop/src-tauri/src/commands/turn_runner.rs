@@ -149,10 +149,22 @@ pub fn build_turn_command(opts: &TurnSpawnOptions) -> BuiltTurnCommand {
         .unwrap_or_else(|| default_binary(&opts.provider).to_string());
     let mut argv: Vec<String> = Vec::new();
     let s = |v: &str| v.to_string();
+    // Only Claude has a flag for the system prompt: on the other providers the mode
+    // instructions go at the top of the first prompt (resumed turns already have them in the
+    // thread; Gemini does not resume, so it gets them on every turn).
+    let prompt_with_mode = match &opts.system_prompt {
+        Some(sp)
+            if !sp.trim().is_empty()
+                && (opts.resume_session_id.is_none() || opts.provider == "gemini-cli") =>
+        {
+            format!("{}\n\n{}", sp.trim(), opts.prompt)
+        }
+        _ => opts.prompt.clone(),
+    };
 
     match opts.provider.as_str() {
         "cursor" => {
-            argv.extend([s("-p"), opts.prompt.clone()]);
+            argv.extend([s("-p"), prompt_with_mode]);
             argv.extend([s("--output-format"), s("stream-json")]);
             argv.extend([s("--workspace"), opts.cwd.clone()]);
             if let Some(model) = &opts.model {
@@ -205,7 +217,7 @@ pub fn build_turn_command(opts: &TurnSpawnOptions) -> BuiltTurnCommand {
             if let Some(effort) = opts.effort.as_deref().filter(|e| is_plain_level(e)) {
                 argv.extend([s("-c"), format!("model_reasoning_effort=\"{effort}\"")]);
             }
-            argv.extend([s("--"), opts.prompt.clone()]);
+            argv.extend([s("--"), prompt_with_mode]);
             BuiltTurnCommand {
                 binary,
                 argv,
@@ -229,7 +241,7 @@ pub fn build_turn_command(opts: &TurnSpawnOptions) -> BuiltTurnCommand {
             if let Some(mode) = approval {
                 argv.extend([s("--approval-mode"), s(mode)]);
             }
-            argv.extend([s("-p"), opts.prompt.clone()]);
+            argv.extend([s("-p"), prompt_with_mode]);
             // The working dir comes from the spawn cwd; gemini has no flag for it.
             BuiltTurnCommand {
                 binary,
@@ -539,14 +551,25 @@ fn parse_anthropic_line(line: &str, run_id: &str, adapter: &str) -> Vec<TurnEven
             }
             let subtype = payload.get("subtype").and_then(|v| v.as_str());
             let error = payload.get("error").and_then(|v| v.as_str());
-            match (subtype, error) {
-                (st, Some(msg)) if st != Some("success") => events.push(TurnEvent::Error {
+            // A failed turn does not always carry the `error` field: turn cap, API error
+            // or exhausted credit arrive as `is_error: true` or `subtype: error_*`.
+            let failed = payload.get("is_error").and_then(|v| v.as_bool()) == Some(true)
+                || subtype.is_some_and(|st| st.starts_with("error"))
+                || (error.is_some() && subtype != Some("success"));
+            if failed {
+                let message = error
+                    .or_else(|| payload.get("result").and_then(|v| v.as_str()))
+                    .filter(|m| !m.trim().is_empty())
+                    .map(str::to_string)
+                    .unwrap_or_else(|| format!("Turn failed ({})", subtype.unwrap_or("error")));
+                events.push(TurnEvent::Error {
                     run_id: run_id.into(),
-                    message: msg.to_string(),
-                }),
-                _ => events.push(TurnEvent::Done {
+                    message,
+                });
+            } else {
+                events.push(TurnEvent::Done {
                     run_id: run_id.into(),
-                }),
+                });
             }
         }
         "system" => {
@@ -702,10 +725,11 @@ fn parse_codex_line(line: &str, run_id: &str) -> Vec<TurnEvent> {
             run_id: run_id.into(),
             usage: codex_usage(payload.get("usage")),
         }],
-        "error" => vec![TurnEvent::Error {
+        "error" | "turn.failed" => vec![TurnEvent::Error {
             run_id: run_id.into(),
             message: payload
                 .get("message")
+                .or_else(|| payload.pointer("/error/message"))
                 .and_then(|v| v.as_str())
                 .map(str::to_string)
                 .unwrap_or_else(|| payload.to_string()),
@@ -1111,6 +1135,44 @@ mod tests {
         let alive = unsafe { libc::kill(bg, 0) } == 0;
         assert!(!alive, "the background child must not survive the cancel");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn mode_instructions_reach_providers_without_a_system_prompt_flag() {
+        let mut o = opts("codex");
+        o.system_prompt = Some("MODE: careful".into());
+        let built = build_turn_command(&o);
+        assert_eq!(built.argv.last().unwrap(), "MODE: careful\n\ndo it");
+        // Resumed turn: the thread already has them.
+        o.resume_session_id = Some("thread-1".into());
+        assert_eq!(build_turn_command(&o).argv.last().unwrap(), "do it");
+        // Claude uses its own flag, the prompt stays clean on stdin.
+        let mut c = opts("claude-code-cli");
+        c.system_prompt = Some("MODE: careful".into());
+        assert!(build_turn_command(&c)
+            .argv
+            .contains(&"--append-system-prompt".to_string()));
+    }
+
+    #[test]
+    fn claude_failed_result_is_an_error_not_done() {
+        let line = r#"{"type":"result","subtype":"error_max_turns","is_error":true}"#;
+        let events = parse_turn_line("claude-code-cli", line, "r1");
+        assert!(events.iter().any(|e| matches!(e, TurnEvent::Error { .. })));
+        assert!(!events.iter().any(|e| matches!(e, TurnEvent::Done { .. })));
+        let ok = r#"{"type":"result","subtype":"success","is_error":false,"result":"done"}"#;
+        assert!(parse_turn_line("claude-code-cli", ok, "r1")
+            .iter()
+            .any(|e| matches!(e, TurnEvent::Done { .. })));
+    }
+
+    #[test]
+    fn codex_turn_failed_is_an_error() {
+        let line = r#"{"type":"turn.failed","error":{"message":"quota exceeded"}}"#;
+        let events = parse_turn_line("codex", line, "r1");
+        assert!(
+            matches!(&events[0], TurnEvent::Error { message, .. } if message == "quota exceeded")
+        );
     }
 
     #[test]

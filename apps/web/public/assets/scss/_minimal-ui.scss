@@ -91,8 +91,8 @@ html[data-po-ui="minimal"] {
   --#{$prefix}warning: var(--po-warning);
   --#{$prefix}danger: var(--po-error);
   --#{$prefix}info: var(--po-info);
-  --#{$prefix}link-color: var(--po-accent);
-  --#{$prefix}link-hover-color: var(--po-accent-hover);
+  --#{$prefix}link-color: var(--po-accent-text);
+  --#{$prefix}link-hover-color: var(--po-accent-text);
   --#{$prefix}heading-color: var(--po-text-primary);
   --#{$prefix}code-color: var(--po-text-secondary);
   --#{$prefix}body-font-family: var(--po-font-body);
@@ -214,7 +214,6 @@ html[data-po-ui="minimal"] {
   .po-modal-overlay,
   .po-modal-backdrop {
     background: oklch(from var(--po-bg-0) l c h / 55%);
-    backdrop-filter: blur(4px);
   }
   .po-modal {
     background: var(--po-bg-1);
@@ -431,7 +430,7 @@ html[data-po-ui="minimal"] {
     --#{$prefix}pagination-active-bg: var(--po-accent);
     --#{$prefix}pagination-active-border-color: var(--po-accent);
   }
-  .text-purple { color: var(--po-accent) !important; }
+  .text-purple { color: var(--po-accent-text) !important; }
 
   // ── Declutter: secondary surfaces hidden in this skin only ────────────────
   // Git panel (below sub-agents), quick agents/actions in the action center,
@@ -872,7 +871,7 @@ html[data-po-ui="minimal"] {
   // Active states stay legible but on the accent, not pink.
   .bottom-bar .bb-voice .voice-fab.listening .voice-btn {
     background: var(--po-accent-muted-bg) !important;
-    color: var(--po-accent) !important;
+    color: var(--po-accent-text) !important;
   }
 
   // Session header: flatter and tighter — canvas surface, 1px separation.
@@ -1114,14 +1113,14 @@ html[data-po-ui="minimal"] {
     .tool-btn.voice-btn.voice-listening,
     .tool-btn.account-btn.account-btn-active {
       background: var(--po-accent-muted-bg);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
 
     // Spawn config chips: active on the accent, not purple.
     .icon-chip.active {
       border-color: var(--po-accent);
       background: var(--po-accent-muted-bg);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
     .icon-chip:hover {
       border-color: var(--po-border-strong);
@@ -1142,7 +1141,7 @@ html[data-po-ui="minimal"] {
       background: var(--po-accent-muted-bg);
       box-shadow: none;
     }
-    .mode-btn.active .mode-label { color: var(--po-accent); }
+    .mode-btn.active .mode-label { color: var(--po-accent-text); }
     .mode-btn.active .mode-hint { color: var(--po-text-secondary); }
 
     .custom-config-toggle:hover {
@@ -1151,7 +1150,7 @@ html[data-po-ui="minimal"] {
     }
     .custom-config-toggle.active {
       border-color: var(--po-accent);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       background: var(--po-accent-muted-bg);
     }
     .inject-toggle { border-color: var(--po-border-subtle); }
@@ -1161,7 +1160,7 @@ html[data-po-ui="minimal"] {
     }
     .inject-toggle.active {
       border-color: var(--po-accent);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       background: var(--po-accent-muted-bg);
     }
 
@@ -1191,13 +1190,13 @@ html[data-po-ui="minimal"] {
     .enhance-depth-option:hover { background: var(--po-bg-3); }
 
     .composer-help-btn.active {
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       background: var(--po-accent-muted-bg);
     }
     .composer-help-popover { border-color: var(--po-border-strong); }
     .composer-help-item:hover { background: var(--po-bg-3); }
 
-    .voice-inline-feedback.voice-fb-listening { color: var(--po-accent); }
+    .voice-inline-feedback.voice-fb-listening { color: var(--po-accent-text); }
 
     // Slightly taller spawn input for a roomier compose area.
     .composer-input { min-height: 92px; }
@@ -1283,10 +1282,19 @@ html[data-po-ui="minimal"]:not([data-bs-theme="light"]) {
   //   tertiary  #9da2a9 → 6.73 / 6.22 / 5.49 / 4.75 / 4.05 (bg-4 = hover/highlighted
   //   row only). Previously L60% #7b8187 → 4.39 / 4.06 / 3.58 / 3.10 / 2.64.
   --po-text-secondary: oklch(78% 0.015 255);
-  --po-text-tertiary:  oklch(71% 0.012 255);
+  --po-text-tertiary:  oklch(74% 0.012 255); // ≥4.5:1 on bg-4 too
 
-  // Accent: NOT overridden — the brand indigo (violet, ≈ #6366F1) inherits
-  // untouched from _tokens.scss, same as the topbar global refresh.
+  // Accent: neutral. The brand indigo painted every primary button, active
+  // state and tint, so nothing stood out. Like VS Code and Orca, the solid
+  // "accent" is the foreground color itself (light fill, dark label) and
+  // only text that must read as a link keeps a quiet blue.
+  // Kept below the body text (L 91%): active rows and markers must not
+  // outshine the content around them.
+  --po-accent:        oklch(70% 0.008 255);
+  --po-accent-hover:  oklch(77% 0.007 255);
+  --po-accent-active: oklch(63% 0.008 255);
+  --po-accent-on:     oklch(17% 0.006 255);
+  --po-accent-text:   oklch(80% 0.03 250);
 
   --po-success: oklch(69% 0.13 148);
   --po-warning: oklch(76% 0.13 78);
@@ -1314,14 +1322,24 @@ html[data-po-ui="minimal"]:not([data-bs-theme="light"]) {
   --#{$prefix}info-rgb: 106, 163, 232;
   --#{$prefix}body-color-rgb: 233, 230, 222;
   --#{$prefix}body-bg-rgb: 43, 46, 53;
-  --#{$prefix}link-color-rgb: 99, 102, 241;
-  --#{$prefix}link-hover-color-rgb: 126, 130, 245;
+  --#{$prefix}link-color-rgb: 163, 178, 254;
+  --#{$prefix}link-hover-color-rgb: 179, 192, 255;
   --#{$prefix}light: var(--po-bg-3);
   --#{$prefix}light-rgb: 67, 70, 79;
   --#{$prefix}dark: var(--po-text-primary);
   --#{$prefix}dark-rgb: 233, 230, 222;
 
-  // Checked glyphs: indigo fill → bootstrap's default white glyphs are right.
+  // Checked glyphs: the fill is now light, so the tick, the radio dot and the
+  // switch knob turn dark (bootstrap ships them white).
+  .form-check-input:checked[type="checkbox"]:not([role="switch"]) {
+    --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23202226' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+  }
+  .form-check-input:checked[type="radio"] {
+    --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23202226'/%3e%3c/svg%3e");
+  }
+  .form-switch .form-check-input:checked {
+    --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23202226'/%3e%3c/svg%3e");
+  }
 }
 
 // ── Light theme (web fallback) — goodboy light mapping ──────────────────────
@@ -1346,8 +1364,12 @@ html[data-po-ui="minimal"][data-bs-theme="light"] {
   --po-text-secondary: oklch(40% 0.006 250);
   --po-text-tertiary:  oklch(48% 0.006 250);
 
-  // Accent: NOT overridden — the light-mode brand indigo (≈ #4F46E5)
-  // inherits untouched from _tokens.scss.
+  // Accent: neutral, mirrored (dark fill, light label). See the dark block.
+  --po-accent:        oklch(40% 0.008 250);
+  --po-accent-hover:  oklch(33% 0.008 250);
+  --po-accent-active: oklch(27% 0.008 250);
+  --po-accent-on:     oklch(98.5% 0.003 250);
+  --po-accent-text:   oklch(38% 0.06 255);
 
   --po-success: oklch(46% 0.14 148);
   --po-warning: oklch(50% 0.15 55);  // 4.5:1 as text on bg-0, 6.1:1 under white text
@@ -1417,6 +1439,10 @@ html[data-po-ui="minimal"] {
   }
 
   // ── The pane ──────────────────────────────────────────────────────────────
+  // reason (R-10/R-31): the frosted sidebar (and its flyouts) is the minimal
+  // skin's signature surface, one of the two deliberate glass accents in the
+  // app; every other panel is solid. Linux and "reduce transparency" fall back
+  // to an opaque pane below.
   .po-sidebar {
     background: var(--po-glass-tint);
     backdrop-filter: blur(var(--po-glass-blur)) saturate(var(--po-glass-saturate));
@@ -1451,7 +1477,7 @@ html[data-po-ui="minimal"] {
   }
 
   // Linux (WebKitGTK) often skips backdrop-filter: the 55% tint alone let the
-  // page show through the menu (fb 214). Solid pane there, same glass edges.
+  // page show through the menu. Solid pane there, same glass edges.
   &[data-po-os="linux"] .sidenav-menu {
     background: var(--po-bg-1);
     backdrop-filter: none;

@@ -32,7 +32,7 @@ import { TranslateModule } from "@ngx-translate/core";
         <span class="po-brand-full">
           <span class="promptops-brand">
             <span class="promptops-wordmark">
-              <span class="prompt-text light">Prompt</span><span class="ops-text">Ops</span>
+              <span class="prompt-text light">Prompt</span><span class="ops-text light">Ops</span>
             </span>
             <span class="powered-by light">
               {{ 'COMMON.Powered by' | translate }}
@@ -97,11 +97,13 @@ import { TranslateModule } from "@ngx-translate/core";
     :host-context([data-bs-theme="light"]) .prompt-text {
       color: #1a1a1a;
     }
-    .ops-text {
-      background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #A855F7 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+    /* "Ops" = the classic brand violet, the same as mobile remote
+       (--accent: #7c5cff). Fixed: it does not follow --po-accent, which is neutral. */
+    .ops-text,
+    .ops-text.light,
+    :host-context([data-bs-theme="dark"]) .ops-text,
+    :host-context([data-bs-theme="light"]) .ops-text {
+      color: #7c5cff;
     }
     .powered-by {
       display: inline-flex;

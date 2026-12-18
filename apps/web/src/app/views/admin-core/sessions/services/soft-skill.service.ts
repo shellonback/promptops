@@ -27,8 +27,8 @@ export interface SoftSkill extends SoftSkillPayload {
 
 export const MAX_SOFT_SKILL_NAME = 120;
 export const MAX_SOFT_SKILL_INSTRUCTIONS = 4000;
-export const DEFAULT_SOFT_SKILL_ICON = 'solar:star-bold-duotone';
-export const CATALOG_SOFT_SKILL_ICON = 'solar:magic-stick-3-bold-duotone';
+export const DEFAULT_SOFT_SKILL_ICON = 'lucide:star';
+export const CATALOG_SOFT_SKILL_ICON = 'lucide:wand-sparkles';
 
 /** Base modes a soft skill can sit on. `eco` is a composer pseudo-mode and stays a mode-only pick. */
 export const SOFT_SKILL_BASE_MODES: SubAgentMode[] = ['sprint', 'clean', 'architect', 'detective', 'refactor', 'paranoid', 'minimal', 'plan_only'];

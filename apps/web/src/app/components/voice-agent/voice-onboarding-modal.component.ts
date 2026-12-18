@@ -27,7 +27,7 @@ type HostOs = 'mac' | 'win' | 'linux';
   template: `
     <div class="modal-header">
       <h4 class="modal-title">
-        <iconify-icon icon="solar:microphone-bold-duotone" width="22"></iconify-icon>
+        <iconify-icon icon="lucide:mic" width="22"></iconify-icon>
         {{ 'voice.onboarding.title' | translate }}
       </h4>
       <button type="button" class="btn-close" [attr.aria-label]="'COMMON.Close' | translate" (click)="skip()"></button>
@@ -51,29 +51,29 @@ type HostOs = 'mac' | 'win' | 'linux';
           </ol>
           @if (micStatus() === 'ok') {
             <div class="mic-status ok">
-              <iconify-icon icon="solar:check-circle-bold" width="15"></iconify-icon>
+              <iconify-icon icon="lucide:circle-check" width="15"></iconify-icon>
               <span>{{ 'voice.onboarding.step1.mic_ok' | translate }}</span>
             </div>
           } @else if (micStatus() === 'denied' || micStatus() === 'error') {
             <div class="mic-status err">
-              <iconify-icon icon="solar:danger-triangle-bold" width="15"></iconify-icon>
+              <iconify-icon icon="lucide:triangle-alert" width="15"></iconify-icon>
               <span>{{ (micStatus() === 'denied' ? 'voice.onboarding.step1.mic_denied' : 'voice.onboarding.step1.mic_error') | translate }}</span>
             </div>
           }
           <!-- How the audio is processed, before the shortcut is turned on. -->
           <div class="voice-privacy-note">
-            <iconify-icon icon="solar:info-circle-bold" width="15"></iconify-icon>
+            <iconify-icon icon="lucide:info" width="15"></iconify-icon>
             <span>{{ 'voice.onboarding.privacy' | translate }}</span>
           </div>
           <div class="actions">
             @if (os !== 'linux') {
               <button class="btn btn-secondary" (click)="openMicSettings()">
-                <iconify-icon icon="solar:settings-bold" width="14"></iconify-icon>
+                <iconify-icon icon="lucide:settings" width="14"></iconify-icon>
                 {{ 'voice.onboarding.step1.open_settings' | translate }}
               </button>
             }
             <button class="btn btn-secondary" [disabled]="micStatus() === 'testing'" (click)="testMic()">
-              <iconify-icon icon="solar:microphone-bold" width="14"></iconify-icon>
+              <iconify-icon icon="lucide:mic" width="14"></iconify-icon>
               {{ 'voice.onboarding.step1.test_mic' | translate }}
             </button>
             <button class="btn btn-primary" (click)="enableAndAdvance()">
@@ -94,7 +94,7 @@ type HostOs = 'mac' | 'win' | 'linux';
             <div class="waiting"><span></span><span></span><span></span></div>
           } @else {
             <div class="success-box">
-              <iconify-icon icon="solar:check-circle-bold" width="42"></iconify-icon>
+              <iconify-icon icon="lucide:circle-check" width="42"></iconify-icon>
               <p>{{ 'voice.onboarding.step2.success' | translate }}</p>
             </div>
           }
@@ -124,7 +124,7 @@ type HostOs = 'mac' | 'win' | 'linux';
       border: 1px solid rgba(99,102,241,0.25);
       background: rgba(99,102,241,0.08);
       border-radius: 8px;
-      font-size: 0.78rem; line-height: 1.4; color: #a5b4fc;
+      font-size: 0.78rem; line-height: 1.4; color: var(--po-accent-text);
     }
     .voice-privacy-note iconify-icon { flex: 0 0 auto; margin-top: 1px; }
     .mic-status {
@@ -133,11 +133,8 @@ type HostOs = 'mac' | 'win' | 'linux';
       font-size: 0.82rem; line-height: 1.4;
     }
     .mic-status iconify-icon { flex: 0 0 auto; margin-top: 1px; }
-    .mic-status.ok { color: #22c55e; }
-    .mic-status.err { color: #f59e0b; }
-    :host-context([data-bs-theme="light"]) .voice-privacy-note { color: #4338ca; }
-    :host-context([data-bs-theme="light"]) .mic-status.ok { color: #15803d; }
-    :host-context([data-bs-theme="light"]) .mic-status.err { color: #b45309; }
+    .mic-status.ok { color: var(--po-success); }
+    .mic-status.err { color: var(--po-warning); }
     .steps-indicator {
       display: flex; justify-content: center; gap: 0.5rem;
       margin-bottom: 1.5rem;
@@ -145,12 +142,12 @@ type HostOs = 'mac' | 'win' | 'linux';
     .step-dot {
       width: 28px; height: 28px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      background: rgba(99,102,241,0.12); color: #6366f1;
+      background: var(--po-accent-muted-bg); color: var(--po-accent-text);
       font-size: 0.78rem; font-weight: 700;
       border: 2px solid transparent;
     }
-    .step-dot.active { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
-    .step-dot.done { background: rgba(34,197,94,0.18); color: #22c55e; }
+    .step-dot.active { background: var(--po-accent); color: var(--po-accent-on); }
+    .step-dot.done { background: var(--po-success-bg); color: var(--po-success); }
     .step h5 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
     .step p { font-size: 0.88rem; color: var(--bs-secondary-color, #8b949e); }
     .step ol { padding-left: 1.2rem; font-size: 0.85rem; line-height: 1.7; }
@@ -158,7 +155,7 @@ type HostOs = 'mac' | 'win' | 'linux';
       display: flex; gap: 0.5rem; justify-content: flex-end;
       margin-top: 1.2rem;
     }
-    .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none; }
+    .btn-primary { background: var(--po-accent); color: var(--po-accent-on); border: none; }
     .center { text-align: center; }
     .kbd-hint {
       display: inline-flex; align-items: center; gap: 0.4rem;
@@ -168,7 +165,7 @@ type HostOs = 'mac' | 'win' | 'linux';
     .kbd-hint kbd {
       padding: 4px 10px; background: rgba(99,102,241,0.12);
       border: 1px solid rgba(99,102,241,0.3); border-radius: 6px;
-      color: #6366f1;
+      color: var(--po-accent-text);
     }
     .kbd-hint .hint { font-size: 0.78rem; font-weight: 400; color: var(--bs-secondary-color, #8b949e); }
     .waiting {
@@ -177,7 +174,7 @@ type HostOs = 'mac' | 'win' | 'linux';
     }
     .waiting span {
       width: 7px; height: 7px; border-radius: 50%;
-      background: #6366f1;
+      background: var(--po-accent);
       animation: pulse 1.2s ease-in-out infinite;
     }
     .waiting span:nth-child(2) { animation-delay: 0.2s; }
@@ -188,10 +185,10 @@ type HostOs = 'mac' | 'win' | 'linux';
     }
     .success-box {
       padding: 1.5rem; border-radius: 12px;
-      background: rgba(34,197,94,0.1); color: #22c55e;
+      background: var(--po-success-bg); color: var(--po-success);
       margin: 1rem 0;
     }
-    .success-box p { color: #22c55e; margin: 0.5rem 0 0; font-weight: 600; }
+    .success-box p { color: var(--po-success); margin: 0.5rem 0 0; font-weight: 600; }
   `,
 })
 export class VoiceOnboardingModalComponent implements OnDestroy {

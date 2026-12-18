@@ -32,12 +32,15 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
   templateUrl: './session-assets-panel.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
+    /* Minimal UI: this panel's blue (info) tints go neutral, like the rest of the chrome. */
+    :host-context(html[data-po-ui="minimal"]) { --po-info: var(--po-text-secondary); }
+
     :host {
       display: block;
     }
 
     .assets-panel {
-      border-top: 2px solid rgba(88, 166, 255, 0.3);
+      border-top: 2px solid color-mix(in srgb, var(--po-info) 30%, transparent);
       background: var(--po-bg-2);
       display: flex;
       flex-direction: column;
@@ -55,7 +58,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
     }
     .assets-resize-handle:hover,
     .assets-resize-handle:active {
-      background: rgba(88, 166, 255, 0.4);
+      background: color-mix(in srgb, var(--po-info) 40%, transparent);
     }
 
     .assets-panel.collapsed {
@@ -67,13 +70,13 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
       align-items: center;
       justify-content: space-between;
       padding: 0.3rem 0.75rem;
-      background: rgba(88, 166, 255, 0.06);
+      background: color-mix(in srgb, var(--po-info) 6%, transparent);
       cursor: pointer;
       user-select: none;
       flex-shrink: 0;
     }
     .assets-header:hover {
-      background: rgba(88, 166, 255, 0.12);
+      background: color-mix(in srgb, var(--po-info) 12%, transparent);
     }
 
     .assets-title {
@@ -110,6 +113,48 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
       background: rgba(255, 255, 255, 0.08);
       color: var(--po-text-primary);
     }
+    .btn-header-action.active {
+      color: var(--po-accent);
+    }
+
+    /* Ricerca */
+    .assets-search {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-bottom: 0.5rem;
+      padding: 0.25rem 0.5rem;
+      border: 1px solid var(--po-border-subtle);
+      border-radius: 6px;
+      background: var(--po-bg-0);
+      color: var(--po-text-secondary);
+    }
+    .assets-search:focus-within {
+      border-color: var(--po-accent);
+    }
+    .assets-search input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--po-text-primary);
+      font-size: 0.72rem;
+    }
+    .assets-search-clear {
+      display: flex;
+      border: none;
+      background: transparent;
+      padding: 0;
+      color: var(--po-text-secondary);
+      cursor: pointer;
+    }
+    .assets-no-match {
+      margin: 0.5rem 0;
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--po-text-secondary);
+    }
 
     .assets-body {
       flex: 1;
@@ -143,7 +188,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
       cursor: pointer;
     }
 
-    /* ── Drop Zone ── */
+    /* Drop Zone */
     .drop-zone {
       border: 2px dashed var(--po-border-subtle);
       border-radius: 8px;
@@ -155,8 +200,8 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
     }
     .drop-zone:hover,
     .drop-zone.drag-over {
-      border-color: #58a6ff;
-      background: rgba(88, 166, 255, 0.06);
+      border-color: var(--po-info);
+      background: color-mix(in srgb, var(--po-info) 6%, transparent);
     }
     .drop-zone.drag-over {
       transform: scale(1.01);
@@ -179,7 +224,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
       margin: 0.25rem 0 0;
     }
 
-    /* ── Assets Grid ── */
+    /* Assets Grid */
     .assets-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -196,13 +241,11 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
       position: relative;
     }
     .asset-card:hover {
-      border-color: rgba(88, 166, 255, 0.4);
-      transform: translateY(-1px);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      border-color: color-mix(in srgb, var(--po-info) 40%, transparent);
     }
     .asset-card.selected {
-      border-color: #58a6ff;
-      box-shadow: 0 0 0 1px #58a6ff;
+      border-color: var(--po-info);
+      box-shadow: 0 0 0 1px var(--po-info);
     }
 
     .asset-preview {
@@ -275,6 +318,51 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
       opacity: 1;
     }
 
+    /* Vista a lista */
+    .assets-grid.list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .assets-grid.list .asset-card {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.2rem 0.4rem;
+      border-radius: 6px;
+      overflow: visible;
+    }
+    .assets-grid.list .asset-checkbox {
+      position: static;
+      display: flex;
+    }
+    .assets-grid.list .asset-preview {
+      width: 26px;
+      height: 26px;
+      flex: 0 0 26px;
+      border-radius: 4px;
+    }
+    .assets-grid.list .asset-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      padding: 0;
+    }
+    .assets-grid.list .asset-name {
+      flex: 1;
+      min-width: 0;
+    }
+    .assets-grid.list .asset-meta {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+    .assets-grid.list .asset-actions {
+      position: static;
+      flex: 0 0 auto;
+    }
+
     .btn-asset-action {
       display: flex;
       align-items: center;
@@ -295,26 +383,26 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
       background: rgba(248, 81, 73, 0.8);
     }
 
-    /* ── Esito copia (card, barra selezione, composer) ── */
+    /* Esito copia (card, barra selezione, composer) */
     .btn-asset-action.copied,
     .sel-btn.copied,
     .composer-close.copied {
-      color: #3fb950;
+      color: var(--po-success);
     }
     .btn-asset-action.copy-failed,
     .sel-btn.copy-failed,
     .composer-close.copy-failed {
-      color: #f85149;
+      color: var(--po-error);
     }
 
-    /* ── Multi-select Toolbar (Google Drive style) ── */
+    /* Multi-select Toolbar (Google Drive style) */
     .selection-bar {
       display: flex;
       align-items: center;
       gap: 0.5rem;
       padding: 0.45rem 0.5rem;
       border-top: 1px solid var(--po-border-subtle);
-      background: rgba(88, 166, 255, 0.08);
+      background: color-mix(in srgb, var(--po-info) 8%, transparent);
       flex-shrink: 0;
       animation: selectionBarIn 0.15s var(--po-ease-out, ease-out);
     }
@@ -358,12 +446,12 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
       color: var(--po-text-primary);
     }
     .sel-btn.analyze {
-      border-color: rgba(88, 166, 255, 0.3);
+      border-color: color-mix(in srgb, var(--po-info) 30%, transparent);
       color: var(--po-info);
     }
     .sel-btn.analyze:hover {
-      background: rgba(88, 166, 255, 0.12);
-      border-color: rgba(88, 166, 255, 0.5);
+      background: color-mix(in srgb, var(--po-info) 12%, transparent);
+      border-color: color-mix(in srgb, var(--po-info) 50%, transparent);
     }
     .sel-btn.debug {
       border-color: rgba(248, 81, 73, 0.3);
@@ -415,7 +503,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
       color: var(--po-text-primary);
     }
 
-    /* ── Image Preview Modal ── */
+    /* Image Preview Modal */
     .preview-overlay {
       position: fixed;
       inset: 0;
@@ -463,25 +551,25 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
       margin-top: 0.5rem;
     }
 
-    /* ── Rename Input ── */
+    /* Rename Input */
     .rename-input {
       font-size: 0.7rem;
       padding: 1px 4px;
       background: var(--po-bg-0);
-      border: 1px solid #58a6ff;
+      border: 1px solid var(--po-info);
       border-radius: 3px;
       color: var(--po-text-primary);
       width: 100%;
     }
 
-    /* ── Uploading indicator ── */
+    /* Uploading indicator */
     .uploading-overlay {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
       padding: 0.75rem;
-      background: rgba(88, 166, 255, 0.08);
+      background: color-mix(in srgb, var(--po-info) 8%, transparent);
       border-radius: 8px;
       margin-bottom: 0.5rem;
     }
@@ -491,10 +579,10 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
       font-weight: 500;
     }
 
-    /* ── Ask-AI primary button (selection bar) ── */
+    /* Ask-AI primary button (selection bar) */
     .sel-btn.ai {
       border-color: var(--po-accent);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       background: var(--po-accent-muted-bg);
     }
     .sel-btn.ai:hover {
@@ -503,7 +591,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
       border-color: var(--po-accent);
     }
 
-    /* ── AI Composer ── */
+    /* AI Composer */
     .ai-composer {
       border-top: 1px solid var(--po-border-subtle);
       padding: 0.55rem 0.6rem;
@@ -524,7 +612,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
       gap: 0.3rem;
       font-size: 0.72rem;
       font-weight: 600;
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
     .composer-count {
       color: var(--po-text-secondary);
@@ -656,7 +744,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
     }
     .depth-opt.active {
       background: var(--po-accent-muted-bg);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
     .depth-opt:hover:not(.active) {
       background: rgba(255, 255, 255, 0.05);
@@ -694,7 +782,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
     }
     .dest-opt.active {
       background: var(--po-accent-muted-bg);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
     .dest-opt:hover:not(.active) {
       background: rgba(255, 255, 255, 0.05);
@@ -745,17 +833,10 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
       color: var(--po-text-primary);
     }
 
-    /* ── Highlight glow ── */
+    /* Highlight glow */
     .asset-card.highlighted {
-      border-color: #58a6ff;
-      box-shadow: 0 0 12px rgba(88, 166, 255, 0.5), 0 0 4px rgba(88, 166, 255, 0.3);
-      animation: highlightPulse 1.5s ease-in-out;
-    }
-
-    @keyframes highlightPulse {
-      0% { box-shadow: 0 0 0 rgba(88, 166, 255, 0); }
-      30% { box-shadow: 0 0 16px rgba(88, 166, 255, 0.6), 0 0 6px rgba(88, 166, 255, 0.4); }
-      100% { box-shadow: 0 0 0 rgba(88, 166, 255, 0); }
+      border-color: var(--po-accent);
+      box-shadow: 0 0 0 2px var(--po-accent);
     }
 
     @keyframes spin {
@@ -785,6 +866,7 @@ export class SessionAssetsPanelComponent {
 
   private static readonly PANEL_HEIGHT_KEY = 'promptops_assets_panel_height';
   private static readonly AI_DEST_KEY = 'promptops_assets_ai_destination';
+  private static readonly VIEW_MODE_KEY = 'promptops_assets_view_mode';
   private static readonly MIN_HEIGHT = 120;
   private static readonly MAX_HEIGHT = 600;
   private static readonly DEFAULT_HEIGHT = 280;
@@ -806,7 +888,10 @@ export class SessionAssetsPanelComponent {
   viewMode = signal<'grid' | 'list'>('grid');
   /** Last failed file operation, shown inline in the panel until dismissed or the next success. */
   actionError = signal<string | null>(null);
-  // ── AI Composer state ──
+  searchOpen = signal(false);
+  searchQuery = signal('');
+  @ViewChild('searchInput') searchInputRef?: ElementRef<HTMLInputElement>;
+  // AI Composer state
   composerOpen = signal(false);
   composerAssets = signal<AssetInfo[]>([]);
   activeIntent = signal<AssetIntent>('implement');
@@ -819,6 +904,17 @@ export class SessionAssetsPanelComponent {
   orderedIntents = computed<AssetIntent[]>(() => this.assetsService.orderIntents(this.composerAssets()));
 
   assets = this.assetsService.assets;
+
+  /**
+   * Assets shown: most recent first (upload date = mtime, the desktop
+   * resets it on import) and filtered by name by the search.
+   */
+  visibleAssets = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const list = q ? this.assets().filter(a => a.name.toLowerCase().includes(q)) : [...this.assets()];
+    const time = (a: AssetInfo) => Date.parse(a.modifiedAt || a.createdAt) || 0;
+    return list.sort((a, b) => time(b) - time(a));
+  });
   thumbnailCache = signal<Map<string, string>>(new Map());
 
   hasSelection = computed(() => this.selectedAssets().size > 0);
@@ -882,6 +978,11 @@ export class SessionAssetsPanelComponent {
       }
     }
 
+    const view = localStorage.getItem(SessionAssetsPanelComponent.VIEW_MODE_KEY);
+    if (view === 'grid' || view === 'list') {
+      this.viewMode.set(view);
+    }
+
     const dest = localStorage.getItem(SessionAssetsPanelComponent.AI_DEST_KEY);
     if (dest === 'session' || dest === 'subagent') {
       this.aiDestination.set(dest);
@@ -911,14 +1012,14 @@ export class SessionAssetsPanelComponent {
   private buildCardMenu(): void {
     const t = (key: string) => this.translate.instant(key);
     this.cardMenuItems.set([
-      { id: 'copy-abs', label: t('ASSETS.Copy absolute path'), icon: 'solar:copy-bold-duotone' },
-      { id: 'copy-name', label: t('ASSETS.Copy name'), icon: 'solar:tag-bold' },
-      { id: 'rename', label: t('SESSIONS.TOOLTIPS.Rename'), icon: 'solar:pen-bold', divider: true },
-      { id: 'delete', label: t('SESSIONS.TOOLTIPS.Delete'), icon: 'solar:trash-bin-minimalistic-bold', danger: true },
+      { id: 'copy-abs', label: t('ASSETS.Copy absolute path'), icon: 'lucide:copy' },
+      { id: 'copy-name', label: t('ASSETS.Copy name'), icon: 'lucide:tag' },
+      { id: 'rename', label: t('SESSIONS.TOOLTIPS.Rename'), icon: 'lucide:pencil', divider: true },
+      { id: 'delete', label: t('SESSIONS.TOOLTIPS.Delete'), icon: 'lucide:trash-2', danger: true },
     ]);
   }
 
-  // ── Vertical Resize ──
+  // Vertical Resize
 
   /**
    * Clamp a desired panel height against the real free space of the parent
@@ -1002,7 +1103,7 @@ export class SessionAssetsPanelComponent {
     this.thumbnailCache.set(cache);
   }
 
-  // ── Drop Zone Handlers (enter/leave/highlight via appFileDropZone) ──
+  // Drop Zone Handlers (enter/leave/highlight via appFileDropZone)
 
   async onDrop(event: DragEvent): Promise<void> {
     const files = event.dataTransfer?.files;
@@ -1010,7 +1111,7 @@ export class SessionAssetsPanelComponent {
       await this.handleUpload(Array.from(files));
       return;
     }
-    // Linux/WebKitGTK: drop dal file manager con solo text/uri-list.
+    // Linux/WebKitGTK: drop from the file manager with text/uri-list only.
     const paths = fileUrisFromDrop(event);
     if (paths.length) await this.handlePathUpload(paths);
   }
@@ -1115,7 +1216,7 @@ export class SessionAssetsPanelComponent {
     }
   }
 
-  // ── Selection ──
+  // Selection
 
   toggleSelect(asset: AssetInfo, event: Event): void {
     event.stopPropagation();
@@ -1131,14 +1232,45 @@ export class SessionAssetsPanelComponent {
   }
 
   selectAll(): void {
-    this.selectedAssets.set(new Set(this.assets().map(a => a.name)));
+    this.selectedAssets.set(new Set(this.visibleAssets().map(a => a.name)));
+  }
+
+  toggleViewMode(): void {
+    const next = this.viewMode() === 'grid' ? 'list' : 'grid';
+    this.viewMode.set(next);
+    localStorage.setItem(SessionAssetsPanelComponent.VIEW_MODE_KEY, next);
+  }
+
+  toggleSearch(): void {
+    if (this.searchOpen()) {
+      this.closeSearch();
+      return;
+    }
+    this.searchOpen.set(true);
+    setTimeout(() => this.searchInputRef?.nativeElement.focus());
+  }
+
+  closeSearch(): void {
+    this.searchOpen.set(false);
+    this.searchQuery.set('');
+  }
+
+  formatDate(iso: string): string {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    const lang = this.translate.currentLang || undefined;
+    try {
+      return d.toLocaleString(lang, { dateStyle: 'short', timeStyle: 'short' });
+    } catch {
+      return d.toLocaleString();
+    }
   }
 
   clearSelection(): void {
     this.selectedAssets.set(new Set());
   }
 
-  // ── Clipboard ──
+  // Clipboard
 
   /** Absolute on-disk path of an asset (workspace + relative path). */
   private absolutePath(asset: AssetInfo): string {
@@ -1204,7 +1336,7 @@ export class SessionAssetsPanelComponent {
     this.menuOpenAsset.set(open ? asset.name : null);
   }
 
-  // ── Delete ──
+  // Delete
 
   async deleteAsset(asset: AssetInfo, event: Event): Promise<void> {
     event.stopPropagation();
@@ -1245,7 +1377,7 @@ export class SessionAssetsPanelComponent {
     this.clearSelection();
   }
 
-  // ── Rename ──
+  // Rename
 
   startRename(asset: AssetInfo, event: Event): void {
     event.stopPropagation();
@@ -1276,7 +1408,7 @@ export class SessionAssetsPanelComponent {
     this.renamingAsset.set(null);
   }
 
-  // ── Preview ──
+  // Preview
 
   async openPreview(asset: AssetInfo): Promise<void> {
     if (this.renamingAsset()) return;
@@ -1299,7 +1431,7 @@ export class SessionAssetsPanelComponent {
     this.previewDataUrl.set(null);
   }
 
-  // ── AI Composer ──
+  // AI Composer
 
   /** Open the composer for the current selection, pre-seeded with the best intent. */
   openComposer(): void {
@@ -1412,17 +1544,17 @@ export class SessionAssetsPanelComponent {
 
   intentIcon(intent: AssetIntent): string {
     const map: Record<AssetIntent, string> = {
-      implement: 'solar:code-square-bold',
-      fix: 'solar:bug-bold',
-      explain: 'solar:chat-round-dots-bold',
-      extract: 'solar:document-text-bold',
-      compare: 'solar:transfer-horizontal-bold',
-      custom: 'solar:pen-new-round-bold',
+      implement: 'lucide:square-code',
+      fix: 'lucide:bug',
+      explain: 'lucide:message-circle-more',
+      extract: 'lucide:file-text',
+      compare: 'lucide:arrow-left-right',
+      custom: 'lucide:pencil-line',
     };
     return map[intent];
   }
 
-  // ── Open Folder ──
+  // Open Folder
 
   openAssetsFolder(): void {
     const ws = this.workspacePath();
@@ -1430,7 +1562,7 @@ export class SessionAssetsPanelComponent {
     this.assetsService.openFolder(ws).catch(err => this.reportError('ASSETS.Open folder failed', err));
   }
 
-  // ── Toggle ──
+  // Toggle
 
   togglePanel(): void {
     if (this.collapsed()) {
@@ -1441,16 +1573,16 @@ export class SessionAssetsPanelComponent {
     }
   }
 
-  // ── Helpers ──
+  // Helpers
 
   formatSize(bytes: number): string {
     return this.assetsService.formatSize(bytes);
   }
 
   getFileIcon(asset: AssetInfo): string {
-    if (asset.isImage) return 'solar:gallery-bold-duotone';
-    if (asset.mimeType === 'application/pdf') return 'solar:document-text-bold-duotone';
-    if (asset.mimeType === 'application/json') return 'solar:code-bold-duotone';
-    return 'solar:file-bold-duotone';
+    if (asset.isImage) return 'lucide:image';
+    if (asset.mimeType === 'application/pdf') return 'lucide:file-text';
+    if (asset.mimeType === 'application/json') return 'lucide:code';
+    return 'lucide:file';
   }
 }

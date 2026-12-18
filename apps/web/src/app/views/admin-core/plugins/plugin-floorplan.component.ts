@@ -217,27 +217,28 @@ interface Hover { desk: FloorDesk; room: string; x: number; y: number }
       background: transparent; font: inherit; font-size: .72rem; font-weight: 500; white-space: nowrap; cursor: pointer; flex: none;
       color: var(--po-text-secondary, inherit); transition: color .15s, background .15s; }
     .fp-tab:hover:not(.active) { color: var(--po-text-primary, inherit); background: rgba(127,127,127,.08); }
-    .fp-tab.active { background: rgba(139, 92, 246, .18); color: var(--po-accent, #8b5cf6); font-weight: 600; }
+    .fp-tab.active { background: rgba(139, 92, 246, .18); color: var(--po-accent-text); font-weight: 600; }
     .fp-tab .ti { font-size: 14px; }
     .fp-tab .dot { width: 7px; height: 7px; border-radius: 2px; background: var(--c); }
     .fp-follow { height: 28px; border: 1px solid var(--po-border-subtle, var(--promptops-border-color, rgba(127,127,127,.25))); border-radius: 6px; }
     .fp-follow.active { border-color: rgba(139, 92, 246, .45); }
     .fp-tab-alert { width: 7px; height: 7px; border-radius: 50%; flex: none; }
-    .al-input.fp-tab-alert { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
-    .al-done.fp-tab-alert { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+    .al-input.fp-tab-alert { background: #f59e0b; }
+    .al-done.fp-tab-alert { background: #22c55e; }
     .fp-tools { display: flex; gap: 3px; }
     .fp-icon { border: 1px solid var(--promptops-border-color, rgba(127,127,127,.3)); background: transparent; color: inherit; border-radius: 6px; width: 28px; height: 28px; display: inline-grid; place-items: center; cursor: pointer; }
     .fp-icon:hover { background: rgba(99,102,241,.08); }
     @media (max-width: 900px) { .fp-tools { display: none; } }
 
-    /* ── 3D ── */
+    /* 3D */
     .fp-stage { position: relative; height: clamp(420px, 68vh, 760px); overflow: hidden; border-radius: 12px; cursor: grab; touch-action: none; user-select: none;
       perspective: 2600px; perspective-origin: 50% 50%; outline: none;
-      background: radial-gradient(ellipse at 50% 40%, rgba(99,102,241,.10), transparent 65%), var(--promptops-card-bg, rgba(127,127,127,.04));
+      background: var(--promptops-card-bg, rgba(127,127,127,.04));
       border: 1px solid var(--promptops-border-color, rgba(127,127,127,.25)); }
     .fp-stage.fill { height: auto; flex: 1; min-height: 260px; }
     .fp-stage:focus-visible { box-shadow: 0 0 0 2px var(--promptops-primary, #6366f1); }
     .fp-stage.dragging { cursor: grabbing; }
+    /* reason: floor grid lines of the 3D scene */
     .fp-world { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; transform-style: preserve-3d; transition: transform .38s cubic-bezier(.2,.8,.2,1);
       background-image: linear-gradient(rgba(127,127,127,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(127,127,127,.10) 1px, transparent 1px);
       background-size: 40px 40px; border-radius: 24px; }
@@ -254,16 +255,18 @@ interface Hover { desk: FloorDesk; room: string; x: number; y: number }
 
     .fp-hub { position: absolute; transform-style: preserve-3d; }
     .fp-hub-disc { position: absolute; width: ${HUB_R * 2}px; height: ${HUB_R * 2}px; left: -${HUB_R}px; top: -${HUB_R}px; border-radius: 50%;
-      background: radial-gradient(circle, #8b5cf6, #6366f1 60%, #4338ca); box-shadow: 0 0 0 10px rgba(99,102,241,.18), 0 0 60px rgba(99,102,241,.55);
+      /* reason: radial shading gives the 3D hub disc its volume */
+      background: radial-gradient(circle, #8b5cf6, #6366f1 60%, #4338ca); box-shadow: 0 0 0 10px rgba(99,102,241,.18);
       transform: translateZ(4px); }
     .fp-hub-label { font-size: 15px; font-weight: 800; letter-spacing: .02em; color: #fff; padding: 6px 12px; border-radius: 10px;
-      background: linear-gradient(135deg, #6366f1, #8b5cf6); box-shadow: 0 6px 20px rgba(79,70,229,.45); }
+      background: var(--po-accent); color: var(--po-accent-on); box-shadow: var(--po-shadow-sm); }
 
     .fp-room { --c: var(--promptops-primary, #6366f1); position: absolute; transform-style: preserve-3d; border-radius: 6px; cursor: zoom-in;
       background: color-mix(in srgb, var(--c) 9%, var(--promptops-body-bg, #fff)); border: 2px solid color-mix(in srgb, var(--c) 55%, transparent);
       box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 8%, transparent); transition: box-shadow .2s; }
     .fp-room.focused { box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 30%, transparent); cursor: default; }
     .fp-stage.dragging .fp-room { cursor: grabbing; }
+    /* reason: vertical shading of the 3D room walls */
     .fp-wall { position: absolute; background: linear-gradient(to top, color-mix(in srgb, var(--c) 40%, transparent), color-mix(in srgb, var(--c) 14%, transparent));
       border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); }
     .fp-wall.n { left: 0; right: 0; top: -${WALL_H}px; height: ${WALL_H}px; transform-origin: bottom; transform: rotateX(-90deg); }
@@ -281,10 +284,11 @@ interface Hover { desk: FloorDesk; room: string; x: number; y: number }
     .fp-desk.locked { cursor: not-allowed; }
     .fp-desk:focus-visible .fp-top { outline: 3px solid var(--promptops-primary, #6366f1); outline-offset: 2px; }
     .fp-top, .fp-front, .fp-side, .fp-shadow { position: absolute; display: block; }
+    /* reason: desk top shading tinted by the session status color */
     .fp-top { inset: 0; transform: translateZ(${DESK_H}px); border-radius: 4px; border: 1px solid rgba(0,0,0,.08);
       background: linear-gradient(135deg, color-mix(in srgb, var(--st) 22%, #f8fafc), color-mix(in srgb, var(--st) 10%, #e2e8f0)); transition: filter .15s; }
     .fp-desk.current .fp-top { outline: 3px solid var(--promptops-primary, #6366f1); outline-offset: 3px; }
-    .fp-led { position: absolute; right: 8px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--st); box-shadow: 0 0 10px var(--st); }
+    .fp-led { position: absolute; right: 8px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--st); }
     .fp-front { left: 0; top: ${DESK_D}px; width: ${DESK_W}px; height: ${DESK_H}px; transform-origin: top; transform: rotateX(90deg);
       background: color-mix(in srgb, var(--st) 35%, #475569); }
     .fp-side { left: ${DESK_W}px; top: 0; width: ${DESK_H}px; height: ${DESK_D}px; transform-origin: left; transform: rotateY(-90deg);
@@ -294,8 +298,8 @@ interface Hover { desk: FloorDesk; room: string; x: number; y: number }
     .fp-desk.st-standby :is(.fp-top, .fp-front, .fp-side, .fp-agent), .fp-desk.st-off :is(.fp-top, .fp-front, .fp-side, .fp-agent) { opacity: .5; }
     .fp-desk.st-standby .fp-tag, .fp-desk.st-off .fp-tag { background: rgba(71,85,105,.85); }
     /* Alerts: the desk stays lit until the session is opened */
-    .fp-desk.al-input .fp-top { box-shadow: 0 0 0 3px rgba(245,158,11,.95), 0 0 30px 8px rgba(245,158,11,.5); animation: fp-glow 2.6s ease-in-out infinite; }
-    .fp-desk.al-done .fp-top { box-shadow: 0 0 0 3px rgba(34,197,94,.9), 0 0 26px 6px rgba(34,197,94,.42); animation: fp-glow 3.2s ease-in-out infinite; }
+    .fp-desk.al-input .fp-top { box-shadow: 0 0 0 3px rgba(245,158,11,.95); animation: fp-glow 2.6s ease-in-out infinite; }
+    .fp-desk.al-done .fp-top { box-shadow: 0 0 0 3px rgba(34,197,94,.9); animation: fp-glow 3.2s ease-in-out infinite; }
     .fp-desk.al-input .fp-shadow { background: rgba(245,158,11,.35); }
     .fp-desk.al-done .fp-shadow { background: rgba(34,197,94,.3); }
     .fp-desk.spot::after { content: ''; position: absolute; inset: -18px; border-radius: 14px; border: 2px dashed rgba(139,92,246,.7); pointer-events: none; }
@@ -345,7 +349,7 @@ interface Hover { desk: FloorDesk; room: string; x: number; y: number }
     .fp-help { position: absolute; right: 10px; bottom: 8px; font-size: 11px; opacity: .6; pointer-events: none; }
     @media (max-width: 760px) { .fp-help { display: none; } }
 
-    /* ── 2D ── */
+    /* 2D */
     .fp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; align-content: start; }
     .fp-grid.fill { flex: 1; min-height: 0; overflow-y: auto; padding-right: 2px; }
     .fp-grid.compact { grid-template-columns: 1fr; gap: 10px; }
@@ -354,6 +358,7 @@ interface Hover { desk: FloorDesk; room: string; x: number; y: number }
     .fp-grid.compact .fp-groom-head strong { overflow: visible; white-space: normal; }
     .fp-grid.compact .fp-groom-head small { flex-basis: 100%; padding-left: 16px; order: 3; }
     .fp-grid.compact .fp-groom-head .fp-tab-alert { align-self: center; }
+    /* reason: background grid lines mark the 2D floor plan */
     .fp-groom { --c: var(--promptops-primary, #6366f1); border: 1px solid var(--promptops-border-color, rgba(127,127,127,.25));
       border-top: 3px solid var(--c); border-radius: 10px; padding: 10px 12px 12px; min-width: 0; background-color: var(--promptops-card-bg, transparent);
       background-image: linear-gradient(rgba(127,127,127,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(127,127,127,.07) 1px, transparent 1px);
@@ -369,11 +374,11 @@ interface Hover { desk: FloorDesk; room: string; x: number; y: number }
       border: 1px solid var(--promptops-border-color, rgba(127,127,127,.25)); border-left: 3px solid var(--st);
       background: var(--promptops-body-bg, rgba(255,255,255,.04)); color: inherit; font: inherit; cursor: pointer; transition: transform .12s, box-shadow .12s; }
     .fp-gdesk.current { box-shadow: 0 0 0 2px var(--promptops-primary, #6366f1); }
-    .fp-gdesk.al-input { box-shadow: 0 0 0 2px #f59e0b, 0 0 16px rgba(245,158,11,.45); border-left-color: #f59e0b; }
-    .fp-gdesk.al-done { box-shadow: 0 0 0 2px #22c55e, 0 0 14px rgba(34,197,94,.4); border-left-color: #22c55e; }
+    .fp-gdesk.al-input { box-shadow: 0 0 0 2px #f59e0b; border-left-color: #f59e0b; }
+    .fp-gdesk.al-done { box-shadow: 0 0 0 2px #22c55e; border-left-color: #22c55e; }
     .fp-galert { display: flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .fp-galert.al-input { color: #d97706; } .fp-galert.al-done { color: #16a34a; }
-    .fp-gdesk:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(0,0,0,.12); }
+    .fp-gdesk:not(:disabled):hover { background: var(--po-bg-2); }
     .fp-gdesk:disabled { cursor: default; }
     .fp-gdesk.st-standby, .fp-gdesk.st-off { opacity: .55; }
     .fp-gdesk-top { display: flex; align-items: center; gap: 6px; min-width: 0; }

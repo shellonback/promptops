@@ -71,7 +71,7 @@
   <div class="filters-row">
     <div class="search-wrapper">
       <i class="ti ti-search search-icon"></i>
-      <input
+      <input [attr.aria-label]="'PROMPTS.Search prompts' | translate"
         type="text"
         class="search-input"
         [(ngModel)]="searchQuery"
@@ -79,7 +79,7 @@
         (keyup.enter)="onSearch()"
       />
     </div>
-    <select
+    <select [attr.aria-label]="'PROMPTS.Category' | translate"
       class="filter-select"
       [(ngModel)]="selectedCategoryId"
       (ngModelChange)="onCategoryChange()"
@@ -90,7 +90,7 @@
       }
     </select>
     @if (activeTab() === 'all') {
-    <select
+    <select [attr.aria-label]="'PROMPTS.Status' | translate"
       class="filter-select"
       [(ngModel)]="selectedStatus"
       (ngModelChange)="onStatusChange()"
@@ -101,7 +101,7 @@
       <option value="archived">{{ "PROMPTS.Archived" | translate }}</option>
     </select>
     }
-    <select
+    <select [attr.aria-label]="'A11Y_ADMIN_B.Sort by' | translate"
       class="filter-select"
       [(ngModel)]="sortBy"
       (ngModelChange)="onSortChange()"
@@ -116,7 +116,7 @@
   <div class="filters-row">
     <div class="search-wrapper">
       <i class="ti ti-search search-icon"></i>
-      <input
+      <input [attr.aria-label]="'PROMPTS.Search starred' | translate"
         type="text"
         class="search-input"
         [(ngModel)]="searchQuery"
@@ -163,7 +163,7 @@
       <!-- Pagination -->
       @if (pagination && pagination.last_page > 1) {
       <div class="pagination-bar">
-        <button
+        <button [attr.aria-label]="'PROMPTS.Previous page' | translate"
           class="page-btn"
           [disabled]="pagination.current_page <= 1"
           (click)="goToPage(pagination.current_page - 1)"
@@ -174,7 +174,7 @@
           {{ "COMMON.Page" | translate }} {{ pagination.current_page }}
           / {{ pagination.last_page }}
         </span>
-        <button
+        <button [attr.aria-label]="'PROMPTS.Next page' | translate"
           class="page-btn"
           [disabled]="pagination.current_page >= pagination.last_page"
           (click)="goToPage(pagination.current_page + 1)"

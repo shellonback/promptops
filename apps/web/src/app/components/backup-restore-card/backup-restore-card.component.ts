@@ -63,22 +63,22 @@ type Dialog = "export" | "import" | null;
   template: `
     <p class="br-desc">{{ "BACKUP.Description" | translate }}</p>
     <p class="br-note">
-      <iconify-icon icon="solar:lock-keyhole-minimalistic-bold" width="14"></iconify-icon>
+      <iconify-icon icon="lucide:lock-keyhole" width="14"></iconify-icon>
       <span>{{ "BACKUP.Included" | translate }}</span>
     </p>
     <div class="br-actions">
       <button type="button" class="btn btn-sm btn-primary" data-qa="backup-export" (click)="openExport()">
-        <iconify-icon icon="solar:download-minimalistic-bold-duotone" width="14"></iconify-icon>
+        <iconify-icon icon="lucide:download" width="14"></iconify-icon>
         {{ "BACKUP.Export" | translate }}
       </button>
       <button type="button" class="btn btn-sm btn-outline-primary" data-qa="backup-import" (click)="openImport()">
-        <iconify-icon icon="solar:upload-minimalistic-bold" width="14"></iconify-icon>
+        <iconify-icon icon="lucide:upload" width="14"></iconify-icon>
         {{ "BACKUP.Import" | translate }}
       </button>
     </div>
     @if (status(); as s) {
       <div class="br-status" [class.ok]="s.kind === 'ok'" [class.err]="s.kind === 'err'" data-qa="backup-status">
-        <iconify-icon [icon]="s.kind === 'ok' ? 'solar:check-circle-bold' : 'solar:close-circle-bold'" width="14"></iconify-icon>
+        <iconify-icon [icon]="s.kind === 'ok' ? 'lucide:circle-check' : 'lucide:circle-x'" width="14"></iconify-icon>
         <span>{{ s.text }}</span>
       </div>
     }
@@ -88,7 +88,7 @@ type Dialog = "export" | "import" | null;
         <form class="br-modal po-modal" role="dialog" aria-modal="true" appEscClose (escClose)="close()" (click)="$event.stopPropagation()" (ngSubmit)="primary()">
           <div class="br-header po-modal-header">
             <span>
-              <iconify-icon [icon]="dialog() === 'export' ? 'solar:download-minimalistic-bold-duotone' : 'solar:upload-minimalistic-bold'" width="18"></iconify-icon>
+              <iconify-icon [icon]="dialog() === 'export' ? 'lucide:download' : 'lucide:upload'" width="18"></iconify-icon>
               {{ (dialog() === "export" ? "BACKUP.Export title" : "BACKUP.Import title") | translate }}
             </span>
             <button type="button" class="br-close po-modal-close" [attr.aria-label]="'BUTTONS.Close' | translate" (click)="close()">
@@ -100,7 +100,7 @@ type Dialog = "export" | "import" | null;
             @if (dialog() === "import") {
               @if (imported(); as r) {
                 <div class="br-result" data-qa="backup-import-result">
-                  <iconify-icon icon="solar:check-circle-bold" width="22"></iconify-icon>
+                  <iconify-icon icon="lucide:circle-check" width="22"></iconify-icon>
                   <div>
                     <div class="br-result-title">{{ "BACKUP.Restored" | translate: { restored: r.restored, records: r.records } }}</div>
                     @if (r.keptLocal > 0) {
@@ -117,7 +117,7 @@ type Dialog = "export" | "import" | null;
                   <span class="br-label">{{ "BACKUP.File" | translate }}</span>
                   <div class="br-file">
                     <button type="button" class="btn btn-sm btn-outline-primary" data-qa="backup-choose-file" (click)="chooseFile()" [disabled]="busy()">
-                      <iconify-icon icon="solar:folder-open-bold" width="14"></iconify-icon>
+                      <iconify-icon icon="lucide:folder-open" width="14"></iconify-icon>
                       {{ "BACKUP.Choose file" | translate }}
                     </button>
                     <span class="br-file-name" [title]="importPath">{{ importPath ? fileName(importPath) : ("BACKUP.No file" | translate) }}</span>
@@ -178,7 +178,7 @@ type Dialog = "export" | "import" | null;
               }
               @if (formError()) {
                 <div class="br-status err" data-qa="backup-error">
-                  <iconify-icon icon="solar:close-circle-bold" width="14"></iconify-icon>
+                  <iconify-icon icon="lucide:circle-x" width="14"></iconify-icon>
                   <span>{{ formError() }}</span>
                 </div>
               }
@@ -188,7 +188,7 @@ type Dialog = "export" | "import" | null;
           <div class="br-footer po-modal-footer">
             @if (imported()) {
               <button type="submit" class="btn btn-sm btn-primary" data-qa="backup-reload">
-                <iconify-icon icon="solar:refresh-bold" width="14"></iconify-icon>
+                <iconify-icon icon="lucide:refresh-cw" width="14"></iconify-icon>
                 {{ "BACKUP.Reload" | translate }}
               </button>
             } @else {

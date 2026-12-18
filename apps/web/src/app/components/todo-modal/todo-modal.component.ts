@@ -63,7 +63,7 @@ import { SubAgentService } from '../../views/admin-core/sessions/services/sub-ag
             </button>
           </div>
 
-          <!-- ── TODO tab ── -->
+          <!-- TODO tab -->
           @if (tab() === 'todo') {
             <div class="todo-modal-body po-modal-body">
               <div class="todo-add-row">
@@ -130,7 +130,7 @@ import { SubAgentService } from '../../views/admin-core/sessions/services/sub-ag
     /* Frame: colors/padding come from the shared po-modal-* contract (minimal). */
     .todo-modal-overlay {
       position: fixed; inset: 0;
-      background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.4);
       z-index: 1050; display: flex; align-items: center; justify-content: center;
     }
     .todo-modal {
@@ -149,7 +149,7 @@ import { SubAgentService } from '../../views/admin-core/sessions/services/sub-ag
       color: var(--po-text-secondary); border-bottom: 2px solid transparent;
     }
     .todo-tab:hover { color: var(--po-text-primary); }
-    .todo-tab.active { color: var(--po-accent); border-bottom-color: var(--po-accent); }
+    .todo-tab.active { color: var(--po-accent-text); border-bottom-color: var(--po-accent); }
     .tab-count {
       min-width: 18px; padding: 1px 6px; border-radius: 10px; text-align: center;
       font-size: 10.5px; font-weight: 700; background: var(--po-bg-3); color: var(--po-text-secondary);
@@ -187,7 +187,7 @@ import { SubAgentService } from '../../views/admin-core/sessions/services/sub-ag
     .status-dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; background: var(--po-text-tertiary); }
     .status-dot[data-status="todo"] { background: var(--po-accent); }
     .status-dot[data-status="in_progress"] { background: var(--po-warning); }
-    .status-dot[data-status="in_review"] { background: #8b5cf6; }
+    .status-dot[data-status="in_review"] { background: #8b5cf6; } /* reason: distinct status hue, todo already uses the accent */
     .status-dot[data-status="done"] { background: var(--po-success); }
 
     .todo-actions { display: flex; gap: 2px; flex: 0 0 auto; }
@@ -245,7 +245,7 @@ export class TodoModalComponent {
     this.visible.set(false);
   }
 
-  // ── TODO list ──────────────────────────────────────────────────────
+  // TODO list
 
   addItem(): void {
     const text = this.newText.trim();
@@ -275,14 +275,14 @@ export class TodoModalComponent {
     await this.doSpawn(item.id, item.text);
   }
 
-  // ── Board ──────────────────────────────────────────────────────────
+  // Board
 
   /** Team boards are part of PromptOps Desktop. */
   switchToBoard(): void {
     CloudFeatureModalComponent.open(this.modalService, 'teams');
   }
 
-  // ── shared inject/spawn ────────────────────────────────────────────
+  // shared inject/spawn
 
   private async doInject(busyId: string, text: string): Promise<void> {
     const session = this.targetSession();

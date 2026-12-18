@@ -20,11 +20,11 @@ interface SnapshotStep {
       <div class="w-100 text-center pt-2">
         <div class="cs-icon-ring" [class.cs-done]="completed()" [class.cs-fail]="failed()">
           @if (completed()) {
-            <iconify-icon icon="solar:check-circle-bold" width="36" style="color: #34d399"></iconify-icon>
+            <iconify-icon icon="lucide:circle-check" width="36" style="color: var(--po-success)"></iconify-icon>
           } @else if (failed()) {
-            <iconify-icon icon="solar:danger-triangle-bold" width="36" style="color: #f87171"></iconify-icon>
+            <iconify-icon icon="lucide:triangle-alert" width="36" style="color: var(--po-error)"></iconify-icon>
           } @else {
-            <iconify-icon icon="solar:map-arrow-square-bold-duotone" width="36" style="color: #a78bfa"></iconify-icon>
+            <iconify-icon icon="lucide:navigation" width="36" style="color: var(--po-accent-text)"></iconify-icon>
           }
         </div>
       </div>
@@ -67,7 +67,7 @@ interface SnapshotStep {
           <div class="cs-step" [class.cs-step-active]="step.status === 'active'" [class.cs-step-done]="step.status === 'done'">
             <div class="cs-step-num">
               @if (step.status === 'done') {
-                <iconify-icon icon="solar:check-read-bold" width="16" style="color: #34d399"></iconify-icon>
+                <iconify-icon icon="lucide:check-check" width="16" style="color: var(--po-success)"></iconify-icon>
               } @else if (step.status === 'active') {
                 <div class="cs-step-spin"></div>
               } @else {
@@ -82,14 +82,14 @@ interface SnapshotStep {
       <!-- Background notice -->
       @if (backgroundMode()) {
         <div class="cs-bg-notice mt-3">
-          <iconify-icon icon="solar:bolt-circle-bold" width="18"></iconify-icon>
+          <iconify-icon icon="lucide:bot" width="18"></iconify-icon>
           <span>{{ 'CONTEXT_SNAPSHOT.Background notice' | translate }}</span>
         </div>
       }
 
       <!-- Provider + token note -->
       <div class="cs-meta mt-3">
-        <iconify-icon icon="solar:cpu-bolt-bold-duotone" width="15"></iconify-icon>
+        <iconify-icon icon="lucide:cpu" width="15"></iconify-icon>
         <span>{{ providerLabel }}</span>
         <span class="cs-meta-sep">·</span>
         <span>{{ 'CONTEXT_SNAPSHOT.Token optimization note' | translate }}</span>
@@ -111,7 +111,7 @@ interface SnapshotStep {
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
-    /* ── Icon ring ── */
+    /* Icon ring */
     .cs-icon-ring {
       display: inline-flex;
       align-items: center;
@@ -135,7 +135,7 @@ interface SnapshotStep {
       animation: none;
     }
 
-    /* ── Text ── */
+    /* Text */
     .cs-title {
       font-size: 1.1rem;
       font-weight: 600;
@@ -150,7 +150,7 @@ interface SnapshotStep {
       margin-right: auto;
     }
 
-    /* ── Progress bar ── */
+    /* Progress bar */
     .cs-progress-track {
       height: 4px;
       background: var(--bs-secondary-bg, #2b2f38);
@@ -159,12 +159,12 @@ interface SnapshotStep {
     }
     .cs-progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, #818cf8, #a78bfa);
+      background: var(--po-accent);
       border-radius: 4px;
       transition: width 0.4s ease;
     }
 
-    /* ── Steps ── */
+    /* Steps */
     .cs-steps {
       display: flex;
       flex-direction: column;
@@ -206,7 +206,7 @@ interface SnapshotStep {
     }
     .cs-step-active .cs-step-num {
       background: rgba(167, 139, 250, 0.15);
-      color: #a78bfa;
+      color: var(--po-accent-text);
     }
 
     .cs-step-spin {
@@ -226,7 +226,7 @@ interface SnapshotStep {
       color: var(--po-text-secondary);
     }
 
-    /* ── Background notice ── */
+    /* Background notice */
     .cs-bg-notice {
       display: flex;
       align-items: center;
@@ -235,12 +235,12 @@ interface SnapshotStep {
       border-radius: 8px;
       background: rgba(251, 191, 36, 0.06);
       border: 1px solid rgba(251, 191, 36, 0.12);
-      color: #fbbf24;
+      color: var(--po-warning);
       font-size: 0.82rem;
       animation: cs-fade-in 0.35s ease;
     }
 
-    /* ── Meta footer ── */
+    /* Meta footer */
     .cs-meta {
       display: flex;
       align-items: center;
@@ -256,7 +256,7 @@ interface SnapshotStep {
       opacity: 0.4;
     }
 
-    /* ── Button spinner ── */
+    /* Button spinner */
     .cs-btn-spin {
       display: inline-block;
       width: 12px;
@@ -268,12 +268,12 @@ interface SnapshotStep {
       vertical-align: middle;
     }
 
-    /* ── Error detail ── */
+    /* Error detail */
     .cs-error-detail {
       display: inline-block;
       margin-top: 6px;
       font-size: 0.72rem;
-      color: #f87171;
+      color: var(--po-error);
       background: rgba(248, 113, 113, 0.08);
       padding: 4px 10px;
       border-radius: 4px;
@@ -281,7 +281,7 @@ interface SnapshotStep {
       max-width: 100%;
     }
 
-    /* ── Keyframes ── */
+    /* Keyframes */
     @keyframes cs-pulse {
       0%, 100% { transform: scale(1); border-color: rgba(167, 139, 250, 0.2); }
       50% { transform: scale(1.05); border-color: rgba(167, 139, 250, 0.35); }
@@ -307,10 +307,10 @@ export class ContextSnapshotModalComponent implements OnInit, OnDestroy {
   provider = 'claude-code-cli';
 
   steps = signal<SnapshotStep[]>([
-    { label: 'CONTEXT_SNAPSHOT.Scanning directories', icon: 'solar:folder-bold', status: 'pending' },
-    { label: 'CONTEXT_SNAPSHOT.Detecting frameworks', icon: 'solar:code-bold', status: 'pending' },
-    { label: 'CONTEXT_SNAPSHOT.Identifying entry points', icon: 'solar:pin-bold', status: 'pending' },
-    { label: 'CONTEXT_SNAPSHOT.Preparing project map', icon: 'solar:map-bold', status: 'pending' },
+    { label: 'CONTEXT_SNAPSHOT.Scanning directories', icon: 'lucide:folder', status: 'pending' },
+    { label: 'CONTEXT_SNAPSHOT.Detecting frameworks', icon: 'lucide:code', status: 'pending' },
+    { label: 'CONTEXT_SNAPSHOT.Identifying entry points', icon: 'lucide:pin', status: 'pending' },
+    { label: 'CONTEXT_SNAPSHOT.Preparing project map', icon: 'lucide:map', status: 'pending' },
   ]);
 
   completed = signal(false);

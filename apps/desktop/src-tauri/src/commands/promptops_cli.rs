@@ -27,6 +27,9 @@ const SHIMS: &[(&str, &str)] = &[
         "promptops-cli",
         "#!/bin/sh\nexec node \"$PROMPTOPS_CLI_ENTRY\" \"$@\"\n",
     ),
+    // $BROWSER of the PromptOps terminals: tools that honor it (Vite, CRA, gh, Python…)
+    // open local URLs in the app's browser; everything else goes to the system browser.
+    ("promptops-open-url", "#!/bin/sh\ncase \"$1\" in\n  http://localhost*|https://localhost*|http://127.0.0.1*|https://127.0.0.1*|http://0.0.0.0*|http://\\[::1\\]*)\n    if [ -n \"$PROMPTOPS_CLI_ENTRY\" ] && [ -n \"$PROMPTOPS_SESSION_ID\" ] && node \"$PROMPTOPS_CLI_ENTRY\" ctl browser open --url \"$1\" >/dev/null 2>&1; then exit 0; fi ;;\nesac\nif [ \"$(uname)\" = Darwin ]; then exec /usr/bin/open \"$@\"; fi\nif command -v xdg-open >/dev/null 2>&1; then exec xdg-open \"$@\"; fi\nexit 1\n"),
     ("promptops.cmd", "@node \"%PROMPTOPS_CLI_ENTRY%\" %*\r\n"),
     (
         "promptops-cli.cmd",
@@ -180,6 +183,11 @@ pub fn apply_env(cmd: &mut CommandBuilder) {
                 .map(|s| s.to_os_string())
                 .or_else(|| std::env::var_os("PATH"))
                 .unwrap_or_default();
+            // Only if the user has not already chosen their own $BROWSER.
+            #[cfg(unix)]
+            if cmd.get_env("BROWSER").is_none() && std::env::var_os("BROWSER").is_none() {
+                cmd.env("BROWSER", bin.join("promptops-open-url"));
+            }
             let mut paths = vec![bin];
             paths.extend(std::env::split_paths(&current));
             if let Ok(joined) = std::env::join_paths(paths) {

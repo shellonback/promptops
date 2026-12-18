@@ -4,7 +4,7 @@ import { firstValueFrom, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { environment } from '@environment/environment';
 
-// ── Plugin (MCP servers from external registry) ──────────────────
+// Plugin (MCP servers from external registry)
 
 export interface MarketplacePlugin {
   name: string;
@@ -71,7 +71,7 @@ export interface LocalSkill {
 
 const CUSTOM_SKILLS_STORAGE_KEY = 'promptops:custom-skills';
 
-// ── Service ──────────────────────────────────────────────────────
+// Service
 
 @Injectable({ providedIn: 'root' })
 export class AgentInjectService {
@@ -128,7 +128,7 @@ export class AgentInjectService {
         kind: 'skill' as const,
         name: s.name,
         description: s.description || `Local skill · ${s.dirPath}`,
-        icon: 'solar:folder-with-files-bold-duotone',
+        icon: 'lucide:folders',
         sector: 'local',
         trust: 'community' as const,
         install: {
@@ -516,7 +516,7 @@ export class AgentInjectService {
     this.skills.update(list => list.filter(s => s.id !== id));
   }
 
-  // ── Helpers ──────────────────────────────────────────────────────
+  // Helpers
 
   private loadCustomSkillsFromStorage(): AgentSkill[] {
     try {

@@ -20,7 +20,7 @@
   },
   "ALERT": {
     "Field required": "Het veld {{field}} is verplicht",
-    "Rate limit title": "Even rustig aan!",
+    "Rate limit title": "Te veel verzoeken",
     "Rate limit message": "Je hebt te veel verzoeken gedaan in korte tijd. Wacht even en probeer het opnieuw.",
     "Rate limit seconds": "seconden tot herstel"
   },
@@ -106,7 +106,7 @@
   },
   "GIT_WRITER": {
     "Title": "AI Git Writer",
-    "Subtitle": "Zet je git-werk om in direct deelbare artefacten — e-mails, documentatie, changelogs, rapporten en handovers — lokaal gegenereerd door je AI-providers.",
+    "Subtitle": "Zet je git-werk om in direct deelbare artefacten (e-mails, documentatie, changelogs, rapporten en handovers) lokaal gegenereerd door je AI-providers.",
     "Desktop required": "Het genereren loopt via je lokale AI-providers en vereist de PromptOps desktop-app.",
     "Artifact question": "Wat wil je maken?",
     "Type mail": "E-mail",
@@ -123,12 +123,12 @@
     "Type estimate desc": "Inschatting van de inspanning op basis van een codebase-analyse",
     "Your notes": "Wat moet erin staan?",
     "Notes optional": "optioneel met gekoppelde context",
-    "Draft placeholder mail": "Kernpunten, ruwe notities of een volledig concept — bijv. statusupdate voor de klant over de payment-flow-refactor...",
-    "Draft placeholder documentation": "Wat er gedocumenteerd moet worden en voor wie — bijv. hoe de nieuwe sessieprofielen-feature werkt en hoe je die inschakelt...",
-    "Draft placeholder changelog": "Wat je wilt uitlichten of weglaten — of laat leeg en laat je commits spreken...",
-    "Draft placeholder report": "Focus en doelgroep — bijv. wekelijkse voortgangssamenvatting voor de product owner...",
-    "Draft placeholder handover": "Wat de volgende persoon oppakt — bijv. de stand van het provider-switch-werk vóór mijn vakantie...",
-    "Draft placeholder estimate": "Beschrijf het werk dat je wilt inschatten — features, vereisten, beperkingen en eventueel je dagtarief...",
+    "Draft placeholder mail": "Kernpunten, ruwe notities of een volledig concept, bijv. statusupdate voor de klant over de payment-flow-refactor...",
+    "Draft placeholder documentation": "Wat er gedocumenteerd moet worden en voor wie, bijv. hoe de nieuwe sessieprofielen-feature werkt en hoe je die inschakelt...",
+    "Draft placeholder changelog": "Wat je wilt uitlichten of weglaten, of laat leeg en laat je commits spreken...",
+    "Draft placeholder report": "Focus en doelgroep, bijv. wekelijkse voortgangssamenvatting voor de product owner...",
+    "Draft placeholder handover": "Wat de volgende persoon oppakt, bijv. de stand van het provider-switch-werk vóór mijn vakantie...",
+    "Draft placeholder estimate": "Beschrijf het werk dat je wilt inschatten: features, vereisten, beperkingen en eventueel je dagtarief...",
     "Tone": "Toon",
     "Tone professional": "Professioneel",
     "Tone formal": "Formeel",
@@ -147,7 +147,7 @@
     "Model": "Model",
     "Model auto": "Auto (standaard van de provider)",
     "Link context": "Koppel een sessie of workspace",
-    "Link context hint": "Koppel een workspace of sessie zodat de AI kan voortbouwen op je echte git-werk (wijzigingen, recente commits) — zo wordt ook de repo gekozen waarvan de docs/-map wordt gebruikt om artefacten in op te slaan. Er wordt niets bewaard en je code verlaat nooit je machine.",
+    "Link context hint": "Koppel een workspace of sessie zodat de AI kan voortbouwen op je echte git-werk (wijzigingen, recente commits). Zo wordt ook de repo gekozen waarvan de docs/-map wordt gebruikt om artefacten in op te slaan. Er wordt niets bewaard en je code verlaat nooit je machine.",
     "No context": "Geen gekoppelde context",
     "Workspaces": "Workspaces",
     "Sessions": "Sessies",
@@ -155,8 +155,8 @@
     "Include diff": "Code-diff meenemen",
     "Include commits": "Recente commits meenemen",
     "Include files": "Lijst met gewijzigde bestanden meenemen",
-    "Not a repo": "De gekoppelde map is geen git-repository en bevat er ook geen — de context wordt overgeslagen.",
-    "Repos found": "Alle git-repositories in deze map worden meegenomen — deselecteer wat je niet nodig hebt:",
+    "Not a repo": "De gekoppelde map is geen git-repository en bevat er ook geen. De context wordt overgeslagen.",
+    "Repos found": "Alle git-repositories in deze map worden meegenomen. Deselecteer wat je niet nodig hebt:",
     "Unlink": "Ontkoppelen",
     "Loading context": "git-context wordt gelezen...",
     "Generate mail": "E-mail genereren",
@@ -166,7 +166,7 @@
     "Generate handover": "Handover genereren",
     "Generate estimate": "Offerte genereren",
     "Generating": "Genereren...",
-    "Generate needs input": "Schrijf wat notities of koppel een workspace/sessie — met een gekoppelde context kan dit artefact rechtstreeks uit je git-werk worden gegenereerd.",
+    "Generate needs input": "Schrijf wat notities of koppel een workspace/sessie. Met een gekoppelde context kan dit artefact rechtstreeks uit je git-werk worden gegenereerd.",
     "Estimate needs context": "Koppel de workspace of sessie waarvan de codebase bestudeerd moet worden: de offerte is gebaseerd op de echte code.",
     "Regenerate": "Opnieuw genereren",
     "Result mail": "Je e-mail",
@@ -309,7 +309,9 @@
     "More actions": "Meer acties",
     "Search icons": "Pictogrammen zoeken…",
     "Opening in main window": "Openen in het hoofdvenster…",
-    "Beta": "bèta"
+    "Beta": "bèta",
+    "Delete": "Verwijderen",
+    "Save": "Opslaan"
   },
   "MESSAGE": {
     "Are you sure you want to close PromptOps?": "Weet je zeker dat je PromptOps wilt sluiten?",
@@ -345,7 +347,10 @@
     "NoResults": "Geen resultaten gevonden",
     "SearchWorkspaces": "Workspaces",
     "SearchSessions": "Sessies",
-    "SearchPrompts": "Prompts"
+    "SearchPrompts": "Prompts",
+    "SearchConversations": "Gesprekken",
+    "SearchConversationCopiedTitle": "Hervat-opdracht gekopieerd",
+    "SearchConversationCopied": "Geen open sessie bevat dit gesprek. Plak dit in een terminal om het te hervatten: {{command}}"
   },
   "QUICK_ACCESS": {
     "Title": "Snelle toegang",
@@ -571,8 +576,8 @@
   "PROFILE": {
     "Share": "Delen",
     "Image copied to clipboard": "Afbeelding naar klembord gekopieerd",
-    "Save then attach hint": "Afbeelding opgeslagen — voeg deze toe aan je bericht",
-    "Paste image hint": "Afbeelding gekopieerd — plak deze in je bericht (Cmd/Ctrl+V)",
+    "Save then attach hint": "Afbeelding opgeslagen. Voeg deze toe aan je bericht.",
+    "Paste image hint": "Afbeelding gekopieerd. Plak deze in je bericht (Cmd/Ctrl+V).",
     "Share on Facebook": "Delen op Facebook",
     "FB step paste image": "Plak de afbeelding in het berichtvak (Cmd/Ctrl+V)",
     "FB step attach image": "Voeg de opgeslagen afbeelding toe aan het berichtvak",
@@ -591,8 +596,9 @@
     "AGENT": {
       "Finished": "Agent is klaar",
       "Errored": "Agent is gestopt met een fout",
-      "Exited": "Agent afgesloten — er draait niets in de terminal"
-    }
+      "Exited": "Agent afgesloten: er draait niets in de terminal"
+    },
+    "FilterUnread": "Ongelezen"
   },
   "DOCS": {
     "Quick note": "Snelle notitie",
@@ -712,7 +718,7 @@
     "No action slots": "Geen snelle acties geconfigureerd",
     "Drag actions here to queue them": "Sleep acties hierheen om ze in de wachtrij te zetten",
     "Add Prompt": "Prompt toevoegen",
-    "No active session": "Geen actieve sessie — selecteer of maak er eerst een aan",
+    "No active session": "Geen actieve sessie: selecteer of maak er eerst een aan",
     "Provider not installed": "{{provider}} CLI is niet geïnstalleerd op dit apparaat — de sessie houdt haar huidige provider.",
     "Provider switch failed": "Kon de providerwijziging niet opslaan — teruggezet naar {{provider}}.",
     "Sub-agent spawn failed": "Kon de {{provider}}-agent niet starten — controleer of de CLI is geïnstalleerd en probeer het opnieuw.",
@@ -736,7 +742,7 @@
       "Group tooltip": "{{count}} wachten al {{time}} op invoer"
     },
     "Standby_Cover_Title": "Sessie in stand-by",
-    "Standby_Cover_Subtitle": "Er draait niets — hervat wanneer je klaar bent.",
+    "Standby_Cover_Subtitle": "Er draait niets. Hervat wanneer je klaar bent.",
     "Standby_Cover_Resume": "Sessie hervatten",
     "Wake_Failed": "Kon de sessie niet hervatten",
     "Create_Failed": "Kon de sessie niet aanmaken",
@@ -746,7 +752,7 @@
       "Remote folder": "Externe map",
       "Type": "Verbindingstype",
       "Type command": "Commando (aanbevolen) — ssh, AWS SSM, …",
-      "Type ssh": "SSH — opgeslagen verbinding",
+      "Type ssh": "SSH (opgeslagen verbinding)",
       "Connect command": "Verbindingscommando",
       "Command hint": "Het commando opent de verbinding en houdt die actief in de sessieterminal. Voorbeelden: ssh ubuntu@203.0.113.10 · ssh -i ~/.ssh/mykey.pem ec2-user@203.0.113.10 · aws ssm start-session --target i-0123456789abcdef0 (vereist AWS CLI + Session Manager-plugin). Gebruik bij voorkeur key-/agent-authenticatie: geen wachtwoordvraag bij het verbinden.",
       "Remote path": "Externe map",
@@ -862,8 +868,8 @@
     "Session History": "Sessiegeschiedenis",
     "History subtitle": "Volledige tijdlijn van workspaces en sessies",
     "No sessions history": "Geen sessies",
-    "No events workspace": "Geen gebeurtenissen in deze workspace — start een sessie en stuur een prompt",
-    "No events session": "Sessie zonder geschiedenis — stuur een prompt om te beginnen",
+    "No events workspace": "Geen gebeurtenissen in deze workspace: start een sessie en stuur een prompt",
+    "No events session": "Sessie zonder geschiedenis: stuur een prompt om te beginnen",
     "No events": "Geen gebeurtenissen geregistreerd",
     "Select workspace or session": "Selecteer een workspace of een sessie",
     "sessions count": "{{count}} sessie(s)",
@@ -979,7 +985,7 @@
       "Lock": "Agent vergrendelen",
       "Unlock": "Agent ontgrendelen",
       "Exit focus": "Focusmodus verlaten",
-      "Focus mode": "Zijbalk en panelen verbergen — alleen de terminal"
+      "Focus mode": "Zijbalk en panelen verbergen (alleen de terminal)"
     },
     "INSTALL_GUIDE": {
       "Title": "\"{{provider}}\" CLI niet gevonden",
@@ -993,7 +999,7 @@
       "Install Cursor": "Cursor IDE installeren",
       "Cursor download": "Download en installeer Cursor van cursor.com.",
       "Install CLI": "CLI-opdracht inschakelen",
-      "Retry": "Ik heb het geïnstalleerd — opnieuw controleren",
+      "Retry": "Ik heb het geïnstalleerd, opnieuw controleren",
       "Hint": "Na installatie moet je PromptOps Desktop mogelijk opnieuw starten zodat PATH-wijzigingen van kracht worden.",
       "Switch title": "Andere provider gebruiken",
       "Switch subtitle": "Deze provider is niet geïnstalleerd op dit apparaat. Zet deze sessie over naar een die dat wel is — je kunt altijd terugschakelen.",
@@ -1019,16 +1025,16 @@
       "Win path title": "Wordt \"claude\" niet herkend?",
       "Win path desc": "Voeg %APPDATA%\\npm toe aan je gebruiker-PATH en open PowerShell opnieuw:",
       "Win shell title": "PromptOps voert Claude uit in PowerShell",
-      "Win shell desc": "Je hebt Git Bash NIET nodig. PromptOps start \"claude\" direct in Windows PowerShell — installeer gewoon via npm hieronder en je bent klaar.",
+      "Win shell desc": "Je hebt Git Bash niet nodig. PromptOps start \"claude\" direct in Windows PowerShell. Installeer gewoon via npm hieronder en je bent klaar.",
       "Win gitbash title": "Zie je een \"Git Bash required\" fout?",
       "Win gitbash desc": "Je claude-code versie is verouderd. Werk bij naar de nieuwste build die native PowerShell ondersteunt:",
       "Win policy title": "Foutmelding \"running scripts is disabled\" (execution policy)?",
-      "Win policy desc": "Op sommige systemen blokkeert PowerShell de script-shim van npm. Sta scripts toe voor je gebruiker — geen admin nodig, voer gewoon dit commando uit in de terminal en probeer opnieuw:",
+      "Win policy desc": "Op sommige systemen blokkeert PowerShell de script-shim van npm. Sta scripts toe voor je gebruiker. Geen admin nodig, voer gewoon dit commando uit in de terminal en probeer opnieuw:",
       "Win policy admin desc": "Nog steeds geblokkeerd? Als het beleid machinebreed of door je organisatie is ingesteld, open PowerShell als administrator en voer uit:",
       "Copy": "Kopiëren",
       "Copied": "Gekopieerd!",
       "Cursor download mac": "Download de .dmg voor macOS en sleep Cursor naar Programma's.",
-      "Cursor download win": "Download het .exe installatieprogramma — dit registreert de CLI automatisch in PATH.",
+      "Cursor download win": "Download het .exe installatieprogramma. Dit registreert de CLI automatisch in PATH.",
       "Cursor download linux": "Download het AppImage of .deb pakket voor Linux.",
       "Cursor CLI win": "Als de opdracht niet gevonden wordt, open Cursor → Ctrl+Shift+P → \"Install 'cursor' command in PATH\", open dan de terminal opnieuw.",
       "Run in terminal": "Uitvoeren in terminal",
@@ -1085,7 +1091,7 @@
       "Error save": "Fout bij het opslaan. Probeer het opnieuw."
     },
     "AUTO_APPROVE": {
-      "Active indicator": "Automatisch goedkeuren ACTIEF",
+      "Active indicator": "Automatisch goedkeuren actief",
       "On": "AAN",
       "Off": "UIT",
       "New": "nieuw",
@@ -1134,7 +1140,7 @@
         "Efficiency": "Efficiëntie",
         "Cost": "Geschatte kosten",
         "Prompts": "Prompts",
-        "Token estimate hint": "Deze provider toont geen live quota — waarden worden geschat op basis van sessieactiviteit."
+        "Token estimate hint": "Deze provider toont geen live quota: waarden worden geschat op basis van sessieactiviteit."
       }
     },
     "COMPOSER": {
@@ -1182,7 +1188,7 @@
     "Slot edit hint": "Ctrl+Enter om op te slaan",
     "HELP": {
       "Tooltip": "Wat doet elke besturing?",
-      "Title": "Spawn composer — snelle gids",
+      "Title": "Spawn composer: snelle gids",
       "Provider": "Provider",
       "Provider desc": "Welke agent-CLI de agent draait (Claude Code, Codex, Gemini…). Generieke Shell opent in plaats daarvan een gewone terminal.",
       "Type": "Type (feature / fix / bug)",
@@ -1200,7 +1206,7 @@
       "Prompt": "Prompt",
       "Prompt desc": "De taak die moet draaien. Typ @ om workspace-bestanden te noemen, / voor commando's. Enter spawnt, Shift+Enter voegt een nieuwe regel toe.",
       "Enhance": "Verbeteren",
-      "Enhance desc": "Herschrijft je prompt met AI voordat hij wordt gespawned — kies hoe diep de herschrijving moet gaan.",
+      "Enhance desc": "Herschrijft je prompt met AI voordat hij wordt gespawned. Kies hoe diep de herschrijving moet gaan.",
       "Voice": "Spraak",
       "Voice desc": "Dicteer de prompt met je stem.",
       "Resume": "Hervatten",
@@ -1212,7 +1218,7 @@
     },
     "INTENT": {
       "Title": "AI Squad",
-      "Tagline": "Beschrijf een doel — de AI genereert een team van gespecialiseerde agents die parallel in je workspace werken.",
+      "Tagline": "Beschrijf een doel: de AI genereert een team van gespecialiseerde agents die parallel in je workspace werken.",
       "Cta title": "AI Squad",
       "Cta tooltip": "Lanceer een team van AI-agents parallel vanuit een hoog-niveau doel",
       "How it works": "Hoe werkt het?",
@@ -1231,7 +1237,7 @@
       "Provider label": "Provider",
       "Provider hint": "De AI-assistent die door elke gelanceerde agent wordt gebruikt.",
       "Auto approve label": "Agents automatisch goedkeuren",
-      "Auto approve hint": "Wanneer AAN, voeren agents commando’s uit zonder bevestiging te vragen. Laat het UIT als je niet zeker weet wat ze gaan doen.",
+      "Auto approve hint": "Wanneer aan, voeren agents commando’s uit zonder bevestiging te vragen. Laat het uit als je niet zeker weet wat ze gaan doen.",
       "Generate plan": "Plan genereren",
       "Generating": "Je doel analyseren en het plan genereren...",
       "Cancel": "Annuleren",
@@ -1239,7 +1245,7 @@
       "Executing wave": "Wave {{ current }}/{{ total }} uitvoeren",
       "Waiting": "wachtend",
       "Spawning": "Agents lanceren...",
-      "Background hint": "Uitvoering bezig — dit venster sluiten houdt de waves op de achtergrond.",
+      "Background hint": "Uitvoering bezig: dit venster sluiten houdt de waves op de achtergrond.",
       "Background running": "Je kunt sluiten: waves draaien op de achtergrond door. Heropen AI Squad om de voortgang te zien.",
       "Stop": "Stoppen",
       "Stop tooltip": "Stop waves die nog niet gespawned zijn. Reeds gespawnde agents blijven in het agent-paneel.",
@@ -1285,7 +1291,8 @@
       "Remove agent": "Deze agent verwijderen",
       "Tasks": "Taken",
       "Scope": "Bereik",
-      "Boundaries": "Grenzen"
+      "Boundaries": "Grenzen",
+      "Local plan": "De AI-planner gaf geen antwoord: dit is een basisplan dat op dit apparaat is gemaakt. Controleer de agents voordat je het uitvoert."
     },
     "Create workspace hint": "Als dit aan staat, wordt er voor de gekozen map een workspace aangemaakt (of hergebruikt) en wordt de sessie eraan gekoppeld. Als het uit staat, blijft de sessie zelfstandig.",
     "Create as workspace toggle": "Een workspace voor deze sessie aanmaken (of hergebruiken)",
@@ -1318,7 +1325,7 @@
       "New": "Nieuw profiel",
       "NamePlaceholder": "Profielnaam",
       "Delete": "Profiel verwijderen",
-      "ConfirmDelete": "Bevestigen — sessies gaan terug naar Standaard",
+      "ConfirmDelete": "Bevestigen (sessies gaan terug naar Standaard)",
       "Create": "Aanmaken",
       "ActiveTooltip": "Profiel: {{name}}",
       "CreateFailed": "Kan het profiel niet aanmaken. Probeer het opnieuw.",
@@ -1332,7 +1339,7 @@
       "Default name": "Nieuwe map",
       "Rename folder": "Map hernoemen",
       "Delete folder": "Map verwijderen",
-      "Confirm delete": "Bevestigen — projecten blijven behouden",
+      "Confirm delete": "Bevestigen (projecten blijven behouden)",
       "Empty hint": "Sleep projecten hierheen",
       "Remove drop zone": "Laat hier los om uit de map te verwijderen"
     },
@@ -1343,7 +1350,7 @@
     "MODEL": {
       "In use": "Model in gebruik: {{model}}",
       "In use click": "Model in gebruik: {{model}} · klik om te wijzigen",
-      "Switching": "Overschakelen naar {{model}} — wachten op bevestiging van de provider",
+      "Switching": "Overschakelen naar {{model}}, wachten op bevestiging van de provider",
       "Launched with": "Gestart met: {{model}} · huidig model: {{state}}",
       "Unknown": "Model: {{state}}",
       "Switch provider": "Provider wisselen…",
@@ -1358,7 +1365,8 @@
         "unsupported-provider": "deze provider toont het gebruikte model niet",
         "detecting": "detecteren"
       },
-      "Saves default": "Claude Code slaat het gekozen model op als standaard voor alle nieuwe sessies, ook buiten PromptOps."
+      "Saves default": "Claude Code slaat het gekozen model op als standaard voor alle nieuwe sessies, ook buiten PromptOps.",
+      "Context tooltip": "Gebruikte context: {{used}} van {{total}} tokens ({{pct}}%)"
     },
     "CRUMB_NAV": {
       "Folders": "Mappen",
@@ -1754,7 +1762,7 @@
       "Hint": "Deze map bevat {{count}} projecten. Importeren als map met één workspace per project?",
       "Hint action": "Importeren als map",
       "Partial failure": "{{count}} workspaces konden niet worden aangemaakt: {{names}}",
-      "Empty workspace tooltip": "Nog geen sessies — klik om er een te starten"
+      "Empty workspace tooltip": "Nog geen sessies: klik om er een te starten"
     },
     "HOST": {
       "Step title": "Kies waar het draait",
@@ -1781,7 +1789,15 @@
       "Placeholder": "Projecten zoeken",
       "Clear": "Zoekopdracht wissen",
       "No results": "Geen projecten gevonden"
-    }
+    },
+    "Restore_Notice_Title": "Niet alles kon worden hersteld",
+    "Restore_Notice_Dismiss": "Sluiten",
+    "Restore_Notice_list_failed": "De sessielijst kon niet worden geladen. Je ziet de laatste lijst die op deze computer is opgeslagen.",
+    "Restore_Notice_partial_list": "{{detail}} sessies waren onleesbaar en zijn overgeslagen.",
+    "Restore_Notice_active_missing": "De sessie die open stond, \"{{detail}}\", is niet gevonden.",
+    "Restore_Notice_point_corrupt": "De op deze computer opgeslagen indeling was onleesbaar. Er is een kopie bewaard en je ziet de standaardindeling.",
+    "Restore_Notice_point_newer": "De opgeslagen indeling is geschreven door een nieuwere versie van PromptOps. Ze is niet gewijzigd.",
+    "Restore_Notice_missing_folders": "{{detail}} sessies verwijzen naar een map die niet meer bestaat op deze computer."
   },
   "SUBAGENTS": {
     "Close lead confirm title": "Hoofdsessie sluiten?",
@@ -1846,7 +1862,7 @@
       "FREE": {
         "opencode": "Open source, geen account: gratis modellen (OpenCode Zen) of lokale modellen.",
         "zai": "Z.AI GLM: gratis tier van GLM-4.5-Flash, coding plan vanaf ~$3/maand.",
-        "kimi": "Kimi K2: startcredits, goedkope API — geen abonnement.",
+        "kimi": "Kimi K2: startcredits, goedkope API, geen abonnement.",
         "copilot": "Copilot Free: 50 premium requests/maand, 2.000 completions.",
         "grok": "Grok: beperkt gratis dagquotum, geen creditcard nodig.",
         "promptops-cli": "PromptOps CLI: lokaal, gratis, geen extern quotum."
@@ -1865,7 +1881,13 @@
       "Switch failed no target": "Er is voor dit paneel geen actieve terminal gevonden om met {{provider}} te herstarten.",
       "Switch handoff not delivered": "{{provider}} draait, maar het overdrachtsbericht is niet afgeleverd. Plak je instructies in de terminal.",
       "Handoff title": "Overdrachtsbericht (bewerkbaar)",
-      "Handoff hint": "— als eerste bericht naar {{provider}} gestuurd: taak, je instructies, gewijzigde bestanden, laatste uitvoer"
+      "Handoff hint": "(als eerste bericht naar {{provider}} gestuurd: taak, je instructies, gewijzigde bestanden, laatste uitvoer)",
+      "Account title": "Bij {{provider}} blijven, overstappen naar account “{{account}}”",
+      "Account hint": "Dit account heeft zijn limiet niet bereikt. De agents starten er opnieuw op in dezelfde terminals, met een samenvatting van het werk tot nu toe; het eerdere gesprek blijft bij het oude account.",
+      "Account auto": "Dit de volgende keer automatisch doen",
+      "Account cta": "Overstappen naar {{account}}",
+      "Account switched title": "{{provider}} heeft zijn limiet bereikt",
+      "Account switched": "Overgestapt naar account “{{account}}”. Verplaatste agents: {{count}}."
     },
     "REVIEW": {
       "Check with another provider": "Controleren met andere provider",
@@ -2008,15 +2030,15 @@
     },
     "mainSession": {
       "title": "Je controlekamer",
-      "desc": "Dit is de hoofdsessie: de AI met wie je praat, vragen stelt en beslissingen neemt. Mooi — maar op zichzelf is het slechts het begin. De echte kracht is één stap verwijderd… 👇"
+      "desc": "Dit is de hoofdsessie: de AI met wie je praat, vragen stelt en beslissingen neemt. Mooi, maar op zichzelf is het slechts het begin. De echte kracht is één stap verwijderd…"
     },
     "spawn": {
       "title": "Een agent spawnen",
-      "desc": "Beschrijf een taak in dit invoerveld — zoals 'Refactor de auth-module en voeg tests toe' — en klik op Spawnen. Elke taak wordt een toegewijde AI."
+      "desc": "Beschrijf een taak in dit invoerveld (zoals 'Refactor de auth-module en voeg tests toe') en klik op Spawnen. Elke taak wordt een toegewijde AI."
     },
     "subAgents": {
       "title": "Ontketen je squad",
-      "desc": "Je agents draaien parallel, elk in zijn eigen terminal — één doorzoekt bestanden, één reviewt code, één schrijft tests — terwijl jij coördineert vanuit de controlekamer. Hier gebeurt de magie.",
+      "desc": "Je agents draaien parallel, elk in zijn eigen terminal (één doorzoekt bestanden, één reviewt code, één schrijft tests) terwijl jij coördineert vanuit de controlekamer. Vanaf hier volg en stuur je elke agent.",
       "action": "Maak je eerste sessie aan →"
     },
     "mock": {
@@ -2146,7 +2168,13 @@
     "Open folder failed": "Kan de assetsmap niet openen: {{error}}",
     "Desktop only": "alleen beschikbaar in de desktop-app",
     "Unknown error": "onbekende fout",
-    "N files": "{{count}} bestanden"
+    "N files": "{{count}} bestanden",
+    "Search": "Zoeken",
+    "Search placeholder": "Bestanden zoeken op naam…",
+    "Clear search": "Zoekopdracht wissen",
+    "No matching assets": "Geen bestanden komen overeen met de zoekopdracht",
+    "List view": "Lijstweergave",
+    "Grid view": "Pictogramweergave"
   },
   "BOARD": {
     "New Session": "Nieuwe sessie",
@@ -2167,7 +2195,7 @@
     "Run Cleanup": "Nu opruimen",
     "Cleanup Confirm Title": "Systeemopruiming uitvoeren?",
     "Cleanup Confirm Message": "Verwijdert de webweergave-cache en zoekindexen, contextmomentopnamen en gebruiksexports ouder dan 7 dagen, en haalt de PromptOps-hooks uit de configuratiebestanden van je tools. Je sessies, instellingen en geschiedenis blijven ongemoeid.",
-    "Cleanup Success": "Opruiming voltooid — {{freed}} vrijgemaakt.",
+    "Cleanup Success": "Opruiming voltooid: {{freed}} vrijgemaakt.",
     "Cleanup Integrations Removed": "PromptOps-hooks verwijderd uit {{count}} configuratiebestanden van je tools.",
     "Area semantic-index": "Index voor semantisch zoeken",
     "Area context-snapshots": "Momentopnamen van projectcontext",
@@ -2355,7 +2383,10 @@
     "Terminal Host Screen": "Snel van sessie wisselen",
     "Terminal Host Screen Hint": "De app bewaart het scherm van elke terminal en tekent het direct opnieuw als je van sessie of werkruimte wisselt. Zet alleen uit als een terminal er na een wissel verkeerd uitziet.",
     "Agent Chat View": "Chatweergave voor agents",
-    "Agent Chat View Hint": "Voegt aan Claude Code-agents een chat/terminal-schakelaar toe: hetzelfde gesprek als berichten, met gestreamde antwoorden, tool-aanroepen en toestemmingsverzoeken als kaarten. Je kunt op elk moment terug naar de terminal."
+    "Agent Chat View Hint": "Voegt aan Claude Code-agents een chat/terminal-schakelaar toe: hetzelfde gesprek als berichten, met gestreamde antwoorden, tool-aanroepen en toestemmingsverzoeken als kaarten. Je kunt op elk moment terug naar de terminal.",
+    "Voice Language Label": "Gesproken taal",
+    "Voice Language Hint": "De taal die je in de microfoon spreekt. Automatisch kiest tussen de laatst gebruikte taal, de app-taal en de systeemtalen.",
+    "Voice Language Auto": "Automatisch"
   },
   "SSH": {
     "Security note": "Alle SSH-verbindingen worden lokaal op je machine opgeslagen, versleuteld (AES-256-GCM), in de PromptOps applicatiemap. Er worden geen gegevens extern verzonden.",
@@ -2421,7 +2452,7 @@
       "RECOMMENDED": "Aanbevolen",
       "NEW": "Nieuw",
       "CLOUD": "Cloud",
-      "CLOUD_TOOLTIP": "Requires an account or API key. More advanced AI capabilities.",
+      "CLOUD_TOOLTIP": "Vereist een account of API-sleutel. Geavanceerdere AI-mogelijkheden.",
       "FREE_TOOLTIP": "Geen betaald abonnement of API-sleutel nodig. Lokale modellen houden je code op deze machine; gratis cloudmodellen sturen hem naar hun aanbieder."
     },
     "STATUS": {
@@ -2450,13 +2481,13 @@
       "BEST_FOR": "Het meest geschikt voor agentische multi-step taken en orkestratie.",
       "LIMITATIONS": "Vereist Google-authenticatie of een API-sleutel.",
       "MICROCOPY": "Google's agentische platform. Multi-agent orkestratie, redeneren en code-uitvoering.",
-      "INSTALL_HINT": "Niet gedetecteerd. Installeren: curl -fsSL https://antigravity.google/cli/install.sh | bash — voer daarna `agy` uit om in te loggen."
+      "INSTALL_HINT": "Niet gedetecteerd. Installeren: curl -fsSL https://antigravity.google/cli/install.sh | bash, voer daarna `agy` uit om in te loggen."
     },
     "COPILOT": {
       "BEST_FOR": "Het beste voor GitHub-bewuste codesuggesties.",
       "LIMITATIONS": "Vereist de Copilot CLI en een GitHub Copilot-abonnement.",
       "MICROCOPY": "Draait de GitHub Copilot CLI. Geweldig binnen GitHub-workflows.",
-      "INSTALL_HINT": "Niet gedetecteerd. Installeer de GitHub Copilot CLI: npm install -g @github/copilot — start daarna `copilot` en meld je aan."
+      "INSTALL_HINT": "Niet gedetecteerd. Installeer de GitHub Copilot CLI: npm install -g @github/copilot, start daarna `copilot` en meld je aan."
     },
     "CURSOR": {
       "BEST_FOR": "Het beste voor Cursor-stijl inline bewerking.",
@@ -2465,34 +2496,34 @@
       "INSTALL_HINT": "Niet gedetecteerd. Installeer de Cursor CLI via cursor.com."
     },
     "ZAI": {
-      "BEST_FOR": "Ideal for cost-effective agentic coding on GLM models via the Z.AI GLM Coding Plan.",
-      "LIMITATIONS": "Requires the Claude Code CLI and a Z.AI GLM Coding Plan API key (ZAI_API_KEY).",
-      "MICROCOPY": "Runs Claude Code against Z.AI's GLM endpoint. Plans from $18/month.",
-      "INSTALL_HINT": "Not detected. Install Claude Code: npm install -g @anthropic-ai/claude-code — then set ZAI_API_KEY."
+      "BEST_FOR": "Ideaal voor betaalbaar agentisch coderen op GLM-modellen via het Z.AI GLM Coding Plan.",
+      "LIMITATIONS": "Vereist de Claude Code CLI en een API-sleutel voor het Z.AI GLM Coding Plan (ZAI_API_KEY).",
+      "MICROCOPY": "Draait Claude Code op het GLM-endpoint van Z.AI met je Z.AI API-sleutel.",
+      "INSTALL_HINT": "Niet gedetecteerd. Installeer Claude Code: npm install -g @anthropic-ai/claude-code, stel daarna ZAI_API_KEY in."
     },
     "KIMI": {
-      "BEST_FOR": "Ideal for long-context agentic coding on Kimi K2 models via Moonshot AI's coding plans.",
-      "LIMITATIONS": "Requires the Claude Code CLI and a Moonshot AI API key (KIMI_API_KEY).",
-      "MICROCOPY": "Runs Claude Code against Moonshot's Kimi endpoint. Pay-as-you-go or coding plans.",
-      "INSTALL_HINT": "Not detected. Install Claude Code: npm install -g @anthropic-ai/claude-code — then set KIMI_API_KEY."
+      "BEST_FOR": "Ideaal voor agentisch coderen met lange context op Kimi K2-modellen via de codeerabonnementen van Moonshot AI.",
+      "LIMITATIONS": "Vereist de Claude Code CLI en een Moonshot AI API-sleutel (KIMI_API_KEY).",
+      "MICROCOPY": "Draait Claude Code op het Kimi-endpoint van Moonshot. Betalen per gebruik of codeerabonnementen.",
+      "INSTALL_HINT": "Niet gedetecteerd. Installeer Claude Code: npm install -g @anthropic-ai/claude-code, stel daarna KIMI_API_KEY in."
     },
     "HERMES": {
-      "BEST_FOR": "Ideal for autonomous coding with open model choice (Nous, OpenRouter, OpenAI, Anthropic).",
-      "LIMITATIONS": "Requires the Hermes CLI and a configured backend (run `hermes setup`).",
-      "MICROCOPY": "Uses your Hermes setup. Bring your own model — no lock-in.",
-      "INSTALL_HINT": "Not detected. Install: curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash"
+      "BEST_FOR": "Ideaal voor autonoom coderen met vrije modelkeuze (Nous, OpenRouter, OpenAI, Anthropic).",
+      "LIMITATIONS": "Vereist de Hermes CLI en een geconfigureerde backend (voer `hermes setup` uit).",
+      "MICROCOPY": "Gebruikt je Hermes-setup. Neem je eigen model mee: geen lock-in.",
+      "INSTALL_HINT": "Niet gedetecteerd. Installeer: curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash"
     },
     "MUSE": {
-      "BEST_FOR": "Best for agentic coding on Meta's Muse Spark models, with per-task reasoning effort.",
-      "LIMITATIONS": "Requires the Muse Code CLI and a Meta sign-in or META_API_KEY.",
-      "MICROCOPY": "Uses your Muse Code setup (subscription or API key). Reads AGENTS.md.",
-      "INSTALL_HINT": "Not detected. Install: curl -fsSL https://dev.meta.ai/install.sh | sh — then run `muse` to sign in."
+      "BEST_FOR": "Ideaal voor agentisch coderen op Meta's Muse Spark-modellen, met redeneerinspanning per taak.",
+      "LIMITATIONS": "Vereist de Muse Code CLI en een Meta-login of META_API_KEY.",
+      "MICROCOPY": "Gebruikt je Muse Code-setup (abonnement of API-sleutel). Leest AGENTS.md.",
+      "INSTALL_HINT": "Niet gedetecteerd. Installeer: curl -fsSL https://dev.meta.ai/install.sh | sh, voer daarna `muse` uit om in te loggen."
     },
     "GROK": {
-      "BEST_FOR": "Best for real-time reasoning and code generation.",
-      "LIMITATIONS": "Requires an xAI account / Grok CLI login.",
-      "MICROCOPY": "Uses your Grok CLI authentication. xAI's Grok models for reasoning and code.",
-      "INSTALL_HINT": "Not detected. Install the Grok CLI from x.ai and sign in."
+      "BEST_FOR": "Ideaal voor realtime redeneren en codegeneratie.",
+      "LIMITATIONS": "Vereist een xAI-account / login in de Grok CLI.",
+      "MICROCOPY": "Gebruikt de authenticatie van je Grok CLI. De Grok-modellen van xAI voor redeneren en code.",
+      "INSTALL_HINT": "Niet gedetecteerd. Installeer de Grok CLI via x.ai en meld je aan."
     },
     "OPENCODE": {
       "BEST_FOR": "Deterministische code-uitvoering, refactors en lokale workflows.",
@@ -2513,13 +2544,13 @@
       "INSTALL_HINT": "Niet gedetecteerd. Installeren: npm install -g kodinncli"
     },
     "GENERIC_SHELL": {
-      "BEST_FOR": "Gewone terminal — geen AI.",
+      "BEST_FOR": "Gewone terminal, geen AI.",
       "LIMITATIONS": "Alleen handmatig werk: geen AI-ondersteuning.",
       "MICROCOPY": "Een gewone shell-sessie. Handig voor het uitvoeren van opdrachten zonder AI.",
       "INSTALL_HINT": ""
     },
     "PROMPTOPS_CLI": {
-      "BEST_FOR": "Full coding CLI powered by local or free LLMs. No Anthropic key needed.",
+      "BEST_FOR": "Volledige codeer-CLI met lokale of gratis LLM's. Geen Anthropic-sleutel nodig.",
       "LIMITATIONS": "De kwaliteit hangt af van het gekozen model. Vereist Node.js.",
       "MICROCOPY": "Ingebouwde coding-CLI voor elk OpenAI-compatibel model, lokaal (Ollama, LM Studio, llama.cpp) of in de cloud. Stel het in bij AI-accounts.",
       "INSTALL_HINT": "Ingebouwd in PromptOps. Vereist Node.js; kies een model bij AI-accounts → PromptOps CLI."
@@ -2533,7 +2564,7 @@
     "Local_Micro": "Perfect om PromptOps in seconden uit te proberen.",
     "Cloud_Title": "Verbind een provider",
     "Cloud_Desc": "Claude Code, Codex, Gemini en meer.",
-    "Cloud_Micro": "Ontgrendelt redenering en geavanceerde workflows.",
+    "Cloud_Micro": "Maakt redenering en geavanceerde workflows mogelijk.",
     "Badge_Free": "Gratis",
     "Badge_Recommended": "Aanbevolen",
     "Later": "Ik beslis later"
@@ -2571,9 +2602,9 @@
       "Saved": "Tokens bespaard",
       "SavedHint": "vs. niet-geoptimaliseerde basislijn",
       "Efficiency": "Efficiency",
-      "EfficiencyHigh": "Uitstekend — optimalisaties werpen vruchten af",
-      "EfficiencyMedium": "Goed — ruimte voor verbetering",
-      "EfficiencyLow": "Basislijn — schakel meer optimalisaties in"
+      "EfficiencyHigh": "Uitstekend: optimalisaties werpen vruchten af",
+      "EfficiencyMedium": "Goed: ruimte voor verbetering",
+      "EfficiencyLow": "Basislijn: schakel meer optimalisaties in"
     },
     "Panels": {
       "ByProvider": "Per provider",
@@ -2945,7 +2976,7 @@
     "heroFlag": "Veilig door ontwerp",
     "intro": {
       "title": "Welkom bij Plugins",
-      "desc": "Plugins voegen nieuwe pagina's, sessieknoppen en integraties toe aan PromptOps — ClickUp, Git Writer, agent-evals en meer. Zo werkt deze pagina, in één minuut."
+      "desc": "Plugins voegen nieuwe pagina's, sessieknoppen en integraties toe aan PromptOps: ClickUp, Git Writer, agent-evals en meer. Zo werkt deze pagina, in één minuut."
     },
     "tabs": {
       "title": "Catalogus, Geïnstalleerd, Mijn plugins",
@@ -2961,7 +2992,7 @@
     },
     "search": {
       "title": "Vind de juiste",
-      "desc": "Zoek op naam of kies een sectie — pagina's, data, agents, integraties — en sorteer op populariteit of nieuwheid."
+      "desc": "Zoek op naam of kies een sectie (pagina's, data, agents, integraties) en sorteer op populariteit of nieuwheid."
     },
     "layout": {
       "title": "Raster of lijst",
@@ -3518,7 +3549,8 @@
     "ai:generate": "Een prompt uitvoeren op je eigen Claude, zonder tools en zonder toegang tot bestanden. Je ziet en bevestigt elke prompt",
     "ai:benchmark": "Meten hoe snel je AI-modellen antwoorden. PromptOps schrijft de prompt en de plug-in krijgt alleen getallen. Je bevestigt elke run",
     "session:buttons": "Tot twee knoppen toevoegen aan de balk van elke agentterminal. Alles wat hij naar een agent stuurt, volgt je bevestigingsinstelling",
-    "composer:read": "De tekst lezen die je in de sessiecomposer schrijft wanneer je op de knop ervan drukt"
+    "composer:read": "De tekst lezen die je in de sessiecomposer schrijft wanneer je op de knop ervan drukt",
+    "sessions:questions": "See the questions your agents are asking you and their options, not the rest of the conversation"
   },
   "BUILTIN_PLUGINS": {
     "Category": {
@@ -3792,6 +3824,22 @@
         "Name": "Agentafbakening",
         "Desc": "Agentprompts beperkt tot recente wijzigingen en relevante bestanden: geen brede projectverkenning, alleen wat telt"
       }
+    },
+    "USAGE": {
+      "Title": "Gebruik",
+      "All providers": "alle providers",
+      "Used": "Gebruikt",
+      "Left": "Over",
+      "Refresh": "Gebruik vernieuwen",
+      "Updated": "{{time}} geleden bijgewerkt",
+      "Session": "Sessie",
+      "Week": "Week",
+      "This session": "Deze sessie",
+      "Efficiency report": "Efficiëntierapport",
+      "Empty": "Nog geen gebruiksgegevens. Open een sessie en ze verschijnen hier.",
+      "Detailed": "Uitgebreid",
+      "Compact": "Compact",
+      "Manage accounts": "Accounts beheren…"
     }
   },
   "PROVIDER_ACCOUNTS": {
@@ -4146,7 +4194,7 @@
     "Replace next": "Volgende vervangen",
     "Replace all": "Alles vervangen",
     "Results count": "{{current}} van {{total}} resultaten in {{files}} bestanden",
-    "Too many results": "Te veel resultaten — verfijn je zoekopdracht",
+    "Too many results": "Te veel resultaten: verfijn je zoekopdracht",
     "Previous result": "Vorig resultaat",
     "Next result": "Volgend resultaat",
     "Searching": "Zoeken…",
@@ -4156,7 +4204,7 @@
     "Compare head": "Vergelijken met HEAD (⌥⌘D)",
     "Hide terminal": "Terminal verbergen",
     "Show terminal": "Terminal tonen (⌃`)",
-    "Preview not supported": "{{name}} — voorbeeld niet ondersteund ({{error}})",
+    "Preview not supported": "{{name}}: voorbeeld niet ondersteund ({{error}})",
     "Empty before": "Open een bestand vanuit de verkenner of druk op",
     "Empty after": "om te zoeken",
     "Terminal": "Terminal",
@@ -4776,6 +4824,74 @@
     "Spawn in chat tip": "Opent de nieuwe agent als chat in plaats van in de terminal. Hetzelfde gesprek: je kunt altijd terug naar de terminal.",
     "Copy code": "Kopiëren",
     "Copied": "Gekopieerd",
-    "Copy message": "Bericht kopiëren"
+    "Copy message": "Bericht kopiëren",
+    "Decision auto": "Toegestaan door Auto Approve"
+  },
+  "VERSION_INFO": {
+    "Update mode": "App-updates",
+    "Update mode auto": "Automatisch",
+    "Update mode notify": "Alleen melden",
+    "Update mode off": "Uit",
+    "Update mode hint auto": "Nieuwe versies worden op de achtergrond gedownload. Je ziet alleen “Herstarten om bij te werken” wanneer er een klaarstaat. PromptOps herstart nooit vanzelf.",
+    "Update mode hint notify": "PromptOps meldt wanneer er een nieuwe versie is. Er wordt niets gedownload tot je erop klikt.",
+    "Update mode hint off": "PromptOps meldt en downloadt geen nieuwe versies. Gebruik “Updates” in de onderbalk om zelf te controleren. Verplichte updates blijven gelden."
+  },
+  "A11Y_ADMIN_A": {
+    "Document type": "Documenttype",
+    "File name": "Bestandsnaam",
+    "Filter field": "Filterveld",
+    "Filter operator": "Filteroperator",
+    "Filter value": "Filterwaarde"
+  },
+  "A11Y_ADMIN_B": {
+    "Cancel invitation": "Uitnodiging annuleren",
+    "Sort by": "Sorteren op",
+    "Document type": "Documenttype",
+    "Column name": "Kolomnaam",
+    "Column category": "Kolomcategorie",
+    "Voice API key": "API-sleutel voor spraak"
+  },
+  "A11Y_SESSIONS": {
+    "Folder color": "Mapkleur",
+    "No color": "Geen kleur",
+    "Go to step": "Ga naar stap {{n}}",
+    "Expand or collapse": "Uit- of samenvouwen",
+    "Host": "Host",
+    "Port": "Poort",
+    "Authentication method": "Verificatiemethode",
+    "Docker none found": "Geen Docker-containers gevonden",
+    "Docker none for project": "Geen containers voor dit project",
+    "Docker show all": "Alles tonen",
+    "Docker other containers": "{{count}} andere containers die niet bij het project horen"
+  },
+  "A11Y_SHARED": {
+    "Go to step": "Ga naar stap {{n}}",
+    "Verification code": "Verificatiecode",
+    "Code digit": "Cijfer {{n}} van {{total}}",
+    "Restart and install": "Herstarten en installeren",
+    "Update not available yet": "De update is nog niet beschikbaar. Probeer het over een paar minuten opnieuw.",
+    "Update check failed": "De controle op updates kon niet worden voltooid. Probeer het opnieuw.",
+    "Retry": "Opnieuw proberen",
+    "New version available": "Nieuwe versie beschikbaar",
+    "Downloading": "Bezig met downloaden...",
+    "Hide update hint": "Verbergen: de update gaat door, je kunt hem later installeren",
+    "Update ready": "Update klaar",
+    "Update later": "Later",
+    "Update error": "Updatefout",
+    "Download installer": "Installatieprogramma downloaden",
+    "Unsigned build apology": "Sorry voor het ongemak. We doorlopen alle stappen om de app te ondertekenen, we zitten nog in de bèta. Bedankt voor je geduld.",
+    "Copy link": "Link kopiëren",
+    "Copied": "Gekopieerd",
+    "Folder access denied": "Maptoegang geweigerd door macOS",
+    "Folder access blocked roots": "macOS blokkeert de toegang tot",
+    "Open System Settings": "Systeeminstellingen openen",
+    "Folder access parked one": "{{count}} sessie is in stand-by gezet om niet-werkende terminals te voorkomen.",
+    "Folder access parked many": "{{count}} sessies zijn in stand-by gezet om niet-werkende terminals te voorkomen.",
+    "Folder access how to": "Ga naar <strong>Systeeminstellingen → Privacy en beveiliging → Bestanden en mappen → PromptOps</strong>, schakel de map in en kom dan hier terug: de sessies worden vanzelf hervat (of klik op Opnieuw proberen).",
+    "Folder access translocated": "PromptOps draait vanaf een <strong>tijdelijke macOS-locatie</strong> (App Translocation): rechten die je in Instellingen geeft, gelden mogelijk niet zolang het daarvandaan draait. Verplaats <strong>PromptOps Desktop</strong> naar de map <strong>Apps</strong> en open het opnieuw.",
+    "Folder access posix": "De gemelde fout is <code>EACCES</code>: het lijkt te gaan om de <strong>rechten van de map zelf</strong>, niet om macOS-privacy. Controleer in Terminal met <code>ls -led &lt;map&gt;</code> of de map van jouw gebruiker is en leesbaar is.",
+    "Folder access full disk hint": "Instellingen zeggen dat de toegang al is gegeven (bijvoorbeeld <strong>Volledige schijftoegang</strong>) maar de blokkade blijft? Volledige schijftoegang werkt pas na een herstart van de app; vind je geen schakelaar voor de map, vraag macOS dan opnieuw om toestemming.",
+    "Relaunch PromptOps": "PromptOps herstarten",
+    "Reset permissions": "Rechten opnieuw instellen…"
   }
 }

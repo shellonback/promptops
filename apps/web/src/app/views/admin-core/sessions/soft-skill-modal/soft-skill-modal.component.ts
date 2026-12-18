@@ -43,20 +43,20 @@ export interface SoftSkillModalResult {
   template: `
     <div class="modal-header">
       <h5 class="modal-title">
-        <iconify-icon icon="solar:star-bold-duotone" width="17"></iconify-icon>
+        <iconify-icon icon="lucide:star" width="17"></iconify-icon>
         {{ 'SESSIONS.SOFT_SKILL.Title' | translate }}
       </h5>
       <button type="button" class="btn-close" (click)="modal.dismiss()" [attr.aria-label]="'BUTTONS.Cancel' | translate"></button>
     </div>
 
     <div class="modal-body">
-      <!-- ── Soft skill: pick one to edit (or a new one), name · base mode, instructions ── -->
+      <!-- Soft skill: pick one to edit (or a new one), name · base mode, instructions -->
       <section class="qm">
         <div class="qm-head">
           <span>{{ 'SESSIONS.SOFT_SKILL.Section skill' | translate }}</span>
           @if (editingId()) {
             <button type="button" class="qm-btn qm-btn-danger" (click)="removeEditing()" [title]="'SESSIONS.SOFT_SKILL.Delete skill' | translate" [attr.aria-label]="'SESSIONS.SOFT_SKILL.Delete skill' | translate">
-              <iconify-icon icon="solar:trash-bin-trash-linear" width="16"></iconify-icon>
+              <iconify-icon icon="lucide:trash-2" width="16"></iconify-icon>
             </button>
           }
         </div>
@@ -80,13 +80,13 @@ export interface SoftSkillModalResult {
         <div class="qm-foot"><span class="qm-count">{{ draftInstructions().length }} / {{ maxInstructions }}</span></div>
       </section>
 
-      <!-- ── Plugins · Skills · MCP the next spawn carries (+ opens the picker) ── -->
+      <!-- Plugins · Skills · MCP the next spawn carries (+ opens the picker) -->
       <section class="qm">
         <div class="qm-head">
           <span>{{ 'SESSIONS.SOFT_SKILL.Section extensions' | translate }}</span>
           @if (extItems().length > 0) { <span class="qm-badge">{{ extItems().length }}</span> }
           <button type="button" class="qm-btn" (click)="openPicker()" [title]="'SESSIONS.SOFT_SKILL.Add extensions' | translate" [attr.aria-label]="'SESSIONS.SOFT_SKILL.Add extensions' | translate">
-            <iconify-icon icon="solar:add-circle-linear" width="16"></iconify-icon>
+            <iconify-icon icon="lucide:circle-plus" width="16"></iconify-icon>
           </button>
         </div>
         @if (extItems().length > 0) {
@@ -95,7 +95,7 @@ export interface SoftSkillModalResult {
               <span class="qm-chip">
                 <iconify-icon [icon]="kindIcon(item)" width="13"></iconify-icon>
                 <span class="qm-chip-name">{{ item.name }}</span>
-                <button type="button" class="qm-chip-x" (click)="removeExt(item)" [title]="'SESSIONS.SOFT_SKILL.Remove' | translate" [attr.aria-label]="'SESSIONS.SOFT_SKILL.Remove' | translate"><iconify-icon icon="solar:close-circle-linear" width="14"></iconify-icon></button>
+                <button type="button" class="qm-chip-x" (click)="removeExt(item)" [title]="'SESSIONS.SOFT_SKILL.Remove' | translate" [attr.aria-label]="'SESSIONS.SOFT_SKILL.Remove' | translate"><iconify-icon icon="lucide:circle-x" width="14"></iconify-icon></button>
               </span>
             }
           </div>
@@ -105,7 +105,7 @@ export interface SoftSkillModalResult {
       </section>
 
       @if (error()) {
-        <div class="qm-error"><iconify-icon icon="solar:danger-triangle-linear" width="14"></iconify-icon>{{ error() }}</div>
+        <div class="qm-error"><iconify-icon icon="lucide:triangle-alert" width="14"></iconify-icon>{{ error() }}</div>
       }
     </div>
 
@@ -122,7 +122,7 @@ export interface SoftSkillModalResult {
   changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     .modal-title { display: flex; align-items: center; gap: 8px; font-size: 1rem; }
-    .modal-title iconify-icon { color: #a78bfa; }
+    .modal-title iconify-icon { color: var(--po-accent-text); }
     .modal-body { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
     .modal-footer { gap: 8px; }
 
@@ -196,7 +196,7 @@ export class SoftSkillModalComponent {
   private injectService = inject(AgentInjectService);
   private translate = inject(TranslateService);
 
-  // ── Set by the opener before display ──
+  // Set by the opener before display
   /** Composer mode rows — labels for the base-mode select. */
   modes: SoftSkillModeOption[] = [];
   currentMode: SubAgentMode = 'sprint';
@@ -275,9 +275,9 @@ export class SoftSkillModalComponent {
   }
 
   kindIcon(item: CatalogItem): string {
-    if (item.kind === 'skill') return 'solar:magic-stick-3-bold-duotone';
-    if (item.kind === 'plugin') return 'solar:widget-2-bold-duotone';
-    return 'solar:plug-circle-bold-duotone';
+    if (item.kind === 'skill') return 'lucide:wand-sparkles';
+    if (item.kind === 'plugin') return 'lucide:layout-grid';
+    return 'lucide:plug';
   }
 
   removeExt(item: CatalogItem): void {

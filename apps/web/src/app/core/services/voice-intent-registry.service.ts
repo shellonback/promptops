@@ -149,7 +149,7 @@ export class VoiceIntentRegistryService {
     return best;
   }
 
-  // ── private ──────────────────────────────────────────────────────────────
+  // private
 
   /** One full match pass over a single normalization of the transcript. */
   private matchNormalized(rawText: string, lang: SupportedLang | null): MatchedIntent | null {

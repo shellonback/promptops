@@ -207,7 +207,7 @@ export class SubAgentStashService {
     }
   }
 
-  // ── internals ──────────────────────────────────────────────────────
+  // internals
 
   private candidateKeys(session: SessionKeySource): string[] {
     const keys: string[] = [];

@@ -34,12 +34,12 @@
 </div>
 
 <div class="modal-body create-session-body">
-  <!-- ─── STEP "host" (create only, Tauri): where the session runs ─── -->
+  <!-- STEP "host" (create only, Tauri): where the session runs -->
   @if (useWizard && stepId === 'host') {
       <!-- Host: where the session runs (this computer / configured remote machines) -->
       <section class="form-section host-section">
         <div class="section-head">
-          <iconify-icon icon="solar:monitor-bold-duotone" width="18" class="section-head-icon"></iconify-icon>
+          <iconify-icon icon="lucide:monitor" width="18" class="section-head-icon"></iconify-icon>
           <div class="section-head-text">
             <h6 class="section-title">{{ 'SESSIONS.HOST.Title' | translate }}</h6>
             <p class="section-hint">{{ 'SESSIONS.HOST.Hint' | translate }}</p>
@@ -54,13 +54,13 @@
               [attr.aria-checked]="hostKey() === localHostKey"
               [disabled]="remoteProbing()"
               (click)="selectLocalHost()">
-              <iconify-icon icon="solar:monitor-bold-duotone" width="18" class="host-row-icon"></iconify-icon>
+              <iconify-icon icon="lucide:monitor" width="18" class="host-row-icon"></iconify-icon>
               <span class="host-row-text">
                 <span class="host-row-name">{{ 'SESSIONS.HOST.Local name' | translate }}</span>
                 <span class="host-row-detail">{{ 'SESSIONS.HOST.Local detail' | translate }}</span>
               </span>
               @if (hostKey() === localHostKey) {
-                <iconify-icon icon="solar:check-circle-bold" width="18" class="host-row-check"></iconify-icon>
+                <iconify-icon icon="lucide:circle-check" width="18" class="host-row-check"></iconify-icon>
               }
             </button>
           </div>
@@ -73,7 +73,7 @@
                 [attr.aria-checked]="hostKey() === h.key"
                 [disabled]="remoteProbing()"
                 (click)="selectRemoteHost(h)">
-                <iconify-icon icon="solar:server-bold-duotone" width="18" class="host-row-icon"></iconify-icon>
+                <iconify-icon icon="lucide:server" width="18" class="host-row-icon"></iconify-icon>
                 <span class="host-row-text">
                   <span class="host-row-name">
                     <span class="host-row-name-text">{{ h.name }}</span>
@@ -85,7 +85,7 @@
                   @if (remoteProbing()) {
                     <span class="spinner-border spinner-border-sm host-row-check"></span>
                   } @else {
-                    <iconify-icon icon="solar:check-circle-bold" width="18" class="host-row-check"></iconify-icon>
+                    <iconify-icon icon="lucide:circle-check" width="18" class="host-row-check"></iconify-icon>
                   }
                 }
               </button>
@@ -95,7 +95,7 @@
                   [appTooltip]="'SESSIONS.HOST.Forget' | translate"
                   [attr.aria-label]="'SESSIONS.HOST.Forget' | translate"
                   (click)="forgetRemoteHost(h, $event)">
-                  <iconify-icon icon="solar:close-circle-linear" width="16"></iconify-icon>
+                  <iconify-icon icon="lucide:circle-x" width="16"></iconify-icon>
                 </button>
               }
             </div>
@@ -108,7 +108,7 @@
             [attr.aria-expanded]="addingHost()"
             [disabled]="remoteProbing()"
             (click)="startAddHost()">
-            <iconify-icon icon="solar:add-circle-linear" width="18" class="host-row-icon"></iconify-icon>
+            <iconify-icon icon="lucide:circle-plus" width="18" class="host-row-icon"></iconify-icon>
             <span class="host-row-text">
               <span class="host-row-name">{{ 'SESSIONS.HOST.Add' | translate }}</span>
               <span class="host-row-detail">{{ 'SESSIONS.HOST.Add hint' | translate }}</span>
@@ -131,11 +131,11 @@
       </section>
   }
 
-  <!-- ─── STEP "provider" (create only): Provider picker ─── -->
+  <!-- STEP "provider" (create only): Provider picker -->
   @if (useWizard && stepId === 'provider') {
     <section class="form-section provider-section">
       <div class="section-head">
-        <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="18" class="section-head-icon"></iconify-icon>
+        <iconify-icon icon="lucide:cpu" width="18" class="section-head-icon"></iconify-icon>
         <div class="section-head-text">
           <h6 class="section-title">{{ 'SESSIONS.Provider' | translate }}</h6>
           <p class="section-hint">{{ 'SESSIONS.Provider picker hint' | translate }}</p>
@@ -149,7 +149,7 @@
     </section>
   }
 
-  <!-- ─── STEP "config" (create) / EDIT single page ─── -->
+  <!-- STEP "config" (create) / EDIT single page -->
   @if (!useWizard || stepId === 'config') {
 
     <!-- Session name (edit + create) -->
@@ -172,12 +172,12 @@
          here would be misleading. -->
     @if (isEdit) {
       <section class="form-section provider-readonly">
-        <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="18" class="section-head-icon"></iconify-icon>
+        <iconify-icon icon="lucide:cpu" width="18" class="section-head-icon"></iconify-icon>
         <span class="provider-readonly-text">
           <strong>{{ 'SESSIONS.Provider edit current' | translate }}: <code>{{ provider }}</code></strong>
           <small class="text-muted d-block">{{ 'SESSIONS.Provider locked hint' | translate }}</small>
         </span>
-        <iconify-icon icon="solar:lock-bold" width="14" class="text-muted" aria-hidden="true"></iconify-icon>
+        <iconify-icon icon="lucide:lock" width="14" class="text-muted" aria-hidden="true"></iconify-icon>
       </section>
     }
 
@@ -202,7 +202,7 @@
 
     <section class="form-section">
       <div class="section-head">
-        <iconify-icon icon="solar:folder-bold-duotone" width="18" class="section-head-icon"></iconify-icon>
+        <iconify-icon icon="lucide:folder" width="18" class="section-head-icon"></iconify-icon>
         <div class="section-head-text">
           <h6 class="section-title">{{ 'SESSIONS.Session path' | translate }}</h6>
           <p class="section-hint">{{ 'SESSIONS.Session path hint' | translate }}</p>
@@ -219,12 +219,12 @@
           @if (workspaceFirstUI) {
             @if (sessionTypeBadge() === 'workspace') {
               <span class="badge text-bg-primary d-inline-flex align-items-center gap-1">
-                <iconify-icon icon="solar:folder-with-files-bold" width="12"></iconify-icon>
+                <iconify-icon icon="lucide:folders" width="12"></iconify-icon>
                 {{ 'SESSIONS.Type workspace badge' | translate }}
               </span>
             } @else {
               <span class="badge text-bg-secondary d-inline-flex align-items-center gap-1">
-                <iconify-icon icon="solar:document-text-bold" width="12"></iconify-icon>
+                <iconify-icon icon="lucide:file-text" width="12"></iconify-icon>
                 {{ 'SESSIONS.Type standalone badge' | translate }}
               </span>
             }
@@ -235,20 +235,20 @@
         @if (!pathLocked && !isRemoteHost) {
           <div class="path-mode-toggle">
             <button type="button" class="path-mode-btn" [class.is-active]="pathMode() === 'browse'" (click)="setPathMode('browse')">
-              <iconify-icon icon="solar:folder-open-bold-duotone" width="16"></iconify-icon>
+              <iconify-icon icon="lucide:folder-open" width="16"></iconify-icon>
               {{ 'SESSIONS.DEVICE_WORKSPACE.Select folder' | translate }}
             </button>
             <button type="button" class="path-mode-btn" [class.is-active]="pathMode() === 'new'" (click)="setPathMode('new')">
-              <iconify-icon icon="solar:add-folder-bold-duotone" width="16"></iconify-icon>
+              <iconify-icon icon="lucide:folder-plus" width="16"></iconify-icon>
               {{ 'SESSIONS.DEVICE_WORKSPACE.Create folder' | translate }}
             </button>
             <button type="button" class="path-mode-btn" [class.is-active]="pathMode() === 'clone'" (click)="setPathMode('clone')">
-              <iconify-icon icon="solar:cloud-download-bold-duotone" width="16"></iconify-icon>
+              <iconify-icon icon="lucide:cloud-download" width="16"></iconify-icon>
               {{ 'SESSIONS.DEVICE_WORKSPACE.Clone repository' | translate }}
             </button>
             @if (remoteAvailable && !hostPickerVisible) {
               <button type="button" class="path-mode-btn" [class.is-active]="pathMode() === 'remote'" (click)="setPathMode('remote')">
-                <iconify-icon icon="solar:server-path-bold-duotone" width="16"></iconify-icon>
+                <iconify-icon icon="lucide:network" width="16"></iconify-icon>
                 {{ 'SESSIONS.REMOTE.Remote folder' | translate }}
                 <span class="badge text-bg-secondary" style="font-size: 9px;">{{ 'COMMON.Beta' | translate }}</span>
               </button>
@@ -258,7 +258,7 @@
 
         @if (pathMode() === 'browse' || pathLocked) {
           <div class="d-flex gap-2">
-            <input
+            <input [attr.aria-label]="'SESSIONS.Select path placeholder' | translate"
               type="text"
               class="form-control"
               [value]="workspace?.path ?? ''"
@@ -266,12 +266,12 @@
               [placeholder]="'SESSIONS.Select path placeholder' | translate"
             />
             <button class="btn btn-outline-secondary" (click)="selectWorkspace()" [disabled]="pathLocked" [appTooltip]="'SESSIONS.TOOLTIPS.Select folder' | translate" [attr.aria-label]="'SESSIONS.TOOLTIPS.Select folder' | translate">
-              <iconify-icon icon="solar:folder-bold" width="16"></iconify-icon>
+              <iconify-icon icon="lucide:folder" width="16"></iconify-icon>
             </button>
           </div>
           @if (pathLocked) {
             <small class="text-muted d-flex align-items-center gap-1 mt-1">
-              <iconify-icon icon="solar:lock-keyhole-bold" width="12"></iconify-icon>
+              <iconify-icon icon="lucide:lock-keyhole" width="12"></iconify-icon>
               {{ 'SESSIONS.Workspace path locked hint' | translate }}
             </small>
           }
@@ -281,7 +281,7 @@
             <div class="clone-inline-field">
               <label>{{ 'SESSIONS.DEVICE_WORKSPACE.New folder parent label' | translate }}</label>
               <div class="clone-dest-row">
-                <input
+                <input [attr.aria-label]="'SESSIONS.DEVICE_WORKSPACE.Clone destination placeholder' | translate"
                   type="text"
                   class="form-control"
                   [value]="newFolderParent() ?? ''"
@@ -289,14 +289,14 @@
                   [placeholder]="'SESSIONS.DEVICE_WORKSPACE.Clone destination placeholder' | translate"
                 />
                 <button class="btn btn-outline-secondary" (click)="selectNewFolderParent()" [disabled]="creatingFolder()" [appTooltip]="'SESSIONS.TOOLTIPS.Select folder' | translate" [attr.aria-label]="'SESSIONS.TOOLTIPS.Select folder' | translate">
-                  <iconify-icon icon="solar:folder-bold" width="16"></iconify-icon>
+                  <iconify-icon icon="lucide:folder" width="16"></iconify-icon>
                 </button>
               </div>
             </div>
 
             <div class="clone-inline-field">
               <label>{{ 'SESSIONS.DEVICE_WORKSPACE.New folder name label' | translate }}</label>
-              <input
+              <input [attr.aria-label]="'SESSIONS.DEVICE_WORKSPACE.New folder name label' | translate"
                 type="text"
                 class="form-control"
                 [ngModel]="newFolderName()"
@@ -312,7 +312,7 @@
 
             @if (newFolderError()) {
               <div class="clone-error-msg" role="alert">
-                <iconify-icon icon="solar:close-circle-bold" width="14"></iconify-icon>
+                <iconify-icon icon="lucide:circle-x" width="14"></iconify-icon>
                 {{ newFolderError() }}
               </div>
             }
@@ -328,20 +328,20 @@
                 (click)="createFolderAndSelect()"
                 [disabled]="!canCreateFolder"
               >
-                <iconify-icon icon="solar:add-folder-bold" width="14"></iconify-icon>
+                <iconify-icon icon="lucide:folder-plus" width="14"></iconify-icon>
                 {{ 'SESSIONS.DEVICE_WORKSPACE.Create folder confirm' | translate }}
               </button>
             }
 
             @if (workspace?.path) {
               <div class="d-flex align-items-center gap-2 mt-1">
-                <iconify-icon icon="solar:check-circle-bold" width="16" style="color: var(--bs-success, #198754)"></iconify-icon>
+                <iconify-icon icon="lucide:circle-check" width="16" style="color: var(--bs-success, #198754)"></iconify-icon>
                 <small class="text-success" style="font-family: monospace; font-size: 12px;">{{ workspace.path }}</small>
               </div>
             }
             @if (projectContainer(); as pc) {
               <div class="project-container-hint mt-2">
-                <iconify-icon icon="solar:folder-with-files-linear" width="18"></iconify-icon>
+                <iconify-icon icon="lucide:folders" width="18"></iconify-icon>
                 <span class="flex-grow-1">{{ 'SESSIONS.IMPORT_FOLDER.Hint' | translate: { count: pc.projects.length } }}</span>
                 <button type="button" class="btn btn-sm btn-outline-primary" (click)="importAsProjectFolder()">
                   {{ 'SESSIONS.IMPORT_FOLDER.Hint action' | translate }}
@@ -354,7 +354,7 @@
           <div class="clone-inline-form">
             @if (hostPickerVisible) {
               <div class="host-summary">
-                <iconify-icon icon="solar:server-bold-duotone" width="16"></iconify-icon>
+                <iconify-icon icon="lucide:server" width="16"></iconify-icon>
                 <span class="host-summary-name">{{ selectedRemoteHost?.name }}</span>
                 <code class="host-summary-detail">{{ selectedRemoteHost?.detail }}</code>
                 <button type="button" class="btn btn-link btn-sm p-0 ms-auto text-nowrap" (click)="goToStepId('host')">
@@ -364,7 +364,7 @@
             } @else {
               <div class="remote-steps">
                 <span class="remote-step" [class.is-done]="remoteConnected" [class.is-active]="!remoteConnected">
-                  <span class="remote-step-num">@if (remoteConnected) {<iconify-icon icon="solar:check-read-linear" width="12"></iconify-icon>} @else {1}</span>
+                  <span class="remote-step-num">@if (remoteConnected) {<iconify-icon icon="lucide:check-check" width="12"></iconify-icon>} @else {1}</span>
                   {{ 'SESSIONS.REMOTE.Step connect' | translate }}
                 </span>
                 <span class="remote-step-sep"></span>
@@ -386,15 +386,15 @@
                 @if (!remoteSkipProbe()) {
                   <div class="path-mode-toggle remote-folder-tabs">
                     <button type="button" class="path-mode-btn" [class.is-active]="remoteFolderMode() === 'browse'" (click)="setRemoteFolderMode('browse')">
-                      <iconify-icon icon="solar:list-down-bold" width="14"></iconify-icon>
+                      <iconify-icon icon="lucide:list-collapse" width="14"></iconify-icon>
                       {{ 'SESSIONS.REMOTE.Folder from list' | translate }}
                     </button>
                     <button type="button" class="path-mode-btn" [class.is-active]="remoteFolderMode() === 'manual'" (click)="setRemoteFolderMode('manual')">
-                      <iconify-icon icon="solar:pen-bold" width="14"></iconify-icon>
+                      <iconify-icon icon="lucide:pencil" width="14"></iconify-icon>
                       {{ 'SESSIONS.REMOTE.Folder manual' | translate }}
                     </button>
                     <button type="button" class="path-mode-btn" [class.is-active]="remoteFolderMode() === 'terminal'" (click)="setRemoteFolderMode('terminal')">
-                      <iconify-icon icon="solar:code-square-bold" width="14"></iconify-icon>
+                      <iconify-icon icon="lucide:square-code" width="14"></iconify-icon>
                       {{ 'SESSIONS.REMOTE.Folder terminal' | translate }}
                     </button>
                   </div>
@@ -402,11 +402,11 @@
 
                 @if (remoteFolderMode() === 'browse') {
                   <div class="remote-current-path">
-                    <iconify-icon icon="solar:folder-open-bold" width="14"></iconify-icon>
+                    <iconify-icon icon="lucide:folder-open" width="14"></iconify-icon>
                     <code>{{ remoteBrowserPath() || '~' }}</code>
                     @if (remoteLoading()) { <span class="spinner-border spinner-border-sm ms-auto"></span> }
                   </div>
-                  <select
+                  <select [attr.aria-label]="'SESSIONS.REMOTE.Pick subfolder' | translate"
                     class="form-select"
                     (change)="remotePickDir($any($event.target).value); $any($event.target).value = ''"
                     [disabled]="remoteLoading()"
@@ -417,11 +417,11 @@
                       <option value="..">⬑ .. ({{ 'SESSIONS.REMOTE.Parent folder' | translate }})</option>
                     }
                     @for (d of remoteDirs; track d.name) {
-                      <option [value]="d.name">📁 {{ d.name }}</option>
+                      <option [value]="d.name">{{ d.name }}</option>
                     }
                   </select>
                   <div class="clone-dest-row">
-                    <input
+                    <input [attr.aria-label]="'SESSIONS.DEVICE_WORKSPACE.New folder name label' | translate"
                       type="text"
                       class="form-control form-control-sm"
                       placeholder="new-folder"
@@ -430,12 +430,12 @@
                       [disabled]="remoteLoading()"
                     />
                     <button class="btn btn-outline-secondary btn-sm" (click)="remoteMkdir()" [disabled]="remoteLoading() || !remoteNewFolderName().trim()" [appTooltip]="'SESSIONS.DEVICE_WORKSPACE.Create folder' | translate" [attr.aria-label]="'SESSIONS.DEVICE_WORKSPACE.Create folder' | translate">
-                      <iconify-icon icon="solar:add-folder-bold" width="14"></iconify-icon>
+                      <iconify-icon icon="lucide:folder-plus" width="14"></iconify-icon>
                     </button>
                   </div>
                 } @else if (remoteFolderMode() === 'manual') {
                   <div class="clone-dest-row">
-                    <input
+                    <input [attr.aria-label]="'SESSIONS.REMOTE.Remote path' | translate"
                       type="text"
                       class="form-control"
                       placeholder="/home/ubuntu/my-project"
@@ -449,7 +449,7 @@
                         @if (remoteLoading()) {
                           <span class="spinner-border spinner-border-sm"></span>
                         } @else {
-                          <iconify-icon icon="solar:check-square-bold" width="16"></iconify-icon>
+                          <iconify-icon icon="lucide:square-check" width="16"></iconify-icon>
                         }
                       </button>
                     }
@@ -467,7 +467,7 @@
                     </div>
                     <div class="remote-term-prompt">
                       <span class="remote-term-ps1">{{ remoteBrowserPath() || '~' }} $</span>
-                      <input
+                      <input [attr.aria-label]="'SESSIONS.REMOTE.Folder terminal' | translate"
                         #remoteTermInputEl
                         type="text"
                         spellcheck="false"
@@ -489,7 +489,7 @@
                 (click)="remoteSelectCurrent()"
                 [disabled]="remoteLoading() || remoteTermBusy() || (remoteType() === 'ssh' && !remoteBrowserPath())"
               >
-                <iconify-icon icon="solar:check-circle-bold" width="14"></iconify-icon>
+                <iconify-icon icon="lucide:circle-check" width="14"></iconify-icon>
                 {{ 'SESSIONS.REMOTE.Use this folder' | translate }}
                 @if (remoteBrowserPath()) { <code class="remote-use-path">{{ remoteBrowserPath() }}</code> }
               </button>
@@ -497,8 +497,8 @@
 
             @if (workspace?.path && isRemoteWorkspace) {
               <div class="d-flex align-items-center gap-2 mt-1">
-                <iconify-icon icon="solar:check-circle-bold" width="16" style="color: var(--bs-success, #198754)"></iconify-icon>
-                <small class="text-success" style="font-family: monospace; font-size: 12px;">{{ workspace?.name }} — {{ workspace?.path }}</small>
+                <iconify-icon icon="lucide:circle-check" width="16" style="color: var(--bs-success, #198754)"></iconify-icon>
+                <small class="text-success" style="font-family: monospace; font-size: 12px;">{{ workspace?.name }} ({{ workspace?.path }})</small>
               </div>
             }
           </div>
@@ -507,7 +507,7 @@
           <div class="clone-inline-form">
             <div class="clone-inline-field">
               <label>{{ 'SESSIONS.DEVICE_WORKSPACE.Clone url label' | translate }}</label>
-              <input
+              <input [attr.aria-label]="'SESSIONS.DEVICE_WORKSPACE.Clone url label' | translate"
                 type="text"
                 class="form-control"
                 [ngModel]="cloneUrl()"
@@ -518,7 +518,7 @@
             </div>
             <div class="clone-inline-field">
               <label>{{ 'SESSIONS.DEVICE_WORKSPACE.Clone branch label' | translate }}</label>
-              <input
+              <input [attr.aria-label]="'SESSIONS.DEVICE_WORKSPACE.Clone branch label' | translate"
                 type="text"
                 class="form-control"
                 [ngModel]="cloneBranch()"
@@ -530,7 +530,7 @@
             <div class="clone-inline-field">
               <label>{{ 'SESSIONS.DEVICE_WORKSPACE.Clone destination label' | translate }}</label>
               <div class="clone-dest-row">
-                <input
+                <input [attr.aria-label]="'SESSIONS.DEVICE_WORKSPACE.Clone destination placeholder' | translate"
                   type="text"
                   class="form-control"
                   [value]="cloneDestination() ?? ''"
@@ -538,14 +538,14 @@
                   [placeholder]="'SESSIONS.DEVICE_WORKSPACE.Clone destination placeholder' | translate"
                 />
                 <button class="btn btn-outline-secondary" (click)="selectCloneDestination()" [disabled]="cloning()" [appTooltip]="'SESSIONS.TOOLTIPS.Select folder' | translate" [attr.aria-label]="'SESSIONS.TOOLTIPS.Select folder' | translate">
-                  <iconify-icon icon="solar:folder-bold" width="16"></iconify-icon>
+                  <iconify-icon icon="lucide:folder" width="16"></iconify-icon>
                 </button>
               </div>
             </div>
 
             @if (cloneError()) {
               <div class="clone-error-msg" role="alert">
-                <iconify-icon icon="solar:close-circle-bold" width="14"></iconify-icon>
+                <iconify-icon icon="lucide:circle-x" width="14"></iconify-icon>
                 {{ cloneError() }}
               </div>
             }
@@ -561,14 +561,14 @@
                 (click)="cloneAndSelect()"
                 [disabled]="!canClone"
               >
-                <iconify-icon icon="solar:cloud-download-bold" width="14"></iconify-icon>
+                <iconify-icon icon="lucide:cloud-download" width="14"></iconify-icon>
                 {{ 'SESSIONS.DEVICE_WORKSPACE.Clone and configure' | translate }}
               </button>
             }
 
             @if (workspace?.path) {
               <div class="d-flex align-items-center gap-2 mt-1">
-                <iconify-icon icon="solar:check-circle-bold" width="16" style="color: var(--bs-success, #198754)"></iconify-icon>
+                <iconify-icon icon="lucide:circle-check" width="16" style="color: var(--bs-success, #198754)"></iconify-icon>
                 <small class="text-success" style="font-family: monospace; font-size: 12px;">{{ workspace.path }}</small>
               </div>
             }
@@ -589,7 +589,7 @@
               (change)="mode = 'workspace'"
             />
             <label class="btn btn-outline-primary" for="session-type-workspace">
-              <iconify-icon icon="solar:folder-with-files-bold" width="14" class="me-1"></iconify-icon>
+              <iconify-icon icon="lucide:folders" width="14" class="me-1"></iconify-icon>
               {{ 'SESSIONS.Type workspace badge' | translate }}
             </label>
 
@@ -602,7 +602,7 @@
               (change)="mode = 'standalone'"
             />
             <label class="btn btn-outline-secondary" for="session-type-standalone">
-              <iconify-icon icon="solar:document-text-bold" width="14" class="me-1"></iconify-icon>
+              <iconify-icon icon="lucide:file-text" width="14" class="me-1"></iconify-icon>
               {{ 'SESSIONS.Type standalone badge' | translate }}
             </label>
           </div>
@@ -634,7 +634,7 @@
           {{ 'SESSIONS.Promote hint' | translate }}
           @if (promoteToWorkspaceOnEdit) {
             <span class="d-block mt-1 text-warning">
-              <iconify-icon icon="solar:lock-keyhole-bold" width="12"></iconify-icon>
+              <iconify-icon icon="lucide:lock-keyhole" width="12"></iconify-icon>
               {{ 'SESSIONS.Promote irreversible' | translate }}
             </span>
           }
@@ -643,7 +643,7 @@
 
       @if (workspaceFirstUI && isEdit && editSession?.workspaceId) {
         <div class="alert alert-info d-flex align-items-center gap-2 mt-3 mb-0 py-2">
-          <iconify-icon icon="solar:lock-keyhole-minimalistic-bold" width="16"></iconify-icon>
+          <iconify-icon icon="lucide:lock-keyhole" width="16"></iconify-icon>
           <small class="m-0">{{ 'SESSIONS.Workspace locked' | translate }}</small>
         </div>
       }
@@ -653,11 +653,11 @@
           <div class="form-grid-2 mt-3">
             <div class="mb-0">
               <label class="form-label">{{ 'SESSIONS.Columns' | translate }}</label>
-              <input type="number" class="form-control" [(ngModel)]="cols" />
+              <input [attr.aria-label]="'SESSIONS.Columns' | translate" type="number" class="form-control" [(ngModel)]="cols" />
             </div>
             <div class="mb-0">
               <label class="form-label">{{ 'SESSIONS.Rows' | translate }}</label>
-              <input type="number" class="form-control" [(ngModel)]="rows" />
+              <input [attr.aria-label]="'SESSIONS.Rows' | translate" type="number" class="form-control" [(ngModel)]="rows" />
             </div>
           </div>
         }
@@ -680,14 +680,14 @@
             {{ 'SESSIONS.Auto-approve hint' | translate }}
             @if (autoApprove) {
               <span class="d-block mt-1 text-warning">
-                <iconify-icon icon="solar:danger-triangle-bold" width="12"></iconify-icon>
+                <iconify-icon icon="lucide:triangle-alert" width="12"></iconify-icon>
                 {{ 'SESSIONS.Auto-approve warning' | translate }}
               </span>
             }
           </small>
         }
         <button class="btn btn-link btn-sm p-0 advanced-toggle mt-3" (click)="showAdvanced.set(!showAdvanced())">
-          <iconify-icon [icon]="showAdvanced() ? 'solar:alt-arrow-up-bold' : 'solar:alt-arrow-down-bold'" width="14"></iconify-icon>
+          <iconify-icon [icon]="showAdvanced() ? 'lucide:chevron-up' : 'lucide:chevron-down'" width="14"></iconify-icon>
           {{ (showAdvanced() ? 'SESSIONS.Hide advanced' : 'SESSIONS.Show advanced') | translate }}
         </button>
       }
@@ -698,14 +698,14 @@
     @if (isWindowsDesktop && terminalShells().length) {
       <section class="form-section">
         <div class="section-head">
-          <iconify-icon icon="solar:file-terminal-bold-duotone" width="18" class="section-head-icon"></iconify-icon>
+          <iconify-icon icon="lucide:file-terminal" width="18" class="section-head-icon"></iconify-icon>
           <div class="section-head-text">
             <h6 class="section-title">{{ 'SESSIONS.Shell terminal label' | translate }}</h6>
             <p class="section-hint">{{ 'SESSIONS.Shell terminal hint' | translate }}</p>
           </div>
         </div>
         <div class="d-flex gap-2">
-          <select class="form-select" [(ngModel)]="shellId" [disabled]="saving()">
+          <select [attr.aria-label]="'SESSIONS.Shell terminal label' | translate" class="form-select" [(ngModel)]="shellId" [disabled]="saving()">
             @if (isTauriDesktop) {
               <option [ngValue]="''">{{ 'SESSIONS.Shell default option' | translate }}</option>
             }
@@ -724,7 +724,7 @@
             @if (probingShells()) {
               <span class="spinner-border spinner-border-sm"></span>
             } @else {
-              <iconify-icon icon="solar:magnifer-zoom-in-bold" width="16"></iconify-icon>
+              <iconify-icon icon="lucide:zoom-in" width="16"></iconify-icon>
             }
           </button>
         </div>
@@ -740,9 +740,9 @@
                 @for (s of terminalShells(); track s.id) {
                   <li class="d-flex align-items-center gap-1 small">
                     @if (shellInstalled(s.id)) {
-                      <iconify-icon icon="solar:check-circle-bold" width="14" class="text-success" role="img" [attr.aria-label]="'PROVIDERS.STATUS.INSTALLED' | translate"></iconify-icon>
+                      <iconify-icon icon="lucide:circle-check" width="14" class="text-success" role="img" [attr.aria-label]="'PROVIDERS.STATUS.INSTALLED' | translate"></iconify-icon>
                     } @else {
-                      <iconify-icon icon="solar:close-circle-bold" width="14" class="text-danger" role="img" [attr.aria-label]="'PROVIDERS.STATUS.NOT_INSTALLED' | translate"></iconify-icon>
+                      <iconify-icon icon="lucide:circle-x" width="14" class="text-danger" role="img" [attr.aria-label]="'PROVIDERS.STATUS.NOT_INSTALLED' | translate"></iconify-icon>
                     }
                     <span>{{ s.label }}</span>
                   </li>
@@ -753,7 +753,7 @@
         }
         @if (isEdit) {
           <small class="form-text text-muted d-block mt-2">
-            <iconify-icon icon="solar:refresh-bold" width="12"></iconify-icon>
+            <iconify-icon icon="lucide:refresh-cw" width="12"></iconify-icon>
             {{ 'SESSIONS.Shell edit note' | translate }}
           </small>
         }
@@ -764,7 +764,7 @@
   @if (contextFilePrompt(); as curatedFiles) {
     <section class="context-file-prompt">
       <div class="context-file-prompt-text">
-        <iconify-icon icon="solar:shield-warning-bold" width="18"></iconify-icon>
+        <iconify-icon icon="lucide:shield-alert" width="18"></iconify-icon>
         <div>
           <strong>{{ 'SESSIONS.Context file exists title' | translate }}</strong>
           <p class="mb-1">
@@ -793,17 +793,17 @@
       <button class="btn btn-outline-secondary" (click)="modal.dismiss()">{{ 'SESSIONS.Cancel' | translate }}</button>
     } @else {
       <button class="btn btn-outline-secondary" (click)="goPrevStep()">
-        <iconify-icon icon="solar:alt-arrow-left-bold" width="14" class="me-1"></iconify-icon>
+        <iconify-icon icon="lucide:chevron-left" width="14" class="me-1"></iconify-icon>
         {{ 'SESSIONS.Back' | translate }}
       </button>
     }
     <button class="btn btn-primary" (click)="goNextStep()" [disabled]="!canGoNext">
       {{ 'SESSIONS.Next' | translate }}
-      <iconify-icon icon="solar:alt-arrow-right-bold" width="14" class="ms-1"></iconify-icon>
+      <iconify-icon icon="lucide:chevron-right" width="14" class="ms-1"></iconify-icon>
     </button>
   } @else if (useWizard) {
     <button class="btn btn-outline-secondary" (click)="goPrevStep()">
-      <iconify-icon icon="solar:alt-arrow-left-bold" width="14" class="me-1"></iconify-icon>
+      <iconify-icon icon="lucide:chevron-left" width="14" class="me-1"></iconify-icon>
       {{ 'SESSIONS.Back' | translate }}
     </button>
     <button class="btn btn-primary" (click)="submit()" [disabled]="submitDisabled">
@@ -828,7 +828,7 @@
   <!-- ── Step 1: connection ── -->
   <div class="clone-inline-field">
     <label>{{ 'SESSIONS.REMOTE.Type' | translate }}</label>
-    <select class="form-select" [ngModel]="remoteType()" (ngModelChange)="setRemoteType($event)" [disabled]="remoteLoading() || remoteProbing()">
+    <select [attr.aria-label]="'SESSIONS.REMOTE.Type' | translate" class="form-select" [ngModel]="remoteType()" (ngModelChange)="setRemoteType($event)" [disabled]="remoteLoading() || remoteProbing()">
       <option value="command">{{ 'SESSIONS.REMOTE.Type command' | translate }}</option>
       <option value="ssh">{{ 'SESSIONS.REMOTE.Type ssh' | translate }}</option>
     </select>
@@ -838,7 +838,7 @@
     <div class="clone-inline-field">
       <label>{{ 'SESSIONS.REMOTE.Connect command' | translate }}</label>
       <div class="clone-dest-row">
-        <input
+        <input [attr.aria-label]="'SESSIONS.REMOTE.Connect command' | translate"
           type="text"
           class="form-control"
           placeholder="ssh ubuntu@203.0.113.10"
@@ -856,7 +856,7 @@
           @if (remoteProbing()) {
             <span class="spinner-border spinner-border-sm"></span>
           } @else {
-            <iconify-icon icon="solar:plug-circle-bold" width="16"></iconify-icon>
+            <iconify-icon icon="lucide:plug" width="16"></iconify-icon>
           }
           {{ (remoteProbe()?.ok ? 'SESSIONS.REMOTE.Reconnect' : 'SESSIONS.REMOTE.Connect') | translate }}
         </button>
@@ -865,7 +865,7 @@
         <div class="remote-example-chips">
           @for (ex of remoteCommandExamples; track ex.label) {
             <button type="button" class="remote-example-chip" (click)="fillRemoteExample(ex.cmd)" [appTooltip]="ex.cmd">
-              <iconify-icon icon="solar:magic-stick-3-bold" width="12"></iconify-icon>
+              <iconify-icon icon="lucide:command" width="12"></iconify-icon>
               {{ ex.labelKey ? (ex.labelKey | translate) : ex.label }}
             </button>
           }
@@ -877,7 +877,7 @@
   <div class="clone-inline-field">
     <label>{{ 'SESSIONS.REMOTE.Connection' | translate }}</label>
     <div class="clone-dest-row">
-      <select
+      <select [attr.aria-label]="'SESSIONS.REMOTE.Connection' | translate"
         class="form-select"
         [ngModel]="remoteConnId()"
         (ngModelChange)="pickRemoteConnection($event)"
@@ -885,7 +885,7 @@
       >
         <option [ngValue]="null">{{ 'SESSIONS.REMOTE.Pick connection' | translate }}</option>
         @for (c of remoteConnections(); track c.id) {
-          <option [ngValue]="c.id">{{ c.name }} — {{ c.username }}&#64;{{ c.host }}</option>
+          <option [ngValue]="c.id">{{ c.name }} ({{ c.username }}&#64;{{ c.host }})</option>
         }
       </select>
       @if (remoteConnId()) {
@@ -893,7 +893,7 @@
           @if (remoteProbing()) {
             <span class="spinner-border spinner-border-sm"></span>
           } @else {
-            <iconify-icon icon="solar:refresh-bold" width="16"></iconify-icon>
+            <iconify-icon icon="lucide:refresh-cw" width="16"></iconify-icon>
           }
         </button>
       }
@@ -904,7 +904,7 @@
         [attr.aria-label]="'SESSIONS.REMOTE.New connection' | translate"
         [attr.aria-expanded]="remoteNewConn()"
       >
-        <iconify-icon [icon]="remoteNewConn() ? 'solar:minus-circle-bold' : 'solar:add-circle-bold'" width="16"></iconify-icon>
+        <iconify-icon [icon]="remoteNewConn() ? 'lucide:circle-minus' : 'lucide:circle-plus'" width="16"></iconify-icon>
       </button>
     </div>
   </div>
@@ -912,19 +912,19 @@
   @if (remoteNewConn()) {
     <div class="remote-conn-form">
       <div class="remote-conn-grid">
-        <input type="text" class="form-control form-control-sm" [placeholder]="'SESSIONS.REMOTE.Conn name' | translate" [(ngModel)]="remoteConnForm.name" />
-        <input type="text" class="form-control form-control-sm" placeholder="host.example.com" [(ngModel)]="remoteConnForm.host" />
-        <input type="number" class="form-control form-control-sm" placeholder="22" [(ngModel)]="remoteConnForm.port" />
-        <input type="text" class="form-control form-control-sm" [placeholder]="'SESSIONS.REMOTE.Username' | translate" [(ngModel)]="remoteConnForm.username" />
-        <select class="form-select form-select-sm" [(ngModel)]="remoteConnForm.authType">
+        <input [attr.aria-label]="'SESSIONS.REMOTE.Conn name' | translate" type="text" class="form-control form-control-sm" [placeholder]="'SESSIONS.REMOTE.Conn name' | translate" [(ngModel)]="remoteConnForm.name" />
+        <input [attr.aria-label]="'A11Y_SESSIONS.Host' | translate" type="text" class="form-control form-control-sm" placeholder="host.example.com" [(ngModel)]="remoteConnForm.host" />
+        <input [attr.aria-label]="'A11Y_SESSIONS.Port' | translate" type="number" class="form-control form-control-sm" placeholder="22" [(ngModel)]="remoteConnForm.port" />
+        <input [attr.aria-label]="'SESSIONS.REMOTE.Username' | translate" type="text" class="form-control form-control-sm" [placeholder]="'SESSIONS.REMOTE.Username' | translate" [(ngModel)]="remoteConnForm.username" />
+        <select [attr.aria-label]="'A11Y_SESSIONS.Authentication method' | translate" class="form-select form-select-sm" [(ngModel)]="remoteConnForm.authType">
           <option value="password">{{ 'SESSIONS.REMOTE.Auth password' | translate }}</option>
           <option value="key">{{ 'SESSIONS.REMOTE.Auth key' | translate }}</option>
         </select>
         @if (remoteConnForm.authType === 'password') {
-          <input type="password" class="form-control form-control-sm" [placeholder]="'SESSIONS.REMOTE.Password' | translate" [(ngModel)]="remoteConnForm.secret" />
+          <input [attr.aria-label]="'SESSIONS.REMOTE.Password' | translate" type="password" class="form-control form-control-sm" [placeholder]="'SESSIONS.REMOTE.Password' | translate" [(ngModel)]="remoteConnForm.secret" />
         } @else {
-          <textarea class="form-control form-control-sm remote-key-input" rows="3" [placeholder]="'SESSIONS.REMOTE.Private key' | translate" [(ngModel)]="remoteConnForm.secret"></textarea>
-          <input type="password" class="form-control form-control-sm" [placeholder]="'SESSIONS.REMOTE.Passphrase' | translate" [(ngModel)]="remoteConnForm.passphrase" />
+          <textarea [attr.aria-label]="'SESSIONS.REMOTE.Private key' | translate" class="form-control form-control-sm remote-key-input" rows="3" [placeholder]="'SESSIONS.REMOTE.Private key' | translate" [(ngModel)]="remoteConnForm.secret"></textarea>
+          <input [attr.aria-label]="'SESSIONS.REMOTE.Passphrase' | translate" type="password" class="form-control form-control-sm" [placeholder]="'SESSIONS.REMOTE.Passphrase' | translate" [(ngModel)]="remoteConnForm.passphrase" />
         }
       </div>
       <button
@@ -935,7 +935,7 @@
         @if (remoteSavingConn()) {
           <span class="spinner-border spinner-border-sm"></span>
         } @else {
-          <iconify-icon icon="solar:diskette-bold" width="14"></iconify-icon>
+          <iconify-icon icon="lucide:save" width="14"></iconify-icon>
         }
         {{ 'SESSIONS.REMOTE.Save and connect' | translate }}
       </button>
@@ -953,23 +953,23 @@
     </div>
   } @else if (remoteProbe()?.ok) {
     <div class="remote-probe-card is-ok">
-      <iconify-icon icon="solar:check-circle-bold" width="18" class="remote-probe-icon"></iconify-icon>
+      <iconify-icon icon="lucide:circle-check" width="18" class="remote-probe-icon"></iconify-icon>
       <div class="remote-probe-body">
         <div class="remote-probe-title">
-          {{ 'SESSIONS.REMOTE.Connected' | translate }} — <code>{{ remoteProbe()!.user }}&#64;{{ remoteProbe()!.host }}</code>
+          {{ 'SESSIONS.REMOTE.Connected' | translate }}: <code>{{ remoteProbe()!.user }}&#64;{{ remoteProbe()!.host }}</code>
         </div>
         <div class="remote-probe-meta">
-          <span class="remote-probe-chip"><iconify-icon icon="solar:cpu-bolt-bold" width="12"></iconify-icon>{{ remotePlatformLabel }}</span>
+          <span class="remote-probe-chip"><iconify-icon icon="lucide:cpu" width="12"></iconify-icon>{{ remotePlatformLabel }}</span>
           @if (remoteProbe()!.shell) {
-            <span class="remote-probe-chip"><iconify-icon icon="solar:command-bold" width="12"></iconify-icon>{{ remoteProbe()!.shell }}</span>
+            <span class="remote-probe-chip"><iconify-icon icon="lucide:command" width="12"></iconify-icon>{{ remoteProbe()!.shell }}</span>
           }
           @for (c of remoteProbe()!.clis; track c) {
-            <span class="remote-probe-chip is-cli"><iconify-icon icon="solar:check-read-linear" width="12"></iconify-icon>{{ c }}</span>
+            <span class="remote-probe-chip is-cli"><iconify-icon icon="lucide:check-check" width="12"></iconify-icon>{{ c }}</span>
           }
         </div>
         @if (stepId !== 'host' && remoteProviderMissing; as cli) {
           <div class="remote-probe-warn">
-            <iconify-icon icon="solar:danger-triangle-bold" width="13"></iconify-icon>
+            <iconify-icon icon="lucide:triangle-alert" width="13"></iconify-icon>
             {{ 'SESSIONS.REMOTE.Provider missing' | translate: { cli: cli } }}
           </div>
         }
@@ -977,14 +977,14 @@
     </div>
   } @else if (remoteSkipProbe()) {
     <div class="remote-probe-card is-pending">
-      <iconify-icon icon="solar:info-circle-bold" width="16"></iconify-icon>
+      <iconify-icon icon="lucide:info" width="16"></iconify-icon>
       <span>{{ 'SESSIONS.REMOTE.Probe skipped' | translate }}</span>
     </div>
   }
 
   @if (remoteError()) {
     <div class="clone-error-msg" role="alert">
-      <iconify-icon icon="solar:close-circle-bold" width="14"></iconify-icon>
+      <iconify-icon icon="lucide:circle-x" width="14"></iconify-icon>
       {{ remoteError() }}
     </div>
     @if (!remoteConnected && remoteType() === 'command' && remoteCommand().trim()) {

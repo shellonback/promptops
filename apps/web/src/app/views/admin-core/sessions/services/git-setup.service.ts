@@ -60,7 +60,7 @@ export class GitSetupService {
     return !!(window as any).promptops;
   }
 
-  // ── State ──────────────────────────────────────────────────────
+  // State
   visible = signal(false);
   cwd = signal<string | null>(null);
   provider = signal<ProviderType>('claude-code-cli');
@@ -115,7 +115,7 @@ export class GitSetupService {
     return errs.length === 0;
   });
 
-  // ── Lifecycle ──────────────────────────────────────────────────
+  // Lifecycle
   async open(cwd: string, lastError?: string, provider?: ProviderType): Promise<void> {
     this.cwd.set(cwd);
     if (provider) this.provider.set(provider);
@@ -200,7 +200,7 @@ export class GitSetupService {
     }
   }
 
-  // ── Step actions ───────────────────────────────────────────────
+  // Step actions
   async convertRemote(): Promise<void> {
     const cwd = this.cwd(); if (!cwd) return;
     const r = await this.run('convert-remote', () => this.api.gitSetupConvertRemote(cwd, 'origin'));

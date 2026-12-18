@@ -322,7 +322,7 @@ export class SpeedTestComponent implements OnInit, OnDestroy, AfterViewChecked {
     }
   }
 
-  // ── Slot helpers (hdblog-compara style: 3 positional boxes) ───────────
+  // Slot helpers (hdblog-compara style: 3 positional boxes)
   // Each box is a two-step picker: first a provider, then a model of that
   // provider. slotProvider holds the chosen provider per box (UI-only state).
   protected readonly slotIndexes = [0, 1, 2];
@@ -387,7 +387,7 @@ export class SpeedTestComponent implements OnInit, OnDestroy, AfterViewChecked {
     return SpeedTestComponent.PROVIDER_ICON[provider]?.color ?? '#8b5cf6';
   }
 
-  // ── Live queue state (one card per contender, sequential run) ─────────
+  // Live queue state (one card per contender, sequential run)
   protected liveFor(id: string): SpeedTestLiveState {
     return this.svc.live()[id] ?? {
       status: 'pending', round: null, phase: null,
@@ -415,7 +415,7 @@ export class SpeedTestComponent implements OnInit, OnDestroy, AfterViewChecked {
     return mode?.exercise ?? this.tr('Codebase analysis');
   }
 
-  // ── The ONE run clock + wait entertainment ─────────────────────────────
+  // The ONE run clock + wait entertainment
 
   /** Single global timer for the whole run, mm:ss, driven by the 1s ticker. */
   protected runClock(): string {
@@ -507,18 +507,18 @@ export class SpeedTestComponent implements OnInit, OnDestroy, AfterViewChecked {
   // allModesList). Duplicated on purpose: importing a component file across
   // features would couple the pages. KEEP IN SYNC.
   private static readonly MODE_META: Record<string, { iconify: string; color: string; hint: string }> = {
-    clean:     { iconify: 'solar:magic-stick-3-bold-duotone',  color: '#bc8cff', hint: 'Neutral baseline — no behavior directives, accuracy-first prompt' },
-    plan_only: { iconify: 'solar:clipboard-list-bold-duotone', color: '#58a6ff', hint: 'Strategy without edits' },
-    sprint:    { iconify: 'solar:bolt-bold-duotone',           color: '#d29922', hint: 'Fast, minimal reasoning' },
-    architect: { iconify: 'solar:buildings-3-bold-duotone',    color: '#db61a2', hint: 'Deep analysis, structured' },
-    detective: { iconify: 'solar:magnifer-bug-bold-duotone',   color: '#ffa657', hint: 'Focused investigation' },
-    refactor:  { iconify: 'solar:code-bold-duotone',           color: '#3fb950', hint: 'Clean, structured changes' },
-    paranoid:  { iconify: 'solar:shield-check-bold-duotone',   color: '#f85149', hint: 'Zero risk, verify all' },
-    minimal:   { iconify: 'solar:target-bold-duotone',         color: '#39c5cf', hint: 'Code only, no talk' },
+    clean:     { iconify: 'lucide:wand-sparkles',  color: '#bc8cff', hint: 'Neutral baseline: no behavior directives, accuracy-first prompt' },
+    plan_only: { iconify: 'lucide:clipboard-list', color: '#58a6ff', hint: 'Strategy without edits' },
+    sprint:    { iconify: 'lucide:zap',           color: '#d29922', hint: 'Fast, minimal reasoning' },
+    architect: { iconify: 'lucide:building-2',    color: '#db61a2', hint: 'Deep analysis, structured' },
+    detective: { iconify: 'lucide:bug',   color: '#ffa657', hint: 'Focused investigation' },
+    refactor:  { iconify: 'lucide:code',           color: '#3fb950', hint: 'Clean, structured changes' },
+    paranoid:  { iconify: 'lucide:shield-check',   color: '#f85149', hint: 'Zero risk, verify all' },
+    minimal:   { iconify: 'lucide:target',         color: '#39c5cf', hint: 'Code only, no talk' },
   };
 
   protected modeIcon(id: string): string {
-    return SpeedTestComponent.MODE_META[id]?.iconify ?? 'solar:settings-minimalistic-bold-duotone';
+    return SpeedTestComponent.MODE_META[id]?.iconify ?? 'lucide:settings';
   }
 
   protected modeColor(id: string): string {
@@ -549,7 +549,7 @@ export class SpeedTestComponent implements OnInit, OnDestroy, AfterViewChecked {
     return `${(r.totalMs / 1000).toFixed(1)}s`;
   }
 
-  // ── Baseline verdict (measured vs the model class's expected band) ─────
+  // Baseline verdict (measured vs the model class's expected band)
   protected readonly hasBaselines = computed(() =>
     this.svc.results().some((r) => !!r.baseline),
   );
@@ -568,7 +568,7 @@ export class SpeedTestComponent implements OnInit, OnDestroy, AfterViewChecked {
     }
   }
 
-  // ── Share (same flow as the profile contribution heatmap) ─────────────
+  // Share (same flow as the profile contribution heatmap)
   // Renders the comparison surface to a PNG (html-to-image), then: direct
   // download, clipboard copy (desktop bridge → web API), or social share via
   // Web Share API with composer + guided-paste fallback.

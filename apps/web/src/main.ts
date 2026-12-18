@@ -14,7 +14,10 @@ if (LOCAL_MODE && localStorage.getItem('token') !== LOCAL_SESSION_TOKEN) {
 }
 
 // WebKitGTK (Linux) often skips backdrop-filter: glass surfaces need an opaque fallback.
-if (/Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent)) {
+// Tauri injects the real OS: the WebKitGTK user agent claims to be Safari on macOS.
+// Without the flag (Electron, browser) the user agent is still the only signal.
+const injectedOs = (window as { __PROMPTOPS_OS__?: string }).__PROMPTOPS_OS__;
+if (injectedOs ? injectedOs === 'linux' : /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent)) {
   document.documentElement.setAttribute('data-po-os', 'linux');
 }
 import 'iconify-icon';

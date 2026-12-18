@@ -18,7 +18,7 @@ import { FolderAccessService } from '@core/services/folder-access.service';
     @if (svc.info().denied && !svc.info().dismissed) {
       <div class="update-banner folder-access-banner" role="alert">
         <div class="d-flex align-items-center gap-2 flex-wrap">
-          <iconify-icon icon="solar:folder-error-bold-duotone" width="20" style="color: #dc2626;" aria-hidden="true"></iconify-icon>
+          <iconify-icon icon="lucide:folder-x" width="20" style="color: #dc2626;" aria-hidden="true"></iconify-icon>
           <span>
             <strong>{{ 'FOLDER_ACCESS.Title' | translate }}</strong>
             — {{ 'FOLDER_ACCESS.Blocking' | translate }}
@@ -27,7 +27,7 @@ import { FolderAccessService } from '@core/services/folder-access.service';
             }
           </span>
           <button class="btn btn-sm btn-primary ms-2" (click)="svc.openSettings(); $event.stopPropagation()">
-            <iconify-icon icon="solar:settings-bold" width="16"></iconify-icon>
+            <iconify-icon icon="lucide:settings" width="16"></iconify-icon>
             {{ 'FOLDER_ACCESS.Open settings' | translate }}
           </button>
           <button class="btn btn-sm btn-outline-danger" [disabled]="svc.info().retrying" (click)="svc.retry(); $event.stopPropagation()">
@@ -38,7 +38,7 @@ import { FolderAccessService } from '@core/services/folder-access.service';
           </button>
           <button class="btn btn-sm btn-link text-muted ms-auto" (click)="svc.dismiss(); $event.stopPropagation()"
                   [attr.aria-label]="'BUTTONS.Close' | translate" [title]="'BUTTONS.Close' | translate">
-            <iconify-icon icon="solar:close-circle-linear" width="18"></iconify-icon>
+            <iconify-icon icon="lucide:circle-x" width="18" aria-hidden="true"></iconify-icon>
           </button>
           <div class="w-100 mt-1 folder-access-hint">
             @if (svc.info().parkedSessionIds.length === 1) {
@@ -125,6 +125,13 @@ import { FolderAccessService } from '@core/services/folder-access.service';
     }
 
     .folder-access-warn code {
+      font-size: 0.75rem;
+      color: #92400e;
+    }
+
+    /* Same look for the markup that comes from the translated hints ([innerHTML]). */
+    .folder-access-hint ::ng-deep strong { color: #111827; }
+    .folder-access-warn ::ng-deep code {
       font-size: 0.75rem;
       color: #92400e;
     }

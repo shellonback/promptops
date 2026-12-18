@@ -122,7 +122,7 @@
     }
   </div>
 
-  <!-- ═══ GENERATORE PROMPT ═══ -->
+  <!-- GENERATORE PROMPT -->
   @if (prompt()!.variables && prompt()!.variables!.length > 0) {
     <div class="detail-card generator-card">
       <div class="detail-card-title">
@@ -166,7 +166,7 @@
             <i class="ti ti-pencil"></i>
             {{ "PROMPTS.Body" | translate }}
           </div>
-          <textarea
+          <textarea [attr.aria-label]="'PROMPTS.Body' | translate"
             class="prompt-body-editable"
             [value]="editableBody()"
             (input)="onBodyEdit($event)"
@@ -223,7 +223,7 @@
           </button>
         </div>
       </div>
-      <textarea
+      <textarea [attr.aria-label]="'PROMPTS.Body' | translate"
         class="prompt-body-editable"
         [value]="editableBody()"
         (input)="onBodyEdit($event)"

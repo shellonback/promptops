@@ -6,8 +6,8 @@
     "Placeholder": "Add a thought or a prompt to run later…",
     "Add": "Add",
     "Empty": "No TODOs yet. Jot down thoughts or prompts to run later.",
-    "Inject": "Run it in the MAIN session — it continues in the current terminal, in the same context and conversation you're in now. Best for the next step of what you're already doing.",
-    "Spawn": "Run it as an AGENT — a separate agent handles it in parallel, on its own, without interrupting or cluttering the main session. Best for side tasks to run alongside your work.",
+    "Inject": "Run it in the main session: it continues in the current terminal, in the same context and conversation you're in now. Best for the next step of what you're already doing.",
+    "Spawn": "Run it as an agent: a separate agent handles it in parallel, on its own, without interrupting or cluttering the main session. Best for side tasks to run alongside your work.",
     "Delete": "Delete",
     "Injected": "Sent to the session",
     "Inject failed": "Could not send it to the session",
@@ -16,11 +16,11 @@
     "Open list": "Open the TODO list"
   },
   "OFFLINE": {
-    "Banner": "You're offline — some data may be unavailable until the connection is back."
+    "Banner": "You're offline. Some data may be unavailable until the connection is back."
   },
   "ALERT": {
     "Field required": "The {{field}} field is required",
-    "Rate limit title": "Whoa, slow down!",
+    "Rate limit title": "Too many requests",
     "Rate limit message": "You've made too many requests in a short time. Please wait for the cooldown to resume.",
     "Rate limit seconds": "seconds until recovery"
   },
@@ -106,7 +106,7 @@
   },
   "GIT_WRITER": {
     "Title": "AI Git Writer",
-    "Subtitle": "Turn your git work into ready-to-share artifacts — emails, documentation, changelogs, reports and handovers — generated locally by your AI providers.",
+    "Subtitle": "Turn your git work into ready-to-share artifacts (emails, documentation, changelogs, reports and handovers) generated locally by your AI providers.",
     "Desktop required": "Generation runs through your local AI providers and requires the PromptOps desktop app.",
     "Artifact question": "What do you want to create?",
     "Type mail": "Email",
@@ -123,12 +123,12 @@
     "Type estimate desc": "Effort estimate from a codebase study",
     "Your notes": "What should it say?",
     "Notes optional": "optional with linked context",
-    "Draft placeholder mail": "Key points, rough notes or a full draft — e.g. status update for the client about the payment-flow refactor...",
-    "Draft placeholder documentation": "What to document and for whom — e.g. how the new session-profiles feature works and how to enable it...",
-    "Draft placeholder changelog": "Anything to highlight or leave out — or leave empty and let your commits speak...",
-    "Draft placeholder report": "Focus and audience — e.g. weekly progress summary for the product owner...",
-    "Draft placeholder handover": "What the next person is picking up — e.g. state of the provider-switch work before my holidays...",
-    "Draft placeholder estimate": "Describe the work to estimate — features, requirements, constraints and optionally your day rate...",
+    "Draft placeholder mail": "Key points, rough notes or a full draft, e.g. status update for the client about the payment-flow refactor...",
+    "Draft placeholder documentation": "What to document and for whom, e.g. how the new session-profiles feature works and how to enable it...",
+    "Draft placeholder changelog": "Anything to highlight or leave out, or leave empty and let your commits speak...",
+    "Draft placeholder report": "Focus and audience, e.g. weekly progress summary for the product owner...",
+    "Draft placeholder handover": "What the next person is picking up, e.g. state of the provider-switch work before my holidays...",
+    "Draft placeholder estimate": "Describe the work to estimate: features, requirements, constraints and optionally your day rate...",
     "Tone": "Tone",
     "Tone professional": "Professional",
     "Tone formal": "Formal",
@@ -147,7 +147,7 @@
     "Model": "Model",
     "Model auto": "Auto (provider default)",
     "Link context": "Link a session or workspace",
-    "Link context hint": "Link a workspace or session so the AI can build on your actual git work (changes, recent commits) — it also picks the repo whose docs/ folder artifacts are saved into. Nothing is stored, and your code never leaves your machine.",
+    "Link context hint": "Link a workspace or session so the AI can build on your actual git work (changes, recent commits). It also picks the repo whose docs/ folder artifacts are saved into. Nothing is stored, and your code never leaves your machine.",
     "No context": "No linked context",
     "Workspaces": "Workspaces",
     "Sessions": "Sessions",
@@ -155,8 +155,8 @@
     "Include diff": "Include code diff",
     "Include commits": "Include recent commits",
     "Include files": "Include changed file list",
-    "Not a repo": "The linked folder is not a git repository and contains none — context will be skipped.",
-    "Repos found": "All git repositories in this folder are included — deselect the ones you don't need:",
+    "Not a repo": "The linked folder is not a git repository and contains none. Context will be skipped.",
+    "Repos found": "All git repositories in this folder are included. Deselect the ones you don't need:",
     "Unlink": "Unlink",
     "Loading context": "Reading git context...",
     "Generate mail": "Generate email",
@@ -166,7 +166,7 @@
     "Generate handover": "Generate handover",
     "Generate estimate": "Generate quote",
     "Generating": "Generating...",
-    "Generate needs input": "Write some notes or link a workspace/session — with a linked context this artifact can be generated straight from your git work.",
+    "Generate needs input": "Write some notes or link a workspace/session. With a linked context this artifact can be generated straight from your git work.",
     "Estimate needs context": "Link the workspace or session whose codebase should be studied: the quote is built from the actual code.",
     "Regenerate": "Regenerate",
     "Result mail": "Your email",
@@ -309,7 +309,9 @@
     "More actions": "More actions",
     "Search icons": "Search icons…",
     "Opening in main window": "Opening in the main window…",
-    "Beta": "beta"
+    "Beta": "beta",
+    "Delete": "Delete",
+    "Save": "Save"
   },
   "MESSAGE": {
     "Are you sure you want to close PromptOps?": "Are you sure you want to close PromptOps?",
@@ -345,7 +347,10 @@
     "NoResults": "No results found",
     "SearchWorkspaces": "Workspaces",
     "SearchSessions": "Sessions",
-    "SearchPrompts": "Prompts"
+    "SearchPrompts": "Prompts",
+    "SearchConversations": "Conversations",
+    "SearchConversationCopiedTitle": "Resume command copied",
+    "SearchConversationCopied": "No open session holds this conversation. Paste this in a terminal to resume it: {{command}}"
   },
   "QUICK_ACCESS": {
     "Title": "Quick Access",
@@ -571,8 +576,8 @@
   "PROFILE": {
     "Share": "Share",
     "Image copied to clipboard": "Image copied to clipboard",
-    "Save then attach hint": "Image saved — attach it to your post",
-    "Paste image hint": "Image copied — paste it into your post (Cmd/Ctrl+V)",
+    "Save then attach hint": "Image saved. Attach it to your post.",
+    "Paste image hint": "Image copied. Paste it into your post (Cmd/Ctrl+V).",
     "Share on Facebook": "Share on Facebook",
     "FB step paste image": "Paste the image into the post box (Cmd/Ctrl+V)",
     "FB step attach image": "Attach the saved image to the post box",
@@ -591,8 +596,9 @@
     "AGENT": {
       "Finished": "Agent has finished",
       "Errored": "Agent stopped with an error",
-      "Exited": "Agent exited — nothing is running in the terminal"
-    }
+      "Exited": "Agent exited: nothing is running in the terminal"
+    },
+    "FilterUnread": "Unread"
   },
   "DOCS": {
     "Quick note": "Quick Note",
@@ -712,10 +718,10 @@
     "No action slots": "No quick actions configured",
     "Drag actions here to queue them": "Drag actions here to queue them",
     "Add Prompt": "Add Prompt",
-    "No active session": "No active session — select or create one first",
-    "Provider not installed": "{{provider}} CLI is not installed on this device — the session keeps its current provider.",
-    "Provider switch failed": "Couldn't save the provider change — reverted to {{provider}}.",
-    "Sub-agent spawn failed": "Couldn't start the {{provider}} agent — check that its CLI is installed and try again.",
+    "No active session": "No active session: select or create one first",
+    "Provider not installed": "{{provider}} CLI is not installed on this device. The session keeps its current provider.",
+    "Provider switch failed": "Couldn't save the provider change. Reverted to {{provider}}.",
+    "Sub-agent spawn failed": "Couldn't start the {{provider}} agent. Check that its CLI is installed and try again.",
     "Quick Create Prompt": "Quick Create Prompt",
     "Rename workspace": "Rename workspace",
     "Workspace path locked hint": "The project folder of a workspace can't be changed here.",
@@ -730,13 +736,13 @@
     "Wake": "Wake",
     "Park all sessions": "Park all sessions",
     "Wake all sessions": "Wake all sessions",
-    "Standby tooltip": "On standby — click to wake",
+    "Standby tooltip": "On standby, click to wake",
     "ATTENTION": {
       "Waiting tooltip": "Waiting for your input for {{time}}",
       "Group tooltip": "{{count}} waiting for input for {{time}}"
     },
     "Standby_Cover_Title": "Session on standby",
-    "Standby_Cover_Subtitle": "Nothing is running — resume when you're ready.",
+    "Standby_Cover_Subtitle": "Nothing is running. Resume when you're ready.",
     "Standby_Cover_Resume": "Resume session",
     "Wake_Failed": "Could not resume the session",
     "Create_Failed": "Could not create the session",
@@ -745,12 +751,12 @@
       "Download failed": "Couldn't download the file: {{error}}",
       "Remote folder": "Remote Folder",
       "Type": "Connection type",
-      "Type command": "Command (recommended) — ssh, AWS SSM, …",
-      "Type ssh": "SSH — saved connection",
+      "Type command": "Command (recommended): ssh, AWS SSM, …",
+      "Type ssh": "SSH (saved connection)",
       "Connect command": "Connect command",
       "Command hint": "The command opens the connection and keeps it alive in the session terminal. Examples: ssh ubuntu@203.0.113.10 · ssh -i ~/.ssh/mykey.pem ec2-user@203.0.113.10 · aws ssm start-session --target i-0123456789abcdef0 (requires AWS CLI + Session Manager plugin). Prefer key/agent auth: no password prompt at connect.",
       "Remote path": "Remote folder",
-      "Path hint": "Browse with the folder button, or type the absolute path by hand (empty = remote home). Commands without a remote-command argument (e.g. AWS SSM) can't browse — type the path.",
+      "Path hint": "Browse with the folder button, or type the absolute path by hand (empty = remote home). Commands without a remote-command argument (e.g. AWS SSM) can't browse. Type the path.",
       "Browse": "Browse remote folders",
       "Connection": "SSH connection",
       "Pick connection": "Pick a connection…",
@@ -858,12 +864,12 @@
     "Auto-approve hint": "Launch this session with the provider's auto-approve mode so the agent runs tools without asking for confirmation.",
     "Auto-approve warning": "The agent will execute commands and edits without prompting. Use only in trusted workspaces.",
     "Promote toggle label": "Promote this session to a Workspace on save",
-    "Promote folder required": "Pick a project folder below — it will become the workspace root.",
+    "Promote folder required": "Pick a project folder below. It will become the workspace root.",
     "Session History": "Session History",
     "History subtitle": "Complete timeline of workspaces and sessions",
     "No sessions history": "No sessions",
-    "No events workspace": "No events in this workspace — start a session and send a prompt",
-    "No events session": "Session without history — send a prompt to begin",
+    "No events workspace": "No events in this workspace: start a session and send a prompt",
+    "No events session": "Session without history: send a prompt to begin",
     "No events": "No events recorded",
     "Select workspace or session": "Select a workspace or a session",
     "sessions count": "{{count}} session(s)",
@@ -896,7 +902,7 @@
       "Expand sub-agent": "Expand agent",
       "Collapse sub-agent": "Collapse agent",
       "Terminate sub-agent": "Terminate agent",
-      "Bench sub-agent": "Send to bench — stays active",
+      "Bench sub-agent": "Send to bench (stays active)",
       "Bring back sub-agent": "Bring back to active",
       "Bench full": "Bench full (max 5)",
       "Quick create prompt": "Quick Create Prompt",
@@ -979,7 +985,7 @@
       "Lock": "Lock agent",
       "Unlock": "Unlock agent",
       "Exit focus": "Exit focus mode",
-      "Focus mode": "Hide sidebar and panels — just the terminal"
+      "Focus mode": "Hide sidebar and panels (just the terminal)"
     },
     "INSTALL_GUIDE": {
       "Title": "\"{{provider}}\" CLI not found",
@@ -993,10 +999,10 @@
       "Install Cursor": "Install Cursor IDE",
       "Cursor download": "Download and install Cursor from cursor.com.",
       "Install CLI": "Enable CLI command",
-      "Retry": "I've installed it — check again",
+      "Retry": "I've installed it, check again",
       "Hint": "After installing, you may need to restart PromptOps Desktop for PATH changes to take effect.",
       "Switch title": "Use another provider",
-      "Switch subtitle": "This provider isn't installed on this device. Switch this session to one that is — you can switch back anytime.",
+      "Switch subtitle": "This provider isn't installed on this device. Switch this session to one that is. You can switch back anytime.",
       "Switch not installed": "Not installed",
       "Switch failed": "Couldn't switch provider. Check your connection and try again.",
       "Auto install": "Auto-install",
@@ -1019,16 +1025,16 @@
       "Win path title": "Is \"claude\" not recognized?",
       "Win path desc": "Add %APPDATA%\\npm to your user PATH, then reopen PowerShell:",
       "Win shell title": "PromptOps runs Claude in PowerShell",
-      "Win shell desc": "You do NOT need Git Bash. PromptOps launches \"claude\" directly in Windows PowerShell — just install via npm below and you're set.",
+      "Win shell desc": "You do not need Git Bash. PromptOps launches \"claude\" directly in Windows PowerShell. Just install via npm below and you're set.",
       "Win gitbash title": "Seeing a \"Git Bash required\" error?",
       "Win gitbash desc": "Your claude-code version is old. Update to the latest build which supports native PowerShell:",
       "Win policy title": "Seeing \"running scripts is disabled\" (execution policy)?",
-      "Win policy desc": "PowerShell blocks npm's script shim on some systems. Allow scripts for your user — no admin needed, just run this in the terminal, then retry:",
+      "Win policy desc": "PowerShell blocks npm's script shim on some systems. Allow scripts for your user. No admin needed, just run this in the terminal, then retry:",
       "Win policy admin desc": "Still blocked? If the policy is set machine-wide or by your organization, open PowerShell as administrator and run:",
       "Copy": "Copy",
       "Copied": "Copied!",
       "Cursor download mac": "Download the .dmg for macOS and drag Cursor to Applications.",
-      "Cursor download win": "Download the .exe installer — it registers the CLI in PATH automatically.",
+      "Cursor download win": "Download the .exe installer. It registers the CLI in PATH automatically.",
       "Cursor download linux": "Download the AppImage or .deb package for Linux.",
       "Cursor CLI win": "If the command is not found, open Cursor → Ctrl+Shift+P → \"Install 'cursor' command in PATH\", then reopen the terminal.",
       "Run in terminal": "Run in terminal",
@@ -1085,7 +1091,7 @@
       "Error save": "Error while saving. Please try again."
     },
     "AUTO_APPROVE": {
-      "Active indicator": "Auto Approve ACTIVE",
+      "Active indicator": "Auto Approve active",
       "On": "ON",
       "Off": "OFF",
       "New": "new",
@@ -1134,7 +1140,7 @@
         "Efficiency": "Efficiency",
         "Cost": "Estimated cost",
         "Prompts": "Prompts",
-        "Token estimate hint": "This provider doesn't expose live quota — values are estimated from session activity."
+        "Token estimate hint": "This provider doesn't expose live quota: values are estimated from session activity."
       }
     },
     "COMPOSER": {
@@ -1182,7 +1188,7 @@
     "Slot edit hint": "Ctrl+Enter to save",
     "HELP": {
       "Tooltip": "What does each control do?",
-      "Title": "Spawn composer — quick guide",
+      "Title": "Spawn composer: quick guide",
       "Provider": "Provider",
       "Provider desc": "Which agent CLI runs the agent (Claude Code, Codex, Gemini…). Generic Shell opens a plain terminal instead.",
       "Type": "Type (feature / fix / bug)",
@@ -1200,7 +1206,7 @@
       "Prompt": "Prompt",
       "Prompt desc": "The task to run. Type @ to mention workspace files, / for commands. Enter spawns, Shift+Enter adds a new line.",
       "Enhance": "Enhance",
-      "Enhance desc": "Rewrites your prompt with AI before spawning — pick how deep the rewrite should go.",
+      "Enhance desc": "Rewrites your prompt with AI before spawning. Pick how deep the rewrite should go.",
       "Voice": "Voice",
       "Voice desc": "Dictate the prompt with your voice.",
       "Resume": "Resume",
@@ -1212,7 +1218,7 @@
     },
     "INTENT": {
       "Title": "AI Squad",
-      "Tagline": "Describe a goal — the AI generates a team of specialized agents that work in parallel on your workspace.",
+      "Tagline": "Describe a goal: the AI generates a team of specialized agents that work in parallel on your workspace.",
       "Cta title": "AI Squad",
       "Cta tooltip": "Spawn a team of AI agents in parallel from a high-level goal",
       "How it works": "How does it work?",
@@ -1231,7 +1237,7 @@
       "Provider label": "Provider",
       "Provider hint": "The AI assistant used by every spawned agent.",
       "Auto approve label": "Auto-approve agents",
-      "Auto approve hint": "When ON, agents execute commands without asking for confirmation. Keep it OFF if you're not sure what they will do.",
+      "Auto approve hint": "When on, agents execute commands without asking for confirmation. Keep it off if you're not sure what they will do.",
       "Generate plan": "Generate plan",
       "Generating": "Analyzing your goal and generating the plan...",
       "Cancel": "Cancel",
@@ -1239,7 +1245,7 @@
       "Executing wave": "Executing wave {{ current }}/{{ total }}",
       "Waiting": "waiting",
       "Spawning": "Spawning agents...",
-      "Background hint": "Execution in progress — closing this window keeps the waves running in background.",
+      "Background hint": "Execution in progress: closing this window keeps the waves running in background.",
       "Background running": "You can close: waves keep running in background. Reopen AI Squad to check progress.",
       "Stop": "Stop",
       "Stop tooltip": "Stop the waves that haven't spawned yet. Already-spawned agents stay in the agents panel.",
@@ -1285,11 +1291,12 @@
       "Remove agent": "Remove this agent",
       "Tasks": "Tasks",
       "Scope": "Scope",
-      "Boundaries": "Boundaries"
+      "Boundaries": "Boundaries",
+      "Local plan": "The AI planner did not answer, so this is a basic plan built on this device. Check the agents before you run it."
     },
     "Create workspace hint": "When on, a Workspace is created (or reused) for the picked folder and the session is attached to it. When off, the session stays standalone.",
     "Create as workspace toggle": "Create (or reuse) a Workspace for this session",
-    "Create workspace folder required": "Pick a project folder below — it will become the workspace root.",
+    "Create workspace folder required": "Pick a project folder below. It will become the workspace root.",
     "Path": "Path",
     "Session path": "Session path",
     "Session path hint": "Pick the project folder. Then choose whether the session belongs to a Workspace or stays standalone.",
@@ -1299,7 +1306,7 @@
     "Workspace explanation": "the session is part of a Workspace that groups multiple sessions on the same project (shared team/project, unified organization).",
     "Standalone explanation": "isolated session, not grouped in a Workspace. Handy for one-off tasks or quick explorations.",
     "Promote irreversible": "Warning: once promoted to Workspace, the session cannot go back to standalone.",
-    "Workspace locked": "This session is already part of a Workspace — it cannot be reverted to standalone.",
+    "Workspace locked": "This session is already part of a Workspace. It cannot be reverted to standalone.",
     "Session type label": "Session type",
     "Step provider title": "Choose the AI provider",
     "Step provider short": "Provider",
@@ -1318,7 +1325,7 @@
       "New": "New profile",
       "NamePlaceholder": "Profile name",
       "Delete": "Delete profile",
-      "ConfirmDelete": "Confirm — sessions return to Standard",
+      "ConfirmDelete": "Confirm (sessions return to Standard)",
       "Create": "Create",
       "ActiveTooltip": "Profile: {{name}}",
       "CreateFailed": "Could not create the profile. Try again.",
@@ -1332,7 +1339,7 @@
       "Default name": "New folder",
       "Rename folder": "Rename folder",
       "Delete folder": "Delete folder",
-      "Confirm delete": "Confirm — projects are kept",
+      "Confirm delete": "Confirm (projects are kept)",
       "Empty hint": "Drag projects here",
       "Remove drop zone": "Drop here to remove from folder"
     },
@@ -1343,7 +1350,7 @@
     "MODEL": {
       "In use": "Model in use: {{model}}",
       "In use click": "Model in use: {{model}} · click to change",
-      "Switching": "Switching to {{model}} — waiting for the provider to confirm",
+      "Switching": "Switching to {{model}}, waiting for the provider to confirm",
       "Launched with": "Launched with: {{model}} · current model: {{state}}",
       "Unknown": "Model: {{state}}",
       "Switch provider": "Switch provider…",
@@ -1358,7 +1365,8 @@
         "unsupported-provider": "this provider doesn't expose the model in use",
         "detecting": "detecting"
       },
-      "Saves default": "Claude Code saves the chosen model as the default for all new sessions, also outside PromptOps."
+      "Saves default": "Claude Code saves the chosen model as the default for all new sessions, also outside PromptOps.",
+      "Context tooltip": "Context used: {{used}} of {{total}} tokens ({{pct}}%)"
     },
     "CRUMB_NAV": {
       "Folders": "Folders",
@@ -1754,7 +1762,7 @@
       "Hint": "This folder contains {{count}} projects. Import it as a folder with one workspace per project?",
       "Hint action": "Import as folder",
       "Partial failure": "{{count}} workspaces could not be created: {{names}}",
-      "Empty workspace tooltip": "No sessions yet — click to start one"
+      "Empty workspace tooltip": "No sessions yet: click to start one"
     },
     "HOST": {
       "Step title": "Choose where it runs",
@@ -1781,12 +1789,20 @@
       "Placeholder": "Search projects",
       "Clear": "Clear search",
       "No results": "No projects found"
-    }
+    },
+    "Restore_Notice_Title": "Some things could not be restored",
+    "Restore_Notice_Dismiss": "Dismiss",
+    "Restore_Notice_list_failed": "The session list could not be loaded. Showing the last list saved on this computer.",
+    "Restore_Notice_partial_list": "{{detail}} sessions could not be read and were skipped.",
+    "Restore_Notice_active_missing": "The session that was open, \"{{detail}}\", was not found.",
+    "Restore_Notice_point_corrupt": "The saved layout on this computer was unreadable. A copy was kept and the default layout is shown.",
+    "Restore_Notice_point_newer": "The saved layout was written by a newer version of PromptOps. It was left untouched.",
+    "Restore_Notice_missing_folders": "{{detail}} sessions point to a folder that no longer exists on this computer."
   },
   "SUBAGENTS": {
     "Close lead confirm title": "Close the lead session?",
     "Close lead confirm text": "The session process will be stopped; sub-agents keep running. You can reopen it from the session menu in the sidebar.",
-    "Lead closed tooltip": "Lead agent closed — reopen it from the session",
+    "Lead closed tooltip": "Lead agent closed: reopen it from the session",
     "Sub-Agents": "Agents",
     "available": "available",
     "Active": "Active",
@@ -1817,7 +1833,7 @@
     "Prompt": "Prompt",
     "LIMIT": {
       "Title": "{{provider}} has hit its limit",
-      "Subtitle": "Resets {{resets}} — keep going with another provider in the meantime.",
+      "Subtitle": "Resets {{resets}}. Keep going with another provider in the meantime.",
       "Subtitle no reset": "Keep going with another provider in the meantime.",
       "Pick provider": "Switch to",
       "Pick hint": "Providers already installed here or used before in PromptOps.",
@@ -1836,7 +1852,7 @@
       "New only": "Only new agents from now on",
       "New only hint": "The spawn composer moves to {{provider}}; running agents are left untouched.",
       "Free title": "Free alternatives",
-      "Free hint": "No subscription needed, or reduced limits — among the providers PromptOps already supports.",
+      "Free hint": "No subscription needed, or reduced limits: among the providers PromptOps already supports.",
       "Recommended": "Recommended",
       "Why": "Why",
       "Open now": "Open {{provider}} now",
@@ -1845,18 +1861,18 @@
       "Confirm restart": "Restart with {{provider}}",
       "FREE": {
         "opencode": "Open-source, no account: free models (OpenCode Zen) or local ones.",
-        "zai": "Z.AI GLM: GLM-4.5-Flash free tier, coding plan from ~$3/month.",
-        "kimi": "Kimi K2: starter credits, low-cost API — no subscription.",
+        "zai": "Z.AI GLM: GLM-4.5-Flash free tier, paid coding plans.",
+        "kimi": "Kimi K2: starter credits, low-cost API, no subscription.",
         "copilot": "Copilot Free: 50 premium requests/month, 2,000 completions.",
         "grok": "Grok: limited daily free quota, no card needed.",
         "promptops-cli": "PromptOps CLI: local, free, no external quota."
       },
       "WHY": {
         "opencode": "No signup and no quota to hit: the safest fallback while the paid plan cools down.",
-        "zai": "Cheap, capable coding models with a real free tier — good for long refactors.",
+        "zai": "Cheap, capable coding models with a real free tier. Good for long refactors.",
         "kimi": "Long-context model with starter credits, ideal for reading big codebases.",
         "copilot": "You likely already have it via GitHub; the free plan covers short tasks.",
-        "grok": "Free daily quota, decent reasoning — fine for reviews and small fixes.",
+        "grok": "Free daily quota, decent reasoning. Fine for reviews and small fixes.",
         "promptops-cli": "Always available and free: keeps the workflow moving while limits reset."
       },
       "Switch failed": "Could not switch to {{provider}}. The session keeps its previous provider.",
@@ -1865,7 +1881,13 @@
       "Switch failed no target": "No running terminal to restart with {{provider}} was found for this pane.",
       "Switch handoff not delivered": "{{provider}} is running, but the handoff message was not delivered. Paste your instructions in the terminal.",
       "Handoff title": "Handoff message (editable)",
-      "Handoff hint": "— sent to {{provider}} as its first message: task, your instructions, files touched, last output"
+      "Handoff hint": "(sent to {{provider}} as its first message: task, your instructions, files touched, last output)",
+      "Account title": "Keep {{provider}}, switch to the account “{{account}}”",
+      "Account hint": "This account has not hit its limit. The agents restart on it in the same terminals with a summary of the work so far; the previous conversation stays with the old account.",
+      "Account auto": "Do this automatically next time",
+      "Account cta": "Switch to {{account}}",
+      "Account switched title": "{{provider}} hit its limit",
+      "Account switched": "Switched to the account “{{account}}”. Agents moved: {{count}}."
     },
     "REVIEW": {
       "Check with another provider": "Check with another provider",
@@ -1897,7 +1919,7 @@
     "Lead": "Lead",
     "Promote to lead": "Promote to lead",
     "Lead closed": "Lead agent closed",
-    "Lead closed hint": "The lead agent's terminal was closed and won't come back on its own. Add an agent, or reopen it — the conversation resumes where it left off.",
+    "Lead closed hint": "The lead agent's terminal was closed and won't come back on its own. Add an agent, or reopen it: the conversation resumes where it left off.",
     "Reopen lead": "Reopen lead",
     "Close lead failed": "Could not close the lead agent: it is still running. Try again.",
     "Reopen lead failed": "Could not reopen the lead agent. Try again from the session menu in the sidebar.",
@@ -1962,7 +1984,7 @@
     "Only Claude": "Only available for Claude Code",
     "Needs a secret": "Needs a secret",
     "Secrets": "Secrets",
-    "Secrets note": "Stored in memory only — injected into the agent’s environment, never written to disk.",
+    "Secrets note": "Stored in memory only: injected into the agent’s environment, never written to disk.",
     "No workspace": "No workspace",
     "Trust official": "official",
     "Trust verified": "verified",
@@ -2008,15 +2030,15 @@
     },
     "mainSession": {
       "title": "Your control room",
-      "desc": "This is the main session: the AI you talk to, ask, and make decisions with. Great — but on its own it's just the beginning. The real power is one step away… 👇"
+      "desc": "This is the main session: the AI you talk to, ask, and make decisions with. Great, but on its own it's just the beginning. The real power is one step away…"
     },
     "spawn": {
       "title": "Spawn an agent",
-      "desc": "Describe a task in this input — like 'Refactor the auth module and add tests' — and hit Spawn. Each task becomes a dedicated AI."
+      "desc": "Describe a task in this input (like 'Refactor the auth module and add tests') and hit Spawn. Each task becomes a dedicated AI."
     },
     "subAgents": {
       "title": "Unleash your squad",
-      "desc": "Your agents run in parallel, each in its own terminal — one searches files, one reviews code, one writes tests — while you coordinate from the control room. This is where the magic happens.",
+      "desc": "Your agents run in parallel, each in its own terminal (one searches files, one reviews code, one writes tests) while you coordinate from the control room. You can follow and steer each agent from here.",
       "action": "Create your first session →"
     },
     "mock": {
@@ -2146,7 +2168,13 @@
     "Open folder failed": "Could not open the assets folder: {{error}}",
     "Desktop only": "available only in the desktop app",
     "Unknown error": "unknown error",
-    "N files": "{{count}} files"
+    "N files": "{{count}} files",
+    "Search": "Search",
+    "Search placeholder": "Search assets by name…",
+    "Clear search": "Clear search",
+    "No matching assets": "No assets match the search",
+    "List view": "List view",
+    "Grid view": "Grid view"
   },
   "BOARD": {
     "New Session": "New Session",
@@ -2167,7 +2195,7 @@
     "Run Cleanup": "Clean Now",
     "Cleanup Confirm Title": "Run system cleanup?",
     "Cleanup Confirm Message": "This removes the web view cache, search indexes, context snapshots and usage exports older than 7 days, and takes the PromptOps hooks out of your tools' configuration files. Your sessions, settings and history are not touched.",
-    "Cleanup Success": "Cleanup complete — freed {{freed}}.",
+    "Cleanup Success": "Cleanup complete: freed {{freed}}.",
     "Cleanup Integrations Removed": "PromptOps hooks removed from {{count}} configuration files of your tools.",
     "Area semantic-index": "Semantic search index",
     "Area context-snapshots": "Project context snapshots",
@@ -2301,7 +2329,7 @@
     "Terminal Functionalities": "Terminal Functionalities",
     "Terminal Functionalities Hint": "Turn off features that run on every line of terminal output to gain raw responsiveness on slower machines. All are on by default.",
     "Terminal Safe Mode": "Safe terminal (Windows)",
-    "Terminal Safe Mode Hint": "Diagnostic: disable ALL PromptOps background work on the terminal — command/input detection, the activity tail (auto-approve), the post-switch reflow and git-status polling. The terminal stays fully usable and commands run normally. If lag disappears with this on, it is our software; if it persists, it is not. Windows only.",
+    "Terminal Safe Mode Hint": "Diagnostic: disable all PromptOps background work on the terminal: command/input detection, the activity tail (auto-approve), the post-switch reflow and git-status polling. The terminal stays fully usable and commands run normally. If lag disappears with this on, it is our software; if it persists, it is not. Windows only.",
     "Terminal GPU": "GPU acceleration",
     "Terminal GPU Hint": "Render the terminal on the GPU (WebGL). The biggest win for typing lag; turn off only if you see rendering glitches.",
     "Terminal Cursor Blink": "Blinking cursor",
@@ -2355,7 +2383,10 @@
     "Terminal Host Screen": "Fast session switching",
     "Terminal Host Screen Hint": "The app keeps every terminal's screen and redraws it instantly when you switch session or workspace. Turn off only if a terminal looks wrong after a switch.",
     "Agent Chat View": "Chat view for agents",
-    "Agent Chat View Hint": "Adds a chat/terminal switch to Claude Code agents: the same conversation shown as messages, with streaming answers, tool calls and permission requests as cards. You can go back to the terminal at any time."
+    "Agent Chat View Hint": "Adds a chat/terminal switch to Claude Code agents: the same conversation shown as messages, with streaming answers, tool calls and permission requests as cards. You can go back to the terminal at any time.",
+    "Voice Language Label": "Spoken language",
+    "Voice Language Hint": "Language you speak into the microphone. Automatic picks among your recent, app and system languages.",
+    "Voice Language Auto": "Automatic"
   },
   "SSH": {
     "Security note": "All SSH connections are stored locally on your machine, encrypted (AES-256-GCM), inside the PromptOps application folder. No data is sent externally.",
@@ -2444,19 +2475,19 @@
       "BEST_FOR": "Best for long-context reading and exploration.",
       "LIMITATIONS": "Personal Google sign-in is retired for Gemini CLI (use Antigravity): needs GEMINI_API_KEY, Vertex AI or a Workspace/Code Assist Standard plan.",
       "MICROCOPY": "Uses your Gemini CLI authentication. Great for long-context tasks.",
-      "INSTALL_HINT": "Not detected. Install: npm install -g @google/gemini-cli — then run `gemini` to sign in."
+      "INSTALL_HINT": "Not detected. Install: npm install -g @google/gemini-cli, then run `gemini` to sign in."
     },
     "ANTIGRAVITY": {
       "BEST_FOR": "Best for agentic multi-step tasks and orchestration.",
       "LIMITATIONS": "Requires a Google sign-in (run `agy`). Model availability depends on your plan.",
       "MICROCOPY": "Google's agentic platform. Multi-agent orchestration, reasoning and code execution.",
-      "INSTALL_HINT": "Not detected. Install: curl -fsSL https://antigravity.google/cli/install.sh | bash — then run `agy` to sign in."
+      "INSTALL_HINT": "Not detected. Install: curl -fsSL https://antigravity.google/cli/install.sh | bash, then run `agy` to sign in."
     },
     "COPILOT": {
       "BEST_FOR": "Best for GitHub-aware code suggestions.",
       "LIMITATIONS": "Requires the Copilot CLI and a GitHub Copilot subscription.",
       "MICROCOPY": "Runs the GitHub Copilot CLI. Great inside GitHub workflows.",
-      "INSTALL_HINT": "Not detected. Install the GitHub Copilot CLI: npm install -g @github/copilot — then run `copilot` and sign in."
+      "INSTALL_HINT": "Not detected. Install the GitHub Copilot CLI: npm install -g @github/copilot, then run `copilot` and sign in."
     },
     "CURSOR": {
       "BEST_FOR": "Best for Cursor-style inline editing.",
@@ -2467,26 +2498,26 @@
     "ZAI": {
       "BEST_FOR": "Ideal for cost-effective agentic coding on GLM models via the Z.AI GLM Coding Plan.",
       "LIMITATIONS": "Requires the Claude Code CLI and a Z.AI GLM Coding Plan API key (ZAI_API_KEY).",
-      "MICROCOPY": "Runs Claude Code against Z.AI's GLM endpoint. Plans from $18/month.",
-      "INSTALL_HINT": "Not detected. Install Claude Code: npm install -g @anthropic-ai/claude-code — then set ZAI_API_KEY."
+      "MICROCOPY": "Runs Claude Code against Z.AI's GLM endpoint with your Z.AI API key.",
+      "INSTALL_HINT": "Not detected. Install Claude Code: npm install -g @anthropic-ai/claude-code, then set ZAI_API_KEY."
     },
     "KIMI": {
       "BEST_FOR": "Ideal for long-context agentic coding on Kimi K2 models via Moonshot AI's coding plans.",
       "LIMITATIONS": "Requires the Claude Code CLI and a Moonshot AI API key (KIMI_API_KEY).",
       "MICROCOPY": "Runs Claude Code against Moonshot's Kimi endpoint. Pay-as-you-go or coding plans.",
-      "INSTALL_HINT": "Not detected. Install Claude Code: npm install -g @anthropic-ai/claude-code — then set KIMI_API_KEY."
+      "INSTALL_HINT": "Not detected. Install Claude Code: npm install -g @anthropic-ai/claude-code, then set KIMI_API_KEY."
     },
     "HERMES": {
       "BEST_FOR": "Ideal for autonomous coding with open model choice (Nous, OpenRouter, OpenAI, Anthropic).",
       "LIMITATIONS": "Requires the Hermes CLI and a configured backend (run `hermes setup`).",
-      "MICROCOPY": "Uses your Hermes setup. Bring your own model — no lock-in.",
+      "MICROCOPY": "Uses your Hermes setup. Bring your own model: no lock-in.",
       "INSTALL_HINT": "Not detected. Install: curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash"
     },
     "MUSE": {
       "BEST_FOR": "Best for agentic coding on Meta's Muse Spark models, with per-task reasoning effort.",
       "LIMITATIONS": "Requires the Muse Code CLI and a Meta sign-in or META_API_KEY.",
       "MICROCOPY": "Uses your Muse Code setup (subscription or API key). Reads AGENTS.md.",
-      "INSTALL_HINT": "Not detected. Install: curl -fsSL https://dev.meta.ai/install.sh | sh — then run `muse` to sign in."
+      "INSTALL_HINT": "Not detected. Install: curl -fsSL https://dev.meta.ai/install.sh | sh, then run `muse` to sign in."
     },
     "GROK": {
       "BEST_FOR": "Best for real-time reasoning and code generation.",
@@ -2513,7 +2544,7 @@
       "INSTALL_HINT": "Not detected. Install: npm install -g kodinncli"
     },
     "GENERIC_SHELL": {
-      "BEST_FOR": "Plain terminal — no AI.",
+      "BEST_FOR": "Plain terminal, no AI.",
       "LIMITATIONS": "Manual work only: no AI assistance.",
       "MICROCOPY": "A plain shell session. Useful for running commands without AI.",
       "INSTALL_HINT": ""
@@ -2533,7 +2564,7 @@
     "Local_Micro": "Perfect to try PromptOps in seconds.",
     "Cloud_Title": "Connect a provider",
     "Cloud_Desc": "Claude Code, Codex, Gemini and more.",
-    "Cloud_Micro": "Unlocks reasoning and advanced workflows.",
+    "Cloud_Micro": "Enables reasoning and advanced workflows.",
     "Badge_Free": "Free",
     "Badge_Recommended": "Recommended",
     "Later": "I'll decide later"
@@ -2571,9 +2602,9 @@
       "Saved": "Tokens saved",
       "SavedHint": "vs. unoptimized baseline",
       "Efficiency": "Efficiency",
-      "EfficiencyHigh": "Excellent — optimizations are paying off",
-      "EfficiencyMedium": "Good — room to improve",
-      "EfficiencyLow": "Baseline — enable more optimizations"
+      "EfficiencyHigh": "Excellent: optimizations are paying off",
+      "EfficiencyMedium": "Good: room to improve",
+      "EfficiencyLow": "Baseline: enable more optimizations"
     },
     "Panels": {
       "ByProvider": "By provider",
@@ -2945,7 +2976,7 @@
     "heroFlag": "Safe by design",
     "intro": {
       "title": "Welcome to Plugins",
-      "desc": "Plugins add new pages, session buttons and integrations to PromptOps — ClickUp, Git Writer, agent evals and more. Here is how this page works, in one minute."
+      "desc": "Plugins add new pages, session buttons and integrations to PromptOps: ClickUp, Git Writer, agent evals and more. Here is how this page works, in one minute."
     },
     "tabs": {
       "title": "Catalog, Installed, My plugins",
@@ -2961,7 +2992,7 @@
     },
     "search": {
       "title": "Find the right one",
-      "desc": "Search by name or pick a section — pages, data, agents, integrations — and sort by popularity or freshness."
+      "desc": "Search by name or pick a section (pages, data, agents, integrations) and sort by popularity or freshness."
     },
     "layout": {
       "title": "Grid or list",
@@ -3518,7 +3549,8 @@
     "ai:generate": "Run a prompt on your own Claude, with no tools and no file access. You see and confirm every prompt",
     "ai:benchmark": "Measure how fast your AI models answer. PromptOps writes the prompt and the plugin gets numbers only. You confirm every run",
     "session:buttons": "Add up to two buttons to the toolbar of each agent terminal. Anything it sends to an agent follows your confirmation setting",
-    "composer:read": "Read the text you are writing in the session composer when you press its button"
+    "composer:read": "Read the text you are writing in the session composer when you press its button",
+    "sessions:questions": "See the questions your agents are asking you and their options, not the rest of the conversation"
   },
   "BUILTIN_PLUGINS": {
     "Category": {
@@ -3792,6 +3824,22 @@
         "Name": "Agent Scoping",
         "Desc": "Agent prompts scoped to recent changes and relevant files only: skips broad project exploration and focuses on what matters"
       }
+    },
+    "USAGE": {
+      "Title": "Usage",
+      "All providers": "all providers",
+      "Used": "Used",
+      "Left": "Left",
+      "Refresh": "Refresh usage",
+      "Updated": "updated {{time}} ago",
+      "Session": "Session",
+      "Week": "Week",
+      "This session": "This session",
+      "Efficiency report": "Efficiency report",
+      "Empty": "No usage reading yet. Open a session and it appears here.",
+      "Detailed": "Detailed",
+      "Compact": "Compact",
+      "Manage accounts": "Manage accounts…"
     }
   },
   "PROVIDER_ACCOUNTS": {
@@ -4146,7 +4194,7 @@
     "Replace next": "Replace Next",
     "Replace all": "Replace All",
     "Results count": "{{current}} of {{total}} results in {{files}} files",
-    "Too many results": "Too many results — refine your query",
+    "Too many results": "Too many results: refine your query",
     "Previous result": "Previous result",
     "Next result": "Next result",
     "Searching": "Searching…",
@@ -4156,7 +4204,7 @@
     "Compare head": "Compare with HEAD (⌥⌘D)",
     "Hide terminal": "Hide Terminal",
     "Show terminal": "Show Terminal (⌃`)",
-    "Preview not supported": "{{name}} — preview not supported ({{error}})",
+    "Preview not supported": "{{name}}: preview not supported ({{error}})",
     "Empty before": "Open a file from the explorer or press",
     "Empty after": "to search",
     "Terminal": "Terminal",
@@ -4776,6 +4824,74 @@
     "Spawn in chat tip": "Open the new agent as a chat instead of a terminal. Same conversation: you can switch back to the terminal at any time.",
     "Copy code": "Copy",
     "Copied": "Copied",
-    "Copy message": "Copy message"
+    "Copy message": "Copy message",
+    "Decision auto": "Allowed by Auto Approve"
+  },
+  "VERSION_INFO": {
+    "Update mode": "App updates",
+    "Update mode auto": "Automatic",
+    "Update mode notify": "Notify only",
+    "Update mode off": "Off",
+    "Update mode hint auto": "New versions download in the background. You only see “Restart to update” when one is ready. PromptOps never restarts on its own.",
+    "Update mode hint notify": "PromptOps tells you when a new version is out. Nothing downloads until you click it.",
+    "Update mode hint off": "PromptOps does not announce or download new versions. Use “Updates” in the bottom bar to check yourself. Required updates still apply."
+  },
+  "A11Y_ADMIN_A": {
+    "Document type": "Document type",
+    "File name": "File name",
+    "Filter field": "Filter field",
+    "Filter operator": "Filter operator",
+    "Filter value": "Filter value"
+  },
+  "A11Y_ADMIN_B": {
+    "Cancel invitation": "Cancel invitation",
+    "Sort by": "Sort by",
+    "Document type": "Document type",
+    "Column name": "Column name",
+    "Column category": "Column category",
+    "Voice API key": "Voice API key"
+  },
+  "A11Y_SESSIONS": {
+    "Folder color": "Folder color",
+    "No color": "No color",
+    "Go to step": "Go to step {{n}}",
+    "Expand or collapse": "Expand or collapse",
+    "Host": "Host",
+    "Port": "Port",
+    "Authentication method": "Authentication method",
+    "Docker none found": "No Docker containers found",
+    "Docker none for project": "No containers for this project",
+    "Docker show all": "Show all",
+    "Docker other containers": "{{count}} other containers not related to the project"
+  },
+  "A11Y_SHARED": {
+    "Go to step": "Go to step {{n}}",
+    "Verification code": "Verification code",
+    "Code digit": "Digit {{n}} of {{total}}",
+    "Restart and install": "Restart and install",
+    "Update not available yet": "The update is not available yet. Try again in a few minutes.",
+    "Update check failed": "Could not complete the update check. Try again.",
+    "Retry": "Try again",
+    "New version available": "New version available",
+    "Downloading": "Downloading...",
+    "Hide update hint": "Hide: the update keeps going, you can install it later",
+    "Update ready": "Update ready",
+    "Update later": "Later",
+    "Update error": "Update error",
+    "Download installer": "Download installer",
+    "Unsigned build apology": "Sorry for the inconvenience. We are going through all the steps to sign the app, we are still in beta. Thanks for your patience.",
+    "Copy link": "Copy link",
+    "Copied": "Copied",
+    "Folder access denied": "Folder access denied by macOS",
+    "Folder access blocked roots": "macOS is blocking access to",
+    "Open System Settings": "Open System Settings",
+    "Folder access parked one": "{{count}} session was put in standby to avoid broken terminals.",
+    "Folder access parked many": "{{count}} sessions were put in standby to avoid broken terminals.",
+    "Folder access how to": "Go to <strong>System Settings → Privacy &amp; Security → Files and Folders → PromptOps</strong> and enable the folder, then come back here: sessions wake up on their own (or press Try again).",
+    "Folder access translocated": "PromptOps is running from a <strong>temporary macOS location</strong> (App Translocation): permissions granted in Settings may not apply while it runs from there. Move <strong>PromptOps Desktop</strong> to the <strong>Applications</strong> folder and open it again.",
+    "Folder access posix": "The reported error is <code>EACCES</code>: it looks like the <strong>permissions of the folder itself</strong>, not macOS Privacy. Check from Terminal with <code>ls -led &lt;folder&gt;</code> that the folder belongs to your user and is readable.",
+    "Folder access full disk hint": "Settings say access is already granted (for example <strong>Full Disk Access</strong>) but the block is still there? Full Disk Access only takes effect after the app restarts; if instead you can't find any switch for the folder, ask macOS for permission again.",
+    "Relaunch PromptOps": "Restart PromptOps",
+    "Reset permissions": "Reset permissions…"
   }
 }

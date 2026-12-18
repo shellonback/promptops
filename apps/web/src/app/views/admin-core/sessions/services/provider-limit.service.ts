@@ -16,6 +16,7 @@ import { ProviderService } from '../../../../core/services/provider.service';
 import { DesktopSessionApiService } from './desktop-session-api.service';
 import { updateSessionSuccess } from '../../../../../store/sessions/session.actions';
 import { firstValueFrom } from 'rxjs';
+import { ProviderAccount, ProviderAccountsService, ProviderId } from '../../provider-accounts/services/provider-accounts.service';
 
 /** Providers that are AI agents (never offer the plain shell as a fallback). */
 const AI_PROVIDERS: ReadonlyArray<ProviderType> = SPAWN_PROVIDERS
@@ -54,6 +55,10 @@ export interface ProviderLimitDecision {
   openNow?: boolean;
   /** Handoff for the main session as edited by the user in the draft. */
   handoff?: string;
+  /** Stay on the exhausted provider with this other saved account. */
+  accountId?: string;
+  /** "Do this automatically next time" ticked next to the account option. */
+  autoAccount?: boolean;
 }
 
 export interface ProviderCandidate {
@@ -83,6 +88,11 @@ export interface ProviderLimitContext {
   /** Editable handoff draft for the main session (in-place switch only):
    *  task, user decisions, files touched and last output, shown BEFORE send. */
   handoffDraft?: string;
+  /** Another saved account of the SAME provider that is not limited: the
+   *  agents can keep their provider and just move to it. */
+  accountOption?: { id: string; name: string };
+  /** Current value of the "switch account automatically" preference. */
+  autoAccount?: boolean;
 }
 
 /** Pane targeted by the manual "Switch provider…" entry. */
@@ -97,6 +107,10 @@ interface Lockout { until: number; resets: string }
 
 const LOCKOUT_KEY = 'po-provider-limit-lockouts';
 const SHOWN_KEY = 'po-provider-limit-shown-at';
+const ACCOUNT_LOCKOUT_KEY = 'po-provider-limit-account-lockouts';
+const AUTO_ACCOUNT_KEY = 'po-provider-limit-auto-account';
+/** An account that hit its limit is skipped for this long (reset time is free text, not parsed). */
+const ACCOUNT_LOCKOUT_MS = 60 * 60 * 1000;
 /** The limit modal shows at most once per this window (any provider). */
 const SHOW_EVERY_MS = 10 * 60 * 1000;
 /**
@@ -238,9 +252,22 @@ export class ProviderLimitService {
   private translate = inject(TranslateService);
   private providerService = inject(ProviderService);
   private sessionApi = inject(DesktopSessionApiService);
+  private accounts = inject(ProviderAccountsService);
+  /** Accounts that hit their limit: id → epoch-ms until which they are skipped. */
+  private accountLockouts = this.readAccountLockouts();
+  /**
+   * Preference (device-local, off by default): when a provider hits its limit
+   * and another saved account of that provider is free, move the affected
+   * agents to it without asking.
+   */
+  readonly autoAccountSwitch = signal(this.readAutoAccount());
+  setAutoAccountSwitch(on: boolean): void {
+    this.autoAccountSwitch.set(on);
+    try { localStorage.setItem(AUTO_ACCOUNT_KEY, on ? '1' : '0'); } catch { /* quota */ }
+  }
   /** Main switches launched in Rust and not settled yet: the data side
    *  (chip, local store) moves only once the new provider is actually running. */
-  private pendingMainSwitch = new Map<string, { session: SessionSummary; to: ProviderType }>();
+  private pendingMainSwitch = new Map<string, { session: SessionSummary; to: ProviderType; accountId?: string }>();
 
   private sessions = toSignal(this.store.select(getSessions), { initialValue: [] });
   private activeSessionId = toSignal(this.store.select(getActiveSessionId), { initialValue: null });
@@ -379,8 +406,15 @@ export class ProviderLimitService {
       case 'handoff-not-delivered':
         this.pendingMainSwitch.delete(data.sessionId);
         if (pending) {
-          await this.providerSwitch.changeSessionProvider(pending.session, pending.to);
-          await this.renameDefaultName(data.sessionId, pending.session.provider, pending.to);
+          if (pending.to !== pending.session.provider) {
+            await this.providerSwitch.changeSessionProvider(pending.session, pending.to);
+            await this.renameDefaultName(data.sessionId, pending.session.provider, pending.to);
+          }
+          // Account switch: Rust already pinned it on the session; this
+          // moves the store and the backend copy (header picker, next wake).
+          if (pending.accountId) {
+            try { await this.sessionService.updateSessionMeta(data.sessionId, { providerAccountId: pending.accountId }); } catch { /* best effort */ }
+          }
         }
         if (data.phase === 'handoff-not-delivered') {
           this.swal.error(this.translate.instant('SUBAGENTS.LIMIT.Switch handoff not delivered', { provider }));
@@ -434,7 +468,7 @@ export class ProviderLimitService {
     this.swal.error(msg);
   }
 
-  // ── Detection ────────────────────────────────────────────────────
+  // Detection
 
   /** Provider of a main session (null when unknown). */
   sessionProvider(sessionId: string): string | null {
@@ -534,7 +568,7 @@ export class ProviderLimitService {
     return !!l && l.until > Date.now();
   }
 
-  // ── Modal ────────────────────────────────────────────────────────
+  // Modal
 
   private async trigger(provider: ProviderType, resets: string): Promise<void> {
     if (this.modalOpen()) return;
@@ -543,6 +577,13 @@ export class ProviderLimitService {
     // snapshot keeps coming back on every probe and the CLI keeps printing
     // its limit line — neither must nag.
     if (!this.gateDisabled && now - this.lastShownAt < SHOW_EVERY_MS) return;
+    // Opted in: another free account of the same provider takes over without
+    // a modal. Nothing to move (or no free account) falls through to it.
+    if (this.autoAccountSwitch() && await this.tryAutoAccountSwitch(provider, resets)) {
+      this.lastShownAt = now;
+      try { localStorage.setItem(SHOWN_KEY, String(now)); } catch { /* quota */ }
+      return;
+    }
     this.lastShownAt = now;
     try { localStorage.setItem(SHOWN_KEY, String(now)); } catch { /* quota */ }
     await this.open(provider, resets);
@@ -650,9 +691,11 @@ export class ProviderLimitService {
       ? await this.buildMainHandoff(affectedMain, affected, exhausted, !!manual)
       : undefined;
 
+    const nextAccount = manual ? null : this.nextAccount(exhausted, active);
     return {
       ...(manual ? { manual } : {}),
       ...(handoffDraft !== undefined ? { handoffDraft } : {}),
+      ...(nextAccount ? { accountOption: { id: nextAccount.id, name: nextAccount.name }, autoAccount: this.autoAccountSwitch() } : {}),
       exhausted,
       exhaustedLabel: this.label(exhausted),
       parentSessionId,
@@ -672,9 +715,14 @@ export class ProviderLimitService {
     return PROVIDER_LABELS[id] ?? id;
   }
 
-  // ── Apply ────────────────────────────────────────────────────────
+  // Apply
 
   private async apply(ctx: ProviderLimitContext, d: ProviderLimitDecision): Promise<void> {
+    if (d.accountId && !ctx.manual) {
+      if (d.autoAccount !== undefined) this.setAutoAccountSwitch(d.autoAccount);
+      await this.applyAccountSwitch(ctx, d.accountId, d.handoff);
+      return;
+    }
     if (!ctx.manual) {
       // The exhausted provider stays out of the picker for the full window now
       // that the user has actively moved away from it.
@@ -712,6 +760,7 @@ export class ProviderLimitService {
     affected: SubAgent[],
     from: ProviderType,
     to: ProviderType,
+    accountId?: string,
   ): Promise<void> {
     this.restarting.set(true);
     const workspacePath = this.sessions().find((s) => s.id === parentSessionId)?.workspace?.path;
@@ -725,7 +774,7 @@ export class ProviderLimitService {
         try { tail = stripAnsi(await this.subAgents.getBuffer(sa.id)).slice(-HANDOFF_TAIL_CHARS); } catch { /* no buffer */ }
         const prompt = this.handoffPrompt(sa, from, to, tail);
 
-        const switched = await this.subAgents.switchProvider(sa.id, to, prompt);
+        const switched = await this.subAgents.switchProvider(sa.id, to, prompt, undefined, accountId);
         if (switched) {
           replacedInPlace++;
           // Headless worker: Rust only re-points the meta — the handoff is
@@ -740,7 +789,7 @@ export class ProviderLimitService {
         try {
           spawned = await this.subAgents.spawnCustom(
             parentSessionId, sa.role, sa.title, prompt, to, sa.mode, sa.config,
-            workspacePath, undefined, undefined, sa.executionMode,
+            workspacePath, accountId, undefined, sa.executionMode,
           );
         } catch (err) {
           console.error('[ProviderLimit] respawn failed', sa.title, err);
@@ -766,18 +815,18 @@ export class ProviderLimitService {
    * check and future wakes all agree. The terminal veil is driven by the
    * `session:provider-switch` phases.
    */
-  private async switchMain(session: SessionSummary, subAgents: SubAgent[], from: ProviderType, to: ProviderType, manual = false, edited?: string): Promise<void> {
+  private async switchMain(session: SessionSummary, subAgents: SubAgent[], from: ProviderType, to: ProviderType, manual = false, edited?: string, accountId?: string): Promise<void> {
     const api = (window as unknown as { promptops?: Record<string, unknown> }).promptops;
     const switchFn = api?.['switchSessionProvider'] as
-      | ((req: { sessionId: string; provider: string; prompt: string }) => Promise<{ ok: boolean; error?: string }>)
+      | ((req: { sessionId: string; provider: string; prompt: string; providerAccountId?: string }) => Promise<{ ok: boolean; error?: string }>)
       | undefined;
     if (!switchFn) return; // No desktop bridge: no in-place switch for the main PTY
     const prompt = edited?.trim() || await this.buildMainHandoff(session, subAgents, from, manual);
     // Data side (store + local store) waits for the `ready` phase: the launch is
     // async in Rust and may still fail (CLI missing, dialog left open).
-    this.pendingMainSwitch.set(session.id, { session, to });
+    this.pendingMainSwitch.set(session.id, { session, to, ...(accountId ? { accountId } : {}) });
     try {
-      const res = await switchFn({ sessionId: session.id, provider: to, prompt });
+      const res = await switchFn({ sessionId: session.id, provider: to, prompt, ...(accountId ? { providerAccountId: accountId } : {}) });
       if (!res?.ok) {
         console.error('[ProviderLimit] main switch failed:', res?.error);
         this.pendingMainSwitch.delete(session.id);
@@ -895,7 +944,83 @@ export class ProviderLimitService {
     return lines.join('\n');
   }
 
-  // ── Lockouts (persisted) ─────────────────────────────────────────
+  // Account switch (same provider, another saved account)
+
+  /** Account the session runs on: its own pin, else the provider's active one. */
+  private currentAccountId(provider: ProviderType, session: SessionSummary | undefined): string | null {
+    const pinned = session?.providerAccountId;
+    if (typeof pinned === 'string') return pinned;
+    if (pinned === null) return null;
+    return this.accounts.activeFor(provider as ProviderId)?.id ?? null;
+  }
+
+  /** Next saved account of `provider` after the current one that is not locked out. */
+  private nextAccount(provider: ProviderType, session: SessionSummary | undefined): ProviderAccount | null {
+    const list = this.accounts.accountsFor(provider as ProviderId);
+    if (list.length === 0) return null;
+    const current = this.currentAccountId(provider, session);
+    const at = list.findIndex((a) => a.id === current);
+    const ordered = at >= 0 ? [...list.slice(at + 1), ...list.slice(0, at)] : list;
+    const now = Date.now();
+    return ordered.find((a) => a.id !== current && !((this.accountLockouts[a.id] ?? 0) > now)) ?? null;
+  }
+
+  private async tryAutoAccountSwitch(provider: ProviderType, resets: string): Promise<boolean> {
+    if (this.modalOpen()) return false;
+    const ctx = await this.buildContext(provider, resets);
+    if (!ctx.accountOption || (ctx.affected.length === 0 && !ctx.affectedMain)) return false;
+    await this.applyAccountSwitch(ctx, ctx.accountOption.id);
+    return true;
+  }
+
+  /**
+   * Move the affected agents to another account of the SAME provider, in
+   * place. The conversation does not follow (its transcript lives in the old
+   * account's folder): the new one starts from the handoff.
+   */
+  private async applyAccountSwitch(ctx: ProviderLimitContext, accountId: string, handoff?: string): Promise<void> {
+    const session = ctx.parentSessionId ? this.sessions().find((s) => s.id === ctx.parentSessionId) : undefined;
+    const current = this.currentAccountId(ctx.exhausted, session);
+    if (current) this.lockAccount(current);
+    // Fresh account: the hits counted so far belong to the old one.
+    this.hits.set(ctx.exhausted, []);
+    const name = this.accounts.accounts().find((a) => a.id === accountId)?.name ?? accountId;
+    if (ctx.parentSessionId && ctx.affected.length > 0) {
+      await this.restartAffected(ctx.parentSessionId, ctx.affected, ctx.exhausted, ctx.exhausted, accountId);
+    }
+    if (ctx.affectedMain) {
+      await this.switchMain(ctx.affectedMain, ctx.affected, ctx.exhausted, ctx.exhausted, false, handoff, accountId);
+    } else if (ctx.parentSessionId) {
+      // Sub-agents only: pin the session too, so the next spawns follow.
+      try { await this.sessionService.updateSessionMeta(ctx.parentSessionId, { providerAccountId: accountId }); } catch { /* best effort */ }
+    }
+    this.swal.autoClose(
+      this.translate.instant('SUBAGENTS.LIMIT.Account switched title', { provider: ctx.exhaustedLabel }),
+      this.translate.instant('SUBAGENTS.LIMIT.Account switched', { account: name, count: ctx.affected.length + (ctx.affectedMain ? 1 : 0) }),
+    );
+  }
+
+  private lockAccount(id: string): void {
+    const now = Date.now();
+    for (const [k, until] of Object.entries(this.accountLockouts)) if (until <= now) delete this.accountLockouts[k];
+    this.accountLockouts[id] = now + ACCOUNT_LOCKOUT_MS;
+    try { localStorage.setItem(ACCOUNT_LOCKOUT_KEY, JSON.stringify(this.accountLockouts)); } catch { /* quota */ }
+  }
+
+  private readAccountLockouts(): Record<string, number> {
+    try {
+      const raw = JSON.parse(localStorage.getItem(ACCOUNT_LOCKOUT_KEY) ?? '{}') as Record<string, unknown>;
+      const out: Record<string, number> = {};
+      for (const [k, v] of Object.entries(raw ?? {})) if (typeof v === 'number') out[k] = v;
+      return out;
+    } catch { return {}; }
+  }
+
+  private readAutoAccount(): boolean {
+    try { return localStorage.getItem(AUTO_ACCOUNT_KEY) === '1'; } catch { return false; }
+  }
+
+  // Lockouts (persisted)
 
   private setLockout(provider: ProviderType, ms: number, resets: string): void {
     const until = Date.now() + ms;

@@ -63,6 +63,8 @@ pub const ALLOWED_PERMISSIONS: &[&str] = &[
     // confirmation policy chosen by the user; `composer:read` also delivers the draft text.
     "session:buttons",
     "composer:read",
+    // Pending questions and permission requests of the agents (header, text and options only).
+    "sessions:questions",
 ];
 
 /// Permissions that grant access to a repository chosen by the user.
@@ -94,9 +96,16 @@ pub const SESSION_BUTTON_PLACES: &[&str] = &["terminal", "header", "composer", "
 /// Where a page shows up: `menu` (under Plugins in the menu) or `sidebar` (item at the top of the
 /// sessions sidebar, above folders and workspaces).
 pub const PAGE_PLACES: &[&str] = &["menu", "sidebar"];
+/// How a page is drawn: `blocks` (declarative blocks, default) or `html`
+/// (the plugin's HTML panel in a sandboxed iframe without network).
+pub const PAGE_UIS: &[&str] = &["blocks", "html"];
 
 fn default_page_place() -> String {
     "menu".into()
+}
+
+fn default_page_ui() -> String {
+    "blocks".into()
 }
 
 /// Menu item declared by a plugin in the `pages` section. It comes from the approved
@@ -110,6 +119,10 @@ pub struct PageDecl {
     /// `menu` (default) or `sidebar`. See [`PAGE_PLACES`].
     #[serde(default = "default_page_place")]
     pub place: String,
+    /// `blocks` (default) or `html`. See [`PAGE_UIS`]. The default keeps valid the indexes
+    /// of plugins installed before the field existed.
+    #[serde(default = "default_page_ui")]
+    pub ui: String,
 }
 
 /// Repository the user chose for a plugin. The plugin only sees the handle and
@@ -748,14 +761,72 @@ pub fn manifest_pages(manifest: &Value, category: &str) -> Result<Vec<PageDecl>,
         if !PAGE_PLACES.contains(&place) {
             return Err("`contributes.pages[].place` must be `menu` or `sidebar`".into());
         }
+        let ui = if item["ui"].is_null() {
+            "blocks"
+        } else {
+            item["ui"].as_str().unwrap_or("")
+        };
+        if !PAGE_UIS.contains(&ui) {
+            return Err("`contributes.pages[].ui` must be `blocks` or `html`".into());
+        }
         pages.push(PageDecl {
             id: id.to_string(),
             title: title.to_string(),
             icon: icon.to_string(),
             place: place.to_string(),
+            ui: ui.to_string(),
         });
     }
     Ok(pages)
+}
+
+/// Limit of the panel HTML (`panel` of a `ui: "html"` page), in UTF-8 bytes.
+pub const MAX_PANEL_HTML_BYTES: usize = 1_500_000;
+/// Limit of the JSON model returned by `open`/`event` of a `ui: "html"` page.
+pub const MAX_PAGE_MODEL_BYTES: usize = 1_000_000;
+
+/// Methods of the `pages` contract the app may call for an item: `panel` only for `ui: "html"`.
+pub fn page_method_allowed(page: &PageDecl, method: &str) -> bool {
+    match method {
+        "open" | "event" => true,
+        "panel" => page.ui == "html",
+        _ => false,
+    }
+}
+
+/// The context of a page carries `workspace` and `questions` only for whoever holds the matching
+/// permission. The web app already filters them: this is the second barrier, on the second
+/// argument of `open`/`event`.
+pub fn strip_page_context(permissions: &[String], args: &mut Value) {
+    let has = |p: &str| permissions.iter().any(|x| x == p);
+    if let Some(ctx) = args.get_mut(1).and_then(Value::as_object_mut) {
+        if !has("sessions:read") {
+            ctx.remove("workspace");
+        }
+        if !has("sessions:questions") {
+            ctx.remove("questions");
+        }
+    }
+}
+
+/// Checks and normalizes what a page returns. `panel` must give `{ html }` (string, ≤ 1.5 MB)
+/// and only `html` is kept; the model of an HTML page stays free JSON but ≤ 1 MB.
+/// Block pages stay as before: the web app normalizes them.
+pub fn check_page_result(page: &PageDecl, method: &str, result: Value) -> Result<Value, String> {
+    if method == "panel" {
+        let html = result
+            .get("html")
+            .and_then(Value::as_str)
+            .ok_or("`panel` must return `{ html: string }`")?;
+        if html.len() > MAX_PANEL_HTML_BYTES {
+            return Err("the panel HTML exceeds 1.5 MB".into());
+        }
+        return Ok(serde_json::json!({ "html": html }));
+    }
+    if page.ui == "html" && serde_json::to_vec(&result).map_err(err)?.len() > MAX_PAGE_MODEL_BYTES {
+        return Err("the page model exceeds 1 MB".into());
+    }
+    Ok(result)
 }
 
 /// Session buttons of the manifest. Any section can declare them, but only with the
@@ -1127,7 +1198,8 @@ mod tests {
                 id: "writer".into(),
                 title: "AI Git Writer".into(),
                 icon: "ti-file-pencil".into(),
-                place: "menu".into()
+                place: "menu".into(),
+                ui: "blocks".into()
             }
         );
         assert_eq!(pages[1].icon, "ti-puzzle");
@@ -1172,6 +1244,112 @@ mod tests {
         .is_err());
         let twice = serde_json::json!({ "contributes": { "pages": [{ "id": "aa", "title": "x" }, { "id": "aa", "title": "y" }] } });
         assert!(manifest_pages(&twice, "pages").is_err());
+    }
+
+    #[test]
+    fn a_page_can_ask_for_an_html_panel() {
+        let html = serde_json::json!({ "contributes": { "pages": [{ "id": "regia", "title": "Regia", "icon": "ti-gauge", "place": "sidebar", "ui": "html" }] } });
+        assert_eq!(manifest_pages(&html, "pages").unwrap()[0].ui, "html");
+        let blocks = serde_json::json!({ "contributes": { "pages": [{ "id": "regia", "title": "Regia", "ui": "blocks" }] } });
+        assert_eq!(manifest_pages(&blocks, "pages").unwrap()[0].ui, "blocks");
+        for bad in [
+            serde_json::json!("iframe"),
+            serde_json::json!("HTML"),
+            serde_json::json!(1),
+            serde_json::json!(""),
+        ] {
+            let m = serde_json::json!({ "contributes": { "pages": [{ "id": "regia", "title": "Regia", "ui": bad }] } });
+            assert!(manifest_pages(&m, "pages").is_err(), "{bad}");
+        }
+        // An index written before the `ui` field stays readable and means `blocks`.
+        let old: PageDecl = serde_json::from_value(serde_json::json!({ "id": "map", "title": "Map", "icon": "ti-map", "place": "sidebar" })).unwrap();
+        assert_eq!(old.ui, "blocks");
+        let json = serde_json::to_value(&old).unwrap();
+        assert_eq!(json["ui"], "blocks");
+    }
+
+    #[test]
+    fn html_pages_have_a_panel_with_size_limits() {
+        let html = PageDecl {
+            id: "regia".into(),
+            title: "Regia".into(),
+            icon: "ti-gauge".into(),
+            place: "sidebar".into(),
+            ui: "html".into(),
+        };
+        let blocks = PageDecl {
+            ui: "blocks".into(),
+            ..html.clone()
+        };
+        assert!(
+            page_method_allowed(&html, "panel")
+                && page_method_allowed(&html, "open")
+                && page_method_allowed(&html, "event")
+        );
+        assert!(
+            !page_method_allowed(&blocks, "panel"),
+            "a block page has no panel"
+        );
+        assert!(!page_method_allowed(&html, "render"));
+
+        let ok = check_page_result(
+            &html,
+            "panel",
+            serde_json::json!({ "html": "<p>hi</p>", "extra": 1 }),
+        )
+        .unwrap();
+        assert_eq!(
+            ok,
+            serde_json::json!({ "html": "<p>hi</p>" }),
+            "only html is kept"
+        );
+        assert!(check_page_result(&html, "panel", serde_json::json!("<p>hi</p>")).is_err());
+        assert!(check_page_result(&html, "panel", serde_json::json!({ "html": 3 })).is_err());
+        assert!(check_page_result(
+            &html,
+            "panel",
+            serde_json::json!({ "html": "x".repeat(MAX_PANEL_HTML_BYTES + 1) })
+        )
+        .is_err());
+        assert!(check_page_result(
+            &html,
+            "panel",
+            serde_json::json!({ "html": "x".repeat(MAX_PANEL_HTML_BYTES) })
+        )
+        .is_ok());
+
+        let big = serde_json::json!({ "blob": "x".repeat(MAX_PAGE_MODEL_BYTES) });
+        assert!(check_page_result(&html, "open", big.clone()).is_err());
+        assert!(check_page_result(&html, "event", serde_json::json!({ "lanes": [1, 2] })).is_ok());
+        assert!(
+            check_page_result(&blocks, "open", big).is_ok(),
+            "block pages do not change"
+        );
+    }
+
+    #[test]
+    fn page_context_is_filtered_by_permission() {
+        let ctx = || serde_json::json!(["regia", { "workspace": { "sessions": [] }, "questions": [{ "id": "q" }], "type": "action" }]);
+        let mut none = ctx();
+        strip_page_context(&[], &mut none);
+        assert_eq!(none[1], serde_json::json!({ "type": "action" }));
+        let mut both = ctx();
+        strip_page_context(
+            &["sessions:read".into(), "sessions:questions".into()],
+            &mut both,
+        );
+        assert_eq!(both, ctx());
+        let mut read_only = ctx();
+        strip_page_context(&["sessions:read".into()], &mut read_only);
+        assert!(read_only[1].get("questions").is_none() && read_only[1].get("workspace").is_some());
+    }
+
+    #[test]
+    fn questions_permission_is_known() {
+        let perms = |list: &[&str]| list.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert!(validate_permissions(&perms(&["sessions:read", "sessions:questions"])).is_ok());
+        assert!(validate_category_permissions("pages", &perms(&["sessions:questions"])).is_ok());
+        assert!(validate_permissions(&perms(&["sessions:answers"])).is_err());
     }
 
     #[test]

@@ -56,7 +56,7 @@ export function storeHealthNeedsNotice(h: StoreHealth | null | undefined): h is 
       @if (!dismissed()) {
         <div class="store-health-banner" [class.info]="info()" [attr.role]="info() ? 'status' : 'alert'" data-testid="store-health-banner">
           <div class="d-flex align-items-start gap-2">
-            <iconify-icon [attr.icon]="info() ? 'solar:info-circle-bold-duotone' : 'solar:folder-error-bold-duotone'" width="20"
+            <iconify-icon [attr.icon]="info() ? 'lucide:info' : 'lucide:folder-x'" width="20"
                           [style.color]="info() ? '#2563eb' : '#dc2626'" aria-hidden="true"></iconify-icon>
             <div class="flex-grow-1">
               <strong>{{ 'STORE_HEALTH.Title' | translate }}</strong>
@@ -84,7 +84,7 @@ export function storeHealthNeedsNotice(h: StoreHealth | null | undefined): h is 
             </div>
             <button type="button" class="btn btn-sm btn-link text-muted" (click)="dismiss()"
                     [attr.aria-label]="'BUTTONS.Close' | translate" [title]="'BUTTONS.Close' | translate">
-              <iconify-icon icon="solar:close-circle-linear" width="18"></iconify-icon>
+              <iconify-icon icon="lucide:circle-x" width="18"></iconify-icon>
             </button>
           </div>
         </div>

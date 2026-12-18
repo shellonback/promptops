@@ -44,7 +44,7 @@ import { DeviceWorkspaceStatus } from '@/store/sessions/session.state';
       padding: 1px 8px;
       border-radius: 4px;
       background: rgba(99, 102, 241, 0.12);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
 
     .alert-banner {
@@ -131,7 +131,7 @@ import { DeviceWorkspaceStatus } from '@/store/sessions/session.state';
     }
 
     .action-card iconify-icon {
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       flex-shrink: 0;
     }
 
@@ -168,7 +168,7 @@ import { DeviceWorkspaceStatus } from '@/store/sessions/session.state';
     }
 
     .clone-form-header iconify-icon {
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
 
     .clone-form-header strong {
@@ -255,7 +255,7 @@ import { DeviceWorkspaceStatus } from '@/store/sessions/session.state';
       background: rgba(99, 102, 241, 0.1);
       border: 1px solid rgba(99, 102, 241, 0.2);
       border-radius: 0.35rem;
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       font-size: 0.75rem;
       font-weight: 500;
       cursor: pointer;

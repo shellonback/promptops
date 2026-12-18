@@ -18,8 +18,8 @@
       <span class="quick-access-empty-text">
         {{ 'QUICK_ACCESS.EmptyState' | translate }}
       </span>
-      <button class="quick-access-add-empty" (click)="toggleEditMode(); openPromptPicker()">
-        <i class="ti ti-plus"></i>
+      <button class="quick-access-add-empty" [attr.aria-label]="'QUICK_ACCESS.Add' | translate" (click)="toggleEditMode(); openPromptPicker()">
+        <i class="ti ti-plus" aria-hidden="true"></i>
       </button>
     </li>
   } @else {
@@ -143,8 +143,8 @@
     <div class="session-picker-modal" appEscClose (escClose)="closeSessionPicker()">
       <div class="session-picker-header">
         <h6>{{ 'QUICK_ACCESS.PickSession' | translate }}</h6>
-        <button class="session-picker-close" (click)="closeSessionPicker()">
-          <i class="ti ti-x"></i>
+        <button class="session-picker-close" [attr.aria-label]="'COMMON.Close' | translate" (click)="closeSessionPicker()">
+          <i class="ti ti-x" aria-hidden="true"></i>
         </button>
       </div>
       <div class="session-picker-list">

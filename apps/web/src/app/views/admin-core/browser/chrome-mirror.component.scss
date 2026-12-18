@@ -9,6 +9,7 @@ $accent: #6366f1;
   height: 100%;
   min-height: 0;
   background: #0d1117;
+  container: cm-pane / inline-size;
 }
 
 .cm-navbar {
@@ -37,9 +38,45 @@ $accent: #6366f1;
   &:hover:not(:disabled) { background: #30363d; }
   &:disabled { opacity: 0.35; cursor: default; }
 }
+.cm-profile { position: relative; flex: 0 0 auto; }
+.cm-profile .cm-nav-wide { width: auto; max-width: 140px; padding: 0 0.5rem; gap: 0.3rem; font-size: 0.75rem; }
+.cm-profile-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-profile-backdrop { position: fixed; inset: 0; z-index: 40; }
+.cm-profile-menu {
+  position: absolute; right: 0; top: 34px; z-index: 41;
+  width: 300px; max-height: 70vh; overflow-y: auto; padding: 0.4rem;
+  background: #161b22; color: #c9d1d9; border: 1px solid #30363d; border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.cm-profile-head { padding: 0.4rem 0.5rem 0.2rem; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: #8b949e; }
+.cm-profile-row { display: flex; align-items: center; gap: 0.2rem; }
+.cm-profile-item {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 0.5rem; width: 100%;
+  padding: 0.4rem 0.5rem; border: 0; border-radius: 6px; background: transparent; color: inherit; text-align: left; cursor: pointer;
+  &:hover { background: #30363d; }
+}
+.cm-profile-text { display: flex; flex-direction: column; min-width: 0; font-size: 0.8rem;
+  span, small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  small { color: #8b949e; font-size: 0.7rem; }
+}
+.cm-profile-note { margin: 0.4rem 0.5rem 0.2rem; font-size: 0.7rem; line-height: 1.35; color: #8b949e; }
+.cm-viewport {
+  flex: 0 0 auto;
+  height: 28px;
+  max-width: 150px;
+  padding: 0 0.4rem;
+  border-radius: 6px;
+  border: 1px solid #30363d;
+  background: #0d1117;
+  color: #c9d1d9;
+  font-size: 0.75rem;
+  &:disabled { opacity: 0.5; }
+}
+.cm-nav-on { background: #30363d; color: #f59e0b; }
+.cm-host-grab, .cm-host-grab .cm-frame { cursor: crosshair; }
 .cm-url {
-  flex: 1;
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: 96px;
   height: 28px;
   padding: 0 0.7rem;
   border-radius: 999px;
@@ -71,6 +108,9 @@ $accent: #6366f1;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  // Tabs shrink down to a still readable width, then the row scrolls.
+  flex: 0 1 180px;
+  min-width: 84px;
   max-width: 200px;
   height: 28px;
   padding: 0 0.5rem 0 0.7rem;
@@ -85,15 +125,16 @@ $accent: #6366f1;
   &:hover { color: #c9d1d9; background: #21262d; }
   &.active { background: #0d1117; color: #c9d1d9; border-color: #30363d; }
 }
-.cm-tab-title { overflow: hidden; text-overflow: ellipsis; }
+.cm-tab-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; }
 .cm-tab-close {
+  flex: 0 0 auto;
   display: inline-flex;
   border-radius: 4px;
   padding: 2px;
   i { font-size: 0.75rem; }
   &:hover { background: #30363d; color: #ff7b72; }
 }
-.cm-tab-new { padding: 0 0.5rem; }
+.cm-tab-new { flex: 0 0 auto; min-width: 0; padding: 0 0.5rem; }
 
 .cm-body {
   flex: 1 1 auto;
@@ -104,7 +145,8 @@ $accent: #6366f1;
 .cm-host {
   position: absolute;
   inset: 0;
-  overflow: auto;
+  // The page is sized to the pane, so the frame covers it; no scrollbars of our own.
+  overflow: hidden;
   outline: 0;
   cursor: default;
   background: #0d1117;
@@ -172,7 +214,7 @@ $accent: #6366f1;
 .cm-spin { display: inline-block; animation: cm-rotate 0.9s linear infinite; }
 @keyframes cm-rotate { to { transform: rotate(360deg); } }
 
-// ── Mirror/extension mismatch overlay ────────────────────────────
+// Mirror/extension mismatch overlay
 .cm-mismatch {
   position: absolute;
   inset: 0;
@@ -181,7 +223,6 @@ $accent: #6366f1;
   justify-content: center;
   padding: 1rem;
   background: rgba(13, 17, 23, 0.82);
-  backdrop-filter: blur(2px);
 }
 .cm-mismatch-card {
   max-width: 520px;
@@ -201,10 +242,26 @@ $accent: #6366f1;
 }
 .cm-mismatch-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.2rem; }
 
-// ── "My Chrome" live view ─────────────────────────────────────────
+// "My Chrome" live view
 .cm-live-label { font-size: 0.8rem; font-weight: 600; white-space: nowrap; i { color: $accent; margin-right: 0.25rem; } }
 .cm-live-hint { flex: 1; min-width: 0; color: #8b949e; font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cm-nav-wide { width: auto; padding: 0 0.6rem; gap: 0.3rem; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
 .cm-host-live { cursor: default; overflow: auto; }
 .cm-host-live .cm-frame { pointer-events: none; }
+// "My Chrome" is a capture of the whole window: it keeps its own scrolling.
+.cm-host-live { overflow: auto; }
 .cm-empty-col { flex-direction: column; gap: 0.7rem; span { max-width: 420px; } }
+
+
+// Narrow panel: the address bar takes priority, the rest shrinks to an icon or disappears.
+@container cm-pane (max-width: 560px) {
+  .cm-fps { display: none; }
+  .cm-profile .cm-nav-wide { width: 28px; padding: 0; }
+  .cm-profile-name { display: none; }
+  .cm-viewport { max-width: 84px; }
+  .cm-navbar { gap: 0.15rem; padding: 0 0.4rem; }
+}
+@container cm-pane (max-width: 440px) {
+  .cm-viewport { display: none; }
+  .cm-profile-menu { width: min(300px, calc(100cqw - 16px)); }
+}

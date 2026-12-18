@@ -27,8 +27,8 @@ type PromptTab = 'mine' | 'starred' | 'shared';
     <div class="prompt-picker-modal">
       <div class="prompt-picker-header">
         <h6>{{ 'QUICK_ACCESS.PickPrompt' | translate }}</h6>
-        <button class="prompt-picker-close" (click)="closed.emit()">
-          <i class="ti ti-x"></i>
+        <button class="prompt-picker-close" [attr.aria-label]="'COMMON.Close' | translate" (click)="closed.emit()">
+          <i class="ti ti-x" aria-hidden="true"></i>
         </button>
       </div>
 
@@ -66,6 +66,7 @@ type PromptTab = 'mine' | 'starred' | 'shared';
           type="text"
           class="prompt-picker-search"
           [placeholder]="'QUICK_ACCESS.SearchPrompts' | translate"
+          [attr.aria-label]="'QUICK_ACCESS.SearchPrompts' | translate"
           [(ngModel)]="searchQuery"
           (ngModelChange)="onSearch()"
           autofocus
@@ -128,7 +129,6 @@ type PromptTab = 'mine' | 'starred' | 'shared';
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.3);
-      backdrop-filter: blur(4px);
       z-index: 9999;
       animation: fadeIn 0.2s ease;
     }
@@ -147,9 +147,7 @@ type PromptTab = 'mine' | 'starred' | 'shared';
       width: 480px;
       max-width: 90vw;
       max-height: 75vh;
-      background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      background: var(--po-bg-3);
       border: 1px solid rgba(79, 70, 229, 0.15);
       border-radius: 16px;
       box-shadow: 0 16px 48px rgba(31, 38, 135, 0.2);
@@ -266,7 +264,7 @@ type PromptTab = 'mine' | 'starred' | 'shared';
       }
     }
 
-    /* ── Tabs ── */
+    /* Tabs */
     .prompt-picker-tabs {
       display: flex;
       gap: 4px;
@@ -296,13 +294,13 @@ type PromptTab = 'mine' | 'starred' | 'shared';
 
       &:hover {
         background: rgba(79, 70, 229, 0.06);
-        color: rgba(79, 70, 229, 0.8);
+        color: var(--po-accent-text);
         border-color: rgba(79, 70, 229, 0.2);
       }
 
       &.active {
         background: rgba(79, 70, 229, 0.12);
-        color: rgba(79, 70, 229, 1);
+        color: var(--po-accent-text);
         border-color: rgba(79, 70, 229, 0.3);
         font-weight: 600;
       }

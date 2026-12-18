@@ -10,7 +10,7 @@
   <!-- Drop-a-folder overlay (minimal UI only) -->
   @if (dragOver() && minimal()) {
     <div class="drop-overlay">
-      <iconify-icon icon="solar:folder-with-files-bold-duotone" width="34"></iconify-icon>
+      <iconify-icon icon="lucide:folders" width="34"></iconify-icon>
       <span>{{ 'SESSIONS.DROP_FOLDER.Overlay' | translate }}</span>
     </div>
   }
@@ -18,10 +18,10 @@
   @if (collapsed()) {
     <div class="collapsed-bar">
       <button class="btn-toggle-sidebar" (click)="toggleCollapse.emit()" [appTooltip]="'SESSIONS.TOOLTIPS.Expand sidebar' | translate">
-        <iconify-icon icon="solar:alt-arrow-right-bold" width="16"></iconify-icon>
+        <iconify-icon icon="lucide:chevron-right" width="16"></iconify-icon>
       </button>
       <button class="btn-collapsed-action" (click)="onCreateSession.emit()" [appTooltip]="'SESSIONS.TOOLTIPS.New session' | translate">
-        <iconify-icon icon="solar:add-circle-bold" width="18"></iconify-icon>
+        <iconify-icon icon="lucide:circle-plus" width="18"></iconify-icon>
       </button>
       @if (builtins.isOn('agents-dashboard')) {
         <button class="btn-collapsed-action collapsed-plugin-entry" [class.active]="agentsDashboard.mode() !== 'off'" (click)="toggleAgentsDashboard()" appTooltip="Agents Dashboard · PromptOps">
@@ -55,7 +55,7 @@
         @for (fs of folderSections(); track fs.folder.id) {
           @let fOpen = isFolderExpanded(fs.folder.id);
           <div class="collapsed-folder" [style.--rail-folder-color]="fs.folder.color || null">
-            <div
+            <div appA11yClick
               class="collapsed-node collapsed-folder-node"
               [class.open]="fOpen"
               [class.active]="!fOpen && folderHasActive(fs)"
@@ -63,7 +63,7 @@
               (contextmenu)="onFolderContext($event, fs.folder)"
               [appTooltip]="fs.folder.name + ' · ' + folderItemCount(fs) + (fOpen ? '' : railAttentionSuffix(folderAttention(fs)))"
             >
-              <iconify-icon icon="solar:library-bold-duotone" width="17"></iconify-icon>
+              <iconify-icon icon="lucide:library" width="17"></iconify-icon>
               @if (!fOpen) {
                 <span class="collapsed-ws-count">{{ folderItemCount(fs) }}</span>
                 @if (folderNeedsAttention(fs)) {
@@ -103,7 +103,7 @@
       @let solo = soloSession(group);
       @let wOpen = !solo && isWorkspaceExpanded(group.workspace.id);
       <div class="collapsed-ws-group">
-        <div
+        <div appA11yClick
           class="collapsed-node collapsed-ws-node"
           [class.open]="wOpen"
           [class.active]="solo ? solo.id === activeSessionId() : (!wOpen && isActiveInGroup(group))"
@@ -113,7 +113,7 @@
           (contextmenu)="solo ? onSessionContext($event, solo) : onWorkspaceContext($event, group.workspace)"
           [appTooltip]="(solo ? group.workspace.name : group.workspace.name + ' · ' + group.sessions.length) + (wOpen ? '' : railAttentionSuffix(groupAttention(group)))"
         >
-          <iconify-icon [icon]="wOpen ? 'solar:folder-open-bold-duotone' : 'solar:folder-bold-duotone'" width="18"></iconify-icon>
+          <iconify-icon [icon]="wOpen ? 'lucide:folder-open' : 'lucide:folder'" width="18"></iconify-icon>
           @if (solo) {
             <img [src]="getProviderLogo(solo.provider)" width="10" height="10" alt="" class="collapsed-ws-provider" />
             @if (hasAutoApprove(solo.id)) {
@@ -149,7 +149,7 @@
     <!-- Rail: a flat list of sessions, each followed by its sub-agents -->
     <ng-template #railSessionsTpl let-sessions="sessions">
       @for (session of sessions; track session.id) {
-        <div
+        <div appA11yClick
           class="collapsed-session-icon in-group"
           [class.active]="session.id === activeSessionId()"
           [class.attention]="session.status === 'waiting_input'"
@@ -157,7 +157,7 @@
           [class.standby]="!!session.standbyAt"
           (click)="selectSession.emit(session.id)"
           (contextmenu)="onSessionContext($event, session)"
-          [appTooltip]="(hasAutoApprove(session.id) ? (session.name + ' — ' + ('SESSIONS.AUTO_APPROVE.Active indicator' | translate)) : session.name) + (waitingFor(session.id) ? ' · ' + ('SESSIONS.ATTENTION.Waiting tooltip' | translate: { time: waitingFor(session.id) }) : '')"
+          [appTooltip]="(hasAutoApprove(session.id) ? (session.name + ': ' + ('SESSIONS.AUTO_APPROVE.Active indicator' | translate)) : session.name) + (waitingFor(session.id) ? ' · ' + ('SESSIONS.ATTENTION.Waiting tooltip' | translate: { time: waitingFor(session.id) }) : '')"
         >
           <img [src]="getProviderLogo(session.provider)" width="16" height="16" alt="" class="collapsed-session-logo" />
           @if (hasAutoApprove(session.id)) {
@@ -174,7 +174,7 @@
     <!-- Rail: sub-agents of one session — smallest items, real provider logo -->
     <ng-template #railSubAgentsTpl let-sessionId="sessionId">
       @for (sa of getSessionPanes(sessionId); track sa.id) {
-        <div
+        <div appA11yClick
           class="collapsed-subagent-icon"
           [class.active]="sa.sessionId === activeSessionId()"
           [class.attention]="sa.status === 'waiting_input'"
@@ -201,21 +201,28 @@
         @if (minimal()) {
           <!-- Compact vertical "New" (big + with tiny label) + new-folder icon button -->
           <button class="btn-new-vert" (click)="onCreateSession.emit()" [appTooltip]="'SESSIONS.TOOLTIPS.Create new session' | translate">
-            <iconify-icon icon="solar:add-circle-linear" width="17"></iconify-icon>
+            <iconify-icon icon="lucide:circle-plus" width="17"></iconify-icon>
             <span class="btn-new-vert-label">{{ 'SESSIONS.New' | translate }}</span>
           </button>
           <button class="btn-new-folder" (click)="createFolderInline()" [appTooltip]="'SESSIONS.FOLDERS.New folder' | translate">
-            <iconify-icon icon="solar:add-folder-linear" width="17"></iconify-icon>
+            <iconify-icon icon="lucide:folder-plus" width="17"></iconify-icon>
           </button>
         } @else {
           <button class="btn-new-session" (click)="onCreateSession.emit()" [appTooltip]="'SESSIONS.TOOLTIPS.Create new session' | translate">
-            <iconify-icon icon="solar:add-circle-linear" width="12"></iconify-icon>
+            <iconify-icon icon="lucide:circle-plus" width="12"></iconify-icon>
             <span>{{ 'SESSIONS.New' | translate }}</span>
           </button>
         }
-        <button class="btn-toggle-sidebar" (click)="toggleCollapse.emit()" [appTooltip]="'SESSIONS.TOOLTIPS.Collapse sidebar' | translate">
-          <iconify-icon icon="solar:alt-arrow-left-bold" width="14"></iconify-icon>
-        </button>
+        @if (peek()) {
+          <!-- Opened on mouse hover: a click keeps it open -->
+          <button class="btn-toggle-sidebar" (click)="toggleCollapse.emit()" [appTooltip]="'SESSIONS.TOOLTIPS.Expand sidebar' | translate">
+            <iconify-icon icon="tabler:pin" width="14"></iconify-icon>
+          </button>
+        } @else {
+          <button class="btn-toggle-sidebar" (click)="toggleCollapse.emit()" [appTooltip]="'SESSIONS.TOOLTIPS.Collapse sidebar' | translate">
+            <iconify-icon icon="lucide:chevron-left" width="14"></iconify-icon>
+          </button>
+        }
       </div>
     </div>
 
@@ -225,7 +232,7 @@
     } @else {
     @if (showProjectSearch()) {
       <div class="project-search">
-        <iconify-icon class="project-search-icon" icon="solar:magnifer-linear" width="13"></iconify-icon>
+        <iconify-icon class="project-search-icon" icon="lucide:search" width="13"></iconify-icon>
         <input
           class="project-search-input"
           type="text"
@@ -241,7 +248,7 @@
         />
         @if (searchQuery()) {
           <button type="button" class="project-search-clear" [attr.aria-label]="'SESSIONS.SEARCH.Clear' | translate" [appTooltip]="'SESSIONS.SEARCH.Clear' | translate" (click)="searchQuery.set('')">
-            <iconify-icon icon="solar:close-circle-bold" width="14"></iconify-icon>
+            <iconify-icon icon="lucide:circle-x" width="14"></iconify-icon>
           </button>
         }
       </div>
@@ -253,7 +260,7 @@
       <!-- A session's sub-agents, lined up below it (workspace group and "solo" workspace) -->
       <ng-template #saListTpl let-sessionId="sessionId">
         @for (sa of getSessionPanes(sessionId); track sa.id) {
-          <div class="sub-agent-item"
+          <div appA11yClick class="sub-agent-item"
             [class.active]="sa.sessionId === activeSessionId()"
             [class.needs-attention]="sa.status === 'waiting_input'"
             [class.aa-on]="isSubAgentAutoApproved(sa)"
@@ -265,21 +272,21 @@
             <span class="sub-agent-title">{{ sa.title || sa.role }}</span>
             @if (ecoService.enabled() && sa.sessionId && ecoService.isActiveForSession(sa.sessionId)) {
               <span class="eco-indicator small" [appTooltip]="'BOTTOM_BAR.ECO.Eco active' | translate">
-                <iconify-icon icon="solar:leaf-bold" width="11"></iconify-icon>
+                <iconify-icon icon="lucide:leaf" width="11"></iconify-icon>
               </span>
             }
             @if (isSubAgentAutoApproved(sa)) {
               <span class="aa-indicator small" [appTooltip]="'SESSIONS.AUTO_APPROVE.Active indicator' | translate">
-                <iconify-icon icon="solar:shield-warning-bold" width="11"></iconify-icon>
+                <iconify-icon icon="lucide:shield-alert" width="11"></iconify-icon>
               </span>
             }
             @if (sa.status === 'waiting_input') {
-              <span class="attention-dot"></span>
+              <span class="attention-dot" role="img" [attr.aria-label]="'SESSIONS.Status waiting_input' | translate"></span>
               @if (minimal() && subAgentWaitingFor(sa); as wf) {
                 <span class="attention-timer" [appTooltip]="'SESSIONS.ATTENTION.Waiting tooltip' | translate: { time: wf }">{{ wf }}</span>
               }
             } @else {
-              <span class="status-dot small" [class]="'status-' + sa.status"></span>
+              <span class="status-dot small" [class]="'status-' + sa.status" role="img" [attr.aria-label]="'SESSIONS.Status ' + sa.status | translate"></span>
             }
           </div>
         }
@@ -290,12 +297,12 @@
         <div class="session-meta">
           @if (ecoService.enabled() && ecoService.isActiveForSession(session.id)) {
             <span class="eco-indicator" [appTooltip]="'BOTTOM_BAR.ECO.Eco active' | translate">
-              <iconify-icon icon="solar:leaf-bold" width="13"></iconify-icon>
+              <iconify-icon icon="lucide:leaf" width="13"></iconify-icon>
             </span>
           }
           @if (hasAutoApprove(session.id)) {
             <span class="aa-indicator" [appTooltip]="'SESSIONS.AUTO_APPROVE.Active indicator' | translate">
-              <iconify-icon icon="solar:shield-warning-bold" width="13"></iconify-icon>
+              <iconify-icon icon="lucide:shield-alert" width="13"></iconify-icon>
             </span>
           }
           @if (minimal() && isLeadClosed(session.id)) {
@@ -305,10 +312,10 @@
           }
           @if (session.standbyAt) {
             <span class="standby-icon" [appTooltip]="'SESSIONS.Standby tooltip' | translate">
-              <iconify-icon icon="solar:moon-sleep-bold-duotone" width="13"></iconify-icon>
+              <iconify-icon icon="lucide:moon-star" width="13"></iconify-icon>
             </span>
           } @else if (session.status === 'waiting_input') {
-            <span class="attention-dot"></span>
+            <span class="attention-dot" role="img" [attr.aria-label]="'SESSIONS.Status waiting_input' | translate"></span>
             @if (minimal() && waitingFor(session.id); as wf) {
               <span class="attention-timer" [appTooltip]="'SESSIONS.ATTENTION.Waiting tooltip' | translate: { time: wf }">{{ wf }}</span>
             }
@@ -321,7 +328,7 @@
               <iconify-icon [icon]="statusIcon(session.status)" width="11"></iconify-icon>
             </span>
           } @else {
-            <span class="status-dot" [class]="'status-' + session.status"></span>
+            <span class="status-dot" [class]="'status-' + session.status" role="img" [attr.aria-label]="'SESSIONS.Status ' + session.status | translate"></span>
           }
           @if (session.pendingInteractionCount > 0 && session.id !== activeSessionId()) {
             <span class="pending-badge">{{ session.pendingInteractionCount }}</span>
@@ -334,7 +341,7 @@
           <!-- "Multi-session workspace" plugin off and a single session: the workspace IS the session.
                One clickable row (folder + workspace name + indicators) with its sub-agents below. -->
           <div class="workspace-group solo">
-            <div
+            <div appA11yClick
               class="workspace-header solo"
               [class.active]="solo.id === activeSessionId()"
               [class.needs-attention]="minimal() && !!waitingFor(solo.id)"
@@ -349,13 +356,15 @@
             >
               <!-- Chevron always present: collapses the sub-agents even with a single-session workspace.
                    stopPropagation: clicking the row opens the session, clicking the chevron does not. -->
-              <iconify-icon
+              <iconify-icon appA11yClick
                 class="workspace-chevron workspace-chevron-btn"
-                [icon]="isWorkspaceExpanded(group.workspace.id) ? 'solar:alt-arrow-down-bold' : 'solar:alt-arrow-right-bold'"
+                [attr.aria-label]="'A11Y_SESSIONS.Expand or collapse' | translate"
+                [attr.aria-expanded]="isWorkspaceExpanded(group.workspace.id)"
+                [icon]="isWorkspaceExpanded(group.workspace.id) ? 'lucide:chevron-down' : 'lucide:chevron-right'"
                 width="12"
                 (click)="$event.stopPropagation(); toggleWorkspace(group.workspace.id)"
               ></iconify-icon>
-              <iconify-icon class="workspace-icon" icon="solar:folder-bold-duotone" width="16"></iconify-icon>
+              <iconify-icon class="workspace-icon" icon="lucide:folder" width="16"></iconify-icon>
               <span class="workspace-name">{{ group.workspace.name }}</span>
               <ng-container *ngTemplateOutlet="sessionMetaTpl; context: { session: solo }"></ng-container>
             </div>
@@ -367,7 +376,7 @@
           </div>
         } @else {
         <div class="workspace-group">
-          <div
+          <div appA11yClick
             class="workspace-header"
             [class.empty]="group.sessions.length === 0"
             [class.needs-attention]="minimal() && !!groupAttention(group)"
@@ -380,17 +389,17 @@
           >
             <iconify-icon
               class="workspace-chevron"
-              [icon]="isWorkspaceExpanded(group.workspace.id) ? 'solar:alt-arrow-down-bold' : 'solar:alt-arrow-right-bold'"
+              [icon]="isWorkspaceExpanded(group.workspace.id) ? 'lucide:chevron-down' : 'lucide:chevron-right'"
               width="12"
             ></iconify-icon>
-            <iconify-icon class="workspace-icon" icon="solar:folder-bold-duotone" width="16"></iconify-icon>
+            <iconify-icon class="workspace-icon" icon="lucide:folder" width="16"></iconify-icon>
             <span class="workspace-name">{{ group.workspace.name }}</span>
             @if (group.sessions.length === 0) {
-              <iconify-icon class="workspace-add" icon="solar:add-circle-linear" width="15"></iconify-icon>
+              <iconify-icon class="workspace-add" icon="lucide:circle-plus" width="15"></iconify-icon>
             }
             @if (minimal() && groupAttention(group); as ga) {
               <span class="attention-badge" [appTooltip]="attentionTooltip(ga)">
-                <span class="attention-dot"></span>{{ attentionLabel(ga) }}
+                <span class="attention-dot" aria-hidden="true"></span>{{ attentionLabel(ga) }}
               </span>
             }
             @if (group.sessions.length > 0) {
@@ -401,7 +410,7 @@
           @if (isWorkspaceExpanded(group.workspace.id)) {
             <div class="workspace-sessions">
               @for (session of group.sessions; track session.id) {
-                <div
+                <div appA11yClick
                   class="session-item nested"
                   [class.active]="session.id === activeSessionId()"
                   [class.needs-attention]="minimal() && !!waitingFor(session.id)"
@@ -418,25 +427,25 @@
                     } @else {
                       @switch (session.provider) {
                         @case ('claude-code-cli') {
-                          <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="16"></iconify-icon>
+                          <iconify-icon icon="lucide:wand-sparkles" width="16"></iconify-icon>
                         }
                         @case ('codex') {
-                          <iconify-icon icon="solar:code-square-bold-duotone" width="16"></iconify-icon>
+                          <iconify-icon icon="lucide:square-code" width="16"></iconify-icon>
                         }
                         @case ('gemini-cli') {
-                          <iconify-icon icon="solar:star-bold-duotone" width="16"></iconify-icon>
+                          <iconify-icon icon="lucide:star" width="16"></iconify-icon>
                         }
                         @case ('antigravity') {
-                          <iconify-icon icon="solar:rocket-2-bold-duotone" width="16"></iconify-icon>
+                          <iconify-icon icon="lucide:rocket" width="16"></iconify-icon>
                         }
                         @case ('copilot') {
-                          <iconify-icon icon="solar:ghost-bold-duotone" width="16"></iconify-icon>
+                          <iconify-icon icon="lucide:ghost" width="16"></iconify-icon>
                         }
                         @case ('cursor') {
-                          <iconify-icon icon="solar:cursor-bold-duotone" width="16"></iconify-icon>
+                          <iconify-icon icon="lucide:mouse-pointer-2" width="16"></iconify-icon>
                         }
                         @default {
-                          <iconify-icon icon="solar:monitor-bold" width="16"></iconify-icon>
+                          <iconify-icon icon="lucide:monitor" width="16"></iconify-icon>
                         }
                       }
                     }
@@ -460,7 +469,7 @@
       </ng-template>
 
       <ng-template #standaloneTpl let-session="session">
-        <div
+        <div appA11yClick
           class="session-item"
           [class.active]="session.id === activeSessionId()"
           [class.needs-attention]="minimal() && !!waitingFor(session.id)"
@@ -480,25 +489,25 @@
             } @else {
               @switch (session.provider) {
                 @case ('claude-code-cli') {
-                  <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="18"></iconify-icon>
+                  <iconify-icon icon="lucide:wand-sparkles" width="18"></iconify-icon>
                 }
                 @case ('codex') {
-                  <iconify-icon icon="solar:code-square-bold-duotone" width="18"></iconify-icon>
+                  <iconify-icon icon="lucide:square-code" width="18"></iconify-icon>
                 }
                 @case ('gemini-cli') {
-                  <iconify-icon icon="solar:star-bold-duotone" width="18"></iconify-icon>
+                  <iconify-icon icon="lucide:star" width="18"></iconify-icon>
                 }
                 @case ('antigravity') {
-                  <iconify-icon icon="solar:rocket-2-bold-duotone" width="18"></iconify-icon>
+                  <iconify-icon icon="lucide:rocket" width="18"></iconify-icon>
                 }
                 @case ('copilot') {
-                  <iconify-icon icon="solar:ghost-bold-duotone" width="18"></iconify-icon>
+                  <iconify-icon icon="lucide:ghost" width="18"></iconify-icon>
                 }
                 @case ('cursor') {
-                  <iconify-icon icon="solar:cursor-bold-duotone" width="18"></iconify-icon>
+                  <iconify-icon icon="lucide:mouse-pointer-2" width="18"></iconify-icon>
                 }
                 @default {
-                  <iconify-icon icon="solar:monitor-bold" width="18"></iconify-icon>
+                  <iconify-icon icon="lucide:monitor" width="18"></iconify-icon>
                 }
               }
             }
@@ -517,12 +526,12 @@
           <div class="session-meta">
             @if (ecoService.enabled() && ecoService.isActiveForSession(session.id)) {
               <span class="eco-indicator" [appTooltip]="'BOTTOM_BAR.ECO.Eco active' | translate">
-                <iconify-icon icon="solar:leaf-bold" width="11"></iconify-icon>
+                <iconify-icon icon="lucide:leaf" width="11"></iconify-icon>
               </span>
             }
             @if (hasAutoApprove(session.id)) {
               <span class="aa-indicator" [appTooltip]="'SESSIONS.AUTO_APPROVE.Active indicator' | translate">
-                <iconify-icon icon="solar:shield-warning-bold" width="13"></iconify-icon>
+                <iconify-icon icon="lucide:shield-alert" width="13"></iconify-icon>
               </span>
             }
             @if (minimal() && isLeadClosed(session.id)) {
@@ -532,10 +541,10 @@
             }
             @if (session.standbyAt) {
               <span class="standby-icon" [appTooltip]="'SESSIONS.Standby tooltip' | translate">
-                <iconify-icon icon="solar:moon-sleep-bold-duotone" width="13"></iconify-icon>
+                <iconify-icon icon="lucide:moon-star" width="13"></iconify-icon>
               </span>
             } @else if (session.status === 'waiting_input') {
-              <span class="attention-dot"></span>
+              <span class="attention-dot" role="img" [attr.aria-label]="'SESSIONS.Status waiting_input' | translate"></span>
               @if (minimal() && waitingFor(session.id); as wf) {
                 <span class="attention-timer" [appTooltip]="'SESSIONS.ATTENTION.Waiting tooltip' | translate: { time: wf }">{{ wf }}</span>
               }
@@ -546,7 +555,7 @@
                 <iconify-icon [icon]="statusIcon(session.status)" width="11"></iconify-icon>
               </span>
             } @else {
-              <span class="status-dot" [class]="'status-' + session.status"></span>
+              <span class="status-dot" [class]="'status-' + session.status" role="img" [attr.aria-label]="'SESSIONS.Status ' + session.status | translate"></span>
             }
             @if (session.pendingInteractionCount > 0 && session.id !== activeSessionId()) {
               <span class="pending-badge">{{ session.pendingInteractionCount }}</span>
@@ -555,7 +564,7 @@
         </div>
         <!-- Sub-agents for this session -->
         @for (sa of getSessionPanes(session.id); track sa.id) {
-          <div class="sub-agent-item"
+          <div appA11yClick class="sub-agent-item"
             [class.active]="sa.sessionId === activeSessionId()"
             [class.needs-attention]="sa.status === 'waiting_input'"
             [class.aa-on]="isSubAgentAutoApproved(sa)"
@@ -566,21 +575,21 @@
             <span class="sub-agent-title">{{ sa.title || sa.role }}</span>
             @if (ecoService.enabled() && sa.sessionId && ecoService.isActiveForSession(sa.sessionId)) {
               <span class="eco-indicator small" [appTooltip]="'BOTTOM_BAR.ECO.Eco active' | translate">
-                <iconify-icon icon="solar:leaf-bold" width="9"></iconify-icon>
+                <iconify-icon icon="lucide:leaf" width="9"></iconify-icon>
               </span>
             }
             @if (isSubAgentAutoApproved(sa)) {
               <span class="aa-indicator small" [appTooltip]="'SESSIONS.AUTO_APPROVE.Active indicator' | translate">
-                <iconify-icon icon="solar:shield-warning-bold" width="11"></iconify-icon>
+                <iconify-icon icon="lucide:shield-alert" width="11"></iconify-icon>
               </span>
             }
             @if (sa.status === 'waiting_input') {
-              <span class="attention-dot"></span>
+              <span class="attention-dot" role="img" [attr.aria-label]="'SESSIONS.Status waiting_input' | translate"></span>
               @if (minimal() && subAgentWaitingFor(sa); as wf) {
                 <span class="attention-timer" [appTooltip]="'SESSIONS.ATTENTION.Waiting tooltip' | translate: { time: wf }">{{ wf }}</span>
               }
             } @else {
-              <span class="status-dot small" [class]="'status-' + sa.status"></span>
+              <span class="status-dot small" [class]="'status-' + sa.status" role="img" [attr.aria-label]="'SESSIONS.Status ' + sa.status | translate"></span>
             }
           </div>
         }
@@ -637,7 +646,7 @@
           (dragleave)="onFolderTargetDragLeave($event, fs.folder.id)"
           (drop)="onFolderTargetDrop($event, fs.folder.id)"
         >
-          <div
+          <div appA11yClick
             class="folder-header"
             [class.needs-attention]="!!folderAttention(fs)"
             [attr.draggable]="folderEditingId() === fs.folder.id ? null : 'true'"
@@ -648,7 +657,7 @@
           >
             <iconify-icon
               class="folder-chevron"
-              [icon]="isFolderExpanded(fs.folder.id) ? 'solar:alt-arrow-down-bold' : 'solar:alt-arrow-right-bold'"
+              [icon]="isFolderExpanded(fs.folder.id) ? 'lucide:chevron-down' : 'lucide:chevron-right'"
               width="12"
             ></iconify-icon>
             <!-- Deliberately NOT a folder glyph — workspaces already use one and
@@ -656,11 +665,11 @@
             <iconify-icon
               class="folder-icon"
               [style.color]="fs.folder.color"
-              icon="solar:library-bold-duotone"
+              icon="lucide:library"
               width="15"
             ></iconify-icon>
             @if (folderEditingId() === fs.folder.id) {
-              <input
+              <input [attr.aria-label]="'SESSIONS.FOLDERS.Rename folder' | translate"
                 class="folder-edit-input"
                 [id]="'po-folder-edit-' + fs.folder.id"
                 type="text"
@@ -675,7 +684,7 @@
             }
             @if (folderAttention(fs); as fa) {
               <span class="attention-badge" [appTooltip]="attentionTooltip(fa)">
-                <span class="attention-dot"></span>{{ attentionLabel(fa) }}
+                <span class="attention-dot" aria-hidden="true"></span>{{ attentionLabel(fa) }}
               </span>
             }
             <span class="folder-badge">{{ folderItemCount(fs) }}</span>
@@ -706,7 +715,7 @@
           (dragleave)="onFolderTargetDragLeave($event, UNFILE_ZONE)"
           (drop)="onUnfileDrop($event)"
         >
-          <iconify-icon icon="solar:folder-error-bold-duotone" width="14"></iconify-icon>
+          <iconify-icon icon="lucide:folder-x" width="14"></iconify-icon>
           <span>{{ 'SESSIONS.FOLDERS.Remove drop zone' | translate }}</span>
         </div>
       }
@@ -745,10 +754,10 @@
             >
               <iconify-icon
                 class="folder-chevron"
-                [icon]="isMachineExpanded(m.key) ? 'solar:alt-arrow-down-bold' : 'solar:alt-arrow-right-bold'"
+                [icon]="isMachineExpanded(m.key) ? 'lucide:chevron-down' : 'lucide:chevron-right'"
                 width="12"
               ></iconify-icon>
-              <iconify-icon class="machine-icon" [icon]="m.kind === 'local' ? 'solar:monitor-bold-duotone' : 'solar:server-bold-duotone'" width="15"></iconify-icon>
+              <iconify-icon class="machine-icon" [icon]="m.kind === 'local' ? 'lucide:monitor' : 'lucide:server'" width="15"></iconify-icon>
               <span class="machine-name" [appTooltip]="m.detail">
                 @if (m.kind === 'local') {
                   {{ 'SESSIONS.HOST.Local name' | translate }}
@@ -760,7 +769,7 @@
               </span>
               @if (machineAttention(m); as ma) {
                 <span class="attention-badge" [appTooltip]="attentionTooltip(ma)">
-                  <span class="attention-dot"></span>{{ attentionLabel(ma) }}
+                  <span class="attention-dot" aria-hidden="true"></span>{{ attentionLabel(ma) }}
                 </span>
               }
               <button
@@ -772,7 +781,7 @@
                 (keydown.enter)="$event.stopPropagation()"
                 (keydown.space)="$event.stopPropagation()"
               >
-                <iconify-icon icon="solar:add-folder-linear" width="14"></iconify-icon>
+                <iconify-icon icon="lucide:folder-plus" width="14"></iconify-icon>
               </button>
               <span class="folder-badge">{{ m.count }}</span>
             </div>
@@ -792,12 +801,12 @@
       @if (ungroupedStandalone().length === 0 && ungroupedWorkspaceGroups().length === 0 && folderSections().length === 0) {
         @if (searching()) {
           <div class="empty-state">
-            <iconify-icon icon="solar:magnifer-linear" width="28"></iconify-icon>
+            <iconify-icon icon="lucide:search" width="28"></iconify-icon>
             <span class="empty-title">{{ 'SESSIONS.SEARCH.No results' | translate }}</span>
           </div>
         } @else {
           <div class="empty-state">
-            <iconify-icon icon="solar:chat-square-2-bold-duotone" width="28"></iconify-icon>
+            <iconify-icon icon="lucide:messages-square" width="28"></iconify-icon>
             <span class="empty-title">{{ 'SESSIONS.No sessions' | translate }}</span>
             <span class="empty-hint">{{ 'SESSIONS.Create first session hint' | translate }}</span>
           </div>
@@ -815,12 +824,12 @@
     @if (ctxFolder(); as folder) {
       <!-- Folder actions (minimal UI only — folders don't render in classic) -->
       <button class="ctx-item" (click)="ctxRenameFolder()">
-        <iconify-icon icon="solar:pen-bold" width="14"></iconify-icon>
+        <iconify-icon icon="lucide:pencil" width="14"></iconify-icon>
         {{ 'SESSIONS.FOLDERS.Rename folder' | translate }}
       </button>
       <div class="ctx-color-row">
         @for (c of folderColors; track $index) {
-          <button
+          <button [attr.aria-label]="(c === null ? 'A11Y_SESSIONS.No color' : 'A11Y_SESSIONS.Folder color') | translate" [attr.aria-pressed]="(folder.color ?? null) === c"
             class="ctx-color-swatch"
             [class.selected]="(folder.color ?? null) === c"
             [class.none]="c === null"
@@ -831,12 +840,12 @@
       </div>
       <div class="ctx-divider"></div>
       <button class="ctx-item" (click)="ctxCreateFolder()">
-        <iconify-icon icon="solar:add-folder-bold" width="14"></iconify-icon>
+        <iconify-icon icon="lucide:folder-plus" width="14"></iconify-icon>
         {{ 'SESSIONS.FOLDERS.New folder' | translate }}
       </button>
       <div class="ctx-divider"></div>
       <button class="ctx-item ctx-item-danger" (click)="ctxDeleteFolder(); $event.stopPropagation()">
-        <iconify-icon icon="solar:trash-bin-trash-bold" width="14"></iconify-icon>
+        <iconify-icon icon="lucide:trash-2" width="14"></iconify-icon>
         @if (ctxDeleteArmed()) {
           {{ 'SESSIONS.FOLDERS.Confirm delete' | translate }}
         } @else {
@@ -846,7 +855,7 @@
     } @else if (ctxView() === 'move') {
       <!-- "Move to folder" picker -->
       <button class="ctx-item" (click)="ctxView.set('main'); $event.stopPropagation()">
-        <iconify-icon icon="solar:alt-arrow-left-bold" width="12"></iconify-icon>
+        <iconify-icon icon="lucide:chevron-left" width="12"></iconify-icon>
         {{ 'SESSIONS.FOLDERS.Move to folder' | translate }}
       </button>
       <div class="ctx-divider"></div>
@@ -855,24 +864,24 @@
           <span class="ctx-folder-dot" [style.background]="f.color ?? 'var(--po-accent)'"></span>
           <span class="ctx-folder-name">{{ f.name }}</span>
           @if (ctxCurrentFolderId() === f.id) {
-            <iconify-icon icon="solar:check-circle-bold" width="14"></iconify-icon>
+            <iconify-icon icon="lucide:circle-check" width="14"></iconify-icon>
           }
         </button>
       }
       @if (ctxCurrentFolderId()) {
         <button class="ctx-item" (click)="ctxMoveTo(null)">
-          <iconify-icon icon="solar:folder-error-bold-duotone" width="14"></iconify-icon>
+          <iconify-icon icon="lucide:folder-x" width="14"></iconify-icon>
           {{ 'SESSIONS.FOLDERS.Remove from folder' | translate }}
         </button>
       }
       <div class="ctx-divider"></div>
       <button class="ctx-item" (click)="ctxMoveToNewFolder()">
-        <iconify-icon icon="solar:add-folder-bold" width="14"></iconify-icon>
+        <iconify-icon icon="lucide:folder-plus" width="14"></iconify-icon>
         {{ 'SESSIONS.FOLDERS.New folder' | translate }}…
       </button>
     } @else {
       <button class="ctx-item" (click)="ctxEdit()">
-        <iconify-icon icon="solar:pen-bold" width="14"></iconify-icon>
+        <iconify-icon icon="lucide:pencil" width="14"></iconify-icon>
         @if (ctxTarget()?.type === 'workspace') {
           {{ 'SESSIONS.Rename workspace' | translate }}
         } @else {
@@ -881,47 +890,47 @@
       </button>
       @if (canOpenSessionWindow && ctxWindowSession()) {
         <button class="ctx-item" (click)="ctxOpenSessionWindow()">
-          <iconify-icon icon="solar:window-frame-bold" width="14"></iconify-icon>
+          <iconify-icon icon="lucide:app-window" width="14"></iconify-icon>
           {{ 'SESSIONS.DETACHED.Menu' | translate }}
         </button>
       }
       <div class="ctx-divider"></div>
       <button class="ctx-item" (click)="ctxOpenTerminal()">
-        <iconify-icon icon="solar:command-bold" width="14"></iconify-icon>
+        <iconify-icon icon="lucide:command" width="14"></iconify-icon>
         {{ 'SESSIONS.Open in terminal' | translate }}
       </button>
       <button class="ctx-item" (click)="ctxCopyPath()">
-        <iconify-icon icon="solar:copy-bold" width="14"></iconify-icon>
+        <iconify-icon icon="lucide:copy" width="14"></iconify-icon>
         {{ 'SESSIONS.Copy path' | translate }}
       </button>
       <button class="ctx-item" (click)="ctxCopyRelativePath()">
-        <iconify-icon icon="solar:copy-line-duotone" width="14"></iconify-icon>
+        <iconify-icon icon="lucide:copy" width="14"></iconify-icon>
         {{ 'SESSIONS.Copy relative path' | translate }}
       </button>
       <button class="ctx-item" (click)="ctxRevealInFinder()">
-        <iconify-icon icon="solar:folder-open-bold" width="14"></iconify-icon>
+        <iconify-icon icon="lucide:folder-open" width="14"></iconify-icon>
         {{ 'SESSIONS.Reveal in finder' | translate }}
       </button>
       @if (canPromoteCtxTarget()) {
         <div class="ctx-divider"></div>
         <button class="ctx-item" (click)="ctxPromote()">
-          <iconify-icon icon="solar:folder-with-files-bold" width="14"></iconify-icon>
+          <iconify-icon icon="lucide:folders" width="14"></iconify-icon>
           {{ 'SESSIONS.Promote to workspace' | translate }}
         </button>
       }
       @if (ctxCanMoveToFolder()) {
         <div class="ctx-divider"></div>
         <button class="ctx-item" (click)="ctxOpenMoveView(); $event.stopPropagation()">
-          <iconify-icon icon="solar:library-bold-duotone" width="14"></iconify-icon>
+          <iconify-icon icon="lucide:library" width="14"></iconify-icon>
           <span class="ctx-grow">{{ 'SESSIONS.FOLDERS.Move to folder' | translate }}</span>
-          <iconify-icon icon="solar:alt-arrow-right-bold" width="12"></iconify-icon>
+          <iconify-icon icon="lucide:chevron-right" width="12"></iconify-icon>
         </button>
       }
       @if (minimal()) {
         <div class="ctx-divider"></div>
         @if (ctxTarget()?.type === 'workspace') {
           <button class="ctx-item" (click)="ctxToggleWorkspaceStandby()">
-            <iconify-icon [icon]="ctxWorkspaceAllStandby() ? 'solar:play-circle-bold' : 'solar:moon-sleep-bold-duotone'" width="14"></iconify-icon>
+            <iconify-icon [icon]="ctxWorkspaceAllStandby() ? 'lucide:circle-play' : 'lucide:moon-star'" width="14"></iconify-icon>
             @if (ctxWorkspaceAllStandby()) {
               {{ 'SESSIONS.Wake all sessions' | translate }}
             } @else {
@@ -930,7 +939,7 @@
           </button>
         } @else {
           <button class="ctx-item" (click)="ctxToggleStandby()">
-            <iconify-icon [icon]="ctxIsStandby() ? 'solar:play-circle-bold' : 'solar:moon-sleep-bold-duotone'" width="14"></iconify-icon>
+            <iconify-icon [icon]="ctxIsStandby() ? 'lucide:circle-play' : 'lucide:moon-star'" width="14"></iconify-icon>
             @if (ctxIsStandby()) {
               {{ 'SESSIONS.Wake' | translate }}
             } @else {
@@ -939,7 +948,7 @@
           </button>
           @if (ctxIsLeadClosed()) {
             <button class="ctx-item" (click)="ctxReopenLead()">
-              <iconify-icon icon="solar:monitor-bold" width="14"></iconify-icon>
+              <iconify-icon icon="lucide:monitor" width="14"></iconify-icon>
               {{ 'SUBAGENTS.Reopen lead' | translate }}
             </button>
           }
@@ -947,7 +956,7 @@
       }
       <div class="ctx-divider"></div>
       <button class="ctx-item ctx-item-danger" (click)="ctxDestroy()">
-        <iconify-icon icon="solar:trash-bin-trash-bold" width="14"></iconify-icon>
+        <iconify-icon icon="lucide:trash-2" width="14"></iconify-icon>
         @if (ctxTarget()?.type === 'workspace') {
           {{ 'SESSIONS.Delete workspace' | translate }}
         } @else {

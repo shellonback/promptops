@@ -38,7 +38,6 @@ interface OnboardingCard {
     <div class="onboarding-wrap">
       <div class="onboarding-card-outer">
         <header class="onboarding-header">
-          <div class="wave-emoji" aria-hidden="true">👋</div>
           <h1 class="onboarding-title">
             {{ 'ONBOARDING.Greeting' | translate: { name: firstName() } }}
           </h1>
@@ -124,9 +123,6 @@ interface OnboardingCard {
       justify-content: center;
       padding: 48px 24px;
       min-height: calc(100vh - 80px);
-      background:
-        radial-gradient(ellipse at top left, rgba(99, 102, 241, 0.08), transparent 60%),
-        radial-gradient(ellipse at bottom right, rgba(168, 85, 247, 0.08), transparent 60%);
     }
 
     .onboarding-card-outer {
@@ -135,7 +131,7 @@ interface OnboardingCard {
       background: var(--bs-body-bg, #fff);
       border-radius: 20px;
       padding: 48px 40px 32px;
-      box-shadow: 0 10px 40px -12px rgba(79, 70, 229, 0.18);
+      box-shadow: var(--po-shadow-sm);
       border: 1px solid rgba(99, 102, 241, 0.12);
     }
 
@@ -164,11 +160,7 @@ interface OnboardingCard {
       font-size: 28px;
       font-weight: 700;
       margin: 0 0 8px;
-      background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      color: transparent;
+      color: var(--po-text-primary);
     }
 
     .onboarding-subtitle {
@@ -188,7 +180,7 @@ interface OnboardingCard {
       margin-bottom: 32px;
     }
 
-    /* ═══ HERO CARD (primary entry point) ═══ */
+    /* HERO CARD (primary entry point) */
 
     .hero-card {
       position: relative;
@@ -197,12 +189,12 @@ interface OnboardingCard {
       gap: 22px;
       width: 100%;
       text-align: left;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(168, 85, 247, 0.08) 100%);
+      background: var(--po-accent-muted-bg);
       border: 1.5px solid rgba(99, 102, 241, 0.25);
       border-radius: 18px;
       padding: 24px 28px;
       cursor: pointer;
-      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+      transition: border-color .18s ease;
       font: inherit;
       color: inherit;
       overflow: hidden;
@@ -217,12 +209,10 @@ interface OnboardingCard {
       pointer-events: none;
       opacity: 0;
       transition: opacity .18s ease;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.10), rgba(168, 85, 247, 0.10));
+      background: var(--po-accent-muted-bg);
     }
 
     .hero-card:hover:not(.is-disabled):not(.is-loading) {
-      transform: translateY(-3px);
-      box-shadow: 0 16px 36px -14px rgba(99, 102, 241, 0.45);
       border-color: rgba(99, 102, 241, 0.55);
     }
 
@@ -241,10 +231,9 @@ interface OnboardingCard {
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #fff;
+      color: var(--po-accent-text);
       font-size: 32px;
-      background: linear-gradient(135deg, #6366f1, #a855f7);
-      box-shadow: 0 10px 24px -8px rgba(99, 102, 241, 0.6);
+      background: var(--po-accent-muted-bg);
     }
 
     .hero-body {
@@ -261,7 +250,7 @@ interface OnboardingCard {
       padding: 3px 10px;
       border-radius: 999px;
       background: rgba(99, 102, 241, 0.15);
-      color: #4f46e5;
+      color: var(--po-accent-text);
       margin-bottom: 8px;
     }
 
@@ -286,17 +275,15 @@ interface OnboardingCard {
       gap: 10px;
       padding: 10px 16px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #6366f1, #a855f7);
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
       font-size: 14px;
       font-weight: 600;
-      box-shadow: 0 8px 20px -8px rgba(99, 102, 241, 0.55);
-      transition: transform .18s ease, box-shadow .18s ease;
+      transition: transform .18s ease;
     }
 
     .hero-card:hover:not(.is-disabled):not(.is-loading) .hero-cta {
       transform: translateX(2px);
-      box-shadow: 0 10px 24px -8px rgba(168, 85, 247, 0.6);
     }
 
     .hero-arrow { display: inline-flex; }
@@ -307,7 +294,7 @@ interface OnboardingCard {
       .hero-cta-label { font-size: 13.5px; }
     }
 
-    /* ═══ SECONDARY BLOCK (other features) ═══ */
+    /* SECONDARY BLOCK (other features) */
 
     .secondary-block {
       margin-bottom: 24px;
@@ -340,23 +327,18 @@ interface OnboardingCard {
       border-radius: 12px;
       padding: 14px 44px 14px 14px;
       cursor: pointer;
-      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+      transition: border-color .18s ease;
       font: inherit;
       color: inherit;
     }
 
     .secondary-card:hover:not(.is-disabled):not(.is-loading) {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 18px -8px rgba(99, 102, 241, 0.28);
       border-color: rgba(99, 102, 241, 0.3);
     }
 
     .secondary-card.is-disabled { opacity: .45; cursor: not-allowed; }
     .secondary-card.is-loading { cursor: progress; border-color: rgba(99, 102, 241, 0.55); }
 
-    .secondary-card[data-accent="purple"] .sec-icon { background: linear-gradient(135deg, #a855f7, #c084fc); }
-    .secondary-card[data-accent="fuchsia"] .sec-icon { background: linear-gradient(135deg, #d946ef, #e879f9); }
-    .secondary-card[data-accent="violet"] .sec-icon { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
 
     .sec-icon {
       flex: 0 0 auto;
@@ -366,9 +348,9 @@ interface OnboardingCard {
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #fff;
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
       font-size: 18px;
-      box-shadow: 0 5px 12px -5px rgba(99, 102, 241, 0.5);
     }
 
     .sec-body { flex: 1 1 auto; min-width: 0; }
@@ -396,7 +378,7 @@ interface OnboardingCard {
       height: 26px;
       border-radius: 50%;
       background: rgba(99, 102, 241, 0.1);
-      color: #6366f1;
+      color: var(--po-accent-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -406,8 +388,8 @@ interface OnboardingCard {
 
     .secondary-card:hover:not(.is-disabled):not(.is-loading) .sec-arrow {
       transform: translateY(-50%) translateX(3px);
-      background: #6366f1;
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
     }
 
     .onboarding-card {
@@ -418,7 +400,7 @@ interface OnboardingCard {
       border-radius: 16px;
       padding: 24px 20px 52px;
       cursor: pointer;
-      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+      transition: border-color .18s ease, background .18s ease;
       min-height: 210px;
       display: flex;
       flex-direction: column;
@@ -435,12 +417,10 @@ interface OnboardingCard {
       pointer-events: none;
       opacity: 0;
       transition: opacity .18s ease;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(168, 85, 247, 0.08));
+      background: var(--po-accent-muted-bg);
     }
 
     .onboarding-card:hover:not(.is-disabled):not(.is-loading) {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 28px -10px rgba(99, 102, 241, 0.35);
       border-color: rgba(99, 102, 241, 0.35);
     }
 
@@ -458,10 +438,6 @@ interface OnboardingCard {
       border-color: rgba(99, 102, 241, 0.55);
     }
 
-    .onboarding-card[data-accent="indigo"] .card-icon { background: linear-gradient(135deg, #6366f1, #818cf8); }
-    .onboarding-card[data-accent="purple"] .card-icon { background: linear-gradient(135deg, #a855f7, #c084fc); }
-    .onboarding-card[data-accent="fuchsia"] .card-icon { background: linear-gradient(135deg, #d946ef, #e879f9); }
-    .onboarding-card[data-accent="violet"] .card-icon { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
 
     .card-icon {
       width: 48px;
@@ -470,10 +446,10 @@ interface OnboardingCard {
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #fff;
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
       font-size: 24px;
       margin-bottom: 16px;
-      box-shadow: 0 6px 16px -6px rgba(99, 102, 241, 0.6);
     }
 
     .card-title {
@@ -498,7 +474,7 @@ interface OnboardingCard {
       height: 32px;
       border-radius: 50%;
       background: rgba(99, 102, 241, 0.12);
-      color: #6366f1;
+      color: var(--po-accent-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -508,8 +484,8 @@ interface OnboardingCard {
 
     .onboarding-card:hover:not(.is-disabled):not(.is-loading) .card-arrow {
       transform: translateX(4px);
-      background: #6366f1;
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
     }
 
     .onboarding-footer {
@@ -530,7 +506,7 @@ interface OnboardingCard {
     }
 
     .skip-link:hover:not(:disabled) {
-      color: #6366f1;
+      color: var(--po-accent-text);
       background: rgba(99, 102, 241, 0.08);
     }
 

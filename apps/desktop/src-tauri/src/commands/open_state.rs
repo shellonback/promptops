@@ -186,25 +186,8 @@ fn write_file(file: &FileV1) {
         return;
     };
     // Atomic and synced: never a half-written file after a crash.
-    let tmp = path.with_extension("json.tmp");
-    let written = (|| -> std::io::Result<()> {
-        use std::io::Write;
-        let mut options = std::fs::OpenOptions::new();
-        options.write(true).create(true).truncate(true);
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::OpenOptionsExt;
-            options.mode(0o600); // holds prompt excerpts
-        }
-        let mut f = options.open(&tmp)?;
-        f.write_all(&json)?;
-        f.sync_all()
-    })();
-    if written.is_ok() {
-        let _ = std::fs::rename(&tmp, &path);
-    } else {
-        let _ = std::fs::remove_file(&tmp);
-    }
+    // 0600: it holds prompt excerpts.
+    let _ = crate::commands::atomic_file::write(&path, &json, true);
 }
 
 fn flush(st: &mut State, clean_exit: bool) {

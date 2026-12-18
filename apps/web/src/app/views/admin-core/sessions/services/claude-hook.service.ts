@@ -186,7 +186,7 @@ export class ClaudeHookService implements OnDestroy {
         sessionId: residual.sessionId,
         workspace: '',
         timestamp: new Date().toISOString(),
-        title: 'Auto-approve off — CLI still bypassing',
+        title: 'Auto-approve off, CLI still bypassing',
         message: `PromptOps stopped auto-answering, but the running ${residual.provider} CLI was started with its own bypass flag and keeps approving until the session is restarted.`,
         notificationType: 'aa-native-residual',
       });
@@ -223,7 +223,7 @@ export class ClaudeHookService implements OnDestroy {
         title: data.restarted === false ? 'Agent conversation could not be restored' : 'Agent restarted from its first prompt',
         message: data.restarted === false
           ? `The provider couldn't reopen the previous conversation for "${data.title}". The task was not restarted. Send a new message when you want to continue.`
-          : `The provider couldn't reopen the previous conversation for "${data.title}" — it was relaunched and is starting over from its original prompt.`,
+          : `The provider couldn't reopen the previous conversation for "${data.title}": it was relaunched and is starting over from its original prompt.`,
         notificationType: 'subagent-resume-fallback',
       });
     });

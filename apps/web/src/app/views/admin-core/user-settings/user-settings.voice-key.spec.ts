@@ -8,6 +8,7 @@ import { UiPreferencesService } from '@core/services/ui-preferences.service';
 import { SwalService } from '@core/services/swal.service';
 import { ClaudeHookService } from '@/app/views/admin-core/sessions/services/claude-hook.service';
 import { SessionService } from '@/app/views/admin-core/sessions/services/session.service';
+import { VoiceAgentService } from '@/app/components/voice-agent/voice-agent.service';
 import { UserSettingsComponent } from './user-settings.component';
 
 /** voice_set_api_key answers {ok:false} when the key could not be stored: it must not look saved. */
@@ -24,6 +25,7 @@ describe('UserSettingsComponent voice key', () => {
         { provide: Store, useValue: { select: () => of(null), dispatch: () => {} } },
         { provide: TranslateService, useValue: { instant: (k: string, p?: any) => (p?.error ? `${k}:${p.error}` : k) } },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: () => null } }, queryParamMap: of({ get: () => null }) } },
+        { provide: VoiceAgentService, useValue: { voiceLanguage: () => 'auto', setVoiceLanguage: () => {} } },
         ...[UiPreferencesService, SwalService, ClaudeHookService, SessionService, Router, NgbModal].map((provide) => ({ provide, useValue: stub })),
       ],
     });

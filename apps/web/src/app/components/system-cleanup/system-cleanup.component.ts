@@ -53,7 +53,7 @@ export function cleanupAreas(entries: StorageAuditEntry[] | null | undefined): s
       </div>
     } @else if (auditData()) {
       <div class="cleanup-total">
-        <iconify-icon icon="solar:server-bold-duotone" width="16"></iconify-icon>
+        <iconify-icon icon="lucide:server" width="16"></iconify-icon>
         {{ 'SECURITY.Storage Used' | translate }}:
         <span class="size-value">{{ formatBytes(auditData().totalBytes) }}</span>
       </div>
@@ -82,7 +82,7 @@ export function cleanupAreas(entries: StorageAuditEntry[] | null | undefined): s
       @if (cleanupRunning()) {
         <span class="spinner-border spinner-border-sm"></span>
       } @else {
-        <iconify-icon icon="solar:broom-bold" width="16"></iconify-icon>
+        <iconify-icon icon="lucide:brush-cleaning" width="16"></iconify-icon>
       }
       {{ 'SECURITY.Run Cleanup' | translate }}
     </button>

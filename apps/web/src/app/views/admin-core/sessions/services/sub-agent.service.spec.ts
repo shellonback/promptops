@@ -26,7 +26,7 @@ function makeAgent(id: string, createdAt: string, title = id): SubAgent {
     status: 'running',
     autoPrompt: '',
     provider: 'claude-code-cli',
-    icon: 'solar:cpu-bolt-bold-duotone',
+    icon: 'lucide:cpu',
     createdAt,
   };
 }
@@ -150,7 +150,7 @@ function makeArchived(overrides: Partial<ArchivedSubAgentEntry> = {}): ArchivedS
     role: 'custom',
     title: 'Refactorer',
     userPrompt: '',
-    icon: 'solar:cpu-bolt-bold-duotone',
+    icon: 'lucide:cpu',
     provider: 'claude-code-cli',
     archivedAt: '2026-01-01T00:00:00Z',
     parentSessionId: 'p1',

@@ -15,26 +15,26 @@ import { SubAgentProvider } from '../services/sub-agent.service';
 import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
 
 const DEPTH_OPTIONS: { value: EnhanceDepth; labelKey: string; hintKey: string; icon: string }[] = [
-  { value: 'short', labelKey: 'SESSIONS.INTENT.Depth short', hintKey: 'SESSIONS.INTENT.Depth short hint', icon: 'solar:minimalistic-magnifer-bold-duotone' },
-  { value: 'medium', labelKey: 'SESSIONS.INTENT.Depth medium', hintKey: 'SESSIONS.INTENT.Depth medium hint', icon: 'solar:magnifer-bold-duotone' },
-  { value: 'strong', labelKey: 'SESSIONS.INTENT.Depth strong', hintKey: 'SESSIONS.INTENT.Depth strong hint', icon: 'solar:magnifer-zoom-in-bold-duotone' },
+  { value: 'short', labelKey: 'SESSIONS.INTENT.Depth short', hintKey: 'SESSIONS.INTENT.Depth short hint', icon: 'lucide:search' },
+  { value: 'medium', labelKey: 'SESSIONS.INTENT.Depth medium', hintKey: 'SESSIONS.INTENT.Depth medium hint', icon: 'lucide:search' },
+  { value: 'strong', labelKey: 'SESSIONS.INTENT.Depth strong', hintKey: 'SESSIONS.INTENT.Depth strong hint', icon: 'lucide:zoom-in' },
 ];
 
 const PROVIDERS: { value: SubAgentProvider; label: string; icon: string }[] = [
-  { value: 'claude-code-cli', label: 'Claude Code', icon: 'solar:magic-stick-3-bold-duotone' },
-  { value: 'codex', label: 'Codex', icon: 'solar:code-square-bold-duotone' },
-  { value: 'gemini-cli', label: 'Gemini CLI', icon: 'solar:star-bold-duotone' },
-  { value: 'antigravity', label: 'Antigravity', icon: 'solar:rocket-bold-duotone' },
-  { value: 'copilot', label: 'Copilot', icon: 'solar:ghost-bold-duotone' },
-  { value: 'cursor', label: 'Cursor', icon: 'solar:cursor-bold-duotone' },
-  { value: 'grok', label: 'Grok', icon: 'solar:black-hole-bold-duotone' },
-  { value: 'hermes', label: 'Hermes', icon: 'solar:plain-bold-duotone' },
+  { value: 'claude-code-cli', label: 'Claude Code', icon: 'lucide:wand-sparkles' },
+  { value: 'codex', label: 'Codex', icon: 'lucide:square-code' },
+  { value: 'gemini-cli', label: 'Gemini CLI', icon: 'lucide:star' },
+  { value: 'antigravity', label: 'Antigravity', icon: 'lucide:rocket' },
+  { value: 'copilot', label: 'Copilot', icon: 'lucide:ghost' },
+  { value: 'cursor', label: 'Cursor', icon: 'lucide:mouse-pointer-2' },
+  { value: 'grok', label: 'Grok', icon: 'lucide:orbit' },
+  { value: 'hermes', label: 'Hermes', icon: 'lucide:send' },
   { value: 'muse', label: 'Muse Code', icon: 'simple-icons:meta' },
-  { value: 'zai', label: 'Z.AI', icon: 'solar:planet-bold-duotone' },
-  { value: 'kimi', label: 'Kimi', icon: 'solar:moon-bold-duotone' },
-  { value: 'opencode', label: 'Opencode', icon: 'solar:bolt-bold-duotone' },
-  { value: 'kora', label: 'Kora', icon: 'solar:atom-bold-duotone' },
-  { value: 'kodinncli', label: 'KodinnCli', icon: 'solar:atom-bold-duotone' },
+  { value: 'zai', label: 'Z.AI', icon: 'lucide:earth' },
+  { value: 'kimi', label: 'Kimi', icon: 'lucide:moon' },
+  { value: 'opencode', label: 'Opencode', icon: 'lucide:zap' },
+  { value: 'kora', label: 'Kora', icon: 'lucide:atom' },
+  { value: 'kodinncli', label: 'KodinnCli', icon: 'lucide:atom' },
 ];
 
 const ROLE_COLORS: Record<string, string> = {
@@ -48,13 +48,13 @@ const ROLE_COLORS: Record<string, string> = {
 };
 
 const ROLE_ICONS: Record<string, string> = {
-  backend: 'solar:server-bold-duotone',
-  frontend: 'solar:monitor-bold-duotone',
-  refactor: 'solar:refresh-bold-duotone',
-  debug: 'solar:bug-bold-duotone',
-  test: 'solar:test-tube-bold-duotone',
-  docs: 'solar:document-text-bold-duotone',
-  devops: 'solar:settings-bold-duotone',
+  backend: 'lucide:server',
+  frontend: 'lucide:monitor',
+  refactor: 'lucide:refresh-cw',
+  debug: 'lucide:bug',
+  test: 'lucide:test-tube',
+  docs: 'lucide:file-text',
+  devops: 'lucide:settings',
 };
 
 const ROLE_LEGEND: { role: string; labelKey: string }[] = [
@@ -83,7 +83,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
     <div class="modal-header">
       <div class="modal-title-block">
         <h5 class="modal-title">
-          <iconify-icon icon="fluent:people-team-24-filled" width="20"></iconify-icon>
+          <iconify-icon icon="lucide:users" width="20"></iconify-icon>
           {{ 'SESSIONS.INTENT.Title' | translate }}
           <span class="intent-new-badge">{{ 'SESSIONS.New' | translate }}</span>
         </h5>
@@ -93,7 +93,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       </div>
       @if (intentService.phase() === 'executing') {
         <span class="intent-minimize-hint" [title]="'SESSIONS.INTENT.Background hint' | translate">
-          <iconify-icon icon="solar:minimize-square-bold-duotone" width="14"></iconify-icon>
+          <iconify-icon icon="lucide:minimize-2" width="14"></iconify-icon>
           {{ 'SESSIONS.INTENT.Minimize' | translate }}
         </span>
       }
@@ -108,8 +108,8 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
           <div class="intent-input-phase">
             <!-- How-it-works expandable explainer -->
             <button type="button" class="hiw-toggle" (click)="toggleHowItWorks()" [attr.aria-expanded]="showHowItWorks()">
-              <iconify-icon [icon]="showHowItWorks() ? 'solar:alt-arrow-up-bold' : 'solar:alt-arrow-down-bold'" width="12"></iconify-icon>
-              <iconify-icon icon="solar:info-circle-bold-duotone" width="13"></iconify-icon>
+              <iconify-icon [icon]="showHowItWorks() ? 'lucide:chevron-up' : 'lucide:chevron-down'" width="12"></iconify-icon>
+              <iconify-icon icon="lucide:info" width="13"></iconify-icon>
               <span>{{ 'SESSIONS.INTENT.How it works' | translate }}</span>
             </button>
             @if (showHowItWorks()) {
@@ -183,7 +183,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
                   @if (enhancing()) {
                     <div class="btn-spinner"></div>
                   } @else {
-                    <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="14"></iconify-icon>
+                    <iconify-icon icon="lucide:wand-sparkles" width="14"></iconify-icon>
                   }
                   {{ enhancing() ? ('SESSIONS.INTENT.Enhancing' | translate) : ('SESSIONS.INTENT.Enhance' | translate) }}
                 </button>
@@ -194,7 +194,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
             @if (!intentText.trim()) {
               <div class="example-row">
                 <span class="example-row-label">
-                  <iconify-icon icon="solar:lightbulb-bold-duotone" width="12"></iconify-icon>
+                  <iconify-icon icon="lucide:lightbulb" width="12"></iconify-icon>
                   {{ 'SESSIONS.INTENT.Examples label' | translate }}
                 </span>
                 @for (ex of exampleIntents; track ex.i18nKey) {
@@ -240,7 +240,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
               [disabled]="!intentText.trim()"
               (click)="generate()"
             >
-              <iconify-icon icon="solar:atom-bold-duotone" width="16"></iconify-icon>
+              <iconify-icon icon="lucide:atom" width="16"></iconify-icon>
               {{ 'SESSIONS.INTENT.Generate plan' | translate }}
             </button>
           </div>
@@ -258,16 +258,23 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
             <div class="intent-review-phase">
               <!-- Single compact header line -->
               <div class="plan-header-compact">
-                <iconify-icon icon="solar:document-text-bold-duotone" width="13"></iconify-icon>
+                <iconify-icon icon="lucide:file-text" width="13"></iconify-icon>
                 <span class="plan-header-summary">{{ plan.summary }}</span>
                 <span class="plan-header-meta">
                   {{ 'SESSIONS.INTENT.Plan meta' | translate: { agents: plan.agents.length, waves: waveGroups(plan).length } }}
                 </span>
                 <button type="button" class="role-legend-toggle" (click)="toggleRoleLegend()" [attr.aria-expanded]="showRoleLegend()" [title]="'SESSIONS.INTENT.Roles legend' | translate">
-                  <iconify-icon icon="solar:question-circle-bold-duotone" width="13"></iconify-icon>
+                  <iconify-icon icon="lucide:circle-help" width="13"></iconify-icon>
                   <span>{{ 'SESSIONS.INTENT.Roles' | translate }}</span>
                 </button>
               </div>
+
+              @if (intentService.planSource() === 'local') {
+                <div class="plan-local-notice">
+                  <iconify-icon icon="lucide:info" width="13"></iconify-icon>
+                  <span>{{ 'SESSIONS.INTENT.Local plan' | translate }}</span>
+                </div>
+              }
 
               @if (showRoleLegend()) {
                 <div class="role-legend">
@@ -302,11 +309,11 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
                         </span>
                       } @else if (waveStatus(wave.wave) === 'done') {
                         <span class="wave-status done">
-                          <iconify-icon icon="solar:check-circle-bold" width="12"></iconify-icon> {{ 'SESSIONS.INTENT.Wave done' | translate }}
+                          <iconify-icon icon="lucide:circle-check" width="12"></iconify-icon> {{ 'SESSIONS.INTENT.Wave done' | translate }}
                         </span>
                       } @else if (waveStatus(wave.wave) === 'waiting') {
                         <span class="wave-status waiting">
-                          <iconify-icon icon="solar:hourglass-bold-duotone" width="12"></iconify-icon> {{ 'SESSIONS.INTENT.Waiting' | translate }}
+                          <iconify-icon icon="lucide:hourglass" width="12"></iconify-icon> {{ 'SESSIONS.INTENT.Waiting' | translate }}
                         </span>
                       }
                     </div>
@@ -322,15 +329,15 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
                             <div class="agent-icon" [style.background]="getRoleColor(agent.role) + '18'" [style.color]="getRoleColor(agent.role)">
                               <iconify-icon [icon]="getRoleIcon(agent.role)" width="12"></iconify-icon>
                             </div>
-                            <span class="agent-name" [title]="agent.name + ' — ' + agent.goal">{{ agent.name }}</span>
+                            <span class="agent-name" [title]="agent.name + ': ' + agent.goal">{{ agent.name }}</span>
                             <span class="agent-role-badge" [style.background]="getRoleColor(agent.role) + '20'" [style.color]="getRoleColor(agent.role)">
                               {{ agent.role }}
                             </span>
-                            <iconify-icon class="card-chevron" [icon]="expandedAgent() === i ? 'solar:alt-arrow-up-bold' : 'solar:alt-arrow-down-bold'" width="11"></iconify-icon>
+                            <iconify-icon class="card-chevron" [icon]="expandedAgent() === i ? 'lucide:chevron-up' : 'lucide:chevron-down'" width="11"></iconify-icon>
                             @if (plan.agents.length > 1 && intentService.phase() === 'review') {
                               <button type="button" class="agent-remove-btn" (click)="removeAgent(i); $event.stopPropagation()"
                                 [title]="'SESSIONS.INTENT.Remove agent' | translate" [attr.aria-label]="'SESSIONS.INTENT.Remove agent' | translate">
-                                <iconify-icon icon="solar:close-circle-bold" width="12"></iconify-icon>
+                                <iconify-icon icon="lucide:circle-x" width="12"></iconify-icon>
                               </button>
                             }
                           </div>
@@ -341,7 +348,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
                             @if (agent.tasks?.length) {
                               <div class="agent-detail-section">
                                 <span class="detail-label">
-                                  <iconify-icon icon="solar:checklist-minimalistic-bold" width="11"></iconify-icon>
+                                  <iconify-icon icon="lucide:list-checks" width="11"></iconify-icon>
                                   {{ 'SESSIONS.INTENT.Tasks' | translate }}
                                 </span>
                                 <ul class="task-list">
@@ -355,7 +362,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
                             @if (agent.scope?.length) {
                               <div class="agent-detail-section">
                                 <span class="detail-label">
-                                  <iconify-icon icon="solar:folder-open-bold" width="11"></iconify-icon>
+                                  <iconify-icon icon="lucide:folder-open" width="11"></iconify-icon>
                                   {{ 'SESSIONS.INTENT.Scope' | translate }}
                                 </span>
                                 <div class="detail-tags">
@@ -369,7 +376,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
                             @if (agent.boundaries?.length) {
                               <div class="agent-detail-section boundaries-section">
                                 <span class="detail-label detail-label-warn">
-                                  <iconify-icon icon="solar:shield-warning-bold" width="11"></iconify-icon>
+                                  <iconify-icon icon="lucide:shield-alert" width="11"></iconify-icon>
                                   {{ 'SESSIONS.INTENT.Boundaries' | translate }}
                                 </span>
                                 <ul class="boundary-list">
@@ -391,7 +398,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
 
                   @if (!lastWave) {
                     <div class="wave-arrow" aria-hidden="true">
-                      <iconify-icon icon="solar:arrow-right-bold" width="18"></iconify-icon>
+                      <iconify-icon icon="lucide:arrow-right" width="18"></iconify-icon>
                     </div>
                   }
                 }
@@ -400,7 +407,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
               <div class="review-actions">
                 <button class="btn-cancel" (click)="cancel()">{{ 'SESSIONS.INTENT.Cancel' | translate }}</button>
                 <button class="btn-execute" (click)="execute()">
-                  <iconify-icon icon="solar:play-bold" width="14"></iconify-icon>
+                  <iconify-icon icon="lucide:play" width="14"></iconify-icon>
                   {{ 'SESSIONS.INTENT.Execute' | translate: { count: plan.agents.length } }}
                 </button>
               </div>
@@ -439,11 +446,11 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
                         </span>
                       } @else if (waveStatus(wave.wave) === 'done') {
                         <span class="wave-status done">
-                          <iconify-icon icon="solar:check-circle-bold" width="12"></iconify-icon> {{ 'SESSIONS.INTENT.Wave done' | translate }}
+                          <iconify-icon icon="lucide:circle-check" width="12"></iconify-icon> {{ 'SESSIONS.INTENT.Wave done' | translate }}
                         </span>
                       } @else if (waveStatus(wave.wave) === 'waiting') {
                         <span class="wave-status waiting">
-                          <iconify-icon icon="solar:hourglass-bold-duotone" width="12"></iconify-icon> {{ 'SESSIONS.INTENT.Waiting' | translate }}
+                          <iconify-icon icon="lucide:hourglass" width="12"></iconify-icon> {{ 'SESSIONS.INTENT.Waiting' | translate }}
                         </span>
                       }
                     </div>
@@ -455,7 +462,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
                             <div class="agent-icon" [style.background]="getRoleColor(agent.role) + '18'" [style.color]="getRoleColor(agent.role)">
                               <iconify-icon [icon]="getRoleIcon(agent.role)" width="12"></iconify-icon>
                             </div>
-                            <span class="agent-name" [title]="agent.name + ' — ' + agent.goal">{{ agent.name }}</span>
+                            <span class="agent-name" [title]="agent.name + ': ' + agent.goal">{{ agent.name }}</span>
                             <span class="agent-role-badge" [style.background]="getRoleColor(agent.role) + '20'" [style.color]="getRoleColor(agent.role)">
                               {{ agent.role }}
                             </span>
@@ -467,7 +474,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
 
                   @if (!lastWave) {
                     <div class="wave-arrow" aria-hidden="true">
-                      <iconify-icon icon="solar:arrow-right-bold" width="18"></iconify-icon>
+                      <iconify-icon icon="lucide:arrow-right" width="18"></iconify-icon>
                     </div>
                   }
                 }
@@ -475,19 +482,19 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
 
               <div class="review-actions">
                 <span class="exec-bg-hint">
-                  <iconify-icon icon="solar:info-circle-bold-duotone" width="13"></iconify-icon>
+                  <iconify-icon icon="lucide:info" width="13"></iconify-icon>
                   {{ 'SESSIONS.INTENT.Background running' | translate }}
                 </span>
                 <button class="btn-cancel btn-stop" (click)="stopExecution()" [title]="'SESSIONS.INTENT.Stop tooltip' | translate">
-                  <iconify-icon icon="solar:stop-circle-bold-duotone" width="14"></iconify-icon>
+                  <iconify-icon icon="lucide:circle-stop" width="14"></iconify-icon>
                   {{ 'SESSIONS.INTENT.Stop' | translate }}
                 </button>
                 <button class="btn-cancel btn-stop-delete" (click)="stopAndDelete()" [title]="'SESSIONS.INTENT.Stop delete tooltip' | translate">
-                  <iconify-icon icon="solar:trash-bin-trash-bold-duotone" width="14"></iconify-icon>
+                  <iconify-icon icon="lucide:trash-2" width="14"></iconify-icon>
                   {{ 'SESSIONS.INTENT.Stop and delete' | translate }}
                 </button>
                 <button class="btn-execute" (click)="minimize()">
-                  <iconify-icon icon="solar:minimize-square-bold-duotone" width="14"></iconify-icon>
+                  <iconify-icon icon="lucide:minimize-2" width="14"></iconify-icon>
                   {{ 'SESSIONS.INTENT.Minimize' | translate }}
                 </button>
               </div>
@@ -504,8 +511,8 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
           @if (intentService.currentPlan(); as plan) {
             <div class="intent-review-phase">
               <div class="plan-header-compact stopped">
-                <iconify-icon icon="solar:stop-circle-bold-duotone" width="13"></iconify-icon>
-                <span class="plan-header-summary">{{ 'SESSIONS.INTENT.Execution stopped' | translate }} — {{ plan.summary }}</span>
+                <iconify-icon icon="lucide:circle-stop" width="13"></iconify-icon>
+                <span class="plan-header-summary">{{ 'SESSIONS.INTENT.Execution stopped' | translate }}: {{ plan.summary }}</span>
                 <span class="plan-header-meta">
                   {{ 'SESSIONS.INTENT.Plan meta' | translate: { agents: plan.agents.length, waves: waveGroups(plan).length } }}
                 </span>
@@ -531,7 +538,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
                             <div class="agent-icon" [style.background]="getRoleColor(agent.role) + '18'" [style.color]="getRoleColor(agent.role)">
                               <iconify-icon [icon]="getRoleIcon(agent.role)" width="12"></iconify-icon>
                             </div>
-                            <span class="agent-name" [title]="agent.name + ' — ' + agent.goal">{{ agent.name }}</span>
+                            <span class="agent-name" [title]="agent.name + ': ' + agent.goal">{{ agent.name }}</span>
                             <span class="agent-role-badge" [style.background]="getRoleColor(agent.role) + '20'" [style.color]="getRoleColor(agent.role)">
                               {{ agent.role }}
                             </span>
@@ -542,7 +549,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
                   </div>
                   @if (!lastWave) {
                     <div class="wave-arrow" aria-hidden="true">
-                      <iconify-icon icon="solar:arrow-right-bold" width="18"></iconify-icon>
+                      <iconify-icon icon="lucide:arrow-right" width="18"></iconify-icon>
                     </div>
                   }
                 }
@@ -550,12 +557,12 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
 
               <div class="review-actions">
                 <span class="exec-bg-hint">
-                  <iconify-icon icon="solar:info-circle-bold-duotone" width="13"></iconify-icon>
+                  <iconify-icon icon="lucide:info" width="13"></iconify-icon>
                   {{ 'SESSIONS.INTENT.Stopped hint' | translate }}
                 </span>
                 <button class="btn-cancel" (click)="minimize()">{{ 'SESSIONS.INTENT.Minimize' | translate }}</button>
                 <button class="btn-execute btn-delete" (click)="deleteIntent()">
-                  <iconify-icon icon="solar:trash-bin-trash-bold" width="14"></iconify-icon>
+                  <iconify-icon icon="lucide:trash-2" width="14"></iconify-icon>
                   {{ 'SESSIONS.INTENT.Delete' | translate }}
                 </button>
               </div>
@@ -565,12 +572,12 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
 
         @case ('done') {
           <div class="intent-done">
-            <iconify-icon icon="solar:check-circle-bold" width="40" style="color: var(--po-success)"></iconify-icon>
+            <iconify-icon icon="lucide:circle-check" width="40" style="color: var(--po-success)"></iconify-icon>
             <p class="done-text">{{ 'SESSIONS.INTENT.Done title' | translate }}</p>
             <p class="done-sub">{{ 'SESSIONS.INTENT.Done sub' | translate }}</p>
             <div class="review-actions">
               <button class="btn-cancel" (click)="startNewIntent()">
-                <iconify-icon icon="solar:add-circle-bold-duotone" width="14"></iconify-icon>
+                <iconify-icon icon="lucide:circle-plus" width="14"></iconify-icon>
                 {{ 'SESSIONS.INTENT.New squad' | translate }}
               </button>
               <button class="btn-execute" (click)="closeDone()">{{ 'SESSIONS.INTENT.Close' | translate }}</button>
@@ -580,7 +587,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
 
         @case ('error') {
           <div class="intent-done">
-            <iconify-icon icon="solar:danger-triangle-bold" width="40" style="color: var(--po-error)"></iconify-icon>
+            <iconify-icon icon="lucide:triangle-alert" width="40" style="color: var(--po-error)"></iconify-icon>
             <p class="done-text">{{ 'SESSIONS.INTENT.Error title' | translate }}</p>
             <p class="done-sub">{{ intentService.error() }}</p>
             <div class="review-actions">
@@ -622,7 +629,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       min-height: 160px;
     }
 
-    /* ── Modal title block: title + tagline ── */
+    /* Modal title block: title + tagline */
     .modal-title-block {
       display: flex;
       flex-direction: column;
@@ -638,7 +645,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       font-weight: 400;
     }
 
-    /* ── How it works expandable explainer ── */
+    /* How it works expandable explainer */
     .hiw-toggle {
       display: inline-flex;
       align-items: center;
@@ -681,7 +688,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       height: 22px;
       border-radius: 50%;
       background: var(--po-accent-muted-bg);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       font-size: 0.72rem;
       font-weight: 700;
     }
@@ -699,7 +706,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       font-size: 0.76rem;
     }
 
-    /* ── Field label & option helper text ── */
+    /* Field label & option helper text */
     .field-label {
       display: block;
       font-size: 0.7rem;
@@ -723,7 +730,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       line-height: 1.35;
     }
 
-    /* ── Example chips ── */
+    /* Example chips */
     .example-row {
       display: flex;
       flex-wrap: wrap;
@@ -751,11 +758,11 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
     }
     .example-chip:hover {
       border-color: var(--po-accent);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       background: var(--po-accent-muted-bg);
     }
 
-    /* ── Role legend (review phase) ── */
+    /* Role legend (review phase) */
     .role-legend-toggle {
       margin-inline-start: auto;
       display: inline-flex;
@@ -771,7 +778,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       transition: all 0.15s;
     }
     .role-legend-toggle:hover {
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       border-color: var(--po-accent);
     }
     .role-legend {
@@ -807,7 +814,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       color: var(--po-text-tertiary);
     }
 
-    /* ── Input Phase ── */
+    /* Input Phase */
     .intent-textarea {
       width: 100%;
       background: var(--po-bg-2);
@@ -857,6 +864,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       font-size: 0.78rem;
       outline: none;
     }
+    .provider-select:focus-visible { outline: 2px solid var(--po-accent-text, #6366F1); outline-offset: 2px; }
 
     .toggle-switch {
       position: relative;
@@ -945,7 +953,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
     }
     .depth-option iconify-icon {
       grid-row: 1 / span 2;
-      color: #fbbf24;
+      color: var(--po-warning);
     }
     .depth-option:hover {
       background: rgba(251, 191, 36, 0.1);
@@ -971,7 +979,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       border: 1px solid var(--po-border-subtle);
       border-radius: 6px;
       background: var(--po-bg-2);
-      color: #fbbf24;
+      color: var(--po-warning);
       cursor: pointer;
       transition: opacity 0.2s, transform 0.1s, border-color 0.2s, background 0.2s;
       z-index: 1;
@@ -991,7 +999,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       width: 14px;
       height: 14px;
       border: 2px solid var(--po-border-subtle);
-      border-top-color: #fbbf24;
+      border-top-color: var(--po-warning);
       border-radius: 50%;
       animation: intent-spin 0.8s linear infinite;
     }
@@ -1005,7 +1013,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       border: none;
       border-radius: 8px;
       background: var(--po-accent);
-      color: #fff;
+      color: var(--po-accent-on);
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
@@ -1022,7 +1030,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       cursor: not-allowed;
     }
 
-    /* ── Loading ── */
+    /* Loading */
     .intent-loading {
       display: flex;
       flex-direction: column;
@@ -1048,7 +1056,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       margin: 0;
     }
 
-    /* ── Review Phase — redesigned for plan consultation ── */
+    /* Review Phase — redesigned for plan consultation */
 
     /* Plan summary — prominente */
     .plan-summary-box {
@@ -1062,7 +1070,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       align-items: flex-start;
     }
     .plan-summary-box > iconify-icon {
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       flex-shrink: 0;
       margin-top: 2px;
     }
@@ -1072,7 +1080,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       display: block;
       margin-bottom: 4px;
     }
@@ -1296,7 +1304,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
     }
     .prompt-toggle-btn:hover {
       background: var(--po-accent-muted-bg);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       border-color: var(--po-accent);
     }
 
@@ -1344,7 +1352,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       line-height: 1.3;
     }
     .exec-bg-hint iconify-icon {
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       flex-shrink: 0;
     }
     .intent-minimize-hint {
@@ -1393,7 +1401,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       opacity: 0.9;
     }
     .btn-stop {
-      color: #fbbf24;
+      color: var(--po-warning);
       border-color: rgba(251, 191, 36, 0.4);
     }
     .btn-stop:hover {
@@ -1417,7 +1425,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       color: var(--po-error);
     }
 
-    /* ── Done / Error ── */
+    /* Done / Error */
     .intent-done {
       display: flex;
       flex-direction: column;
@@ -1459,7 +1467,13 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       margin: 0 0 0.5rem;
     }
 
-    /* ── Ultra-compact plan header ── */
+    /* Ultra-compact plan header */
+    .plan-local-notice {
+      display: flex; align-items: flex-start; gap: 6px; margin: 6px 0 8px; padding: 6px 8px;
+      border: 1px dashed var(--bs-border-color); border-radius: 6px;
+      font-size: 11.5px; line-height: 1.35; color: var(--bs-secondary-color);
+    }
+    .plan-local-notice iconify-icon { flex: 0 0 auto; margin-top: 2px; }
     .plan-header-compact {
       display: flex;
       align-items: center;
@@ -1474,7 +1488,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       min-width: 0;
     }
     .plan-header-compact > iconify-icon {
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       flex-shrink: 0;
     }
     .plan-header-summary {
@@ -1494,7 +1508,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       border-radius: 4px;
     }
 
-    /* ── Pipeline view: horizontal waves, vertical parallel ── */
+    /* Pipeline view: horizontal waves, vertical parallel */
     .plan-pipeline {
       display: flex;
       flex-direction: row;
@@ -1518,7 +1532,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
     }
     .wave-column[data-status="running"] {
       border-color: rgba(99, 102, 241, 0.5);
-      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.25), 0 0 12px rgba(99, 102, 241, 0.15);
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.25);
     }
     .wave-column[data-status="done"] {
       border-color: rgba(63, 185, 80, 0.4);
@@ -1570,7 +1584,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
     }
     .wave-status.done {
       background: rgba(63, 185, 80, 0.15);
-      color: #3fb950;
+      color: var(--po-success);
     }
     .wave-status.waiting {
       background: rgba(139, 148, 158, 0.12);
@@ -1639,7 +1653,7 @@ const EXAMPLE_INTENTS: { i18nKey: string }[] = [
       transition: transform 0.15s;
     }
     .wave-agents .agent-card.compact.expanded .card-chevron {
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
     .wave-agents .agent-card.compact .agent-goal {
       font-size: 0.72rem;
@@ -1731,6 +1745,8 @@ export class IntentModalComponent implements OnInit {
   sessionProvider: SubAgentProvider = 'claude-code-cli';
   sessionContext = '';
   projectStructure = '';
+  /** Project folder of the session: the planner runs there, so it sees the real repository. */
+  workspacePath = '';
 
   ngOnInit(): void {
     const sameSession = this.intentService.activeSessionId() === this.parentSessionId;
@@ -1880,6 +1896,7 @@ export class IntentModalComponent implements OnInit {
         this.selectedProvider,
         this.sessionContext || undefined,
         this.projectStructure || undefined,
+        this.workspacePath || undefined,
       );
     } catch (err) {
       this.showError(err);
@@ -1930,7 +1947,7 @@ export class IntentModalComponent implements OnInit {
   }
 
   getRoleIcon(role: string): string {
-    return ROLE_ICONS[role] ?? 'solar:cpu-bolt-bold-duotone';
+    return ROLE_ICONS[role] ?? 'lucide:cpu';
   }
 
   /**

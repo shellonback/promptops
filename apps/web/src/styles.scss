@@ -53,7 +53,8 @@
   background: transparent;
 }
 
-/* Monaco Editor - git diff gutter decorations */
+/* Monaco Editor - git diff gutter decorations.
+   reason (R-31): the left bar IS the diff marker (added/modified/deleted), not decoration. */
 .glyph-added {
   border-left: 3px solid #3fb950 !important;
   margin-left: 3px;
@@ -167,7 +168,7 @@ img[src*="shellonback"] {
 /* Detail form card refinements */
 .container.p-3 > form .card {
   border-radius: 0.9rem;
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  box-shadow: var(--po-shadow-sm);
 }
 
 /* Compact table spacing */
@@ -437,21 +438,21 @@ img[src*="shellonback"] {
 
 .quick-access-edit-toggle {
   background: var(--po-accent-muted-bg);
-  color: var(--po-accent);
+  color: var(--po-accent-text);
 
   &:hover {
     background: var(--po-accent-muted-bg);
-    color: var(--po-accent-hover);
+    color: var(--po-accent-text);
   }
 }
 
 .drag-icon-btn {
   background: var(--po-accent-muted-bg);
-  color: var(--po-accent);
+  color: var(--po-accent-text);
 
   &:hover {
     background: var(--po-bg-3);
-    color: var(--po-accent-hover);
+    color: var(--po-accent-text);
   }
 }
 
@@ -481,7 +482,7 @@ img[src*="shellonback"] {
   &:hover {
     background: var(--po-bg-3) !important;
     border-color: var(--po-accent) !important;
-    color: var(--po-accent) !important;
+    color: var(--po-accent-text) !important;
   }
 
   &.session {
@@ -510,13 +511,13 @@ img[src*="shellonback"] {
   &:hover {
     background: var(--po-bg-3);
     border-color: var(--po-accent);
-    color: var(--po-accent);
+    color: var(--po-accent-text);
   }
 }
 
 .drag-type-badge {
   background: var(--po-accent-muted-bg);
-  color: var(--po-accent);
+  color: var(--po-accent-text);
 
   &.session {
     background: var(--po-success-bg);
@@ -600,7 +601,7 @@ img[src*="shellonback"] {
 /* Short notice anchored to a control (in place of an error modal). */
 .po-tooltip-notice {
   max-width: 280px;
-  border-left: 2px solid var(--po-warning, #f5a524);
+  border: 1px solid var(--po-warning, #f5a524);
 }
 
 /* ================================
@@ -668,7 +669,6 @@ img[src*="shellonback"] {
 }
 .po-presence-pill--online .po-presence-pill__dot {
   background: var(--po-success);
-  box-shadow: 0 0 8px var(--po-success);
   animation: po-users-online-pulse 1.4s ease-in-out infinite;
 }
 
@@ -784,7 +784,7 @@ img[src*="shellonback"] {
   text-overflow: ellipsis;
   max-width: 220px;
 }
-.users-id-handle--username { color: var(--po-accent); }
+.users-id-handle--username { color: var(--po-accent-text); }
 
 /* ── Modals: footer with the buttons ALWAYS visible ──────────────────────
    Global rule (requested 8/23/2026): a modal taller than the window
@@ -834,6 +834,9 @@ img[src*="shellonback"] {
 
 
 /* ── Sub-agent drag reorder: ghost "liquid glass" (session-view) ──
+   reason (R-10/R-31): one of the two deliberate glass accents in the app; it
+   exists only while dragging and floats over content, so the blur keeps the
+   label readable on any background.
    Appended to the body, moved only via transform in rAF. backdrop-filter on
    a small area = negligible cost; no transition on transform
    (it would follow the pointer with a lag). */
@@ -879,10 +882,21 @@ img[src*="shellonback"] {
   .sa-drag-ghost { transition: none; }
 }
 
+// Nobody is using the app (class set by core/helper/idle-animations.ts
+// after a few minutes without input or with the window hidden): the infinite
+// animations of indicators, spinners and borders stay still instead of
+// compositing a frame 60 times a second for nothing. They resume on the
+// first input.
+html.po-anim-idle *,
+html.po-anim-idle *::before,
+html.po-anim-idle *::after {
+  animation-play-state: paused !important;
+}
+
 // WebKitGTK (Linux desktop app, class set by index.html): backdrop-filter
 // is the biggest compositing cost — ~90 uses across modals, toolbars and popovers,
 // each one resamples and blurs everything behind it on every frame. On Linux
-// it made the difference between a smooth and a stuttering UI (fb 2.1.2, 10/03/2026).
+// it made the difference between a smooth and a stuttering UI.
 // Translucent surfaces stay readable: the background color does not change.
 // Same on dual-GPU Intel Macs (po-lite-gfx class).
 html.po-webkitgtk *,
@@ -911,5 +925,29 @@ html.po-lite-gfx *::after {
   input[type="email"] {
     direction: ltr;
     unicode-bidi: isolate;
+  }
+}
+
+// Native <button> that reads as an inline text link (formerly `<a href="#" (click)>`):
+// real button semantics for keyboard and screen readers, link look unchanged.
+.po-link-button {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--promptops-link-color, var(--po-accent-text, var(--po-accent)));
+  text-align: inherit;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
   }
 }

@@ -26,7 +26,7 @@ export interface ImportProjectFolderResult {
   template: `
     <div class="modal-header">
       <h5 class="modal-title d-flex align-items-center gap-2">
-        <iconify-icon icon="solar:folder-with-files-linear" width="20"></iconify-icon>
+        <iconify-icon icon="lucide:folders" width="20"></iconify-icon>
         {{ 'SESSIONS.IMPORT_FOLDER.Title' | translate }}
       </h5>
       <button type="button" class="btn-close" (click)="modal.dismiss()" [attr.aria-label]="'BUTTONS.Cancel' | translate"></button>
@@ -52,7 +52,7 @@ export interface ImportProjectFolderResult {
           <li>
             <label class="project-row">
               <input type="checkbox" class="form-check-input" [checked]="selected().has(p.path)" (change)="toggle(p.path)" />
-              <iconify-icon [attr.icon]="p.marker === 'git' ? 'solar:branching-paths-up-linear' : 'solar:folder-linear'" width="16" class="row-icon"></iconify-icon>
+              <iconify-icon [attr.icon]="p.marker === 'git' ? 'lucide:git-fork' : 'lucide:folder'" width="16" class="row-icon"></iconify-icon>
               <span class="project-name">{{ p.name }}</span>
               @if (existing.has(norm(p.path))) {
                 <span class="tag tag-existing">{{ 'SESSIONS.IMPORT_FOLDER.Already workspace' | translate }}</span>
@@ -109,7 +109,7 @@ export interface ImportProjectFolderResult {
       color: var(--po-text-secondary, #6b7280);
       border: 1px solid var(--po-border, rgba(127, 127, 127, 0.25));
     }
-    .tag-existing { color: var(--po-accent, #6366F1); border-color: color-mix(in oklab, var(--po-accent, #6366F1) 40%, transparent); }
+    .tag-existing { color: var(--po-accent-text, #6366F1); border-color: color-mix(in oklab, var(--po-accent, #6366F1) 40%, transparent); }
   `],
 })
 export class ImportProjectFolderModalComponent {
@@ -117,7 +117,7 @@ export class ImportProjectFolderModalComponent {
 
   /** Set by the opener. */
   scan!: ProjectFolderScan;
-  /** Normalised paths of workspaces that already exist (reused, not duplicated). */
+  /** Normalized paths of workspaces that already exist (reused, not duplicated). */
   existing = new Set<string>();
   defaultProvider: ProviderType = 'claude-code-cli';
 

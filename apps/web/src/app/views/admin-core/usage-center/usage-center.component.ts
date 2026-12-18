@@ -426,10 +426,10 @@ function readLegendPref(): boolean {
     .uc-btn:hover:not(:disabled) { border-color: var(--bs-primary, #6366f1); color: var(--bs-primary, #6366f1); }
     .uc-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .uc-btn.primary {
-      background: linear-gradient(90deg, #6366f1, #818cf8);
-      border-color: transparent; color: #fff;
+      background: var(--po-accent, #6366f1);
+      border-color: transparent; color: var(--po-accent-on, #fff);
     }
-    .uc-btn.primary:hover:not(:disabled) { filter: brightness(1.05); color: #fff; }
+    .uc-btn.primary:hover:not(:disabled) { filter: brightness(1.05); color: var(--po-accent-on, #fff); }
     .uc-btn .ti-loader-2 { animation: uc-spin 0.8s linear infinite; }
     @keyframes uc-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
 
@@ -441,7 +441,7 @@ function readLegendPref(): boolean {
     }
     .uc-scan-report i { color: var(--bs-primary, #6366f1); }
     .uc-scan-report strong { color: var(--bs-body-color); font-weight: 700; }
-    .uc-scan-report .err { color: #ef4444; margin-left: 0.25rem; }
+    .uc-scan-report .err { color: var(--po-error, #ef4444); margin-left: 0.25rem; }
     .uc-scan-meta { margin-left: auto; font-family: monospace; }
 
     .uc-btn-link {
@@ -449,15 +449,15 @@ function readLegendPref(): boolean {
       font-size: 0.7rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;
       padding: 0.25rem 0.5rem; border-radius: 4px;
     }
-    .uc-btn-link:hover { color: #ef4444; background: rgba(239,68,68,0.08); }
+    .uc-btn-link:hover { color: var(--po-error, #ef4444); background: var(--po-error-bg, rgba(239,68,68,0.08)); }
 
     .uc-legend {
       border: 1px solid rgba(99,102,241,0.18);
       border-radius: 10px;
-      background: linear-gradient(180deg, rgba(99,102,241,0.04), rgba(167,139,250,0.03));
+      background: rgba(99,102,241,0.04);
       overflow: hidden;
     }
-    .uc-legend.open { background: linear-gradient(180deg, rgba(99,102,241,0.06), rgba(167,139,250,0.04)); }
+    .uc-legend.open { background: rgba(99,102,241,0.06); }
     .uc-legend-toggle {
       display: flex; align-items: center; gap: 0.5rem; width: 100%;
       background: transparent; border: 0; cursor: pointer;
@@ -481,6 +481,7 @@ function readLegendPref(): boolean {
       width: 8px; height: 8px; border-radius: 50%; margin-top: 0.4rem; flex-shrink: 0;
       box-shadow: 0 0 0 3px rgba(99,102,241,0.08);
     }
+    /* reason: the four dot colors are the legend key for the four metric cards (same colors on the cards' borders). */
     .uc-legend-dot.indigo  { background: #6366f1; }
     .uc-legend-dot.purple  { background: #a78bfa; box-shadow: 0 0 0 3px rgba(167,139,250,0.12); }
     .uc-legend-dot.emerald { background: #3fb950; box-shadow: 0 0 0 3px rgba(63,185,80,0.12); }
@@ -508,7 +509,7 @@ function readLegendPref(): boolean {
     }
     .uc-legend-note {
       margin-top: 0.35rem; display: flex; align-items: center; gap: 0.3rem;
-      font-size: 0.65rem; color: #d29922; font-style: italic;
+      font-size: 0.65rem; color: var(--po-warning, #d29922); font-style: italic;
     }
     .uc-legend-note i { font-size: 0.8rem; }
 
@@ -545,12 +546,12 @@ function readLegendPref(): boolean {
       border-radius: 10px; padding: 0.85rem 1rem;
       background: var(--bs-card-bg, var(--bs-body-bg));
       display: flex; flex-direction: column; gap: 0.25rem;
-      border-left: 3px solid rgba(99,102,241,0.5);
     }
-    .uc-card.accent-indigo  { border-left-color: #6366f1; }
-    .uc-card.accent-purple  { border-left-color: #a78bfa; }
-    .uc-card.accent-emerald { border-left-color: #3fb950; }
-    .uc-card.accent-amber   { border-left-color: #d29922; }
+    /* reason: category colors matching the legend dots above; a full 1px border instead of a side stripe. */
+    .uc-card.accent-indigo  { border-color: #6366f1; }
+    .uc-card.accent-purple  { border-color: #a78bfa; }
+    .uc-card.accent-emerald { border-color: #3fb950; }
+    .uc-card.accent-amber   { border-color: #d29922; }
 
     .uc-card-label {
       font-size: 0.6rem; font-weight: 700; text-transform: uppercase;
@@ -589,6 +590,7 @@ function readLegendPref(): boolean {
       height: 6px; background: rgba(99,102,241,0.08); border-radius: 3px; overflow: hidden;
     }
     .uc-bar-fill { height: 100%; transition: width 0.3s; border-radius: 3px; }
+    /* reason: data bars (width = share); the two hues match the legend categories. */
     .uc-bar-fill.indigo { background: linear-gradient(90deg, #6366f1, #818cf8); }
     .uc-bar-fill.purple { background: linear-gradient(90deg, #a78bfa, #c4b5fd); }
     .uc-bar-meta {
@@ -620,7 +622,7 @@ function readLegendPref(): boolean {
     .uc-table td.num, .uc-table th.num { text-align: right; }
     .uc-table td.muted { color: var(--po-text-secondary, #6c7a8d); }
     .uc-table td.mono { font-family: 'JetBrains Mono', 'Fira Code', monospace; }
-    .uc-table td.pos { color: #3fb950; }
+    .uc-table td.pos { color: var(--po-success, #3fb950); }
     .uc-session-name { font-weight: 600; }
     .uc-session-id {
       font-size: 0.58rem; font-family: monospace;
@@ -631,8 +633,8 @@ function readLegendPref(): boolean {
       display: inline-block; padding: 1px 7px; border-radius: 10px;
       font-size: 0.62rem; font-weight: 700;
     }
-    .uc-eff-badge.high   { background: rgba(63,185,80,0.12);  color: #3fb950; }
-    .uc-eff-badge.medium { background: rgba(210,153,34,0.12); color: #d29922; }
+    .uc-eff-badge.high   { background: var(--po-success-bg, rgba(63,185,80,0.12));  color: var(--po-success, #3fb950); }
+    .uc-eff-badge.medium { background: var(--po-warning-bg, rgba(210,153,34,0.12)); color: var(--po-warning, #d29922); }
     .uc-eff-badge.low    { background: rgba(139,148,158,0.12); color: #8b949e; }
 
     .uc-empty, .uc-empty-inline {
@@ -653,7 +655,7 @@ function readLegendPref(): boolean {
       font-size: 0.68rem; color: var(--po-text-secondary, #6c7a8d);
       font-style: italic;
     }
-    .uc-privacy i { color: #3fb950; }
+    .uc-privacy i { color: var(--po-success, #3fb950); }
     .uc-export-notice {
       display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
       margin: 0 0 0.75rem; padding: 0.45rem 0.7rem; border-radius: 8px;

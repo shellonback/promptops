@@ -50,7 +50,7 @@ export class PollingHubService implements OnDestroy {
     document.addEventListener('visibilitychange', this.handleVisibility);
   }
 
-  // ── Public API ──────────────────────────────────────────────────────
+  // Public API
 
   /**
    * Register a polling source.
@@ -99,7 +99,7 @@ export class PollingHubService implements OnDestroy {
     }
   }
 
-  // ── Internal ────────────────────────────────────────────────────────
+  // Internal
 
   private startTimer(source: PollingSource, initialDelayMs: number = 0): void {
     this.clearTimer(source);

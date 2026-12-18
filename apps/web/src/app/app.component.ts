@@ -1,4 +1,4 @@
-import { Component, inject, ViewChild, type OnInit, type OnDestroy, ChangeDetectionStrategy } from "@angular/core";
+import { Component, inject, NgZone, ViewChild, type OnInit, type OnDestroy, ChangeDetectionStrategy } from "@angular/core";
 import {
   NavigationCancel,
   NavigationEnd,
@@ -20,6 +20,7 @@ import {
 } from "ngx-progressbar";
 import { ClaudeHookModalComponent } from "./components/claude-hook-modal/claude-hook-modal.component";
 import { ClaudeHookService } from "./views/admin-core/sessions/services/claude-hook.service";
+import { PluginQuestionsService } from "./views/admin-core/plugins/plugin-questions.service";
 import { FeatureFlagService } from "@core/services/feature-flag.service";
 import { ContextTransferService } from "@core/services/context-transfer.service";
 import { ProviderLimitService } from "./views/admin-core/sessions/services/provider-limit.service";
@@ -33,6 +34,7 @@ import { AgentMoveService } from "./views/admin-core/sessions/services/agent-mov
 import { AutomationsService } from "./views/admin-core/sessions/automations/automations.service";
 import { LinuxPerformanceService } from "@core/services/linux-performance.service";
 import { openExternal } from "@core/local-mode";
+import { installIdleAnimationPause } from "@core/helper/idle-animations";
 
 const RELEASES_URL = "https://github.com/shellonback/promptops/releases";
 
@@ -47,6 +49,7 @@ const RELEASES_URL = "https://github.com/shellonback/promptops/releases";
 export class AppComponent implements OnInit, OnDestroy {
   private titleService = inject(TitleService);
   private claudeHookService = inject(ClaudeHookService);
+  private pluginQuestions = inject(PluginQuestionsService);
   private authService = inject(AuthenticationService);
   protected featureFlags = inject(FeatureFlagService);
   private contextTransfer = inject(ContextTransferService);
@@ -60,6 +63,8 @@ export class AppComponent implements OnInit, OnDestroy {
   private automations = inject(AutomationsService);
   private linuxPerf = inject(LinuxPerformanceService);
   private detachedBridge = inject(DetachedBridgeService);
+  private zone = inject(NgZone);
+  private removeIdleAnimationPause?: () => void;
   progressRef!: NgProgressRef;
   @ViewChild(NgProgressComponent) progressBar!: NgProgressComponent;
 
@@ -74,9 +79,14 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // Animations pause while nobody is using the app (idle GPU load).
+    this.removeIdleAnimationPause = installIdleAnimationPause((fn) => this.zone.runOutsideAngular(fn));
     this.restoreLastRoute();
     this.titleService.init();
     this.claudeHookService.init();
+    // Pending agent questions for plugins with `sessions:questions`: listening starts right away,
+    // so a page opened later also sees the questions already asked.
+    this.pluginQuestions.init();
     this.featureFlags.refreshProStatus();
     this.featureFlags.loadFlags();
     this.contextTransfer.start();
@@ -140,6 +150,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.removeIdleAnimationPause?.();
     this.claudeHookService.ngOnDestroy();
     this.contextTransfer.stop();
   }

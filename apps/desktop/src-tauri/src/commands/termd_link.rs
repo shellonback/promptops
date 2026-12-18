@@ -23,7 +23,10 @@ use termd::proto::{PtyInfo, Reply, Request};
 /// Time termd gives the app to come back after a crash before it closes the
 /// agents left without an app on its own.
 const ORPHAN_TIMEOUT_SECS: u64 = 15 * 60;
-const CONNECT_BUDGET: Duration = Duration::from_secs(5);
+/// 15 s: on the first launch after a machine restart the first exec of the
+/// binary (Gatekeeper check, cold disk) can exceed the previous 5 s, and the
+/// lead spawn failed leaving the terminal black. Only the wait changes.
+const CONNECT_BUDGET: Duration = Duration::from_secs(15);
 const REPLY_TIMEOUT: Duration = Duration::from_secs(10);
 
 /// External terminal host (beta). On by default on macOS and Linux, off on
@@ -174,12 +177,25 @@ fn connect() -> io::Result<Client> {
         return Ok(c);
     }
     launch_termd()?;
+    let launched = Instant::now();
     let deadline = Instant::now() + CONNECT_BUDGET;
     loop {
         std::thread::sleep(Duration::from_millis(100));
         match Client::connect(&dir) {
-            Ok(c) => return Ok(c),
-            Err(e) if Instant::now() >= deadline => return Err(e),
+            Ok(c) => {
+                crate::commands::agents::lifecycle_note(
+                    "termd.launched",
+                    &format!("ready_ms={}", launched.elapsed().as_millis()),
+                );
+                return Ok(c);
+            }
+            Err(e) if Instant::now() >= deadline => {
+                crate::commands::agents::lifecycle_note(
+                    "termd.launch_timeout",
+                    &format!("err={e}"),
+                );
+                return Err(e);
+            }
             Err(_) => {}
         }
     }
@@ -318,6 +334,35 @@ pub(crate) fn list() -> Vec<PtyInfo> {
         return Vec::new();
     }
     r.recv_timeout(REPLY_TIMEOUT).unwrap_or_default()
+}
+
+/// Live PTYs in a termd that is ALREADY running. Unlike `list()` it never
+/// starts it: it answers "is anything still alive?" after a restart without
+/// launching a process just for the question.
+pub(crate) fn list_if_running() -> Vec<PtyInfo> {
+    if !enabled() {
+        return Vec::new();
+    }
+    if link().tx.lock().is_some() {
+        return list();
+    }
+    let Ok(client) = Client::connect(&termd_dir()) else {
+        return Vec::new();
+    };
+    {
+        let mut slot = link().tx.lock();
+        // Another thread may have connected in the meantime: its link wins.
+        if slot.is_none() {
+            eprintln!(
+                "[termd] attached to the one already running (pid {})",
+                client.server_pid
+            );
+            *slot = Some(Arc::new(client.tx));
+            let events = client.events;
+            std::thread::spawn(move || route(events));
+        }
+    }
+    list()
 }
 
 /// New PTY in termd; output goes to `sink` right away.

@@ -319,12 +319,20 @@ export class PluginRuntimeService {
 
   // ── `pages` section ────────────────────────────────────────────────────────
 
-  /** `context`: for `sidebar` pages with `sessions:read`, `{ workspace: WorkspaceSnapshot }`. */
+  /**
+   * `context`: `{ workspace: WorkspaceSnapshot }` for `sidebar` or `html` pages with `sessions:read`,
+   * `{ questions }` for plugins with `sessions:questions`.
+   */
   openPage(pluginId: string, pageId: string, context: Record<string, unknown> = {}): Promise<unknown> {
     return this.invokeContract(pluginId, 'pages', 'open', [pageId, context]);
   }
 
-  pageEvent(pluginId: string, pageId: string, event: PluginPageEvent & { workspace?: unknown }): Promise<unknown> {
+  /** `ui: "html"` pages: the panel's HTML, asked once per opening. Rust only accepts `{ html }` ≤ 1.5 MB. */
+  openPanel(pluginId: string, pageId: string): Promise<unknown> {
+    return this.invokeContract(pluginId, 'pages', 'panel', [pageId]);
+  }
+
+  pageEvent(pluginId: string, pageId: string, event: PluginPageEvent & { workspace?: unknown; questions?: unknown }): Promise<unknown> {
     return this.invokeContract(pluginId, 'pages', 'event', [pageId, event]);
   }
 
@@ -386,7 +394,7 @@ export class PluginRuntimeService {
     setTimeout(() => this.toasts.update((list) => list.filter((x) => x.id !== toast.id)), 6000);
   }
 
-  // ── Plugin Studio ──────────────────────────────────────────────────────────
+  // Plugin Studio
 
   studioPrepare(request: { zone: StudioZone; name: string; slug: string; goal: string; unique?: boolean }): Promise<StudioPlugin> {
     return this.invoke<StudioPlugin>('plugin_studio_prepare', { request });

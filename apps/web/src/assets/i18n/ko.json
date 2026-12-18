@@ -20,7 +20,7 @@
   },
   "ALERT": {
     "Field required": "{{field}} 필드는 필수입니다",
-    "Rate limit title": "잠깐, 천천히!",
+    "Rate limit title": "요청이 너무 많습니다",
     "Rate limit message": "짧은 시간에 너무 많은 요청을 했습니다. 잠시 기다린 후 재개하세요.",
     "Rate limit seconds": "복구까지 남은 시간(초)"
   },
@@ -106,7 +106,7 @@
   },
   "GIT_WRITER": {
     "Title": "AI Git Writer",
-    "Subtitle": "git 작업을 바로 공유할 수 있는 결과물로 — 이메일, 문서, 체인지로그, 리포트, 인수인계 문서를 로컬 AI 공급자로 생성합니다.",
+    "Subtitle": "git 작업을 바로 공유할 수 있는 결과물로 만드세요: 이메일, 문서, 체인지로그, 리포트, 인수인계 문서를 로컬 AI 공급자로 생성합니다.",
     "Desktop required": "생성은 로컬 AI 공급자를 통해 실행되므로 PromptOps 데스크톱 앱이 필요합니다.",
     "Artifact question": "무엇을 만들까요?",
     "Type mail": "이메일",
@@ -123,12 +123,12 @@
     "Type estimate desc": "코드베이스 분석에 기반한 공수 산정",
     "Your notes": "어떤 내용을 담을까요?",
     "Notes optional": "컨텍스트를 연결하면 생략 가능",
-    "Draft placeholder mail": "핵심 포인트, 간단한 메모, 완성된 초안 모두 좋습니다 — 예: 결제 플로우 리팩터링에 대한 클라이언트용 상태 업데이트...",
-    "Draft placeholder documentation": "무엇을 누구를 위해 문서화할지 — 예: 새 세션 프로필 기능의 동작 방식과 활성화 방법...",
-    "Draft placeholder changelog": "강조하거나 제외할 내용 — 비워 두고 커밋이 말하게 해도 됩니다...",
-    "Draft placeholder report": "초점과 대상 — 예: 프로덕트 오너를 위한 주간 진행 요약...",
-    "Draft placeholder handover": "다음 담당자가 이어받을 내용 — 예: 휴가 전 공급자 전환 작업 상태...",
-    "Draft placeholder estimate": "산정할 작업을 설명하세요 — 기능, 요구 사항, 제약 조건, 필요하면 일당 단가까지...",
+    "Draft placeholder mail": "핵심 포인트, 간단한 메모, 완성된 초안 모두 좋습니다, 예: 결제 플로우 리팩터링에 대한 클라이언트용 상태 업데이트...",
+    "Draft placeholder documentation": "무엇을 누구를 위해 문서화할지, 예: 새 세션 프로필 기능의 동작 방식과 활성화 방법...",
+    "Draft placeholder changelog": "강조하거나 제외할 내용, 비워 두고 커밋이 말하게 해도 됩니다...",
+    "Draft placeholder report": "초점과 대상, 예: 프로덕트 오너를 위한 주간 진행 요약...",
+    "Draft placeholder handover": "다음 담당자가 이어받을 내용, 예: 휴가 전 공급자 전환 작업 상태...",
+    "Draft placeholder estimate": "산정할 작업을 설명하세요: 기능, 요구 사항, 제약 조건, 필요하면 일당 단가까지...",
     "Tone": "톤",
     "Tone professional": "프로페셔널",
     "Tone formal": "격식체",
@@ -155,8 +155,8 @@
     "Include diff": "코드 diff 포함",
     "Include commits": "최근 커밋 포함",
     "Include files": "변경된 파일 목록 포함",
-    "Not a repo": "연결된 폴더는 git 저장소가 아니며 내부에도 저장소가 없습니다 — 컨텍스트는 건너뜁니다.",
-    "Repos found": "이 폴더의 모든 git 저장소가 포함되어 있습니다 — 필요 없는 것은 선택 해제하세요:",
+    "Not a repo": "연결된 폴더는 git 저장소가 아니며 내부에도 저장소가 없습니다. 컨텍스트는 건너뜁니다.",
+    "Repos found": "이 폴더의 모든 git 저장소가 포함되어 있습니다. 필요 없는 것은 선택 해제하세요:",
     "Unlink": "연결 해제",
     "Loading context": "git 컨텍스트를 읽는 중...",
     "Generate mail": "이메일 생성",
@@ -166,7 +166,7 @@
     "Generate handover": "인수인계 생성",
     "Generate estimate": "견적서 생성",
     "Generating": "생성 중...",
-    "Generate needs input": "메모를 작성하거나 워크스페이스/세션을 연결하세요 — 컨텍스트를 연결하면 git 작업에서 바로 이 결과물을 생성할 수 있습니다.",
+    "Generate needs input": "메모를 작성하거나 워크스페이스/세션을 연결하세요. 컨텍스트를 연결하면 git 작업에서 바로 이 결과물을 생성할 수 있습니다.",
     "Estimate needs context": "분석할 코드베이스가 있는 워크스페이스 또는 세션을 연결하세요. 견적은 실제 코드를 기반으로 합니다.",
     "Regenerate": "다시 생성",
     "Result mail": "생성된 이메일",
@@ -309,7 +309,9 @@
     "More actions": "추가 작업",
     "Search icons": "아이콘 검색…",
     "Opening in main window": "메인 창에서 여는 중…",
-    "Beta": "베타"
+    "Beta": "베타",
+    "Delete": "삭제",
+    "Save": "저장"
   },
   "MESSAGE": {
     "Are you sure you want to close PromptOps?": "PromptOps를 종료하시겠습니까?",
@@ -345,7 +347,10 @@
     "NoResults": "결과를 찾을 수 없습니다",
     "SearchWorkspaces": "워크스페이스",
     "SearchSessions": "세션",
-    "SearchPrompts": "프롬프트"
+    "SearchPrompts": "프롬프트",
+    "SearchConversations": "대화",
+    "SearchConversationCopiedTitle": "재개 명령을 복사했습니다",
+    "SearchConversationCopied": "이 대화를 가진 열린 세션이 없습니다. 터미널에 붙여 넣어 재개하세요: {{command}}"
   },
   "QUICK_ACCESS": {
     "Title": "빠른 접근",
@@ -571,8 +576,8 @@
   "PROFILE": {
     "Share": "공유",
     "Image copied to clipboard": "이미지를 클립보드에 복사했습니다",
-    "Save then attach hint": "이미지를 저장했습니다 — 게시물에 첨부하세요",
-    "Paste image hint": "이미지를 복사했습니다 — 게시물에 붙여넣으세요 (Cmd/Ctrl+V)",
+    "Save then attach hint": "이미지를 저장했습니다. 게시물에 첨부하세요.",
+    "Paste image hint": "이미지를 복사했습니다. 게시물에 붙여넣으세요 (Cmd/Ctrl+V).",
     "Share on Facebook": "Facebook에 공유",
     "FB step paste image": "게시물 상자에 이미지를 붙여넣으세요 (Cmd/Ctrl+V)",
     "FB step attach image": "저장한 이미지를 게시물 상자에 첨부하세요",
@@ -591,8 +596,9 @@
     "AGENT": {
       "Finished": "에이전트가 완료되었습니다",
       "Errored": "에이전트가 오류로 중지되었습니다",
-      "Exited": "에이전트가 종료되었습니다 — 터미널에서 실행 중인 것이 없습니다"
-    }
+      "Exited": "에이전트가 종료되었습니다: 터미널에서 실행 중인 것이 없습니다"
+    },
+    "FilterUnread": "읽지 않음"
   },
   "DOCS": {
     "Quick note": "빠른 메모",
@@ -712,7 +718,7 @@
     "No action slots": "빠른 작업이 구성되지 않았습니다",
     "Drag actions here to queue them": "여기에 작업을 드래그하여 큐에 추가하세요",
     "Add Prompt": "프롬프트 추가",
-    "No active session": "활성 세션 없음 — 먼저 선택하거나 새로 만드세요",
+    "No active session": "활성 세션 없음: 먼저 선택하거나 새로 만드세요",
     "Provider not installed": "이 기기에 {{provider}} CLI가 설치되어 있지 않아요 — 세션은 현재 제공자를 유지해요.",
     "Provider switch failed": "제공자 변경을 저장할 수 없었어요 — {{provider}}(으)로 되돌렸어요.",
     "Sub-agent spawn failed": "{{provider}} 에이전트를 시작할 수 없었어요 — CLI가 설치되어 있는지 확인하고 다시 시도하세요.",
@@ -745,8 +751,8 @@
       "Download failed": "파일을 다운로드할 수 없었어요: {{error}}",
       "Remote folder": "원격 폴더",
       "Type": "연결 유형",
-      "Type command": "명령 (권장) — ssh, AWS SSM, …",
-      "Type ssh": "SSH — 저장된 연결",
+      "Type command": "명령 (권장): ssh, AWS SSM, …",
+      "Type ssh": "SSH (저장된 연결)",
       "Connect command": "연결 명령",
       "Command hint": "이 명령은 연결을 열고 세션 터미널에서 유지해요. 예: ssh ubuntu@203.0.113.10 · ssh -i ~/.ssh/mykey.pem ec2-user@203.0.113.10 · aws ssm start-session --target i-0123456789abcdef0 (AWS CLI + Session Manager 플러그인 필요). 키/에이전트 인증을 권장해요: 연결 시 비밀번호를 묻지 않아요.",
       "Remote path": "원격 폴더",
@@ -862,8 +868,8 @@
     "Session History": "세션 기록",
     "History subtitle": "워크스페이스 및 세션의 전체 타임라인",
     "No sessions history": "세션 없음",
-    "No events workspace": "이 워크스페이스에 이벤트 없음 — 세션을 시작하고 프롬프트를 전송하세요",
-    "No events session": "기록이 없는 세션 — 프롬프트를 전송하여 시작하세요",
+    "No events workspace": "이 워크스페이스에 이벤트 없음: 세션을 시작하고 프롬프트를 전송하세요",
+    "No events session": "기록이 없는 세션: 프롬프트를 전송하여 시작하세요",
     "No events": "기록된 이벤트 없음",
     "Select workspace or session": "워크스페이스 또는 세션을 선택하세요",
     "sessions count": "{{count}}개 세션",
@@ -896,7 +902,7 @@
       "Expand sub-agent": "에이전트 확장",
       "Collapse sub-agent": "에이전트 축소",
       "Terminate sub-agent": "에이전트 종료",
-      "Bench sub-agent": "벤치로 보내기 — 계속 활성 상태",
+      "Bench sub-agent": "벤치로 보내기 (계속 활성 상태)",
       "Bring back sub-agent": "다시 활성으로",
       "Bench full": "벤치가 가득 찼어요 (최대 5개)",
       "Quick create prompt": "빠른 프롬프트 생성",
@@ -979,7 +985,7 @@
       "Lock": "에이전트 잠금",
       "Unlock": "에이전트 잠금 해제",
       "Exit focus": "포커스 모드 종료",
-      "Focus mode": "사이드바와 패널 숨기기 — 터미널만 표시"
+      "Focus mode": "사이드바와 패널 숨기기 (터미널만 표시)"
     },
     "INSTALL_GUIDE": {
       "Title": "\"{{provider}}\" CLI를 찾을 수 없습니다",
@@ -993,7 +999,7 @@
       "Install Cursor": "Cursor IDE 설치",
       "Cursor download": "cursor.com에서 Cursor를 다운로드하여 설치하세요.",
       "Install CLI": "CLI 명령 활성화",
-      "Retry": "설치 완료 — 다시 확인",
+      "Retry": "설치 완료, 다시 확인",
       "Hint": "설치 후 PATH 변경 사항이 적용되려면 PromptOps Desktop을 재시작해야 할 수 있습니다.",
       "Switch title": "다른 제공자 사용",
       "Switch subtitle": "이 기기에 설치되지 않은 제공자예요. 이 세션을 설치된 제공자로 전환하세요 — 언제든 다시 바꿀 수 있어요.",
@@ -1019,11 +1025,11 @@
       "Win path title": "\"claude\"가 인식되지 않나요?",
       "Win path desc": "%APPDATA%\\npm을 사용자 PATH에 추가한 후 PowerShell을 다시 여세요:",
       "Win shell title": "PromptOps는 Claude를 PowerShell에서 실행합니다",
-      "Win shell desc": "Git Bash는 필요하지 않습니다. PromptOps는 Windows PowerShell에서 직접 \"claude\"를 실행합니다 — npm으로 설치하면 바로 사용할 수 있습니다.",
+      "Win shell desc": "Git Bash는 필요하지 않습니다. PromptOps는 Windows PowerShell에서 직접 \"claude\"를 실행합니다. Npm으로 설치하면 바로 사용할 수 있습니다.",
       "Win gitbash title": "\"Git Bash required\" 오류가 표시되나요?",
       "Win gitbash desc": "현재 사용 중인 claude-code 버전이 오래되었습니다. 기본 PowerShell을 지원하는 최신 빌드로 업데이트하세요:",
       "Win policy title": "\"스크립트 실행이 비활성화되어 있습니다\" 오류 (execution policy)?",
-      "Win policy desc": "일부 시스템에서는 PowerShell이 npm의 스크립트 심을 차단합니다. 사용자 범위에서 스크립트를 허용하세요 — 관리자 권한은 필요 없습니다. 터미널에서 이 명령을 실행한 후 다시 시도하세요:",
+      "Win policy desc": "일부 시스템에서는 PowerShell이 npm의 스크립트 심을 차단합니다. 사용자 범위에서 스크립트를 허용하세요. 관리자 권한은 필요 없습니다. 터미널에서 이 명령을 실행한 후 다시 시도하세요:",
       "Win policy admin desc": "여전히 차단되나요? 정책이 컴퓨터 전체 또는 조직에 의해 설정된 경우 PowerShell을 관리자 권한으로 열고 다음을 실행하세요:",
       "Copy": "복사",
       "Copied": "복사됨!",
@@ -1134,7 +1140,7 @@
         "Efficiency": "효율성",
         "Cost": "예상 비용",
         "Prompts": "프롬프트",
-        "Token estimate hint": "이 프로바이더는 실시간 할당량을 노출하지 않습니다 — 값은 세션 활동에서 추정됩니다."
+        "Token estimate hint": "이 프로바이더는 실시간 할당량을 노출하지 않습니다: 값은 세션 활동에서 추정됩니다."
       }
     },
     "COMPOSER": {
@@ -1182,7 +1188,7 @@
     "Slot edit hint": "Ctrl+Enter로 저장",
     "HELP": {
       "Tooltip": "각 컨트롤은 무엇을 하나요?",
-      "Title": "생성 컴포저 — 빠른 가이드",
+      "Title": "생성 컴포저: 빠른 가이드",
       "Provider": "프로바이더",
       "Provider desc": "어떤 에이전트 CLI가 에이전트를 실행하는지(Claude Code, Codex, Gemini…). Generic Shell은 대신 일반 터미널을 엽니다.",
       "Type": "유형 (feature / fix / bug)",
@@ -1200,7 +1206,7 @@
       "Prompt": "프롬프트",
       "Prompt desc": "실행할 작업입니다. @를 입력하면 워크스페이스 파일을 멘션하고, /를 입력하면 명령을 사용합니다. Enter로 생성하고, Shift+Enter로 줄을 추가합니다.",
       "Enhance": "강화",
-      "Enhance desc": "생성하기 전에 AI로 프롬프트를 다시 작성합니다 — 다시 쓰기 강도를 선택하세요.",
+      "Enhance desc": "생성하기 전에 AI로 프롬프트를 다시 작성합니다. 다시 쓰기 강도를 선택하세요.",
       "Voice": "음성",
       "Voice desc": "음성으로 프롬프트를 받아쓰기합니다.",
       "Resume": "재개",
@@ -1212,7 +1218,7 @@
     },
     "INTENT": {
       "Title": "AI Squad",
-      "Tagline": "목표를 기술하세요 — AI가 워크스페이스에서 병렬로 작업하는 전문 에이전트 팀을 생성합니다.",
+      "Tagline": "목표를 기술하세요: AI가 워크스페이스에서 병렬로 작업하는 전문 에이전트 팀을 생성합니다.",
       "Cta title": "AI Squad",
       "Cta tooltip": "상위 수준 목표에서 AI 에이전트 팀을 병렬로 시작",
       "How it works": "어떻게 작동하나요?",
@@ -1239,7 +1245,7 @@
       "Executing wave": "Wave {{ current }}/{{ total }} 실행 중",
       "Waiting": "대기 중",
       "Spawning": "에이전트 시작 중...",
-      "Background hint": "실행 중 — 이 창을 닫으면 wave가 백그라운드에서 계속됩니다.",
+      "Background hint": "실행 중: 이 창을 닫으면 wave가 백그라운드에서 계속됩니다.",
       "Background running": "닫을 수 있습니다: wave가 백그라운드에서 계속됩니다. 진행 상황을 확인하려면 AI Squad를 다시 열어주세요.",
       "Stop": "중지",
       "Stop tooltip": "아직 시작되지 않은 wave를 중지합니다. 이미 시작된 에이전트는 agent 패널에 유지됩니다.",
@@ -1285,7 +1291,8 @@
       "Remove agent": "이 에이전트 제거",
       "Tasks": "작업",
       "Scope": "범위",
-      "Boundaries": "경계"
+      "Boundaries": "경계",
+      "Local plan": "AI 플래너가 응답하지 않아 이 기기에서 만든 기본 계획을 표시합니다. 실행하기 전에 에이전트를 확인하세요."
     },
     "Create workspace hint": "켜면 선택한 폴더에 워크스페이스를 만들거나(또는 재사용하고) 세션을 거기에 연결해요. 끄면 세션은 독립 실행형으로 남아요.",
     "Create as workspace toggle": "이 세션용 워크스페이스 만들기(또는 재사용)",
@@ -1318,7 +1325,7 @@
       "New": "새 프로필",
       "NamePlaceholder": "프로필 이름",
       "Delete": "프로필 삭제",
-      "ConfirmDelete": "확인 — 세션이 표준으로 돌아갑니다",
+      "ConfirmDelete": "확인 (세션이 표준으로 돌아갑니다)",
       "Create": "생성",
       "ActiveTooltip": "프로필: {{name}}",
       "CreateFailed": "프로필을 만들 수 없습니다. 다시 시도하세요.",
@@ -1332,7 +1339,7 @@
       "Default name": "새 폴더",
       "Rename folder": "폴더 이름 바꾸기",
       "Delete folder": "폴더 삭제",
-      "Confirm delete": "확인 — 프로젝트는 유지됩니다",
+      "Confirm delete": "확인 (프로젝트는 유지됩니다)",
       "Empty hint": "프로젝트를 여기로 드래그",
       "Remove drop zone": "여기에 놓아 폴더에서 제거"
     },
@@ -1358,7 +1365,8 @@
         "unsupported-provider": "이 제공자는 사용 중인 모델을 노출하지 않아요",
         "detecting": "감지 중"
       },
-      "Saves default": "Claude Code는 선택한 모델을 PromptOps 외부를 포함한 모든 새 세션의 기본값으로 저장합니다."
+      "Saves default": "Claude Code는 선택한 모델을 PromptOps 외부를 포함한 모든 새 세션의 기본값으로 저장합니다.",
+      "Context tooltip": "사용한 컨텍스트: 토큰 {{total}}개 중 {{used}}개({{pct}}%)"
     },
     "CRUMB_NAV": {
       "Folders": "폴더",
@@ -1754,7 +1762,7 @@
       "Hint": "이 폴더에는 프로젝트 {{count}}개가 있습니다. 프로젝트마다 워크스페이스가 있는 폴더로 가져올까요?",
       "Hint action": "폴더로 가져오기",
       "Partial failure": "워크스페이스 {{count}}개를 만들 수 없습니다: {{names}}",
-      "Empty workspace tooltip": "아직 세션이 없습니다 — 클릭하여 시작"
+      "Empty workspace tooltip": "아직 세션이 없습니다: 클릭하여 시작"
     },
     "HOST": {
       "Step title": "실행 위치 선택",
@@ -1781,7 +1789,15 @@
       "Placeholder": "프로젝트 검색",
       "Clear": "검색 지우기",
       "No results": "프로젝트를 찾을 수 없습니다"
-    }
+    },
+    "Restore_Notice_Title": "일부 항목을 복원하지 못했습니다",
+    "Restore_Notice_Dismiss": "닫기",
+    "Restore_Notice_list_failed": "세션 목록을 불러오지 못했습니다. 이 컴퓨터에 마지막으로 저장된 목록을 표시합니다.",
+    "Restore_Notice_partial_list": "세션 {{detail}}개를 읽을 수 없어 건너뛰었습니다.",
+    "Restore_Notice_active_missing": "열려 있던 세션 \"{{detail}}\"을(를) 찾지 못했습니다.",
+    "Restore_Notice_point_corrupt": "이 컴퓨터에 저장된 레이아웃을 읽을 수 없었습니다. 사본을 보관했으며 기본 레이아웃을 표시합니다.",
+    "Restore_Notice_point_newer": "저장된 레이아웃은 더 새로운 버전의 PromptOps에서 작성되었습니다. 변경하지 않았습니다.",
+    "Restore_Notice_missing_folders": "세션 {{detail}}개가 이 컴퓨터에 더 이상 없는 폴더를 가리킵니다."
   },
   "SUBAGENTS": {
     "Close lead confirm title": "메인 세션을 닫을까요?",
@@ -1846,7 +1862,7 @@
       "FREE": {
         "opencode": "오픈 소스, 계정 불필요: 무료 모델(OpenCode Zen) 또는 로컬 모델.",
         "zai": "Z.AI GLM: GLM-4.5-Flash 무료 등급, 코딩 플랜은 월 ~$3부터.",
-        "kimi": "Kimi K2: 시작 크레딧, 저렴한 API — 구독 불필요.",
+        "kimi": "Kimi K2: 시작 크레딧, 저렴한 API, 구독 불필요.",
         "copilot": "Copilot Free: 월 50회 프리미엄 요청, 2,000회 자동 완성.",
         "grok": "Grok: 제한된 일일 무료 할당량, 카드 불필요.",
         "promptops-cli": "PromptOps CLI: 로컬, 무료, 외부 할당량 없음."
@@ -1865,7 +1881,13 @@
       "Switch failed no target": "이 창에서 {{provider}}(으)로 다시 시작할 실행 중인 터미널을 찾지 못했습니다.",
       "Switch handoff not delivered": "{{provider}}이(가) 실행 중이지만 인계 메시지가 전달되지 않았습니다. 터미널에 지시 사항을 붙여 넣으세요.",
       "Handoff title": "인계 메시지(편집 가능)",
-      "Handoff hint": "— {{provider}}에 첫 메시지로 전송: 작업, 지시 사항, 변경한 파일, 마지막 출력"
+      "Handoff hint": "({{provider}}에 첫 메시지로 전송: 작업, 지시 사항, 변경한 파일, 마지막 출력)",
+      "Account title": "{{provider}}를 유지하고 계정 “{{account}}”(으)로 전환",
+      "Account hint": "이 계정은 한도에 도달하지 않았습니다. 에이전트는 같은 터미널에서 지금까지의 작업 요약과 함께 이 계정으로 다시 시작하며, 이전 대화는 기존 계정에 남습니다.",
+      "Account auto": "다음부터 자동으로 전환",
+      "Account cta": "{{account}}(으)로 전환",
+      "Account switched title": "{{provider}}가 한도에 도달했습니다",
+      "Account switched": "계정 “{{account}}”(으)로 전환했습니다. 이동한 에이전트: {{count}}."
     },
     "REVIEW": {
       "Check with another provider": "다른 공급자로 검토",
@@ -2008,15 +2030,15 @@
     },
     "mainSession": {
       "title": "당신의 관제실",
-      "desc": "이것이 메인 세션입니다: 대화하고, 질문하고, 함께 결정을 내리는 AI입니다. 훌륭하죠 — 하지만 그 자체만으로는 시작에 불과합니다. 진정한 힘은 한 걸음 떨어져 있습니다… 👇"
+      "desc": "이것이 메인 세션입니다: 대화하고, 질문하고, 함께 결정을 내리는 AI입니다. 훌륭하죠, 하지만 그 자체만으로는 시작에 불과합니다. 진정한 힘은 한 걸음 떨어져 있습니다…"
     },
     "spawn": {
       "title": "에이전트 생성",
-      "desc": "이 입력란에 작업을 기술하세요 — 예를 들어 'auth 모듈을 리팩토링하고 테스트 추가' — 그리고 Spawn을 누르세요. 각 작업은 전용 AI가 됩니다."
+      "desc": "이 입력란에 작업을 기술하세요 (예를 들어 'auth 모듈을 리팩토링하고 테스트 추가') 그리고 Spawn을 누르세요. 각 작업은 전용 AI가 됩니다."
     },
     "subAgents": {
       "title": "당신의 스쿼드를 펼치세요",
-      "desc": "에이전트들이 각자 자체 터미널에서 병렬로 실행됩니다 — 하나는 파일을 검색하고, 하나는 코드를 검토하고, 하나는 테스트를 작성하는 동안 — 당신은 관제실에서 조율합니다. 바로 여기서 마법이 일어납니다.",
+      "desc": "에이전트들이 각자 자체 터미널에서 병렬로 실행됩니다 (하나는 파일을 검색하고, 하나는 코드를 검토하고, 하나는 테스트를 작성하는 동안) 당신은 관제실에서 조율합니다. 여기서 각 에이전트를 확인하고 지시할 수 있습니다.",
       "action": "첫 세션 만들기 →"
     },
     "mock": {
@@ -2146,7 +2168,13 @@
     "Open folder failed": "에셋 폴더를 열 수 없습니다: {{error}}",
     "Desktop only": "데스크톱 앱에서만 사용할 수 있습니다",
     "Unknown error": "알 수 없는 오류",
-    "N files": "파일 {{count}}개"
+    "N files": "파일 {{count}}개",
+    "Search": "검색",
+    "Search placeholder": "이름으로 에셋 검색…",
+    "Clear search": "검색 지우기",
+    "No matching assets": "검색과 일치하는 에셋이 없습니다",
+    "List view": "목록 보기",
+    "Grid view": "아이콘 보기"
   },
   "BOARD": {
     "New Session": "새 세션",
@@ -2167,7 +2195,7 @@
     "Run Cleanup": "지금 정리",
     "Cleanup Confirm Title": "시스템 정리를 실행하시겠습니까?",
     "Cleanup Confirm Message": "웹 보기 캐시와 7일이 지난 검색 인덱스, 컨텍스트 스냅샷, 사용량 내보내기를 삭제하고, 사용 중인 도구의 구성 파일에서 PromptOps 훅을 제거합니다. 세션, 설정, 기록은 건드리지 않습니다.",
-    "Cleanup Success": "정리 완료 — {{freed}} 확보되었습니다.",
+    "Cleanup Success": "정리 완료: {{freed}} 확보되었습니다.",
     "Cleanup Integrations Removed": "도구의 구성 파일 {{count}}개에서 PromptOps 훅을 제거했습니다.",
     "Area semantic-index": "시맨틱 검색 인덱스",
     "Area context-snapshots": "프로젝트 컨텍스트 스냅샷",
@@ -2355,7 +2383,10 @@
     "Terminal Host Screen": "빠른 세션 전환",
     "Terminal Host Screen Hint": "앱이 각 터미널의 화면을 보관하고 세션이나 워크스페이스를 바꾸면 즉시 다시 그립니다. 전환 후 터미널이 이상하게 보일 때만 끄세요.",
     "Agent Chat View": "에이전트 채팅 보기",
-    "Agent Chat View Hint": "Claude Code 에이전트에 채팅/터미널 전환을 추가합니다. 같은 대화를 메시지로 보여 주며, 답변은 스트리밍되고 도구 호출과 권한 요청은 카드로 표시됩니다. 언제든지 터미널로 돌아갈 수 있습니다."
+    "Agent Chat View Hint": "Claude Code 에이전트에 채팅/터미널 전환을 추가합니다. 같은 대화를 메시지로 보여 주며, 답변은 스트리밍되고 도구 호출과 권한 요청은 카드로 표시됩니다. 언제든지 터미널로 돌아갈 수 있습니다.",
+    "Voice Language Label": "음성 언어",
+    "Voice Language Hint": "마이크에 말하는 언어입니다. 자동은 최근 사용한 언어, 앱 언어, 시스템 언어 중에서 선택합니다.",
+    "Voice Language Auto": "자동"
   },
   "SSH": {
     "Security note": "모든 SSH 연결은 AES-256-GCM으로 암호화되어 PromptOps 애플리케이션 폴더 내 로컬 기기에 저장됩니다. 외부로 데이터가 전송되지 않습니다.",
@@ -2421,7 +2452,7 @@
       "RECOMMENDED": "추천",
       "NEW": "신규",
       "CLOUD": "Cloud",
-      "CLOUD_TOOLTIP": "Requires an account or API key. More advanced AI capabilities.",
+      "CLOUD_TOOLTIP": "계정 또는 API 키가 필요합니다. 더 고급 AI 기능.",
       "FREE_TOOLTIP": "유료 플랜이나 API 키가 필요 없습니다. 로컬 모델은 코드를 이 기기에 두고, 무료 클라우드 모델은 코드를 해당 제공업체로 보냅니다."
     },
     "STATUS": {
@@ -2450,13 +2481,13 @@
       "BEST_FOR": "에이전트 기반 다단계 작업 및 오케스트레이션에 최적입니다.",
       "LIMITATIONS": "Google 인증 또는 API 키가 필요합니다.",
       "MICROCOPY": "Google의 에이전트 기반 플랫폼. 멀티 에이전트 오케스트레이션, 추론 및 코드 실행.",
-      "INSTALL_HINT": "감지되지 않음. 설치: curl -fsSL https://antigravity.google/cli/install.sh | bash — 그런 다음 `agy`를 실행하여 로그인하세요."
+      "INSTALL_HINT": "감지되지 않음. 설치: curl -fsSL https://antigravity.google/cli/install.sh | bash, 그런 다음 `agy`를 실행하여 로그인하세요."
     },
     "COPILOT": {
       "BEST_FOR": "GitHub 인식 코드 제안에 최적.",
       "LIMITATIONS": "Copilot CLI와 GitHub Copilot 구독이 필요합니다.",
       "MICROCOPY": "GitHub Copilot CLI를 실행합니다. GitHub 워크플로우 내에서 적합.",
-      "INSTALL_HINT": "감지되지 않음. GitHub Copilot CLI를 설치하세요: npm install -g @github/copilot — 그런 다음 `copilot`을 실행하고 로그인하세요."
+      "INSTALL_HINT": "감지되지 않음. GitHub Copilot CLI를 설치하세요: npm install -g @github/copilot, 그런 다음 `copilot`을 실행하고 로그인하세요."
     },
     "CURSOR": {
       "BEST_FOR": "Cursor 스타일 인라인 편집에 최적.",
@@ -2465,34 +2496,34 @@
       "INSTALL_HINT": "감지되지 않았습니다. cursor.com에서 Cursor CLI를 설치하세요."
     },
     "ZAI": {
-      "BEST_FOR": "Ideal for cost-effective agentic coding on GLM models via the Z.AI GLM Coding Plan.",
-      "LIMITATIONS": "Requires the Claude Code CLI and a Z.AI GLM Coding Plan API key (ZAI_API_KEY).",
-      "MICROCOPY": "Runs Claude Code against Z.AI's GLM endpoint. Plans from $18/month.",
-      "INSTALL_HINT": "Not detected. Install Claude Code: npm install -g @anthropic-ai/claude-code — then set ZAI_API_KEY."
+      "BEST_FOR": "Z.AI GLM Coding Plan을 통해 GLM 모델로 비용 효율적인 에이전트 코딩을 하기에 적합합니다.",
+      "LIMITATIONS": "Claude Code CLI와 Z.AI GLM Coding Plan API 키(ZAI_API_KEY)가 필요합니다.",
+      "MICROCOPY": "Z.AI API 키로 Z.AI의 GLM 엔드포인트에서 Claude Code를 실행합니다.",
+      "INSTALL_HINT": "감지되지 않음. Claude Code를 설치하세요: npm install -g @anthropic-ai/claude-code, 그런 다음 ZAI_API_KEY를 설정하세요."
     },
     "KIMI": {
-      "BEST_FOR": "Ideal for long-context agentic coding on Kimi K2 models via Moonshot AI's coding plans.",
-      "LIMITATIONS": "Requires the Claude Code CLI and a Moonshot AI API key (KIMI_API_KEY).",
-      "MICROCOPY": "Runs Claude Code against Moonshot's Kimi endpoint. Pay-as-you-go or coding plans.",
-      "INSTALL_HINT": "Not detected. Install Claude Code: npm install -g @anthropic-ai/claude-code — then set KIMI_API_KEY."
+      "BEST_FOR": "Moonshot AI의 코딩 플랜을 통해 Kimi K2 모델로 긴 컨텍스트 에이전트 코딩을 하기에 적합합니다.",
+      "LIMITATIONS": "Claude Code CLI와 Moonshot AI API 키(KIMI_API_KEY)가 필요합니다.",
+      "MICROCOPY": "Moonshot의 Kimi 엔드포인트에서 Claude Code를 실행합니다. 종량제 또는 코딩 플랜.",
+      "INSTALL_HINT": "감지되지 않음. Claude Code를 설치하세요: npm install -g @anthropic-ai/claude-code, 그런 다음 KIMI_API_KEY를 설정하세요."
     },
     "HERMES": {
-      "BEST_FOR": "Ideal for autonomous coding with open model choice (Nous, OpenRouter, OpenAI, Anthropic).",
-      "LIMITATIONS": "Requires the Hermes CLI and a configured backend (run `hermes setup`).",
-      "MICROCOPY": "Uses your Hermes setup. Bring your own model — no lock-in.",
-      "INSTALL_HINT": "Not detected. Install: curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash"
+      "BEST_FOR": "모델을 자유롭게 고를 수 있는 자율 코딩에 적합합니다 (Nous, OpenRouter, OpenAI, Anthropic).",
+      "LIMITATIONS": "Hermes CLI와 설정된 백엔드가 필요합니다 (`hermes setup` 실행).",
+      "MICROCOPY": "Hermes 설정을 사용합니다. 원하는 모델을 쓸 수 있습니다: 종속 없음.",
+      "INSTALL_HINT": "감지되지 않음. 설치: curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash"
     },
     "MUSE": {
-      "BEST_FOR": "Best for agentic coding on Meta's Muse Spark models, with per-task reasoning effort.",
-      "LIMITATIONS": "Requires the Muse Code CLI and a Meta sign-in or META_API_KEY.",
-      "MICROCOPY": "Uses your Muse Code setup (subscription or API key). Reads AGENTS.md.",
-      "INSTALL_HINT": "Not detected. Install: curl -fsSL https://dev.meta.ai/install.sh | sh — then run `muse` to sign in."
+      "BEST_FOR": "Meta의 Muse Spark 모델로 에이전트 코딩을 하기에 적합하며, 작업별 추론 강도를 설정할 수 있습니다.",
+      "LIMITATIONS": "Muse Code CLI와 Meta 로그인 또는 META_API_KEY가 필요합니다.",
+      "MICROCOPY": "Muse Code 설정(구독 또는 API 키)을 사용합니다. AGENTS.md를 읽습니다.",
+      "INSTALL_HINT": "감지되지 않음. 설치: curl -fsSL https://dev.meta.ai/install.sh | sh, 그런 다음 `muse`를 실행해 로그인하세요."
     },
     "GROK": {
-      "BEST_FOR": "Best for real-time reasoning and code generation.",
-      "LIMITATIONS": "Requires an xAI account / Grok CLI login.",
-      "MICROCOPY": "Uses your Grok CLI authentication. xAI's Grok models for reasoning and code.",
-      "INSTALL_HINT": "Not detected. Install the Grok CLI from x.ai and sign in."
+      "BEST_FOR": "실시간 추론과 코드 생성에 적합합니다.",
+      "LIMITATIONS": "xAI 계정 / Grok CLI 로그인이 필요합니다.",
+      "MICROCOPY": "Grok CLI 인증을 사용합니다. 추론과 코드를 위한 xAI의 Grok 모델.",
+      "INSTALL_HINT": "감지되지 않음. x.ai에서 Grok CLI를 설치하고 로그인하세요."
     },
     "OPENCODE": {
       "BEST_FOR": "결정론적 코드 실행, 리팩토링 및 로컬 워크플로우.",
@@ -2513,13 +2544,13 @@
       "INSTALL_HINT": "감지되지 않았습니다. 설치: npm install -g kodinncli"
     },
     "GENERIC_SHELL": {
-      "BEST_FOR": "일반 터미널 — AI 없음.",
+      "BEST_FOR": "일반 터미널, AI 없음.",
       "LIMITATIONS": "수동 작업만: AI 지원 없음.",
       "MICROCOPY": "일반 셸 세션입니다. AI 없이 명령 실행에 유용합니다.",
       "INSTALL_HINT": ""
     },
     "PROMPTOPS_CLI": {
-      "BEST_FOR": "Full coding CLI powered by local or free LLMs. No Anthropic key needed.",
+      "BEST_FOR": "로컬 또는 무료 LLM으로 동작하는 완전한 코딩 CLI. Anthropic 키가 필요 없습니다.",
       "LIMITATIONS": "품질은 선택한 모델에 따라 다릅니다. Node.js가 필요합니다.",
       "MICROCOPY": "OpenAI 호환 모델이면 무엇이든 쓰는 내장 코딩 CLI입니다. 로컬(Ollama, LM Studio, llama.cpp) 또는 클라우드 모두 가능. AI 계정에서 설정하세요.",
       "INSTALL_HINT": "PromptOps에 내장되어 있습니다. Node.js가 필요하며, AI 계정 → PromptOps CLI에서 모델을 선택하세요."
@@ -2533,7 +2564,7 @@
     "Local_Micro": "몇 초 만에 PromptOps를 시험해 볼 수 있습니다.",
     "Cloud_Title": "공급자 연결",
     "Cloud_Desc": "Claude Code, Codex, Gemini 등.",
-    "Cloud_Micro": "추론 및 고급 워크플로우를 잠금 해제합니다.",
+    "Cloud_Micro": "추론 및 고급 워크플로우를 사용할 수 있습니다.",
     "Badge_Free": "무료",
     "Badge_Recommended": "권장",
     "Later": "나중에 결정할게요"
@@ -2571,9 +2602,9 @@
       "Saved": "절약된 토큰",
       "SavedHint": "최적화되지 않은 기준 대비",
       "Efficiency": "효율",
-      "EfficiencyHigh": "탁월 — 최적화가 효과를 발휘하고 있습니다",
-      "EfficiencyMedium": "양호 — 개선의 여지가 있습니다",
-      "EfficiencyLow": "기준 — 더 많은 최적화를 활성화하세요"
+      "EfficiencyHigh": "탁월: 최적화가 효과를 발휘하고 있습니다",
+      "EfficiencyMedium": "양호: 개선의 여지가 있습니다",
+      "EfficiencyLow": "기준: 더 많은 최적화를 활성화하세요"
     },
     "Panels": {
       "ByProvider": "공급자별",
@@ -3518,7 +3549,8 @@
     "ai:generate": "도구와 파일 접근 없이 내 Claude에서 프롬프트 실행. 모든 프롬프트를 보고 확인",
     "ai:benchmark": "AI 모델의 응답 속도 측정. 프롬프트는 PromptOps가 작성하고 플러그인은 숫자만 받음. 실행마다 확인",
     "session:buttons": "각 에이전트 터미널 도구 모음에 버튼을 최대 두 개 추가. 에이전트에게 보내는 모든 것은 확인 설정을 따름",
-    "composer:read": "세션 컴포저의 버튼을 누를 때 작성 중인 텍스트 읽기"
+    "composer:read": "세션 컴포저의 버튼을 누를 때 작성 중인 텍스트 읽기",
+    "sessions:questions": "See the questions your agents are asking you and their options, not the rest of the conversation"
   },
   "BUILTIN_PLUGINS": {
     "Category": {
@@ -3792,6 +3824,22 @@
         "Name": "에이전트 범위 지정",
         "Desc": "에이전트 프롬프트를 최근 변경과 관련 파일로 한정: 넓은 프로젝트 탐색 없이 핵심에 집중"
       }
+    },
+    "USAGE": {
+      "Title": "사용량",
+      "All providers": "모든 제공자",
+      "Used": "사용",
+      "Left": "남음",
+      "Refresh": "사용량 새로 고침",
+      "Updated": "{{time}} 전 업데이트",
+      "Session": "세션",
+      "Week": "주간",
+      "This session": "이 세션",
+      "Efficiency report": "효율 보고서",
+      "Empty": "아직 사용량 데이터가 없습니다. 세션을 열면 여기에 표시됩니다.",
+      "Detailed": "상세",
+      "Compact": "간략",
+      "Manage accounts": "계정 관리…"
     }
   },
   "PROVIDER_ACCOUNTS": {
@@ -4146,7 +4194,7 @@
     "Replace next": "다음 바꾸기",
     "Replace all": "모두 바꾸기",
     "Results count": "{{files}}개 파일의 결과 {{total}}개 중 {{current}}번째",
-    "Too many results": "결과가 너무 많습니다 — 검색어를 좁히세요",
+    "Too many results": "결과가 너무 많습니다: 검색어를 좁히세요",
     "Previous result": "이전 결과",
     "Next result": "다음 결과",
     "Searching": "검색 중…",
@@ -4156,7 +4204,7 @@
     "Compare head": "HEAD와 비교 (⌥⌘D)",
     "Hide terminal": "터미널 숨기기",
     "Show terminal": "터미널 표시 (⌃`)",
-    "Preview not supported": "{{name}} — 미리 보기를 지원하지 않음({{error}})",
+    "Preview not supported": "{{name}}: 미리 보기를 지원하지 않음({{error}})",
     "Empty before": "탐색기에서 파일을 열거나",
     "Empty after": "를 눌러 검색하세요",
     "Terminal": "터미널",
@@ -4776,6 +4824,74 @@
     "Spawn in chat tip": "새 에이전트를 터미널 대신 채팅으로 엽니다. 같은 대화이므로 언제든 터미널로 돌아갈 수 있습니다.",
     "Copy code": "복사",
     "Copied": "복사됨",
-    "Copy message": "메시지 복사"
+    "Copy message": "메시지 복사",
+    "Decision auto": "Auto Approve로 허용됨"
+  },
+  "VERSION_INFO": {
+    "Update mode": "앱 업데이트",
+    "Update mode auto": "자동",
+    "Update mode notify": "알림만",
+    "Update mode off": "끔",
+    "Update mode hint auto": "새 버전은 백그라운드에서 다운로드됩니다. 준비되면 “다시 시작하여 업데이트”만 표시됩니다. PromptOps는 절대 스스로 다시 시작하지 않습니다.",
+    "Update mode hint notify": "새 버전이 나오면 PromptOps가 알려 줍니다. 클릭하기 전에는 아무것도 다운로드되지 않습니다.",
+    "Update mode hint off": "PromptOps가 새 버전을 알리거나 다운로드하지 않습니다. 하단 바의 “Updates”로 직접 확인하세요. 필수 업데이트는 계속 적용됩니다."
+  },
+  "A11Y_ADMIN_A": {
+    "Document type": "문서 유형",
+    "File name": "파일 이름",
+    "Filter field": "필터 필드",
+    "Filter operator": "필터 연산자",
+    "Filter value": "필터 값"
+  },
+  "A11Y_ADMIN_B": {
+    "Cancel invitation": "초대 취소",
+    "Sort by": "정렬 기준",
+    "Document type": "문서 유형",
+    "Column name": "열 이름",
+    "Column category": "열 카테고리",
+    "Voice API key": "음성 API 키"
+  },
+  "A11Y_SESSIONS": {
+    "Folder color": "폴더 색상",
+    "No color": "색상 없음",
+    "Go to step": "{{n}}단계로 이동",
+    "Expand or collapse": "펼치기 또는 접기",
+    "Host": "호스트",
+    "Port": "포트",
+    "Authentication method": "인증 방식",
+    "Docker none found": "Docker 컨테이너를 찾을 수 없습니다",
+    "Docker none for project": "이 프로젝트의 컨테이너가 없습니다",
+    "Docker show all": "모두 보기",
+    "Docker other containers": "프로젝트와 관련 없는 다른 컨테이너 {{count}}개"
+  },
+  "A11Y_SHARED": {
+    "Go to step": "{{n}}단계로 이동",
+    "Verification code": "인증 코드",
+    "Code digit": "{{total}}자리 중 {{n}}번째",
+    "Restart and install": "다시 시작하고 설치",
+    "Update not available yet": "아직 업데이트를 사용할 수 없습니다. 몇 분 후에 다시 시도하세요.",
+    "Update check failed": "업데이트 확인을 완료할 수 없습니다. 다시 시도하세요.",
+    "Retry": "다시 시도",
+    "New version available": "새 버전 사용 가능",
+    "Downloading": "다운로드 중...",
+    "Hide update hint": "숨기기: 업데이트는 계속 진행되며 나중에 설치할 수 있습니다",
+    "Update ready": "업데이트 준비 완료",
+    "Update later": "나중에",
+    "Update error": "업데이트 오류",
+    "Download installer": "설치 프로그램 다운로드",
+    "Unsigned build apology": "불편을 드려 죄송합니다. 앱 서명 절차를 모두 진행 중이며 아직 베타 단계입니다. 양해 부탁드립니다.",
+    "Copy link": "링크 복사",
+    "Copied": "복사됨",
+    "Folder access denied": "macOS에서 폴더 접근이 거부됨",
+    "Folder access blocked roots": "macOS가 다음 항목에 대한 접근을 차단하고 있습니다",
+    "Open System Settings": "시스템 설정 열기",
+    "Folder access parked one": "터미널 오류를 막기 위해 세션 {{count}}개를 대기 상태로 전환했습니다.",
+    "Folder access parked many": "터미널 오류를 막기 위해 세션 {{count}}개를 대기 상태로 전환했습니다.",
+    "Folder access how to": "<strong>시스템 설정 → 개인정보 보호 및 보안 → 파일 및 폴더 → PromptOps</strong>에서 폴더를 허용한 뒤 여기로 돌아오세요. 세션이 자동으로 다시 시작됩니다(또는 다시 시도를 누르세요).",
+    "Folder access translocated": "PromptOps가 <strong>macOS 임시 위치</strong>에서 실행 중입니다(App Translocation). 그 위치에서 실행되는 동안에는 설정에서 허용한 권한이 적용되지 않을 수 있습니다. <strong>PromptOps Desktop</strong>을 <strong>응용 프로그램</strong> 폴더로 옮긴 뒤 다시 여세요.",
+    "Folder access posix": "보고된 오류는 <code>EACCES</code>입니다. macOS 개인정보 보호 설정이 아니라 <strong>폴더 자체의 권한</strong> 문제로 보입니다. 터미널에서 <code>ls -led &lt;폴더&gt;</code>로 폴더가 내 사용자 소유이고 읽을 수 있는지 확인하세요.",
+    "Folder access full disk hint": "설정에는 이미 접근이 허용되어 있는데(예: <strong>전체 디스크 접근 권한</strong>) 차단이 계속되나요? 전체 디스크 접근 권한은 앱을 다시 시작한 후에만 적용됩니다. 폴더용 스위치가 보이지 않으면 macOS에 권한을 다시 요청하세요.",
+    "Relaunch PromptOps": "PromptOps 다시 시작",
+    "Reset permissions": "권한 재설정…"
   }
 }

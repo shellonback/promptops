@@ -32,7 +32,14 @@ export interface AwayAgent {
   since: number | null;
   /** Changed after the last look at the panel. */
   fresh: boolean;
+  /**
+   * Bell next to Reply: `ring` = deserves attention (waiting for you, error or changed) and you have not touched it yet;
+   * `dormant` = you opened it and closed it without replying; null = nothing to flag or already handled.
+   */
+  bell: AwayBell;
 }
+
+export type AwayBell = 'ring' | 'dormant' | null;
 
 export interface AwayGroup {
   key: string;
@@ -76,6 +83,9 @@ const isActive = (s: SnapshotStatus): s is AwayStatus => s in RANK;
 /** Finished and already seen: nothing to follow right now. */
 const isQuiet = (a: AwayAgent): boolean => a.status === 'idle' && !a.fresh;
 
+/** A handled bell only holds for the state it was in: on the next change it rings again. */
+const bellSig = (status: SnapshotStatus, since: number | null): string => `${status}:${since ?? 0}`;
+
 const VIEW_KEY = 'po.agentsDashboard.view';
 const SEEN_KEY = 'po.agentsDashboard.lastSeen';
 const INTRO_KEY = 'po.agentsDashboard.opened';
@@ -114,6 +124,8 @@ export class AgentsDashboardService {
   readonly canReturn = signal(false);
 
   private sinceByKey = signal<ReadonlyMap<string, number>>(new Map());
+  /** Bells already handled or put to sleep, valid until the agent changes state (`sig`). */
+  private bellAcks = signal<ReadonlyMap<string, { sig: string; state: 'done' | 'dormant' }>>(new Map());
   private lastStatus = new Map<string, SnapshotStatus>();
 
   constructor() {
@@ -136,6 +148,9 @@ export class AgentsDashboardService {
         for (const key of [...this.lastStatus.keys()]) {
           if (!seen.has(key)) { this.lastStatus.delete(key); if (next.delete(key)) changed = true; }
         }
+        if ([...this.bellAcks().keys()].some((k) => !seen.has(k))) {
+          this.bellAcks.set(new Map([...this.bellAcks()].filter(([k]) => seen.has(k))));
+        }
         if (changed) this.sinceByKey.set(next);
       });
     });
@@ -145,6 +160,7 @@ export class AgentsDashboardService {
   readonly agents = computed<AwayAgent[]>(() => {
     const since = this.sinceByKey();
     const seenAt = this.lastSeen();
+    const acks = this.bellAcks();
     const snap = this.floor.snapshot();
     const wsById = new Map(snap.workspaces.map((w) => [w.id, w]));
     const folderById = new Map(snap.folders.map((f) => [f.id, f]));
@@ -156,12 +172,16 @@ export class AgentsDashboardService {
         if (!isActive(a.status)) continue;
         const key = `${s.id}/${a.id}`;
         const at = since.get(key) ?? null;
+        const fresh = at !== null && at > seenAt && a.status !== 'working';
+        const ack = acks.get(key);
+        const acked = ack?.sig === bellSig(a.status, at) ? ack.state : null;
+        const bell: AwayBell = !(a.status === 'waiting' || a.status === 'error' || fresh) || acked === 'done' ? null : (acked === 'dormant' ? 'dormant' : 'ring');
         out.push({
           key, sessionId: s.id, paneId: a.isMain ? 'main' : `sa:${a.id}`,
           name: a.isMain ? s.name : a.name, isMain: a.isMain, session: s.name, provider: a.provider, status: a.status,
           groupKey: ws ? `w:${ws.id}` : `s:${s.id}`, workspaceId: ws?.id ?? null, workspace: ws?.name ?? s.name,
           folderId: folder?.id ?? null, folder: folder?.name || null, folderColor: folder?.color && /^#[0-9a-fA-F]{6}$/.test(folder.color) ? folder.color : null,
-          since: at, fresh: at !== null && at > seenAt && a.status !== 'working',
+          since: at, fresh, bell,
         });
       }
     }
@@ -264,7 +284,7 @@ export class AgentsDashboardService {
   /** Closing counts as "seen": the status changes so far are no longer new. */
   close(): void {
     this.mode.set('off');
-    this.replyKey.set(null);
+    this.closeReply();
     this.markSeen();
   }
 
@@ -308,14 +328,36 @@ export class AgentsDashboardService {
 
   /** Quick reply: the agent's terminal in a modal, without leaving the panel. */
   openReply(a: AwayAgent): void {
+    if (this.replyKey() !== a.key) this.snoozeOpenReply();
     this.replyKey.set(a.key);
   }
 
   closeReply(): void {
+    this.snoozeOpenReply();
     this.replyKey.set(null);
   }
 
+  /** The person replied to the agent (message, key, terminal): the bell goes away. */
+  markInteracted(key: string): void {
+    this.ackBell(key, 'done');
+  }
+
+  /** Opened and closed without replying: the bell stays, but dormant. */
+  private snoozeOpenReply(): void {
+    const key = this.replyKey();
+    if (key && this.agents().find((a) => a.key === key)?.bell === 'ring') this.ackBell(key, 'dormant');
+  }
+
+  private ackBell(key: string, state: 'done' | 'dormant'): void {
+    const a = this.agents().find((x) => x.key === key);
+    if (!a || !a.bell) return;
+    const next = new Map(this.bellAcks());
+    next.set(key, { sig: bellSig(a.status, a.since), state });
+    this.bellAcks.set(next);
+  }
+
   goTo(a: AwayAgent): void {
+    this.markInteracted(a.key);
     this.close();
     this.canReturn.set(true);
     this.pendingGoto.set({ sessionId: a.sessionId, paneId: a.paneId });

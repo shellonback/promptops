@@ -96,6 +96,54 @@ fn set_green_button_action(win: &tauri::Window, zoom: bool) {
     });
 }
 
+/// Windows: WebView2 does not know by itself that the window is minimized. wry
+/// handles `WM_SIZE` only to resize and never calls `SetIsVisible(false)`, so
+/// the page stays "visible": requestAnimationFrame, CSS animations and the
+/// terminals' WebGL keep drawing while the window is minimized (high GPU use
+/// from a minimized window). Here the webview is hidden on minimize and shown
+/// again on restore: the page switches to `document.hidden` and the engine
+/// stops rendering.
+///
+/// The applied state is remembered per label: `Resized` arrives in bursts
+/// during manual resizing and must not bounce into the webview every time.
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+fn sync_webview_visibility(window: &tauri::Window) {
+    use std::collections::HashSet;
+    use std::sync::{Mutex, OnceLock};
+    static HIDDEN: OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
+
+    let minimized = window.is_minimized().unwrap_or(false);
+    let label = window.label().to_string();
+    {
+        let mut hidden = HIDDEN
+            .get_or_init(|| Mutex::new(HashSet::new()))
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let changed = if minimized {
+            hidden.insert(label.clone())
+        } else {
+            hidden.remove(&label)
+        };
+        if !changed {
+            return;
+        }
+    }
+    let Some(webview_window) = window.app_handle().get_webview_window(&label) else {
+        return;
+    };
+    let webview: &tauri::Webview = webview_window.as_ref();
+    if minimized {
+        let _ = webview.hide();
+    } else {
+        let _ = webview.show();
+        // The focus wry gives on WM_SETFOCUS can arrive while the webview is
+        // still hidden and get lost: give it again after showing it.
+        if window.is_focused().unwrap_or(false) {
+            let _ = webview.set_focus();
+        }
+    }
+}
+
 /// Realigns the green button with the current fullscreen state. Both transitions
 /// (enter/exit) go through a `Resized`, which however also arrives in bursts
 /// during manual resizing: the applied state is remembered so we don't
@@ -131,10 +179,13 @@ pub(crate) fn init_script(app: &tauri::AppHandle) -> String {
         "linux"
     };
     format!(
-        "window.__PROMPTOPS_APP_VERSION__ = \"{}\";\nwindow.__PROMPTOPS_INTEL_MAC__ = {};\nwindow.__PROMPTOPS_OS__ = \"{}\";\n{}{}",
+        "window.__PROMPTOPS_APP_VERSION__ = \"{}\";\nwindow.__PROMPTOPS_INTEL_MAC__ = {};\nwindow.__PROMPTOPS_OS__ = \"{}\";\n{}{}{}",
         app.package_info().version,
         intel_mac,
         os,
+        // Interface restore point: read once at boot, it must be visible to
+        // the bridge before Angular reads localStorage.
+        commands::ui_restore::init_script(),
         demo_mode::init_script(),
         include_str!("promptops_bridge.js")
     )
@@ -543,13 +594,18 @@ pub fn run() {
             commands::browser::browser_chrome_status,
             commands::browser::browser_chrome_launch,
             commands::browser::browser_chrome_open_tab,
+            commands::browser::browser_chrome_adopt_tabs,
             commands::browser::browser_chrome_close_tab,
+            commands::browser::browser_chrome_release,
             commands::browser::browser_chrome_activate_tab,
             commands::browser::browser_mirror_start,
             commands::browser::browser_mirror_send,
             commands::browser::browser_mirror_stop,
             commands::browser::browser_integration_probe,
             commands::browser::browser_profile_import_extension,
+            commands::browser::browser_profiles_list,
+            commands::browser::browser_profile_use,
+            commands::browser::browser_profile_import_cookies,
             commands::browser::browser_terminal_cwd,
             commands::browser::browser_window_mirror_start,
             commands::browser::browser_window_mirror_stop,
@@ -628,6 +684,12 @@ pub fn run() {
             commands::subagent::subagent_resize,
             commands::subagent::subagent_list_archived,
             commands::open_state::open_state_last_closure,
+            commands::history_search::history_search,
+            commands::ui_restore::ui_restore_boot,
+            commands::ui_restore::ui_restore_save,
+            commands::session::boot_restore_status,
+            commands::session::session_live_in_termd,
+            commands::session::session_retry_boot_restore,
             commands::automations::automations_list,
             commands::automations::automations_save,
             commands::automations::automations_delete,
@@ -653,6 +715,7 @@ pub fn run() {
             commands::agents::agents_set_order,
             commands::agents::agents_close_lead,
             commands::agents::agents_reopen_lead,
+            commands::agents::agents_ensure_lead,
             commands::agents::agents_clear_lead_closed_all,
             commands::subagent::subagent_get_suggestions,
             commands::subagent::subagent_restore_stash,
@@ -740,6 +803,15 @@ pub fn run() {
             // this keeps that flag up to date (see commands::notify).
             if let tauri::WindowEvent::Focused(focused) = event {
                 commands::notify::set_window_focused(*focused);
+            }
+            // Minimize and restore go through Resized/Focused: the webview
+            // must be hidden by hand or it keeps rendering.
+            #[cfg(target_os = "windows")]
+            if matches!(
+                event,
+                tauri::WindowEvent::Resized(_) | tauri::WindowEvent::Focused(_)
+            ) {
+                sync_webview_visibility(window);
             }
             // Entering/exiting fullscreen goes through a Resized: that is where the
             // green button gets remapped (zoom outside, exit inside).
@@ -868,6 +940,10 @@ pub fn run() {
                     tracker.flush_tick(&app_for_flush);
                 });
             }
+
+            // The agent Chrome must not steal the Dock icon from the user's Chrome.
+            #[cfg(target_os = "macos")]
+            commands::browser::start_dock_guard(app.handle().clone());
 
             // Scheduled automations: a clock that emits `automation:due`.
             {
@@ -1045,10 +1121,18 @@ pub fn run() {
                     let device_id = commands::device::get_or_create_device_id();
                     sessions_for_restore.set_api_device_id(device_id.clone());
                     device_ws.set_device_id(Some(device_id));
+                    commands::agents::lifecycle_note("boot.restore_start", "");
                     let n = sessions_for_restore.restore_from_store();
+                    commands::agents::lifecycle_note("boot.restore_done", &format!("sessions={n}"));
                     // Gate opened RIGHT after the restore (before the pre-warm):
                     // from here session_list sees the restored ones with the local id.
                     sessions_for_restore.mark_boot_restore_done();
+                    {
+                        let mgr = sessions_for_restore.clone();
+                        std::thread::spawn(move || {
+                            commands::session::note_missing_workspace_paths(&mgr)
+                        });
+                    }
                     // Pre-warm of the check_provider cache (only `which` via
                     // login shell, no CLI launched): the first wake after
                     // boot does not pay the seconds of login-shell dotfiles.
@@ -1075,8 +1159,8 @@ pub fn run() {
                         // the local id and wake/--resume works.
                         use tauri::Emitter;
                         let _ = app_for_restore.emit(
-                            "session-profile:changed",
-                            serde_json::json!({ "activeProfileId": profile_id }),
+                            "sessions:restored",
+                            serde_json::json!({ "activeProfileId": profile_id, "count": n }),
                         );
                     }
                 });
@@ -1133,6 +1217,42 @@ pub fn run() {
             // with `data-tauri-drag-region` and the content pushed below.
 
             let _win = win_builder.build()?;
+
+            // Demo recordings: the window moves/resizes by writing
+            // `$PROMPTOPS_DEMO_HOME/window.json` ({"x","y","w","h"} in points).
+            // Off screen or covered, WebKit throttles timers to 1 Hz: before a
+            // take the window is brought into view, afterwards it is parked.
+            // Demo mode only.
+            if demo_mode::enabled() {
+                if let Ok(home) = std::env::var("PROMPTOPS_DEMO_HOME") {
+                    let file = std::path::PathBuf::from(home).join("window.json");
+                    let win = _win.clone();
+                    std::thread::spawn(move || {
+                        let mut seen = None;
+                        loop {
+                            std::thread::sleep(std::time::Duration::from_secs(1));
+                            let stamp = std::fs::metadata(&file).and_then(|m| m.modified()).ok();
+                            if stamp.is_none() || stamp == seen {
+                                continue;
+                            }
+                            seen = stamp;
+                            let Some(v) = std::fs::read_to_string(&file)
+                                .ok()
+                                .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+                            else {
+                                continue;
+                            };
+                            let n = |k: &str| v.get(k).and_then(|x| x.as_f64());
+                            if let (Some(w), Some(h)) = (n("w"), n("h")) {
+                                let _ = win.set_size(tauri::LogicalSize::new(w, h));
+                            }
+                            if let (Some(x), Some(y)) = (n("x"), n("y")) {
+                                let _ = win.set_position(tauri::LogicalPosition::new(x, y));
+                            }
+                        }
+                    });
+                }
+            }
 
             // Plugin runtime: loads the index and opens the host webview only if
             // at least one plugin is active.

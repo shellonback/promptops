@@ -67,7 +67,7 @@ function readBriefCache(): Record<string, CachedAiBrief> {
                 <span class="brief-project-name">· {{ d.projectName }}</span>
               }
             </span>
-            <button class="close-btn" (click)="close()" [attr.aria-label]="'BUTTONS.Close' | translate"><i class="ti ti-x"></i></button>
+            <button class="close-btn" (click)="close()" [attr.aria-label]="'BUTTONS.Close' | translate"><i class="ti ti-x" aria-hidden="true"></i></button>
           </div>
 
           <div class="brief-modal-body">
@@ -180,6 +180,7 @@ function readBriefCache(): Record<string, CachedAiBrief> {
                         class="memory-filter"
                         type="text"
                         [placeholder]="'BRIEF.Filter memories' | translate"
+                        [attr.aria-label]="'BRIEF.Filter memories' | translate"
                         [value]="memoryQuery()"
                         (input)="onMemoryQueryInput($event)"
                       />
@@ -254,7 +255,6 @@ function readBriefCache(): Record<string, CachedAiBrief> {
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.4);
-      backdrop-filter: blur(4px);
       z-index: 1050;
       display: flex;
       align-items: center;
@@ -266,13 +266,13 @@ function readBriefCache(): Record<string, CachedAiBrief> {
       max-height: 84vh;
       display: flex;
       flex-direction: column;
-      background: #fff;
+      background: var(--po-bg-3);
       border-radius: 12px;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
       overflow: hidden;
     }
     :host-context([data-bs-theme="dark"]) .brief-modal {
-      background: #1e293b;
+      background: var(--po-bg-3);
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
     }
     .brief-modal-header {
@@ -300,7 +300,7 @@ function readBriefCache(): Record<string, CachedAiBrief> {
       color: rgba(100, 116, 139, 0.5);
       padding: 0.15rem;
     }
-    .close-btn:hover { color: #ef4444; }
+    .close-btn:hover { color: var(--po-error); }
     .brief-modal-body {
       padding: 1rem;
       display: flex;
@@ -325,10 +325,10 @@ function readBriefCache(): Record<string, CachedAiBrief> {
       font-weight: 600;
       padding: 0.15rem 0.5rem;
       border-radius: 999px;
-      background: rgba(99, 102, 241, 0.08);
-      color: #6366f1;
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
     }
-    .brief-badge.badge-lang { background: rgba(139, 92, 246, 0.08); color: #8b5cf6; }
+    .brief-badge.badge-lang { background: var(--po-accent-muted-bg); color: var(--po-accent-text); }
     .brief-loading, .brief-empty, .brief-error {
       display: flex;
       align-items: center;
@@ -338,7 +338,7 @@ function readBriefCache(): Record<string, CachedAiBrief> {
       font-size: 0.82rem;
       color: rgba(100, 116, 139, 0.7);
     }
-    .brief-error { color: #ef4444; }
+    .brief-error { color: var(--po-error); }
     .brief-error.slim { padding: 0.35rem 0; justify-content: flex-start; font-size: 0.75rem; }
     .brief-section {
       border: 1px solid rgba(100, 116, 139, 0.1);
@@ -358,7 +358,7 @@ function readBriefCache(): Record<string, CachedAiBrief> {
       font-size: 0.78rem;
       font-weight: 700;
     }
-    .brief-section-title i { color: #6366f1; }
+    .brief-section-title i { color: var(--po-accent-text); }
     .brief-count {
       font-weight: 500;
       font-size: 0.68rem;
@@ -370,15 +370,15 @@ function readBriefCache(): Record<string, CachedAiBrief> {
       align-items: center;
       gap: 0.3rem;
       padding: 0.25rem 0.6rem;
-      background: #6366f1;
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
       border: none;
       border-radius: 8px;
       font-size: 0.72rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-generate:hover { background: #4f46e5; }
+    .btn-generate:hover { background: var(--po-accent-hover); }
     .btn-generate:disabled { opacity: 0.6; cursor: not-allowed; }
     .brief-ai-text {
       white-space: pre-wrap;
@@ -394,7 +394,7 @@ function readBriefCache(): Record<string, CachedAiBrief> {
       cursor: pointer;
       font-size: 0.76rem;
       font-weight: 600;
-      color: #6366f1;
+      color: var(--po-accent-text);
     }
     .brief-excerpt {
       margin: 0.35rem 0 0;
@@ -411,7 +411,7 @@ function readBriefCache(): Record<string, CachedAiBrief> {
     :host-context([data-bs-theme="dark"]) .brief-excerpt,
     :host-context([data-bs-theme="dark"]) .brief-ai-text {
       background: rgba(15, 23, 42, 0.5);
-      color: #e2e8f0;
+      color: var(--po-text-primary);
     }
     .brief-memories { display: flex; flex-direction: column; gap: 0.3rem; }
     .brief-memories.scrollable {
@@ -448,16 +448,16 @@ function readBriefCache(): Record<string, CachedAiBrief> {
       color: rgba(100, 116, 139, 0.8);
       cursor: pointer;
     }
-    .memory-chip:hover { border-color: rgba(99, 102, 241, 0.35); color: #6366f1; }
+    .memory-chip:hover { border-color: rgba(99, 102, 241, 0.35); color: var(--po-accent-text); }
     .memory-chip.active {
       background: rgba(99, 102, 241, 0.1);
       border-color: rgba(99, 102, 241, 0.4);
-      color: #6366f1;
+      color: var(--po-accent-text);
     }
     .memory-chip .chip-count { font-weight: 500; opacity: 0.7; }
     :host-context([data-bs-theme="dark"]) .memory-chip { color: rgba(148, 163, 184, 0.85); }
     :host-context([data-bs-theme="dark"]) .memory-chip:hover,
-    :host-context([data-bs-theme="dark"]) .memory-chip.active { color: #a5b4fc; }
+    :host-context([data-bs-theme="dark"]) .memory-chip.active { color: var(--po-accent-text); }
     .brief-memory-item {
       display: flex;
       align-items: baseline;
@@ -476,8 +476,8 @@ function readBriefCache(): Record<string, CachedAiBrief> {
       letter-spacing: 0.03em;
       padding: 0.08rem 0.4rem;
       border-radius: 999px;
-      background: rgba(99, 102, 241, 0.08);
-      color: #6366f1;
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
     }
     .brief-modal-footer {
       display: flex;
@@ -500,15 +500,15 @@ function readBriefCache(): Record<string, CachedAiBrief> {
       align-items: center;
       gap: 0.25rem;
       padding: 0.4rem 0.8rem;
-      background: #6366f1;
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
       border: none;
       border-radius: 8px;
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-copy:hover { background: #4f46e5; }
+    .btn-copy:hover { background: var(--po-accent-hover); }
   `,
 })
 export class ProjectBriefModalComponent {

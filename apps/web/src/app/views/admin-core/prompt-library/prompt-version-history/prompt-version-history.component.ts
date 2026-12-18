@@ -28,7 +28,7 @@ import { PromptVersionInterface } from "@core/interfaces/prompt.interface";
       position: relative;
       padding-left: 2rem;
       padding-bottom: 1.5rem;
-      border-left: 2px solid #e2e8f0;
+      border-left: 2px solid var(--po-border-subtle);
     }
     .timeline-item:last-child {
       border-left: 2px solid transparent;
@@ -41,13 +41,13 @@ import { PromptVersionInterface } from "@core/interfaces/prompt.interface";
       width: 1rem;
       height: 1rem;
       border-radius: 50%;
-      background-color: #4f46e5;
+      background-color: var(--po-accent);
       border: 2px solid #fff;
-      box-shadow: 0 0 0 2px #4f46e5;
+      box-shadow: 0 0 0 2px var(--po-accent);
     }
     .timeline-dot.latest {
-      background-color: #16a34a;
-      box-shadow: 0 0 0 2px #16a34a;
+      background-color: var(--po-success);
+      box-shadow: 0 0 0 2px var(--po-success);
     }
     .version-body-pre {
       font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;

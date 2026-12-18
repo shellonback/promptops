@@ -20,7 +20,7 @@
   },
   "ALERT": {
     "Field required": "{{field}} フィールドは必須です",
-    "Rate limit title": "少し待ってください！",
+    "Rate limit title": "リクエストが多すぎます",
     "Rate limit message": "短時間に多くのリクエストを行いました。クールダウン後に再開してください。",
     "Rate limit seconds": "秒後に回復します"
   },
@@ -106,7 +106,7 @@
   },
   "GIT_WRITER": {
     "Title": "AI Git Writer",
-    "Subtitle": "git での作業を、すぐに共有できる成果物に — メール、ドキュメント、チェンジログ、レポート、引き継ぎ書を、ローカルの AI プロバイダーで生成します。",
+    "Subtitle": "git での作業を、すぐに共有できる成果物に。メール、ドキュメント、チェンジログ、レポート、引き継ぎ書を、ローカルの AI プロバイダーで生成します。",
     "Desktop required": "生成はローカルの AI プロバイダーで実行されるため、PromptOps デスクトップアプリが必要です。",
     "Artifact question": "何を作成しますか？",
     "Type mail": "メール",
@@ -123,12 +123,12 @@
     "Type estimate desc": "コードベースの調査に基づく工数見積もり",
     "Your notes": "何を伝えますか？",
     "Notes optional": "コンテキストをリンクすれば省略可",
-    "Draft placeholder mail": "要点、ラフなメモ、または完全な下書き — 例：決済フローのリファクタリングについてクライアントへの状況報告...",
-    "Draft placeholder documentation": "何を誰向けに文書化するか — 例：新しいセッションプロファイル機能の仕組みと有効化の方法...",
-    "Draft placeholder changelog": "強調したい点や省きたい点 — 空欄のままコミットに語らせてもかまいません...",
-    "Draft placeholder report": "焦点と対象読者 — 例：プロダクトオーナー向けの週次進捗まとめ...",
-    "Draft placeholder handover": "次の担当者が引き継ぐ内容 — 例：休暇前のプロバイダー切り替え作業の状況...",
-    "Draft placeholder estimate": "見積もる作業内容を記述してください — 機能、要件、制約、必要なら日当も...",
+    "Draft placeholder mail": "要点、ラフなメモ、または完全な下書き、例：決済フローのリファクタリングについてクライアントへの状況報告...",
+    "Draft placeholder documentation": "何を誰向けに文書化するか、例：新しいセッションプロファイル機能の仕組みと有効化の方法...",
+    "Draft placeholder changelog": "強調したい点や省きたい点、空欄のままコミットに語らせてもかまいません...",
+    "Draft placeholder report": "焦点と対象読者、例：プロダクトオーナー向けの週次進捗まとめ...",
+    "Draft placeholder handover": "次の担当者が引き継ぐ内容、例：休暇前のプロバイダー切り替え作業の状況...",
+    "Draft placeholder estimate": "見積もる作業内容を記述してください：機能、要件、制約、必要なら日当も...",
     "Tone": "トーン",
     "Tone professional": "プロフェッショナル",
     "Tone formal": "フォーマル",
@@ -155,8 +155,8 @@
     "Include diff": "コードの diff を含める",
     "Include commits": "最近のコミットを含める",
     "Include files": "変更ファイル一覧を含める",
-    "Not a repo": "リンクされたフォルダーは git リポジトリではなく、内部にも見つかりません — コンテキストはスキップされます。",
-    "Repos found": "このフォルダー内のすべての git リポジトリが含まれています — 不要なものは選択を外してください：",
+    "Not a repo": "リンクされたフォルダーは git リポジトリではなく、内部にも見つかりません。コンテキストはスキップされます。",
+    "Repos found": "このフォルダー内のすべての git リポジトリが含まれています。不要なものは選択を外してください：",
     "Unlink": "リンク解除",
     "Loading context": "git コンテキストを読み込み中...",
     "Generate mail": "メールを生成",
@@ -166,7 +166,7 @@
     "Generate handover": "引き継ぎ書を生成",
     "Generate estimate": "見積もりを生成",
     "Generating": "生成中...",
-    "Generate needs input": "メモを書くか、ワークスペース／セッションをリンクしてください — コンテキストをリンクすれば、git の作業からそのままこの成果物を生成できます。",
+    "Generate needs input": "メモを書くか、ワークスペース／セッションをリンクしてください。コンテキストをリンクすれば、git の作業からそのままこの成果物を生成できます。",
     "Estimate needs context": "調査対象のコードベースを持つワークスペースまたはセッションをリンクしてください。見積もりは実際のコードに基づきます。",
     "Regenerate": "再生成",
     "Result mail": "生成されたメール",
@@ -309,7 +309,9 @@
     "More actions": "その他の操作",
     "Search icons": "アイコンを検索…",
     "Opening in main window": "メインウィンドウで開いています…",
-    "Beta": "ベータ"
+    "Beta": "ベータ",
+    "Delete": "削除",
+    "Save": "保存"
   },
   "MESSAGE": {
     "Are you sure you want to close PromptOps?": "PromptOpsを終了してもよろしいですか？",
@@ -345,7 +347,10 @@
     "NoResults": "結果が見つかりません",
     "SearchWorkspaces": "ワークスペース",
     "SearchSessions": "セッション",
-    "SearchPrompts": "プロンプト"
+    "SearchPrompts": "プロンプト",
+    "SearchConversations": "会話",
+    "SearchConversationCopiedTitle": "再開コマンドをコピーしました",
+    "SearchConversationCopied": "この会話を含む開いているセッションはありません。ターミナルに貼り付けて再開してください: {{command}}"
   },
   "QUICK_ACCESS": {
     "Title": "クイックアクセス",
@@ -571,8 +576,8 @@
   "PROFILE": {
     "Share": "共有",
     "Image copied to clipboard": "画像をクリップボードにコピーしました",
-    "Save then attach hint": "画像を保存しました — 投稿に添付してください",
-    "Paste image hint": "画像をコピーしました — 投稿に貼り付けてください（Cmd/Ctrl+V）",
+    "Save then attach hint": "画像を保存しました。投稿に添付してください。",
+    "Paste image hint": "画像をコピーしました。投稿に貼り付けてください（Cmd/Ctrl+V）。",
     "Share on Facebook": "Facebookで共有",
     "FB step paste image": "投稿ボックスに画像を貼り付けます（Cmd/Ctrl+V）",
     "FB step attach image": "保存した画像を投稿ボックスに添付します",
@@ -591,8 +596,9 @@
     "AGENT": {
       "Finished": "エージェントが完了しました",
       "Errored": "エージェントがエラーで停止しました",
-      "Exited": "エージェントが終了しました — ターミナルでは何も実行されていません"
-    }
+      "Exited": "エージェントが終了しました：ターミナルでは何も実行されていません"
+    },
+    "FilterUnread": "未読"
   },
   "DOCS": {
     "Quick note": "クイックメモ",
@@ -712,7 +718,7 @@
     "No action slots": "クイックアクションが設定されていません",
     "Drag actions here to queue them": "ここにアクションをドラッグしてキューに追加",
     "Add Prompt": "プロンプトを追加",
-    "No active session": "アクティブなセッションがありません — 先にセッションを選択または作成してください",
+    "No active session": "アクティブなセッションがありません：先にセッションを選択または作成してください",
     "Provider not installed": "{{provider}} CLI はこのデバイスにインストールされていません — セッションは現在のプロバイダーのままです。",
     "Provider switch failed": "プロバイダーの変更を保存できませんでした — {{provider}} に戻しました。",
     "Sub-agent spawn failed": "{{provider}} エージェントを起動できませんでした — CLI がインストールされているか確認して、もう一度お試しください。",
@@ -730,7 +736,7 @@
     "Wake": "再開",
     "Park all sessions": "すべてのセッションを休止",
     "Wake all sessions": "すべてのセッションを再開",
-    "Standby tooltip": "スタンバイ中 — クリックで再開",
+    "Standby tooltip": "スタンバイ中、クリックで再開",
     "ATTENTION": {
       "Waiting tooltip": "{{time}} 前から入力待ち",
       "Group tooltip": "{{count}} 件が {{time}} 前から入力待ち"
@@ -746,7 +752,7 @@
       "Remote folder": "リモートフォルダー",
       "Type": "接続タイプ",
       "Type command": "コマンド(推奨) — ssh、AWS SSM など",
-      "Type ssh": "SSH — 保存済みの接続",
+      "Type ssh": "SSH（保存済みの接続）",
       "Connect command": "接続コマンド",
       "Command hint": "このコマンドは接続を開き、セッションのターミナルで維持します。例: ssh ubuntu@203.0.113.10 · ssh -i ~/.ssh/mykey.pem ec2-user@203.0.113.10 · aws ssm start-session --target i-0123456789abcdef0(AWS CLI と Session Manager プラグインが必要)。鍵/エージェント認証がおすすめです: 接続時にパスワードを求められません。",
       "Remote path": "リモートフォルダー",
@@ -862,8 +868,8 @@
     "Session History": "セッション履歴",
     "History subtitle": "ワークスペースとセッションの完全なタイムライン",
     "No sessions history": "セッションはありません",
-    "No events workspace": "このワークスペースにイベントはありません — セッションを開始してプロンプトを送信してください",
-    "No events session": "履歴のないセッション — プロンプトを送信して開始してください",
+    "No events workspace": "このワークスペースにイベントはありません：セッションを開始してプロンプトを送信してください",
+    "No events session": "履歴のないセッション：プロンプトを送信して開始してください",
     "No events": "記録されたイベントはありません",
     "Select workspace or session": "ワークスペースまたはセッションを選択してください",
     "sessions count": "{{count}} セッション",
@@ -979,7 +985,7 @@
       "Lock": "エージェントをロック",
       "Unlock": "エージェントをアンロック",
       "Exit focus": "フォーカスモードを終了",
-      "Focus mode": "サイドバーとパネルを非表示 — ターミナルのみ"
+      "Focus mode": "サイドバーとパネルを非表示（ターミナルのみ）"
     },
     "INSTALL_GUIDE": {
       "Title": "\"{{provider}}\" CLIが見つかりません",
@@ -993,7 +999,7 @@
       "Install Cursor": "Cursor IDEをインストール",
       "Cursor download": "cursor.comからCursorをダウンロードしてインストールしてください。",
       "Install CLI": "CLIコマンドを有効化",
-      "Retry": "インストールしました — 再確認する",
+      "Retry": "インストールしました、再確認する",
       "Hint": "インストール後、PATH変更を反映するためにPromptOps Desktopの再起動が必要な場合があります。",
       "Switch title": "別のプロバイダーを使う",
       "Switch subtitle": "このプロバイダーはこのデバイスにインストールされていません。インストール済みのものにこのセッションを切り替えてください — いつでも元に戻せます。",
@@ -1019,16 +1025,16 @@
       "Win path title": "\"claude\"が認識されない場合",
       "Win path desc": "%APPDATA%\\npmをユーザーPATHに追加して、PowerShellを再起動してください:",
       "Win shell title": "PromptOpsはClaudeをPowerShellで実行します",
-      "Win shell desc": "Git Bashは不要です。PromptOpsはWindows PowerShellで直接\"claude\"を起動します — 以下のnpm経由でインストールするだけで準備完了です。",
+      "Win shell desc": "Git Bashは不要です。PromptOpsはWindows PowerShellで直接\"claude\"を起動します。以下のnpm経由でインストールするだけで準備完了です。",
       "Win gitbash title": "\"Git Bash required\"エラーが表示される場合",
       "Win gitbash desc": "claude-codeのバージョンが古いです。ネイティブPowerShellをサポートする最新ビルドに更新してください:",
       "Win policy title": "「スクリプトの実行が無効になっている」エラー (execution policy)?",
-      "Win policy desc": "一部のシステムではPowerShellがnpmのスクリプトシムをブロックします。ユーザー単位でスクリプトを許可してください — 管理者権限は不要です。ターミナルでこのコマンドを実行して再試行してください:",
+      "Win policy desc": "一部のシステムではPowerShellがnpmのスクリプトシムをブロックします。ユーザー単位でスクリプトを許可してください。管理者権限は不要です。ターミナルでこのコマンドを実行して再試行してください:",
       "Win policy admin desc": "まだブロックされますか？ポリシーがマシン全体または組織によって設定されている場合は、PowerShell を管理者として開いて次を実行してください:",
       "Copy": "コピー",
       "Copied": "コピーしました！",
       "Cursor download mac": "macOS用の.dmgをダウンロードし、CursorをApplicationsにドラッグしてください。",
-      "Cursor download win": ".exeインストーラーをダウンロードしてください — CLIをPATHに自動的に登録します。",
+      "Cursor download win": ".exeインストーラーをダウンロードしてください。CLIをPATHに自動的に登録します。",
       "Cursor download linux": "Linux用のAppImageまたは.debパッケージをダウンロードしてください。",
       "Cursor CLI win": "コマンドが見つからない場合は、Cursorを開き → Ctrl+Shift+P → \"Install 'cursor' command in PATH\" を選択してターミナルを再起動してください。",
       "Run in terminal": "ターミナルで実行",
@@ -1134,7 +1140,7 @@
         "Efficiency": "効率",
         "Cost": "推定コスト",
         "Prompts": "プロンプト",
-        "Token estimate hint": "このプロバイダーはライブクォータを公開していません — 値はセッションアクティビティから推定されます。"
+        "Token estimate hint": "このプロバイダーはライブクォータを公開していません：値はセッションアクティビティから推定されます。"
       }
     },
     "COMPOSER": {
@@ -1182,7 +1188,7 @@
     "Slot edit hint": "Ctrl+Enterで保存",
     "HELP": {
       "Tooltip": "各コントロールの役割は？",
-      "Title": "スポーンコンポーザー — クイックガイド",
+      "Title": "スポーンコンポーザー：クイックガイド",
       "Provider": "プロバイダー",
       "Provider desc": "エージェントを実行するエージェントCLI（Claude Code、Codex、Gemini…）。汎用シェルを選ぶと代わりに通常のターミナルが開きます。",
       "Type": "タイプ（feature / fix / bug）",
@@ -1200,7 +1206,7 @@
       "Prompt": "プロンプト",
       "Prompt desc": "実行するタスク。@ を入力するとワークスペースのファイルを、/ でコマンドをメンションできます。Enter でスポーン、Shift+Enter で改行します。",
       "Enhance": "強化",
-      "Enhance desc": "スポーン前にAIがプロンプトを書き直します — 書き直しの深さを選べます。",
+      "Enhance desc": "スポーン前にAIがプロンプトを書き直します。書き直しの深さを選べます。",
       "Voice": "音声",
       "Voice desc": "音声でプロンプトを口述入力します。",
       "Resume": "再開",
@@ -1212,7 +1218,7 @@
     },
     "INTENT": {
       "Title": "AI Squad",
-      "Tagline": "目標を記述してください — AIが並列で作業する専門エージェントのチームを生成します。",
+      "Tagline": "目標を記述してください：AIが並列で作業する専門エージェントのチームを生成します。",
       "Cta title": "AI Squad",
       "Cta tooltip": "高レベルの目標から並列でAIエージェントのチームを起動",
       "How it works": "仕組みは？",
@@ -1231,7 +1237,7 @@
       "Provider label": "プロバイダー",
       "Provider hint": "起動された各エージェントが使用するAIアシスタント。",
       "Auto approve label": "エージェント自動承認",
-      "Auto approve hint": "ONの場合、エージェントは確認を求めずにコマンドを実行します。何をするかわからない場合はOFFにしてください。",
+      "Auto approve hint": "オンの場合、エージェントは確認を求めずにコマンドを実行します。何をするかわからない場合はオフにしてください。",
       "Generate plan": "プランを生成",
       "Generating": "目標を分析してプランを生成中...",
       "Cancel": "キャンセル",
@@ -1239,7 +1245,7 @@
       "Executing wave": "Wave {{ current }}/{{ total }} を実行中",
       "Waiting": "待機中",
       "Spawning": "エージェントを起動中...",
-      "Background hint": "実行中 — このウィンドウを閉じてもwaveはバックグラウンドで継続します。",
+      "Background hint": "実行中：このウィンドウを閉じてもwaveはバックグラウンドで継続します。",
       "Background running": "閉じることができます：waveはバックグラウンドで継続します。AI Squadを再度開いて進捗を確認してください。",
       "Stop": "停止",
       "Stop tooltip": "まだ起動されていないwaveを停止します。既に起動されたエージェントはagentパネルに残ります。",
@@ -1285,7 +1291,8 @@
       "Remove agent": "このエージェントを削除",
       "Tasks": "タスク",
       "Scope": "スコープ",
-      "Boundaries": "境界"
+      "Boundaries": "境界",
+      "Local plan": "AI プランナーが応答しなかったため、このデバイスで作成した基本プランを表示しています。実行前にエージェントを確認してください。"
     },
     "Create workspace hint": "オンにすると、選んだフォルダー用のワークスペースが作成（または再利用）され、セッションがそこに紐づけられます。オフの場合、セッションはスタンドアロンのままです。",
     "Create as workspace toggle": "このセッション用のワークスペースを作成（または再利用）",
@@ -1318,7 +1325,7 @@
       "New": "新しいプロファイル",
       "NamePlaceholder": "プロファイル名",
       "Delete": "プロファイルを削除",
-      "ConfirmDelete": "確認 — セッションは標準に戻ります",
+      "ConfirmDelete": "確認（セッションは標準に戻ります）",
       "Create": "作成",
       "ActiveTooltip": "プロファイル: {{name}}",
       "CreateFailed": "プロファイルを作成できませんでした。もう一度お試しください。",
@@ -1332,7 +1339,7 @@
       "Default name": "新しいフォルダー",
       "Rename folder": "フォルダー名を変更",
       "Delete folder": "フォルダーを削除",
-      "Confirm delete": "確認 — プロジェクトは残ります",
+      "Confirm delete": "確認（プロジェクトは残ります）",
       "Empty hint": "ここにプロジェクトをドラッグ",
       "Remove drop zone": "ここにドロップしてフォルダーから外す"
     },
@@ -1358,7 +1365,8 @@
         "unsupported-provider": "このプロバイダーは使用中のモデルを公開していません",
         "detecting": "検出中"
       },
-      "Saves default": "Claude Code は選択したモデルを、PromptOps の外も含むすべての新しいセッションのデフォルトとして保存します。"
+      "Saves default": "Claude Code は選択したモデルを、PromptOps の外も含むすべての新しいセッションのデフォルトとして保存します。",
+      "Context tooltip": "使用中のコンテキスト: {{total}} トークン中 {{used}}（{{pct}}%）"
     },
     "CRUMB_NAV": {
       "Folders": "フォルダ",
@@ -1754,7 +1762,7 @@
       "Hint": "このフォルダーには {{count}} 件のプロジェクトがあります。プロジェクトごとにワークスペースを持つフォルダーとしてインポートしますか？",
       "Hint action": "フォルダーとしてインポート",
       "Partial failure": "{{count}} 件のワークスペースを作成できませんでした: {{names}}",
-      "Empty workspace tooltip": "セッションはまだありません — クリックして開始"
+      "Empty workspace tooltip": "セッションはまだありません：クリックして開始"
     },
     "HOST": {
       "Step title": "実行場所を選択",
@@ -1781,7 +1789,15 @@
       "Placeholder": "プロジェクトを検索",
       "Clear": "検索をクリア",
       "No results": "プロジェクトが見つかりません"
-    }
+    },
+    "Restore_Notice_Title": "一部を復元できませんでした",
+    "Restore_Notice_Dismiss": "閉じる",
+    "Restore_Notice_list_failed": "セッション一覧を読み込めませんでした。このコンピューターに最後に保存された一覧を表示しています。",
+    "Restore_Notice_partial_list": "{{detail}} 件のセッションは読み取れなかったためスキップしました。",
+    "Restore_Notice_active_missing": "開いていたセッション「{{detail}}」が見つかりませんでした。",
+    "Restore_Notice_point_corrupt": "このコンピューターに保存されたレイアウトを読み取れませんでした。コピーを保管し、既定のレイアウトを表示しています。",
+    "Restore_Notice_point_newer": "保存されたレイアウトは新しいバージョンの PromptOps で書き込まれたものです。変更していません。",
+    "Restore_Notice_missing_folders": "{{detail}} 件のセッションが、このコンピューターに存在しないフォルダーを指しています。"
   },
   "SUBAGENTS": {
     "Close lead confirm title": "メインセッションを閉じますか？",
@@ -1865,7 +1881,13 @@
       "Switch failed no target": "このペインで {{provider}} で再起動できる実行中のターミナルが見つかりませんでした。",
       "Switch handoff not delivered": "{{provider}} は起動しましたが、引き継ぎメッセージが届きませんでした。ターミナルに指示を貼り付けてください。",
       "Handoff title": "引き継ぎメッセージ（編集可能）",
-      "Handoff hint": "— 最初のメッセージとして {{provider}} に送信：タスク、あなたの指示、変更したファイル、最後の出力"
+      "Handoff hint": "（最初のメッセージとして {{provider}} に送信：タスク、あなたの指示、変更したファイル、最後の出力）",
+      "Account title": "{{provider}} のまま、アカウント「{{account}}」に切り替える",
+      "Account hint": "このアカウントは上限に達していません。エージェントは同じターミナルでこのアカウントを使って再起動し、これまでの作業の要約を受け取ります。以前の会話は元のアカウントに残ります。",
+      "Account auto": "次回から自動で行う",
+      "Account cta": "{{account}} に切り替える",
+      "Account switched title": "{{provider}} が上限に達しました",
+      "Account switched": "アカウント「{{account}}」に切り替えました。移動したエージェント: {{count}}。"
     },
     "REVIEW": {
       "Check with another provider": "別のプロバイダーで確認",
@@ -2008,15 +2030,15 @@
     },
     "mainSession": {
       "title": "あなたのコントロールルーム",
-      "desc": "これがメインセッションです：対話し、質問し、決定を下すAIです。素晴らしいですが、それ自体はまだ始まりに過ぎません。真の力はあと一歩のところに… 👇"
+      "desc": "これがメインセッションです：対話し、質問し、決定を下すAIです。素晴らしいですが、それ自体はまだ始まりに過ぎません。真の力はあと一歩のところに…"
     },
     "spawn": {
       "title": "エージェントをスポーン",
-      "desc": "この入力欄にタスクを記述し — 例「認証モジュールをリファクタリングしてテストを追加」 — スポーンを押します。各タスクが専用のAIになります。"
+      "desc": "この入力欄にタスクを記述し（例「認証モジュールをリファクタリングしてテストを追加」）スポーンを押します。各タスクが専用のAIになります。"
     },
     "subAgents": {
       "title": "あなたのチームを解き放つ",
-      "desc": "エージェントはそれぞれ独自のターミナルで並行して動作します — 1つはファイルを検索し、1つはコードをレビューし、1つはテストを書く — あなたはコントロールルームから調整します。ここで魔法が起こります。",
+      "desc": "エージェントはそれぞれ独自のターミナルで並行して動作します（1つはファイルを検索し、1つはコードをレビューし、1つはテストを書く）。あなたはコントロールルームから調整します。ここから各エージェントの状況を確認し、指示を出せます。",
       "action": "最初のセッションを作成 →"
     },
     "mock": {
@@ -2146,7 +2168,13 @@
     "Open folder failed": "アセットフォルダーを開けませんでした: {{error}}",
     "Desktop only": "デスクトップアプリでのみ利用できます",
     "Unknown error": "不明なエラー",
-    "N files": "{{count}} ファイル"
+    "N files": "{{count}} ファイル",
+    "Search": "検索",
+    "Search placeholder": "名前でアセットを検索…",
+    "Clear search": "検索をクリア",
+    "No matching assets": "検索に一致するアセットはありません",
+    "List view": "リスト表示",
+    "Grid view": "アイコン表示"
   },
   "BOARD": {
     "New Session": "新しいセッション",
@@ -2167,7 +2195,7 @@
     "Run Cleanup": "今すぐクリーン",
     "Cleanup Confirm Title": "システムクリーンアップを実行しますか？",
     "Cleanup Confirm Message": "Web ビューのキャッシュと、7 日より古い検索インデックス、コンテキストのスナップショット、使用量のエクスポートを削除し、ツールの設定ファイルから PromptOps のフックを取り除きます。セッション、設定、履歴には触れません。",
-    "Cleanup Success": "クリーンアップ完了 — {{freed}} を解放しました。",
+    "Cleanup Success": "クリーンアップ完了：{{freed}} を解放しました。",
     "Cleanup Integrations Removed": "ツールの設定ファイル {{count}} 件から PromptOps のフックを削除しました。",
     "Area semantic-index": "セマンティック検索インデックス",
     "Area context-snapshots": "プロジェクトコンテキストのスナップショット",
@@ -2355,7 +2383,10 @@
     "Terminal Host Screen": "セッションの高速切り替え",
     "Terminal Host Screen Hint": "アプリが各ターミナルの画面を保持し、セッションやワークスペースを切り替えるとすぐに再描画します。切り替え後にターミナルの表示がおかしい場合のみオフにしてください。",
     "Agent Chat View": "エージェントのチャット表示",
-    "Agent Chat View Hint": "Claude Code エージェントにチャット/ターミナルの切り替えを追加します。同じ会話をメッセージとして表示し、回答はストリーミング、ツール呼び出しと許可リクエストはカードで表示します。いつでもターミナルに戻れます。"
+    "Agent Chat View Hint": "Claude Code エージェントにチャット/ターミナルの切り替えを追加します。同じ会話をメッセージとして表示し、回答はストリーミング、ツール呼び出しと許可リクエストはカードで表示します。いつでもターミナルに戻れます。",
+    "Voice Language Label": "話す言語",
+    "Voice Language Hint": "マイクに向かって話す言語。自動では、最近使った言語、アプリの言語、システムの言語から選びます。",
+    "Voice Language Auto": "自動"
   },
   "SSH": {
     "Security note": "すべてのSSH接続はPromptOpsアプリケーションフォルダ内に暗号化（AES-256-GCM）されてローカルに保存されます。データが外部に送信されることはありません。",
@@ -2400,7 +2431,7 @@
     "Hero_CTA": "セッションを開く",
     "Secondary_Label": "まず見て回りたいですか？",
     "Card_Sessions_Title": "セッションでAIと作業",
-    "Card_Sessions_Desc": "Claude、Codex、GeminiでセッションをLaunch — ターミナル、エージェント、ナレッジがすべて一か所に。",
+    "Card_Sessions_Desc": "Claude、Codex、Geminiでセッションを起動：ターミナル、エージェント、ナレッジがすべて一か所に。",
     "Card_Prompts_Title": "プロンプトを整理",
     "Card_Prompts_Desc": "個人プロンプトライブラリを構築して、実際のコードのようにバージョン管理します。",
     "Card_Teams_Title": "チームと協力",
@@ -2421,7 +2452,7 @@
       "RECOMMENDED": "推奨",
       "NEW": "新規",
       "CLOUD": "Cloud",
-      "CLOUD_TOOLTIP": "Requires an account or API key. More advanced AI capabilities.",
+      "CLOUD_TOOLTIP": "アカウントまたは API キーが必要です。より高度な AI 機能。",
       "FREE_TOOLTIP": "有料プランもAPIキーも不要です。ローカルモデルならコードはこのマシンに留まり、無料のクラウドモデルはコードを提供元に送信します。"
     },
     "STATUS": {
@@ -2450,13 +2481,13 @@
       "BEST_FOR": "エージェント的なマルチステップタスクとオーケストレーションに最適。",
       "LIMITATIONS": "Google認証またはAPIキーが必要です。",
       "MICROCOPY": "Googleのエージェント的プラットフォーム。マルチエージェントのオーケストレーション、推論、コード実行に対応。",
-      "INSTALL_HINT": "検出されませんでした。インストール: curl -fsSL https://antigravity.google/cli/install.sh | bash — その後 `agy` を実行してサインインします。"
+      "INSTALL_HINT": "検出されませんでした。インストール: curl -fsSL https://antigravity.google/cli/install.sh | bash、その後 `agy` を実行してサインインします。"
     },
     "COPILOT": {
       "BEST_FOR": "GitHub対応コード提案に最適。",
       "LIMITATIONS": "Copilot CLIとGitHub Copilotサブスクリプションが必要です。",
       "MICROCOPY": "GitHub Copilot CLIを実行します。GitHubワークフロー内で優れています。",
-      "INSTALL_HINT": "検出されませんでした。GitHub Copilot CLI をインストールしてください：npm install -g @github/copilot — その後 `copilot` を実行してサインインします。"
+      "INSTALL_HINT": "検出されませんでした。GitHub Copilot CLI をインストールしてください：npm install -g @github/copilot、その後 `copilot` を実行してサインインします。"
     },
     "CURSOR": {
       "BEST_FOR": "Cursorスタイルのインライン編集に最適。",
@@ -2465,34 +2496,34 @@
       "INSTALL_HINT": "検出されません。cursor.comからCursor CLIをインストールしてください。"
     },
     "ZAI": {
-      "BEST_FOR": "Ideal for cost-effective agentic coding on GLM models via the Z.AI GLM Coding Plan.",
-      "LIMITATIONS": "Requires the Claude Code CLI and a Z.AI GLM Coding Plan API key (ZAI_API_KEY).",
-      "MICROCOPY": "Runs Claude Code against Z.AI's GLM endpoint. Plans from $18/month.",
-      "INSTALL_HINT": "Not detected. Install Claude Code: npm install -g @anthropic-ai/claude-code — then set ZAI_API_KEY."
+      "BEST_FOR": "Z.AI GLM Coding Plan を通じて、GLM モデルで低コストにエージェント型コーディングを行うのに最適です。",
+      "LIMITATIONS": "Claude Code CLI と Z.AI GLM Coding Plan の API キー（ZAI_API_KEY）が必要です。",
+      "MICROCOPY": "Z.AI の API キーを使い、Z.AI の GLM エンドポイントで Claude Code を実行します。",
+      "INSTALL_HINT": "検出されませんでした。Claude Code をインストールしてください：npm install -g @anthropic-ai/claude-code、その後 ZAI_API_KEY を設定します。"
     },
     "KIMI": {
-      "BEST_FOR": "Ideal for long-context agentic coding on Kimi K2 models via Moonshot AI's coding plans.",
-      "LIMITATIONS": "Requires the Claude Code CLI and a Moonshot AI API key (KIMI_API_KEY).",
-      "MICROCOPY": "Runs Claude Code against Moonshot's Kimi endpoint. Pay-as-you-go or coding plans.",
-      "INSTALL_HINT": "Not detected. Install Claude Code: npm install -g @anthropic-ai/claude-code — then set KIMI_API_KEY."
+      "BEST_FOR": "Moonshot AI のコーディングプランを通じて、Kimi K2 モデルで長いコンテキストのエージェント型コーディングを行うのに最適です。",
+      "LIMITATIONS": "Claude Code CLI と Moonshot AI の API キー（KIMI_API_KEY）が必要です。",
+      "MICROCOPY": "Moonshot の Kimi エンドポイントで Claude Code を実行します。従量課金またはコーディングプラン。",
+      "INSTALL_HINT": "検出されませんでした。Claude Code をインストールしてください：npm install -g @anthropic-ai/claude-code、その後 KIMI_API_KEY を設定します。"
     },
     "HERMES": {
-      "BEST_FOR": "Ideal for autonomous coding with open model choice (Nous, OpenRouter, OpenAI, Anthropic).",
-      "LIMITATIONS": "Requires the Hermes CLI and a configured backend (run `hermes setup`).",
-      "MICROCOPY": "Uses your Hermes setup. Bring your own model — no lock-in.",
-      "INSTALL_HINT": "Not detected. Install: curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash"
+      "BEST_FOR": "モデルを自由に選べる自律型コーディングに最適（Nous、OpenRouter、OpenAI、Anthropic）。",
+      "LIMITATIONS": "Hermes CLI と設定済みのバックエンドが必要です（`hermes setup` を実行）。",
+      "MICROCOPY": "Hermes の設定を使用します。好きなモデルを持ち込めます：ロックインなし。",
+      "INSTALL_HINT": "検出されませんでした。インストール：curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash"
     },
     "MUSE": {
-      "BEST_FOR": "Best for agentic coding on Meta's Muse Spark models, with per-task reasoning effort.",
-      "LIMITATIONS": "Requires the Muse Code CLI and a Meta sign-in or META_API_KEY.",
-      "MICROCOPY": "Uses your Muse Code setup (subscription or API key). Reads AGENTS.md.",
-      "INSTALL_HINT": "Not detected. Install: curl -fsSL https://dev.meta.ai/install.sh | sh — then run `muse` to sign in."
+      "BEST_FOR": "Meta の Muse Spark モデルでのエージェント型コーディングに最適。タスクごとに推論の強さを設定できます。",
+      "LIMITATIONS": "Muse Code CLI と Meta へのサインイン、または META_API_KEY が必要です。",
+      "MICROCOPY": "Muse Code の設定（サブスクリプションまたは API キー）を使用します。AGENTS.md を読み込みます。",
+      "INSTALL_HINT": "検出されませんでした。インストール：curl -fsSL https://dev.meta.ai/install.sh | sh、その後 `muse` を実行してサインインします。"
     },
     "GROK": {
-      "BEST_FOR": "Best for real-time reasoning and code generation.",
-      "LIMITATIONS": "Requires an xAI account / Grok CLI login.",
-      "MICROCOPY": "Uses your Grok CLI authentication. xAI's Grok models for reasoning and code.",
-      "INSTALL_HINT": "Not detected. Install the Grok CLI from x.ai and sign in."
+      "BEST_FOR": "リアルタイムの推論とコード生成に最適です。",
+      "LIMITATIONS": "xAI アカウント / Grok CLI へのログインが必要です。",
+      "MICROCOPY": "Grok CLI の認証を使用します。推論とコード向けの xAI の Grok モデル。",
+      "INSTALL_HINT": "検出されませんでした。x.ai から Grok CLI をインストールしてサインインしてください。"
     },
     "OPENCODE": {
       "BEST_FOR": "決定論的なコード実行、リファクタリング、ローカルワークフロー。",
@@ -2513,13 +2544,13 @@
       "INSTALL_HINT": "未検出です。インストール: npm install -g kodinncli"
     },
     "GENERIC_SHELL": {
-      "BEST_FOR": "プレーンターミナル — AIなし。",
+      "BEST_FOR": "プレーンターミナル、AIなし。",
       "LIMITATIONS": "手動作業のみ：AIアシストなし。",
       "MICROCOPY": "プレーンなシェルセッションです。AIなしでコマンドを実行するのに便利です。",
       "INSTALL_HINT": ""
     },
     "PROMPTOPS_CLI": {
-      "BEST_FOR": "Full coding CLI powered by local or free LLMs. No Anthropic key needed.",
+      "BEST_FOR": "ローカルまたは無料の LLM で動く本格的なコーディング CLI。Anthropic のキーは不要です。",
       "LIMITATIONS": "品質は選択したモデルによります。Node.jsが必要です。",
       "MICROCOPY": "OpenAI互換の任意のモデルに対応した内蔵コーディングCLI。ローカル（Ollama、LM Studio、llama.cpp）でもクラウドでも使えます。AIアカウントで設定してください。",
       "INSTALL_HINT": "PromptOpsに内蔵。Node.jsが必要です。AIアカウント → PromptOps CLI でモデルを選択してください。"
@@ -2533,7 +2564,7 @@
     "Local_Micro": "数秒でPromptOpsを試すのに最適です。",
     "Cloud_Title": "プロバイダーを接続",
     "Cloud_Desc": "Claude Code、Codex、Geminiなど。",
-    "Cloud_Micro": "推論と高度なワークフローを解放します。",
+    "Cloud_Micro": "推論と高度なワークフローが使えます。",
     "Badge_Free": "無料",
     "Badge_Recommended": "推奨",
     "Later": "後で決めます"
@@ -2571,9 +2602,9 @@
       "Saved": "節約トークン数",
       "SavedHint": "最適化なしのベースラインとの比較",
       "Efficiency": "効率",
-      "EfficiencyHigh": "優秀 — 最適化が効果を発揮しています",
-      "EfficiencyMedium": "良好 — 改善の余地あり",
-      "EfficiencyLow": "ベースライン — さらなる最適化を有効にしてください"
+      "EfficiencyHigh": "優秀：最適化が効果を発揮しています",
+      "EfficiencyMedium": "良好：改善の余地あり",
+      "EfficiencyLow": "ベースライン：さらなる最適化を有効にしてください"
     },
     "Panels": {
       "ByProvider": "プロバイダー別",
@@ -3518,7 +3549,8 @@
     "ai:generate": "ツールもファイルアクセスもなしで、あなた自身の Claude でプロンプトを実行する。すべてのプロンプトをあなたが見て確認",
     "ai:benchmark": "AI モデルの応答速度を測る。プロンプトは PromptOps が書き、プラグインは数値だけを受け取る。実行ごとにあなたが確認",
     "session:buttons": "各エージェントターミナルのツールバーに最大 2 つのボタンを追加する。エージェントに送るものはすべてあなたの確認設定に従う",
-    "composer:read": "セッションのコンポーザーでボタンを押したときに、書いているテキストを読む"
+    "composer:read": "セッションのコンポーザーでボタンを押したときに、書いているテキストを読む",
+    "sessions:questions": "See the questions your agents are asking you and their options, not the rest of the conversation"
   },
   "BUILTIN_PLUGINS": {
     "Category": {
@@ -3792,6 +3824,22 @@
         "Name": "エージェントのスコープ",
         "Desc": "エージェントのプロンプトを最近の変更と関連ファイルに限定：プロジェクト全体の探索を省き、重要な部分に集中"
       }
+    },
+    "USAGE": {
+      "Title": "使用量",
+      "All providers": "すべてのプロバイダー",
+      "Used": "使用済み",
+      "Left": "残り",
+      "Refresh": "使用量を更新",
+      "Updated": "{{time}}前に更新",
+      "Session": "セッション",
+      "Week": "週",
+      "This session": "このセッション",
+      "Efficiency report": "効率レポート",
+      "Empty": "使用量のデータはまだありません。セッションを開くとここに表示されます。",
+      "Detailed": "詳細",
+      "Compact": "コンパクト",
+      "Manage accounts": "アカウントを管理…"
     }
   },
   "PROVIDER_ACCOUNTS": {
@@ -4146,7 +4194,7 @@
     "Replace next": "次を置換",
     "Replace all": "すべて置換",
     "Results count": "{{files}} 個のファイルの {{total}} 件中 {{current}} 件目",
-    "Too many results": "結果が多すぎます — 検索を絞り込んでください",
+    "Too many results": "結果が多すぎます：検索を絞り込んでください",
     "Previous result": "前の結果",
     "Next result": "次の結果",
     "Searching": "検索中…",
@@ -4156,7 +4204,7 @@
     "Compare head": "HEAD と比較 (⌥⌘D)",
     "Hide terminal": "ターミナルを隠す",
     "Show terminal": "ターミナルを表示 (⌃`)",
-    "Preview not supported": "{{name}} — プレビュー非対応（{{error}}）",
+    "Preview not supported": "{{name}}：プレビュー非対応（{{error}}）",
     "Empty before": "エクスプローラーからファイルを開くか、",
     "Empty after": "を押して検索",
     "Terminal": "ターミナル",
@@ -4776,6 +4824,74 @@
     "Spawn in chat tip": "新しいエージェントをターミナルではなくチャットで開きます。会話は同じで、いつでもターミナルに戻れます。",
     "Copy code": "コピー",
     "Copied": "コピーしました",
-    "Copy message": "メッセージをコピー"
+    "Copy message": "メッセージをコピー",
+    "Decision auto": "Auto Approve により許可"
+  },
+  "VERSION_INFO": {
+    "Update mode": "アプリのアップデート",
+    "Update mode auto": "自動",
+    "Update mode notify": "通知のみ",
+    "Update mode off": "オフ",
+    "Update mode hint auto": "新しいバージョンはバックグラウンドでダウンロードされます。準備ができたときだけ「再起動して更新」が表示されます。PromptOps が勝手に再起動することはありません。",
+    "Update mode hint notify": "新しいバージョンが出ると PromptOps がお知らせします。クリックするまで何もダウンロードされません。",
+    "Update mode hint off": "PromptOps は新しいバージョンを通知もダウンロードもしません。下部バーの「Updates」で自分で確認できます。必須アップデートは引き続き適用されます。"
+  },
+  "A11Y_ADMIN_A": {
+    "Document type": "ドキュメントの種類",
+    "File name": "ファイル名",
+    "Filter field": "フィルターの項目",
+    "Filter operator": "フィルターの演算子",
+    "Filter value": "フィルターの値"
+  },
+  "A11Y_ADMIN_B": {
+    "Cancel invitation": "招待を取り消す",
+    "Sort by": "並べ替え",
+    "Document type": "ドキュメントの種類",
+    "Column name": "列の名前",
+    "Column category": "列のカテゴリ",
+    "Voice API key": "音声 API キー"
+  },
+  "A11Y_SESSIONS": {
+    "Folder color": "フォルダーの色",
+    "No color": "色なし",
+    "Go to step": "ステップ {{n}} へ移動",
+    "Expand or collapse": "展開または折りたたみ",
+    "Host": "ホスト",
+    "Port": "ポート",
+    "Authentication method": "認証方法",
+    "Docker none found": "Docker コンテナが見つかりません",
+    "Docker none for project": "このプロジェクトのコンテナはありません",
+    "Docker show all": "すべて表示",
+    "Docker other containers": "プロジェクトに関係しない他のコンテナ {{count}} 個"
+  },
+  "A11Y_SHARED": {
+    "Go to step": "ステップ {{n}} へ移動",
+    "Verification code": "確認コード",
+    "Code digit": "{{total}} 桁中 {{n}} 桁目",
+    "Restart and install": "再起動してインストール",
+    "Update not available yet": "アップデートはまだ利用できません。数分後にもう一度お試しください。",
+    "Update check failed": "アップデートの確認を完了できませんでした。もう一度お試しください。",
+    "Retry": "再試行",
+    "New version available": "新しいバージョンがあります",
+    "Downloading": "ダウンロード中...",
+    "Hide update hint": "非表示：アップデートは続行され、後でインストールできます",
+    "Update ready": "アップデートの準備ができました",
+    "Update later": "後で",
+    "Update error": "アップデートエラー",
+    "Download installer": "インストーラーをダウンロード",
+    "Unsigned build apology": "ご不便をおかけして申し訳ありません。アプリへの署名手続きを進めており、現在はまだベータ版です。今しばらくお待ちください。",
+    "Copy link": "リンクをコピー",
+    "Copied": "コピーしました",
+    "Folder access denied": "macOS によりフォルダへのアクセスが拒否されました",
+    "Folder access blocked roots": "macOS がアクセスをブロックしているフォルダ:",
+    "Open System Settings": "システム設定を開く",
+    "Folder access parked one": "ターミナルが動作しなくなるのを防ぐため、{{count}} 件のセッションをスタンバイにしました。",
+    "Folder access parked many": "ターミナルが動作しなくなるのを防ぐため、{{count}} 件のセッションをスタンバイにしました。",
+    "Folder access how to": "<strong>システム設定 → プライバシーとセキュリティ → ファイルとフォルダ → PromptOps</strong> でフォルダを有効にしてから、ここに戻ってください。セッションは自動的に再開します（または「再試行」を押してください）。",
+    "Folder access translocated": "PromptOps は <strong>macOS の一時的な場所</strong>から実行されています（App Translocation）。そこから実行している間は、設定で許可した権限が適用されない場合があります。<strong>PromptOps Desktop</strong> を<strong>アプリケーション</strong>フォルダに移動して、もう一度開いてください。",
+    "Folder access posix": "報告されたエラーは <code>EACCES</code> です。macOS のプライバシー設定ではなく、<strong>フォルダ自体の権限</strong>の問題のようです。ターミナルで <code>ls -led &lt;フォルダ&gt;</code> を実行し、フォルダがあなたのユーザーの所有で読み取り可能か確認してください。",
+    "Folder access full disk hint": "設定ではすでにアクセスが許可されている（たとえば<strong>フルディスクアクセス</strong>）のに、ブロックが続いていますか？フルディスクアクセスはアプリの再起動後にのみ有効になります。フォルダのスイッチが見つからない場合は、macOS にもう一度許可を求めてください。",
+    "Relaunch PromptOps": "PromptOps を再起動",
+    "Reset permissions": "権限をリセット…"
   }
 }

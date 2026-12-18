@@ -51,7 +51,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
           <div class="gs-body po-modal-body">
             @if (setup.diagnosing()) {
               <div class="gs-loading">
-                <iconify-icon icon="mdi:refresh" width="16" class="spinning"></iconify-icon>
+                <iconify-icon icon="lucide:refresh-cw" width="16" class="spinning"></iconify-icon>
                 {{ 'GIT_SETUP.Diagnosing' | translate }}
               </div>
             } @else if (!setup.diagnosis()) {
@@ -61,14 +61,14 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
                 <p>{{ 'GIT_SETUP.Backend not loaded' | translate }}</p>
                 <p class="gs-empty-hint">{{ 'GIT_SETUP.Backend restart hint' | translate }}</p>
                 <button class="gs-btn primary" (click)="setup.diagnose()" [disabled]="setup.diagnosing()">
-                  <iconify-icon icon="mdi:refresh" width="14"></iconify-icon>
+                  <iconify-icon icon="lucide:refresh-cw" width="14"></iconify-icon>
                   {{ 'GIT_SETUP.Retry diagnose' | translate }}
                 </button>
               </div>
             } @else {
               @let d = setup.diagnosis()!;
 
-              <!-- ── STEP: Remote ───────────────────────────────── -->
+              <!-- STEP: Remote -->
               @if (setup.currentStep() === 'remote') {
                 <div class="gs-step-content">
                   <h5>{{ 'GIT_SETUP.Git remote' | translate }}</h5>
@@ -102,7 +102,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
                 </div>
               }
 
-              <!-- ── STEP: SSH Keys ─────────────────────────────── -->
+              <!-- STEP: SSH Keys -->
               @if (setup.currentStep() === 'keys') {
                 <div class="gs-step-content">
                   <h5>{{ 'GIT_SETUP.Ssh keys' | translate }}</h5>
@@ -189,7 +189,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
                 </div>
               }
 
-              <!-- ── STEP: Agent ────────────────────────────────── -->
+              <!-- STEP: Agent -->
               @if (setup.currentStep() === 'agent') {
                 <div class="gs-step-content">
                   <h5>{{ 'GIT_SETUP.Ssh agent' | translate }}</h5>
@@ -266,7 +266,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
                 </div>
               }
 
-              <!-- ── STEP: Identity ─────────────────────────────── -->
+              <!-- STEP: Identity -->
               @if (setup.currentStep() === 'identity') {
                 <div class="gs-step-content">
                   <h5>{{ 'GIT_SETUP.Git identity' | translate }}</h5>
@@ -292,7 +292,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
                 </div>
               }
 
-              <!-- ── STEP: Test ─────────────────────────────────── -->
+              <!-- STEP: Test -->
               @if (setup.currentStep() === 'test') {
                 <div class="gs-step-content">
                   <h5>{{ 'GIT_SETUP.Test connection' | translate }}</h5>
@@ -312,7 +312,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
                 </div>
               }
 
-              <!-- ── STEP: Retry ────────────────────────────────── -->
+              <!-- STEP: Retry -->
               @if (setup.currentStep() === 'retry') {
                 <div class="gs-step-content">
                   <h5>{{ 'GIT_SETUP.Step retry' | translate }}</h5>
@@ -325,13 +325,13 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
                   }
                   <div class="gs-retry-row">
                     <button class="gs-btn primary big" (click)="retryPush()" [disabled]="pushing || git.aiResolving()">
-                      <iconify-icon icon="mdi:arrow-up-bold" width="14"></iconify-icon>
+                      <iconify-icon icon="lucide:arrow-up" width="14"></iconify-icon>
                       {{ (pushing ? 'SESSIONS.GIT_PANEL.Pushing' : 'GIT_SETUP.Step retry') | translate }}
                     </button>
                     @if (pushOk === false || setup.lastPushError()) {
                       <button class="gs-btn ai big" (click)="aiResolve()" [disabled]="pushing || git.aiResolving()"
                               [title]="'SESSIONS.GIT_PANEL.AI resolver hint' | translate">
-                        <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="14" [class.spinning]="git.aiResolving()"></iconify-icon>
+                        <iconify-icon icon="lucide:wand-sparkles" width="14" [class.spinning]="git.aiResolving()"></iconify-icon>
                         {{ (git.aiResolving() ? 'SESSIONS.GIT_PANEL.Resolving' : 'SESSIONS.GIT_PANEL.AI resolver') | translate }}
                       </button>
                     }
@@ -340,13 +340,13 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
                     <div class="gs-ai-log">
                       @if (git.aiResolving()) {
                         <div class="gs-ai-working">
-                          <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="13" class="spinning"></iconify-icon>
+                          <iconify-icon icon="lucide:wand-sparkles" width="13" class="spinning"></iconify-icon>
                           <span>{{ git.aiResolvePhase() || ('GIT_SETUP.Working on it' | translate) }}</span>
                         </div>
                       }
                       @for (s of git.aiResolveSteps(); track $index) {
                         <div class="gs-ai-step">
-                          <iconify-icon icon="mdi:check" width="12"></iconify-icon>
+                          <iconify-icon icon="lucide:check" width="12"></iconify-icon>
                           <span>{{ s }}</span>
                         </div>
                       }
@@ -369,7 +369,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
               }
               @if (setup.stepSuccess()) {
                 <div class="gs-feedback ok">
-                  <iconify-icon icon="mdi:check-circle" width="13"></iconify-icon>
+                  <iconify-icon icon="lucide:circle-check" width="13"></iconify-icon>
                   {{ setup.stepSuccess() }}
                 </div>
               }
@@ -379,7 +379,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
           <!-- Footer -->
           <div class="gs-footer po-modal-footer">
             <button class="gs-btn ghost" (click)="setup.diagnose()" [disabled]="setup.diagnosing()">
-              <iconify-icon icon="mdi:refresh" width="13"></iconify-icon>
+              <iconify-icon icon="lucide:refresh-cw" width="13"></iconify-icon>
               {{ 'GIT_SETUP.Re-diagnose' | translate }}
             </button>
             <div class="gs-footer-nav">
@@ -401,7 +401,6 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
       position: fixed; inset: 0; background: rgba(0,0,0,0.55);
       display: flex; align-items: center; justify-content: center;
       z-index: 10000;
-      backdrop-filter: blur(2px);
     }
     .gs-modal {
       background: var(--po-bg-0);
@@ -442,7 +441,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
       border-radius: 999px; padding: 4px 10px; font-size: 0.72rem;
       color: inherit; cursor: pointer; white-space: nowrap;
     }
-    .gs-step.active { background: rgba(99,102,241,0.18); border-color: rgba(99,102,241,0.5); color: var(--po-accent); }
+    .gs-step.active { background: rgba(99,102,241,0.18); border-color: rgba(99,102,241,0.5); color: var(--po-accent-text); }
     .gs-step.has-issue .gs-step-num { color: var(--po-error); }
     .gs-step-num {
       width: 18px; height: 18px; border-radius: 50%;
@@ -487,7 +486,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
     }
     .gs-issue.error { background: var(--po-error-bg); border-color: rgba(248,81,73,0.3); color: var(--po-error); }
     .gs-issue.warning { background: var(--po-warning-bg); border-color: rgba(210,153,34,0.3); color: var(--po-warning); }
-    .gs-issue.info { background: var(--po-accent-muted-bg); border-color: rgba(99,102,241,0.3); color: var(--po-accent); }
+    .gs-issue.info { background: var(--po-accent-muted-bg); border-color: rgba(99,102,241,0.3); color: var(--po-accent-text); }
     .gs-issue code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 3px; }
 
     .gs-btn {
@@ -498,15 +497,15 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
     }
     .gs-btn:hover:not(:disabled) { background: rgba(255,255,255,0.08); }
     .gs-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .gs-btn.primary { background: rgba(99,102,241,0.2); border-color: rgba(99,102,241,0.5); color: var(--po-accent); }
+    .gs-btn.primary { background: rgba(99,102,241,0.2); border-color: rgba(99,102,241,0.5); color: var(--po-accent-text); }
     .gs-btn.primary:hover:not(:disabled) { background: rgba(99,102,241,0.35); }
     .gs-btn.big { padding: 10px 18px; font-size: 0.85rem; }
     .gs-btn.ghost { background: transparent; }
     .gs-btn.ai {
-      background: linear-gradient(90deg, rgba(110,86,207,0.2), rgba(166,114,255,0.2));
-      border-color: rgba(166,114,255,0.5); color: #a672ff;
+      background: var(--po-accent-muted-bg);
+      border-color: rgba(166,114,255,0.5); color: var(--po-accent-text);
     }
-    .gs-btn.ai:hover:not(:disabled) { background: linear-gradient(90deg, rgba(110,86,207,0.32), rgba(166,114,255,0.32)); }
+    .gs-btn.ai:hover:not(:disabled) { background: color-mix(in srgb, var(--po-accent) 22%, transparent); }
     .gs-retry-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .gs-ai-log {
       margin-top: 10px; padding: 8px 10px; border-radius: 6px;
@@ -525,8 +524,8 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
     }
     .gs-key-row:focus-visible { outline: 2px solid rgba(99,102,241,0.6); outline-offset: 1px; }
     .gs-key-row.selected { border-color: rgba(99,102,241,0.5); background: rgba(99,102,241,0.05); }
-    .gs-key-radio-icon { color: rgba(255,255,255,0.35); flex-shrink: 0; }
-    .gs-key-row.selected .gs-key-radio-icon { color: var(--po-accent); }
+    .gs-key-radio-icon { color: var(--po-text-tertiary); flex-shrink: 0; }
+    .gs-key-row.selected .gs-key-radio-icon { color: var(--po-accent-text); }
     .gs-key-info { flex: 1; }
     .gs-key-name { display: flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 500; }
     .gs-key-type { font-size: 0.65rem; background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 3px; text-transform: uppercase; }

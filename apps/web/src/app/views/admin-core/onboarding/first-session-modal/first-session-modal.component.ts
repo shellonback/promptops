@@ -23,7 +23,6 @@ export type FirstSessionChoice = 'local' | 'cloud' | 'later';
   template: `
     <div class="fsm-wrap">
       <header class="fsm-header">
-        <div class="fsm-icon" aria-hidden="true">🚀</div>
         <h2 class="fsm-title">{{ 'FIRST_SESSION.Title' | translate }}</h2>
         <p class="fsm-subtitle">{{ 'FIRST_SESSION.Subtitle' | translate }}</p>
       </header>
@@ -37,7 +36,7 @@ export type FirstSessionChoice = 'local' | 'cloud' | 'later';
           (click)="pick('local')"
         >
           <div class="opt-badge opt-badge--free">{{ 'FIRST_SESSION.Badge_Free' | translate }}</div>
-          <div class="opt-icon"><i class="ti ti-bolt"></i></div>
+          <div class="opt-icon"><i class="ti ti-device-desktop"></i></div>
           <h3 class="opt-title">{{ 'FIRST_SESSION.Local_Title' | translate }}</h3>
           <p class="opt-desc">{{ 'FIRST_SESSION.Local_Desc' | translate }}</p>
           <p class="opt-micro">{{ 'FIRST_SESSION.Local_Micro' | translate }}</p>
@@ -87,11 +86,7 @@ export type FirstSessionChoice = 'local' | 'cloud' | 'later';
       font-size: 22px;
       font-weight: 700;
       margin: 0 0 4px;
-      background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      color: transparent;
+      color: var(--po-text-primary);
     }
     .fsm-subtitle {
       font-size: 14px;
@@ -119,7 +114,7 @@ export type FirstSessionChoice = 'local' | 'cloud' | 'later';
       border-radius: 14px;
       padding: 18px 16px 16px;
       cursor: pointer;
-      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+      transition: border-color .18s ease;
       font: inherit;
       color: inherit;
       display: flex;
@@ -127,14 +122,8 @@ export type FirstSessionChoice = 'local' | 'cloud' | 'later';
       gap: 6px;
     }
 
-    .fsm-option:hover:not([disabled]) {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 22px -10px rgba(99, 102, 241, 0.35);
-    }
-
     .fsm-option[data-accent="emerald"]:hover:not([disabled]) {
       border-color: rgba(16, 185, 129, 0.5);
-      box-shadow: 0 10px 22px -10px rgba(16, 185, 129, 0.45);
     }
 
     .fsm-option[data-accent="indigo"]:hover:not([disabled]) {
@@ -154,8 +143,8 @@ export type FirstSessionChoice = 'local' | 'cloud' | 'later';
       padding: 2px 8px;
       border-radius: 999px;
     }
-    .opt-badge--free { background: linear-gradient(135deg, #10b981, #34d399); color: #fff; }
-    .opt-badge--primary { background: rgba(99, 102, 241, 0.14); color: #4f46e5; }
+    .opt-badge--free { background: var(--po-success-bg); color: var(--po-success); }
+    .opt-badge--primary { background: rgba(99, 102, 241, 0.14); color: var(--po-accent-text); }
 
     .opt-icon {
       width: 38px;
@@ -164,17 +153,16 @@ export type FirstSessionChoice = 'local' | 'cloud' | 'later';
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: #fff;
       font-size: 20px;
-      box-shadow: 0 6px 14px -6px rgba(99, 102, 241, 0.55);
       margin-bottom: 6px;
     }
     .fsm-option[data-accent="emerald"] .opt-icon {
-      background: linear-gradient(135deg, #10b981, #34d399);
-      box-shadow: 0 6px 14px -6px rgba(16, 185, 129, 0.55);
+      background: var(--po-success-bg);
+      color: var(--po-success);
     }
     .fsm-option[data-accent="indigo"] .opt-icon {
-      background: linear-gradient(135deg, #6366f1, #818cf8);
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
     }
 
     .opt-title { font-size: 16px; font-weight: 600; margin: 0; }
@@ -197,7 +185,7 @@ export type FirstSessionChoice = 'local' | 'cloud' | 'later';
       cursor: pointer;
     }
     .fsm-skip:hover:not(:disabled) {
-      color: #6366f1;
+      color: var(--po-accent-text);
       background: rgba(99, 102, 241, 0.08);
     }
     .fsm-skip:disabled { opacity: .5; cursor: not-allowed; }

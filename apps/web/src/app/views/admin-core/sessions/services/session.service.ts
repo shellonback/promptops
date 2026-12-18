@@ -26,13 +26,13 @@ export class SessionService {
     return !!(window as any).__TAURI__;
   }
 
-  // ── Provider check ──────────────────────────────────────────────────
+  // Provider check
 
   checkProvider(provider: string, force = false, sessionId?: string): Promise<{ installed: boolean; platform: string; command: string; provider: string }> {
     return this.api.checkProvider(provider, force, sessionId);
   }
 
-  // ── Windows terminal shells (PowerShell / pwsh / cmd / Git Bash / WSL) ──
+  // Windows terminal shells (PowerShell / pwsh / cmd / Git Bash / WSL)
 
   /** True only in the desktop app on Windows. */
   get isWindowsDesktop(): boolean {
@@ -48,7 +48,7 @@ export class SessionService {
     return this.api.probeProviderInShells(provider);
   }
 
-  // ── Sessions ─���─────────────��────────────────────────────────���──────
+  // Sessions
 
   createSession(request: { name?: string; provider: string; config?: Record<string, unknown>; workspaceId?: string | null }): Promise<{ ok: boolean; session?: SessionSummary; error?: string }> {
     // Organization policy (Enterprise) is checked at the single spawn chokepoint.
@@ -179,7 +179,7 @@ export class SessionService {
     return this.api.onSessionStandbyChanged((_event: unknown, data: any) => callback(data));
   }
 
-  // ── Profiles ───────────────────────────────────────────────────────
+  // Profiles
 
   listProfiles(): Promise<AgentProfile[]> {
     return this.api.listProfiles();
@@ -201,7 +201,7 @@ export class SessionService {
     return this.api.deleteProfile(profileId);
   }
 
-  // ── Workspace ──────────────────────────────────────────────────────
+  // Workspace
 
   selectWorkspace(): Promise<{ path: string; name: string } | null> {
     return this.api.selectWorkspace();
@@ -222,7 +222,7 @@ export class SessionService {
     return this.api.createWorkspaceFolder({ parentPath, folderName });
   }
 
-  // ── Remote sessions (SSH, beta — Tauri only) ─────────────────────────
+  // Remote sessions (SSH, beta — Tauri only)
 
   /** True for the virtual remote cwd scheme (`ssh://<connId>/<path>`). */
   isRemotePath(path: string | null | undefined): boolean {
@@ -341,7 +341,7 @@ export class SessionService {
     return this.api.setWorkspaceContextPolicy({ path, mode, files });
   }
 
-  // ── Editor ───────────────────────────────────────────────────────
+  // Editor
 
   detectEditors(): Promise<{ ok: boolean; editors: Array<{ id: string; name: string; command: string; icon: string; available: boolean }> }> {
     return this.api.detectEditors();
@@ -351,7 +351,7 @@ export class SessionService {
     return this.api.openInEditor(editorCommand, cwd);
   }
 
-  // ── Raw terminal (for provider install) ────────────────────────────
+  // Raw terminal (for provider install)
 
   openTerminal(options?: { cols?: number; rows?: number; sessionId?: string }): Promise<{ ok: boolean; terminalId?: string }> {
     return this.api.openTerminal(options);
@@ -373,7 +373,7 @@ export class SessionService {
     return this.api.onTerminalOutput((_event: unknown, data: any) => callback(data));
   }
 
-  // ── Shell utilities ──────────────────────────────────────────────
+  // Shell utilities
 
   showInFolder(folderPath: string): Promise<{ ok: boolean; error?: string }> {
     return this.api.showInFolder(folderPath);
@@ -429,7 +429,7 @@ export class SessionService {
     }
   }
 
-  // ── Device Workspaces ──────────────────────────────────────────────
+  // Device Workspaces
 
   getDeviceWorkspace(sessionId: string): Promise<{ ok: boolean; deviceWorkspace?: any }> {
     return this.api.getDeviceWorkspace(sessionId);
@@ -459,13 +459,13 @@ export class SessionService {
     return this.api.validateWorkspacePath(localPath);
   }
 
-  // ── Git ──────────────────────────────────────────────────────────
+  // Git
 
   gitClone(url: string, destination: string, branch?: string): Promise<{ ok: boolean; output?: string; path?: string; error?: string }> {
     return this.api.gitClone(url, destination, branch);
   }
 
-  // ── Claude Hooks ──────────────────────────────────────────────────
+  // Claude Hooks
 
   onHookEvent(callback: (data: any) => void): () => void {
     if (!this.isDesktop) return () => {};
@@ -492,7 +492,7 @@ export class SessionService {
     return this.api.onSubAgentResumeFallback((_event: unknown, data: any) => callback(data));
   }
 
-  // ── Token Efficiency ──────────────────────────────────────────────
+  // Token Efficiency
 
   getTokenStats(sessionId: string): Promise<any> {
     return this.api.getTokenStats(sessionId);
@@ -526,7 +526,7 @@ export class SessionService {
     try { await this.api.tokenContextPressureShown?.(sessionId, subAgentId ?? null); } catch { /* older bridge */ }
   }
 
-  // ── Desktop State (session resume after update) ────────────────
+  // Desktop State (session resume after update)
 
   saveDesktopState(data: { activeSessionName: string | null; subAgentsExpanded: boolean; focusedSubAgentRole: string | null }): Promise<{ ok: boolean }> {
     return this.api.saveDesktopState(data);
@@ -536,7 +536,7 @@ export class SessionService {
     return this.api.getDesktopState();
   }
 
-  // ── Optimization Controls ──────────────────────────────────────
+  // Optimization Controls
 
   getOptimizationStatus(sessionId: string): Promise<any> {
     return this.api.getOptimizationStatus(sessionId);
@@ -550,7 +550,7 @@ export class SessionService {
     return this.api.getFileCacheStats(sessionId);
   }
 
-  // ── Context Snapshot ──────────────────────────────────────────────
+  // Context Snapshot
 
   async generateContextSnapshot(workspacePath: string): Promise<{ ok: boolean; snapshot?: any; filePath?: string; error?: string }> {
     try {

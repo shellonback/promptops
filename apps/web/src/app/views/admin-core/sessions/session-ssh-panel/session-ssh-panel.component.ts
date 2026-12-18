@@ -18,6 +18,7 @@ import { SshService, SshConnectionPublic, SshConnectionInput } from '../services
 import { getActiveSession } from '../../../../../store/sessions/session.selectors';
 import { TooltipDirective } from '../../../../common/tooltip.directive';
 import { SshTerminalComponent } from '../ssh-terminal/ssh-terminal.component';
+import { A11yClickDirective } from '@common/a11y-click.directive';
 
 type EditorModel = {
   id?: string;
@@ -34,14 +35,14 @@ type EditorModel = {
 @Component({
   selector: 'app-session-ssh-panel',
   standalone: true,
-  imports: [FormsModule, TranslateModule, TooltipDirective, SshTerminalComponent],
+  imports: [FormsModule, TranslateModule, TooltipDirective, SshTerminalComponent, A11yClickDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <div class="ssh-explorer">
       <!-- Top bar -->
       <div class="ssh-topbar">
         <div class="ssh-topbar-left">
-          <iconify-icon icon="solar:server-square-bold-duotone" width="18" class="ssh-icon"></iconify-icon>
+          <iconify-icon icon="lucide:server" width="18" class="ssh-icon"></iconify-icon>
           <span class="ssh-title">{{ 'SSH.Title' | translate }}</span>
           @if (connections().length > 0) {
             <span class="ssh-count-badge">{{ connections().length }}</span>
@@ -49,20 +50,20 @@ type EditorModel = {
         </div>
         <div class="ssh-topbar-right">
           <button class="btn-ssh-action btn-add" (click)="startAdd()" [appTooltip]="'SSH.Add connection' | translate">
-            <iconify-icon icon="mdi:plus" width="14"></iconify-icon> {{ 'SSH.New' | translate }}
+            <iconify-icon icon="lucide:plus" width="14"></iconify-icon> {{ 'SSH.New' | translate }}
           </button>
           <button class="btn-ssh-icon" (click)="onRefresh()" [appTooltip]="'SSH.Refresh' | translate" [attr.aria-label]="'SSH.Refresh' | translate">
-            <iconify-icon icon="mdi:refresh" width="16" [class.spinning]="ssh.loading()"></iconify-icon>
+            <iconify-icon icon="lucide:refresh-cw" width="16" [class.spinning]="ssh.loading()"></iconify-icon>
           </button>
           <button class="btn-ssh-close" (click)="close()" [appTooltip]="'BUTTONS.Close' | translate" [attr.aria-label]="'BUTTONS.Close' | translate">
-            <iconify-icon icon="solar:close-circle-bold" width="18"></iconify-icon>
+            <iconify-icon icon="lucide:circle-x" width="18"></iconify-icon>
           </button>
         </div>
       </div>
 
       <!-- Security note -->
       <div class="ssh-note">
-        <iconify-icon icon="solar:lock-keyhole-bold-duotone" width="14"></iconify-icon>
+        <iconify-icon icon="lucide:lock-keyhole" width="14"></iconify-icon>
         <span>{{ 'SSH.Security note' | translate }}</span>
       </div>
 
@@ -83,16 +84,16 @@ type EditorModel = {
           </div>
           @if (connections().length === 0 && !ssh.loading()) {
             <div class="ssh-empty">
-              <iconify-icon icon="solar:server-square-line-duotone" width="36"></iconify-icon>
+              <iconify-icon icon="lucide:server" width="36"></iconify-icon>
               <div>{{ 'SSH.Empty' | translate }}</div>
               <button class="btn-ssh-action btn-add" (click)="startAdd()">
-                <iconify-icon icon="mdi:plus" width="13"></iconify-icon> {{ 'SSH.Create first' | translate }}
+                <iconify-icon icon="lucide:plus" width="13"></iconify-icon> {{ 'SSH.Create first' | translate }}
               </button>
             </div>
           }
           @for (c of connections(); track c.id) {
-            <div class="ssh-item" [class.active]="selectedId() === c.id" (click)="select(c)">
-              <iconify-icon class="ssh-item-icon" [icon]="c.authType === 'key' ? 'solar:key-bold' : 'solar:password-bold'" width="14"></iconify-icon>
+            <div appA11yClick class="ssh-item" [class.active]="selectedId() === c.id" (click)="select(c)">
+              <iconify-icon class="ssh-item-icon" [icon]="c.authType === 'key' ? 'lucide:key-round' : 'lucide:key-square'" width="14"></iconify-icon>
               <div class="ssh-item-main">
                 <div class="ssh-item-name">{{ c.name }}</div>
                 <div class="ssh-item-sub">{{ c.username }}&#64;{{ c.host }}:{{ c.port }}</div>
@@ -171,17 +172,17 @@ type EditorModel = {
                 </div>
                 <div class="ssh-detail-actions">
                   <button class="btn-ssh-action btn-primary" (click)="openTerminal(c)">
-                    <iconify-icon icon="solar:monitor-bold" width="13"></iconify-icon> {{ 'SSH.Open terminal' | translate }}
+                    <iconify-icon icon="lucide:monitor" width="13"></iconify-icon> {{ 'SSH.Open terminal' | translate }}
                   </button>
                   <button class="btn-ssh-action" (click)="testConn(c)" [disabled]="testing() === c.id">
-                    <iconify-icon [icon]="testing() === c.id ? 'solar:refresh-bold' : 'solar:play-bold'" [class.spinning]="testing() === c.id" width="13"></iconify-icon>
+                    <iconify-icon [icon]="testing() === c.id ? 'lucide:refresh-cw' : 'lucide:play'" [class.spinning]="testing() === c.id" width="13"></iconify-icon>
                     {{ 'SSH.Test' | translate }}
                   </button>
                   <button class="btn-ssh-action" (click)="startEdit(c)">
-                    <iconify-icon icon="solar:pen-bold" width="13"></iconify-icon> {{ 'SSH.Edit' | translate }}
+                    <iconify-icon icon="lucide:pencil" width="13"></iconify-icon> {{ 'SSH.Edit' | translate }}
                   </button>
                   <button class="btn-ssh-action btn-danger" (click)="confirmDelete(c)">
-                    <iconify-icon icon="solar:trash-bin-minimalistic-bold" width="13"></iconify-icon> {{ 'BUTTONS.Delete' | translate }}
+                    <iconify-icon icon="lucide:trash-2" width="13"></iconify-icon> {{ 'BUTTONS.Delete' | translate }}
                   </button>
                 </div>
               </div>
@@ -199,14 +200,14 @@ type EditorModel = {
                 </div>
               } @else {
                 <div class="ssh-placeholder">
-                  <iconify-icon icon="solar:monitor-smartphone-bold-duotone" width="46"></iconify-icon>
+                  <iconify-icon icon="lucide:monitor-smartphone" width="46"></iconify-icon>
                   <p [innerHTML]="'SSH.Open hint' | translate"></p>
                 </div>
               }
             </div>
           } @else {
             <div class="ssh-placeholder">
-              <iconify-icon icon="solar:server-square-line-duotone" width="64"></iconify-icon>
+              <iconify-icon icon="lucide:server" width="64"></iconify-icon>
               <p>{{ 'SSH.Select hint' | translate }}</p>
             </div>
           }
@@ -229,10 +230,10 @@ type EditorModel = {
     }
     .ssh-topbar-left { display: inline-flex; align-items: center; gap: 10px; }
     .ssh-topbar-right { display: inline-flex; align-items: center; gap: 6px; }
-    .ssh-icon { color: #818cf8; }
+    .ssh-icon { color: var(--po-accent-text); }
     .ssh-title { font-size: 15px; font-weight: 700; }
     .ssh-count-badge {
-      background: rgba(99,102,241,0.15); color: #6366f1;
+      background: rgba(99,102,241,0.15); color: var(--po-accent-text);
       padding: 2px 7px; border-radius: 10px;
       font-size: 11px; font-weight: 600;
     }
@@ -257,10 +258,10 @@ type EditorModel = {
     .btn-ssh-action:hover { background: var(--bs-tertiary-bg); }
     .btn-ssh-action:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-ssh-action.btn-add, .btn-ssh-action.btn-primary {
-      background: #6366f1; color: white; border-color: #6366f1;
+      background: var(--po-accent); color: var(--po-accent-on); border-color: var(--po-accent);
     }
     .btn-ssh-action.btn-add:hover, .btn-ssh-action.btn-primary:hover {
-      background: #4f46e5; border-color: #4f46e5;
+      background: var(--po-accent-hover); border-color: var(--po-accent-hover);
     }
     .btn-ssh-action.btn-danger { color: var(--bs-danger); }
     .btn-ssh-action.btn-danger:hover { background: rgba(239,68,68,0.1); }
@@ -303,7 +304,7 @@ type EditorModel = {
     }
     .ssh-item:hover { background: var(--bs-tertiary-bg); }
     .ssh-item.active { background: rgba(99,102,241,0.12); }
-    .ssh-item-icon { flex-shrink: 0; color: #818cf8; }
+    .ssh-item-icon { flex-shrink: 0; color: var(--po-accent-text); }
     .ssh-item-main { min-width: 0; flex: 1; }
     .ssh-item-name {
       font-size: 12.5px; font-weight: 600;
@@ -350,7 +351,7 @@ type EditorModel = {
       font-family: inherit;
     }
     .ssh-row input:focus, .ssh-row textarea:focus {
-      outline: none; border-color: #6366f1;
+      outline: none; border-color: var(--po-accent);
       box-shadow: 0 0 0 2px rgba(99,102,241,0.15);
     }
     .ssh-row textarea {
@@ -370,7 +371,7 @@ type EditorModel = {
     .ssh-auth-toggle button:first-child { border-radius: 5px 0 0 5px; }
     .ssh-auth-toggle button:last-child { border-radius: 0 5px 5px 0; border-left: 0; }
     .ssh-auth-toggle button.active {
-      background: #6366f1; color: white; border-color: #6366f1;
+      background: var(--po-accent); color: var(--po-accent-on); border-color: var(--po-accent);
     }
     .ssh-editor-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
     .btn-ssh-cancel, .btn-ssh-save {
@@ -379,8 +380,8 @@ type EditorModel = {
       cursor: pointer;
     }
     .btn-ssh-cancel { background: var(--bs-body-bg); color: var(--bs-body-color); }
-    .btn-ssh-save { background: #6366f1; color: white; border-color: #6366f1; }
-    .btn-ssh-save:hover:not(:disabled) { background: #4f46e5; }
+    .btn-ssh-save { background: var(--po-accent); color: var(--po-accent-on); border-color: var(--po-accent); }
+    .btn-ssh-save:hover:not(:disabled) { background: var(--po-accent-hover); }
     .btn-ssh-save:disabled { opacity: 0.6; cursor: not-allowed; }
     .ssh-subtitle {
       font-size: 11px; font-weight: 700; opacity: 0.65;

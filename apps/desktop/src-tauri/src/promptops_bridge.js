@@ -661,8 +661,23 @@
         cols: dims && dims.cols,
         rows: dims && dims.rows,
       }).then(function (res) {
-        ch._bind((res && res.id) || sessionId);
+        // wakeSession parity: PTY already alive (respawned false) = no bind,
+        // or the offsets of the existing PTY would be reset.
+        if (res && res.respawned !== false) ch._bind(res.id || sessionId);
         return res;
+      });
+    },
+    // Open awake session without a PTY: Rust decides whether to respawn (true = born now).
+    agentsEnsureLead: function (sessionId, dims) {
+      var ch = makeSessionOutputChannel();
+      return call('agents_ensure_lead', {
+        sessionId: sessionId,
+        onOutput: ch,
+        cols: dims && dims.cols,
+        rows: dims && dims.rows,
+      }).then(function (spawned) {
+        if (spawned) ch._bind(sessionId);
+        return spawned;
       });
     },
     onAgentsChanged: function (cb) { return on('agents:changed', cb); },
@@ -725,6 +740,8 @@
       return call('session_profile_set_active', { profileId: profileId });
     },
     onSessionProfileChanged: function (cb) { return on('session-profile:changed', cb); },
+    // Rust restored the sessions again: reload the list.
+    onSessionsRestored: function (cb) { return on('sessions:restored', cb); },
     onTailerAutoApproveDisabled: function (cb) { return on('tailer:aa-auto-disabled', cb); },
     setAutoStandbyConfig: function (config) {
       return call('auto_standby_set_config', { config: config });
@@ -803,9 +820,11 @@
 
     // ── Browser (Browser page: real Chrome via CDP screencast) ─────────
     browserChromeStatus: function (port) { return invoke('browser_chrome_status', { port: port }); },
-    browserChromeLaunch: function (url, port) { return invoke('browser_chrome_launch', { url: url, port: port }); },
-    browserChromeOpenTab: function (url, port) { return invoke('browser_chrome_open_tab', { url: url, port: port }); },
+    browserChromeLaunch: function (url, port, sessionId) { return invoke('browser_chrome_launch', { url: url, port: port, sessionId: sessionId || null }); },
+    browserChromeOpenTab: function (url, port, sessionId) { return invoke('browser_chrome_open_tab', { url: url, port: port, sessionId: sessionId || null }); },
+    browserChromeAdoptTabs: function (sessionId, port) { return invoke('browser_chrome_adopt_tabs', { sessionId: sessionId, port: port }); },
     browserChromeCloseTab: function (targetId, port) { return invoke('browser_chrome_close_tab', { targetId: targetId, port: port }); },
+    browserChromeRelease: function (sessionId, keep, port) { return invoke('browser_chrome_release', { sessionId: sessionId, keep: keep, port: port }); },
     browserChromeActivateTab: function (targetId, port) { return invoke('browser_chrome_activate_tab', { targetId: targetId, port: port }); },
     // MirrorEvent events (kind: frame|nav|result|closed) on the callback; returns the mirror id.
     browserMirrorStart: function (opts, cb) {
@@ -820,6 +839,10 @@
     browserMirrorStop: function (id) { return invoke('browser_mirror_stop', { id: id }); },
     browserIntegrationProbe: function (provider) { return invoke('browser_integration_probe', { provider: provider }); },
     browserProfileImportExtension: function (sourceDir, extensionId, port) { return invoke('browser_profile_import_extension', { sourceDir: sourceDir, extensionId: extensionId, port: port }); },
+    // Browser profiles: the agent's clean one + those with cookies imported from a Chrome profile.
+    browserProfilesList: function () { return invoke('browser_profiles_list'); },
+    browserProfileUse: function (id, port) { return invoke('browser_profile_use', { id: id, port: port }); },
+    browserProfileImportCookies: function (sourceDir, port) { return invoke('browser_profile_import_cookies', { sourceDir: sourceDir, port: port }); },
     browserTerminalCwd: function (provider) { return invoke('browser_terminal_cwd', { provider: provider }); },
     // "My Chrome" mode: captures the regular Chrome window (macOS).
     browserWindowMirrorStart: function (opts, cb) {
@@ -1145,11 +1168,30 @@
     resizeSubAgent: function (subAgentId, cols, rows) {
       return call('subagent_resize', { subAgentId: subAgentId, cols: cols, rows: rows });
     },
+    // Search in the text of local conversations (provider transcripts).
+    searchHistory: function (query, limit) {
+      return call('history_search', { query: query, limit: limit == null ? null : limit }).catch(function () { return []; });
+    },
     // Envelope {ok, archived} — Rust returns the bare array.
     listArchivedSubAgents: function () {
       return call('subagent_list_archived')
         .then(function (list) { return { ok: true, archived: list || [] }; })
         .catch(function (e) { return { ok: false, error: String(e) }; });
+    },
+    // Interface restore point (ui-restore.json): outcome of the read at
+    // boot, and the write. See commands/ui_restore.rs.
+    getUiRestoreBoot: function () { return window.__PROMPTOPS_UI_RESTORE__ || null; },
+    saveUiRestore: function (point) {
+      return call('ui_restore_save', { point: point }).catch(function () { return false; });
+    },
+    getBootRestoreStatus: function () {
+      return call('boot_restore_status').catch(function () { return null; });
+    },
+    retryBootRestore: function () {
+      return call('session_retry_boot_restore').catch(function () { return null; });
+    },
+    isSessionLiveInTermd: function (sessionId) {
+      return call('session_live_in_termd', { sessionId: sessionId }).catch(function () { return false; });
     },
     // Sessions and agents open in the previous run (open-state.json), or null.
     getLastClosure: function () {
@@ -1171,6 +1213,8 @@
     onCtlAgentMove: function (cb) { return on('ctl:agent-move', cb); },
     // ctl/MCP: bench (agent_ctl::bench).
     onCtlAgentBench: function (cb) { return on('ctl:agent-bench', cb); },
+    // An agent has just acted on the browser (promptops_browser_* tools).
+    onCtlBrowserActivity: function (cb) { return on('ctl:browser-activity', cb); },
     // Scheduled automations (commands/automations.rs).
     automationsList: function () { return call('automations_list'); },
     automationsSave: function (automation) { return call('automations_save', { automation: automation }); },
@@ -1714,6 +1758,48 @@
   };
 
   window.promptops = api;
+
+  // ── Restore point: layout keys lost from localStorage ──────────────────
+  // If the process is closed abruptly (force-quit, crash) the web engine may
+  // not have written the latest localStorage changes to disk yet. The
+  // ui-restore.json file is written with fsync and carries a counter: if it
+  // is ahead of the one in localStorage, its keys are more recent and are
+  // brought back here, BEFORE Angular reads the state. It never deletes
+  // anything.
+  // <ui-restore-apply>
+  function applyUiRestoreStorage(boot, storage) {
+    try {
+      var point = boot && boot.point;
+      if (!point || !point.storage || typeof point.storage !== 'object') return 0;
+      var fileSeq = Number(point.seq) || 0;
+      var localSeq = parseInt(storage.getItem('promptops_ui_restore_seq') || '0', 10) || 0;
+      if (!(fileSeq > localSeq)) return 0;
+      var written = 0;
+      Object.keys(point.storage).forEach(function (key) {
+        var value = point.storage[key];
+        if (typeof value !== 'string') return;
+        // Per key: one key over quota must not block the others.
+        try {
+          if (storage.getItem(key) !== value) {
+            storage.setItem(key, value);
+            written++;
+          }
+        } catch (e) {}
+      });
+      try { storage.setItem('promptops_ui_restore_seq', String(fileSeq)); } catch (e) {}
+      return written;
+    } catch (e) {
+      return 0; // never block the boot for the restore
+    }
+  }
+  // </ui-restore-apply>
+  (function () {
+    var boot = window.__PROMPTOPS_UI_RESTORE__;
+    if (!boot) return;
+    var restored = applyUiRestoreStorage(boot, localStorage);
+    boot.storageRestored = restored;
+    if (restored) console.log('[bridge] ui-restore: ' + restored + ' keys restored into localStorage');
+  })();
 
   // ── Encrypted backup & restore of local data (local_backup.rs) ─────────
   // The passphrase goes to the native side only; the file never passes here.

@@ -7,7 +7,7 @@ function entry(overrides: Partial<ParkedSubAgentEntry> = {}): ParkedSubAgentEntr
     role: 'dev',
     title: 'Fix login',
     prompt: 'fix the login flow',
-    icon: 'solar:bug-bold',
+    icon: 'lucide:bug',
     status: 'active',
     sessionId: 'child-1',
     ...overrides,

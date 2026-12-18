@@ -24,6 +24,7 @@ import {
 } from '../services/sub-agent.service';
 import { getSessions } from '../../../../../store/sessions/session.selectors';
 import { wakeSession } from '../../../../../store/sessions/session.actions';
+import { A11yClickDirective } from '@common/a11y-click.directive';
 
 /** Where a session of the last closure stands in the current run. */
 type ClosureSessionState = 'gone' | 'standby' | 'partial' | 'open';
@@ -46,12 +47,12 @@ interface ClosureGroup {
 @Component({
   selector: 'app-resume-subagent-modal',
   standalone: true,
-  imports: [FormsModule, TranslateModule],
+  imports: [FormsModule, TranslateModule, A11yClickDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <div class="modal-header">
       <h5 class="modal-title">
-        <iconify-icon icon="solar:history-bold" width="18"></iconify-icon>
+        <iconify-icon icon="lucide:history" width="18"></iconify-icon>
         {{ 'SUBAGENTS.Resume Sub-Agent' | translate }}
       </h5>
       <button type="button" class="btn-close" (click)="modal.dismiss()" [attr.aria-label]="'COMMON.Close' | translate"></button>
@@ -60,14 +61,14 @@ interface ClosureGroup {
       <!-- Scope tabs -->
       <div class="scope-tabs">
         <button class="scope-tab" [class.active]="scope() === 'session'" (click)="setScope('session')">
-          <iconify-icon icon="solar:monitor-bold" width="13"></iconify-icon>
+          <iconify-icon icon="lucide:monitor" width="13"></iconify-icon>
           {{ currentSessionName || ('SESSIONS.Session' | translate) }}
           @if (sessionEntries().length > 0) {
             <span class="scope-count">{{ sessionEntries().length }}</span>
           }
         </button>
         <button class="scope-tab" [class.active]="scope() === 'all'" (click)="setScope('all')">
-          <iconify-icon icon="solar:folder-bold" width="13"></iconify-icon>
+          <iconify-icon icon="lucide:folder" width="13"></iconify-icon>
           {{ 'SUBAGENTS.All workspaces' | translate }}
           @if (allEntries().length > 0) {
             <span class="scope-count">{{ allEntries().length }}</span>
@@ -75,7 +76,7 @@ interface ClosureGroup {
         </button>
         @if (closureGroups().length > 0) {
           <button class="scope-tab" [class.active]="scope() === 'closure'" (click)="setScope('closure')">
-            <iconify-icon icon="solar:clock-circle-bold" width="13"></iconify-icon>
+            <iconify-icon icon="lucide:clock" width="13"></iconify-icon>
             {{ 'SUBAGENTS.Last closure' | translate }}
             <span class="scope-count">{{ closureGroups().length }}</span>
           </button>
@@ -91,7 +92,7 @@ interface ClosureGroup {
             }
             @if (lastClosure() && !lastClosure()!.cleanExit) {
               <span class="closure-crash">
-                <iconify-icon icon="solar:danger-triangle-bold" width="11"></iconify-icon>
+                <iconify-icon icon="lucide:triangle-alert" width="11"></iconify-icon>
                 {{ 'SUBAGENTS.Closed unexpectedly' | translate }}
               </span>
             }
@@ -115,7 +116,7 @@ interface ClosureGroup {
                       {{ shortenPath(group.session.workspacePath) }} ·
                     }
                     {{ group.agents.length }}
-                    <iconify-icon icon="solar:cpu-bolt-bold-duotone" width="11"></iconify-icon>
+                    <iconify-icon icon="lucide:cpu" width="11"></iconify-icon>
                   </span>
                 </div>
                 @if (group.state === 'gone') {
@@ -133,7 +134,7 @@ interface ClosureGroup {
                 }
               </div>
               @for (agent of group.agents; track $index) {
-                <div
+                <div appA11yClick [a11yDisabled]="agent.live || group.state === 'standby'"
                   class="archived-card closure-agent"
                   [class.selected]="selectedEntry() === agent.entry"
                   [class.is-live]="agent.live || group.state === 'standby'"
@@ -161,8 +162,8 @@ interface ClosureGroup {
 
       <!-- Search -->
       <div class="search-box">
-        <iconify-icon icon="solar:magnifer-linear" width="14"></iconify-icon>
-        <input
+        <iconify-icon icon="lucide:search" width="14"></iconify-icon>
+        <input [attr.aria-label]="'SUBAGENTS.Search by name or role' | translate"
           type="text"
           class="search-input"
           ngbAutofocus
@@ -173,7 +174,7 @@ interface ClosureGroup {
         />
         @if (searchQuery) {
           <button class="search-clear" (click)="searchQuery = ''; onSearch()" [attr.aria-label]="'SUBAGENTS.ARCHIVE.Clear search' | translate">
-            <iconify-icon icon="solar:close-circle-bold" width="14"></iconify-icon>
+            <iconify-icon icon="lucide:circle-x" width="14"></iconify-icon>
           </button>
         }
       </div>
@@ -181,18 +182,18 @@ interface ClosureGroup {
       <!-- Archived list -->
       @if (loading()) {
         <div class="loading-state">
-          <iconify-icon icon="solar:refresh-bold" width="16" class="spin"></iconify-icon>
+          <iconify-icon icon="lucide:refresh-cw" width="16" class="spin"></iconify-icon>
           {{ 'SUBAGENTS.Loading' | translate }}
         </div>
       } @else if (filteredEntries().length === 0) {
         <div class="empty-state">
-          <iconify-icon icon="solar:inbox-line-bold-duotone" width="32"></iconify-icon>
+          <iconify-icon icon="lucide:inbox" width="32"></iconify-icon>
           <span>{{ 'SUBAGENTS.No archived sessions' | translate }}</span>
         </div>
       } @else {
         <div class="archived-list">
           @for (entry of filteredEntries(); track entryKey(entry)) {
-            <div
+            <div appA11yClick
               class="archived-card"
               [class.selected]="selectedEntry() === entry"
               (click)="selectEntry(entry)"
@@ -217,17 +218,17 @@ interface ClosureGroup {
                   }
                   <span class="resume-badge" [class.can-resume]="entry.canResume" [class.re-spawn]="!entry.canResume">
                     @if (entry.canResume) {
-                      <iconify-icon icon="solar:restart-bold" width="10"></iconify-icon>
+                      <iconify-icon icon="lucide:rotate-ccw" width="10"></iconify-icon>
                       {{ 'SESSIONS.Resume' | translate }}
                     } @else {
-                      <iconify-icon icon="solar:play-bold" width="10"></iconify-icon>
+                      <iconify-icon icon="lucide:play" width="10"></iconify-icon>
                       {{ 'SUBAGENTS.ARCHIVE.Respawn' | translate }}
                     }
                   </span>
                 </div>
               </div>
               <div class="card-prompt">
-                <iconify-icon icon="solar:chat-round-dots-bold" width="12"></iconify-icon>
+                <iconify-icon icon="lucide:message-circle-more" width="12"></iconify-icon>
                 {{ truncatePrompt(entry.userPrompt, 120) }}
               </div>
             </div>
@@ -245,7 +246,7 @@ interface ClosureGroup {
         [disabled]="!selectedEntry()"
         (click)="confirm()"
       >
-        <iconify-icon icon="solar:restart-bold" width="14" class="me-1"></iconify-icon>
+        <iconify-icon icon="lucide:rotate-ccw" width="14" class="me-1"></iconify-icon>
         {{ 'SUBAGENTS.Resume Selected' | translate }}
       </button>
     </div>
@@ -276,17 +277,17 @@ interface ClosureGroup {
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .scope-tab:hover { background: rgba(99, 102, 241, 0.04); border-color: rgba(99, 102, 241, 0.15); color: #818cf8; }
+    .scope-tab:hover { background: rgba(99, 102, 241, 0.04); border-color: rgba(99, 102, 241, 0.15); color: var(--po-accent-text); }
     .scope-tab.active {
       background: rgba(99, 102, 241, 0.08);
       border-color: rgba(99, 102, 241, 0.3);
-      color: #818cf8;
+      color: var(--po-accent-text);
     }
     .scope-count {
       font-size: 0.6rem;
       font-weight: 700;
       background: rgba(99, 102, 241, 0.15);
-      color: #818cf8;
+      color: var(--po-accent-text);
       padding: 0 5px;
       border-radius: 999px;
     }

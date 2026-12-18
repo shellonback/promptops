@@ -309,7 +309,7 @@ function readBriefCache(): Record<string, CachedAiBrief> {
               <div class="pb-bar">
                 <div class="pb-filter">
                   <iconify-icon icon="codicon:filter" width="13"></iconify-icon>
-                  <input type="text" [placeholder]="'BRIEF.Filter files' | translate"
+                  <input [attr.aria-label]="'BRIEF.Filter files' | translate" type="text" [placeholder]="'BRIEF.Filter files' | translate"
                          [value]="fileQuery()" (input)="fileQuery.set($any($event.target).value)"
                          (keydown.escape)="fileQuery.set('')" />
                 </div>
@@ -366,7 +366,7 @@ function readBriefCache(): Record<string, CachedAiBrief> {
               <div class="pb-bar">
                 <div class="pb-filter">
                   <iconify-icon icon="codicon:filter" width="13"></iconify-icon>
-                  <input type="text" [placeholder]="'BRIEF.Filter memories' | translate"
+                  <input [attr.aria-label]="'BRIEF.Filter memories' | translate" type="text" [placeholder]="'BRIEF.Filter memories' | translate"
                          [value]="query()" (input)="query.set($any($event.target).value)"
                          (keydown.escape)="query.set('')" />
                 </div>

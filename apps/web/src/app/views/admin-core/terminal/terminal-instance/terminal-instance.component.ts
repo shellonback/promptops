@@ -55,8 +55,8 @@ import { liveTextAfterSnapshot } from '@core/helper/terminal-replay-stream';
       position: fixed;
       z-index: 10000;
       min-width: 140px;
-      background: #1e1e2e;
-      border: 1px solid #313244;
+      background: var(--po-bg-3);
+      border: 1px solid var(--po-border-subtle);
       border-radius: 6px;
       padding: 4px 0;
       box-shadow: 0 4px 12px rgba(0,0,0,.4);
@@ -69,13 +69,13 @@ import { liveTextAfterSnapshot } from '@core/helper/terminal-replay-stream';
       padding: 7px 14px;
       background: none;
       border: none;
-      color: #cdd6f4;
+      color: var(--po-text-primary);
       font-size: 13px;
       cursor: pointer;
       white-space: nowrap;
     }
     .ctx-item:hover {
-      background: #313244;
+      background: var(--po-bg-4);
     }
   `,
 })

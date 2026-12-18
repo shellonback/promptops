@@ -81,3 +81,24 @@ describe('sessionsReducer loadSessionsSuccess folder relink', () => {
     expect(next.sessions).toBe(state.sessions);
   });
 });
+
+describe('sessionsReducer after the boot restore (sessions:restored → loadSessions only)', () => {
+  // At the end of the restore Rust used to ask for clearSessions + loadSessions:
+  // list and selection went empty for a moment. Now only the reload arrives.
+  it('a reload keeps the list and the selection, with no empty state in between', () => {
+    const before = { ...initialSessionsState, hasLoadedOnce: true, activeSessionId: 'old', sessions: [session('old', 'api'), session('x', 'web')] };
+    const reloaded = [session('new', 'api'), session('x', 'web'), session('y', 'docs')];
+    const state = sessionsReducer(before, loadSessionsSuccess({ sessions: reloaded }));
+    expect(state.sessions.length).toBe(3);
+    expect(state.activeSessionId).toBe('new');
+    expect(state.hasLoadedOnce).toBeTrue();
+  });
+
+  it('holds 500 sessions and still follows the open one', () => {
+    const many = (prefix: string) => Array.from({ length: 500 }, (_, i) => session(`${prefix}${i}`, `s${i}`));
+    const before = { ...initialSessionsState, hasLoadedOnce: true, activeSessionId: 'a321', sessions: many('a') };
+    const state = sessionsReducer(before, loadSessionsSuccess({ sessions: many('b') }));
+    expect(state.sessions.length).toBe(500);
+    expect(state.activeSessionId).toBe('b321');
+  });
+});

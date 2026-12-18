@@ -20,7 +20,7 @@
   },
   "ALERT": {
     "Field required": "{{field}} 字段为必填项",
-    "Rate limit title": "请稍等！",
+    "Rate limit title": "请求过多",
     "Rate limit message": "你在短时间内发出了过多请求，请等待冷却后再继续。",
     "Rate limit seconds": "秒后恢复"
   },
@@ -106,7 +106,7 @@
   },
   "GIT_WRITER": {
     "Title": "AI Git Writer",
-    "Subtitle": "把你的 git 工作变成可直接分享的成果 — 邮件、文档、更新日志、报告和交接文档，全部由你本地的 AI 提供商生成。",
+    "Subtitle": "把你的 git 工作变成可直接分享的成果：邮件、文档、更新日志、报告和交接文档，全部由你本地的 AI 提供商生成。",
     "Desktop required": "生成通过你本地的 AI 提供商运行，需要 PromptOps 桌面应用。",
     "Artifact question": "你想创建什么？",
     "Type mail": "邮件",
@@ -123,12 +123,12 @@
     "Type estimate desc": "基于代码库研究的工作量评估",
     "Your notes": "想表达什么？",
     "Notes optional": "已链接上下文时可留空",
-    "Draft placeholder mail": "要点、粗略笔记或完整草稿 — 例如：给客户的支付流程重构进展说明...",
-    "Draft placeholder documentation": "写什么、给谁看 — 例如：新的会话配置文件功能如何工作以及如何启用...",
-    "Draft placeholder changelog": "想突出或省略的内容 — 也可以留空，让 commit 自己说话...",
-    "Draft placeholder report": "重点和受众 — 例如：给产品负责人的每周进展总结...",
-    "Draft placeholder handover": "下一位接手的内容 — 例如：休假前提供商切换工作的进展...",
-    "Draft placeholder estimate": "描述需要评估的工作 — 功能、需求、限制条件，也可以附上你的日费率...",
+    "Draft placeholder mail": "要点、粗略笔记或完整草稿，例如：给客户的支付流程重构进展说明...",
+    "Draft placeholder documentation": "写什么、给谁看，例如：新的会话配置文件功能如何工作以及如何启用...",
+    "Draft placeholder changelog": "想突出或省略的内容，也可以留空，让 commit 自己说话...",
+    "Draft placeholder report": "重点和受众，例如：给产品负责人的每周进展总结...",
+    "Draft placeholder handover": "下一位接手的内容，例如：休假前提供商切换工作的进展...",
+    "Draft placeholder estimate": "描述需要评估的工作：功能、需求、限制条件，也可以附上你的日费率...",
     "Tone": "语气",
     "Tone professional": "专业",
     "Tone formal": "正式",
@@ -155,8 +155,8 @@
     "Include diff": "包含代码 diff",
     "Include commits": "包含最近的 commit",
     "Include files": "包含变更文件列表",
-    "Not a repo": "链接的文件夹不是 git 仓库，其中也没有仓库 — 将跳过上下文。",
-    "Repos found": "此文件夹中的所有 git 仓库均已包含 — 请取消勾选不需要的仓库：",
+    "Not a repo": "链接的文件夹不是 git 仓库，其中也没有仓库。将跳过上下文。",
+    "Repos found": "此文件夹中的所有 git 仓库均已包含。请取消勾选不需要的仓库：",
     "Unlink": "取消链接",
     "Loading context": "正在读取 git 上下文...",
     "Generate mail": "生成邮件",
@@ -166,7 +166,7 @@
     "Generate handover": "生成交接文档",
     "Generate estimate": "生成报价单",
     "Generating": "生成中...",
-    "Generate needs input": "写点笔记，或链接一个工作区/会话 — 链接上下文后，可直接根据你的 git 工作生成此成果。",
+    "Generate needs input": "写点笔记，或链接一个工作区/会话。链接上下文后，可直接根据你的 git 工作生成此成果。",
     "Estimate needs context": "请关联需要研究其代码库的工作区或会话：报价基于真实代码。",
     "Regenerate": "重新生成",
     "Result mail": "你的邮件",
@@ -309,7 +309,9 @@
     "More actions": "更多操作",
     "Search icons": "搜索图标…",
     "Opening in main window": "正在主窗口中打开…",
-    "Beta": "测试版"
+    "Beta": "测试版",
+    "Delete": "删除",
+    "Save": "保存"
   },
   "MESSAGE": {
     "Are you sure you want to close PromptOps?": "确定要关闭 PromptOps 吗？",
@@ -345,7 +347,10 @@
     "NoResults": "未找到结果",
     "SearchWorkspaces": "工作区",
     "SearchSessions": "会话",
-    "SearchPrompts": "Prompt"
+    "SearchPrompts": "Prompt",
+    "SearchConversations": "对话",
+    "SearchConversationCopiedTitle": "已复制恢复命令",
+    "SearchConversationCopied": "没有打开的会话包含此对话。将以下命令粘贴到终端即可恢复：{{command}}"
   },
   "QUICK_ACCESS": {
     "Title": "快速访问",
@@ -571,8 +576,8 @@
   "PROFILE": {
     "Share": "分享",
     "Image copied to clipboard": "图片已复制到剪贴板",
-    "Save then attach hint": "图片已保存 — 将其附加到你的帖子",
-    "Paste image hint": "图片已复制 — 将其粘贴到你的帖子（Cmd/Ctrl+V）",
+    "Save then attach hint": "图片已保存。将其附加到你的帖子。",
+    "Paste image hint": "图片已复制。将其粘贴到你的帖子（Cmd/Ctrl+V）。",
     "Share on Facebook": "分享到 Facebook",
     "FB step paste image": "将图片粘贴到帖子框中（Cmd/Ctrl+V）",
     "FB step attach image": "将保存的图片附加到帖子框",
@@ -591,8 +596,9 @@
     "AGENT": {
       "Finished": "Agent 已完成",
       "Errored": "Agent 因错误而停止",
-      "Exited": "Agent 已退出 — 终端中没有正在运行的内容"
-    }
+      "Exited": "Agent 已退出：终端中没有正在运行的内容"
+    },
+    "FilterUnread": "未读"
   },
   "DOCS": {
     "Quick note": "快速笔记",
@@ -712,7 +718,7 @@
     "No action slots": "未配置快速操作",
     "Drag actions here to queue them": "拖拽操作到此处以加入队列",
     "Add Prompt": "添加 Prompt",
-    "No active session": "无活动会话 — 请先选择或创建一个",
+    "No active session": "无活动会话：请先选择或创建一个",
     "Provider not installed": "此设备未安装 {{provider}} CLI — 会话保留当前提供商。",
     "Provider switch failed": "无法保存提供商更改 — 已恢复为 {{provider}}。",
     "Sub-agent spawn failed": "无法启动 {{provider}} agent — 请检查其 CLI 是否已安装后重试。",
@@ -730,7 +736,7 @@
     "Wake": "唤醒",
     "Park all sessions": "全部会话待机",
     "Wake all sessions": "唤醒全部会话",
-    "Standby tooltip": "待机中 — 点击唤醒",
+    "Standby tooltip": "待机中，点击唤醒",
     "ATTENTION": {
       "Waiting tooltip": "已等待你输入 {{time}}",
       "Group tooltip": "{{count}} 个正在等待输入，已等待 {{time}}"
@@ -745,8 +751,8 @@
       "Download failed": "无法下载文件：{{error}}",
       "Remote folder": "远程文件夹",
       "Type": "连接类型",
-      "Type command": "命令（推荐）— ssh、AWS SSM 等",
-      "Type ssh": "SSH — 已保存的连接",
+      "Type command": "命令（推荐）：ssh、AWS SSM 等",
+      "Type ssh": "SSH（已保存的连接）",
       "Connect command": "连接命令",
       "Command hint": "该命令会打开连接并在会话终端中保持连接。示例：ssh ubuntu@203.0.113.10 · ssh -i ~/.ssh/mykey.pem ec2-user@203.0.113.10 · aws ssm start-session --target i-0123456789abcdef0（需要 AWS CLI + Session Manager 插件）。建议使用密钥/agent 认证：连接时无需输入密码。",
       "Remote path": "远程文件夹",
@@ -862,8 +868,8 @@
     "Session History": "会话历史",
     "History subtitle": "工作区与会话的完整时间线",
     "No sessions history": "暂无会话",
-    "No events workspace": "此工作区暂无事件 — 启动会话并发送 prompt",
-    "No events session": "会话暂无历史 — 发送 prompt 以开始",
+    "No events workspace": "此工作区暂无事件：启动会话并发送 prompt",
+    "No events session": "会话暂无历史：发送 prompt 以开始",
     "No events": "暂无事件记录",
     "Select workspace or session": "选择工作区或会话",
     "sessions count": "{{count}} 个会话",
@@ -979,7 +985,7 @@
       "Lock": "锁定 agent",
       "Unlock": "解锁 agent",
       "Exit focus": "退出专注模式",
-      "Focus mode": "隐藏侧边栏和面板 — 仅显示终端"
+      "Focus mode": "隐藏侧边栏和面板（仅显示终端）"
     },
     "INSTALL_GUIDE": {
       "Title": "未找到「{{provider}}」CLI",
@@ -993,7 +999,7 @@
       "Install Cursor": "安装 Cursor IDE",
       "Cursor download": "从 cursor.com 下载并安装 Cursor。",
       "Install CLI": "启用 CLI 命令",
-      "Retry": "已安装 — 重新检测",
+      "Retry": "已安装，重新检测",
       "Hint": "安装完成后，可能需要重启 PromptOps Desktop 以使 PATH 变更生效。",
       "Switch title": "使用其他提供商",
       "Switch subtitle": "此设备未安装该提供商。将此会话切换到已安装的提供商 — 你随时可以切换回来。",
@@ -1019,16 +1025,16 @@
       "Win path title": "「claude」无法识别？",
       "Win path desc": "将 %APPDATA%\\npm 添加到用户 PATH，然后重新打开 PowerShell：",
       "Win shell title": "PromptOps 在 PowerShell 中运行 Claude",
-      "Win shell desc": "你不需要 Git Bash。PromptOps 直接在 Windows PowerShell 中启动「claude」— 只需通过 npm 安装即可。",
+      "Win shell desc": "你不需要 Git Bash。PromptOps 直接在 Windows PowerShell 中启动「claude」。只需通过 npm 安装即可。",
       "Win gitbash title": "看到「Git Bash required」错误？",
       "Win gitbash desc": "你的 claude-code 版本较旧，请更新至支持原生 PowerShell 的最新版本：",
       "Win policy title": "遇到“禁止运行脚本”错误（execution policy）？",
-      "Win policy desc": "在部分系统上 PowerShell 会拦截 npm 的脚本 shim。为你的用户允许运行脚本——无需管理员权限，只需在终端运行此命令后重试：",
+      "Win policy desc": "在部分系统上 PowerShell 会拦截 npm 的脚本 shim。为你的用户允许运行脚本。无需管理员权限，只需在终端运行此命令后重试：",
       "Win policy admin desc": "仍然被拦截？如果该策略在计算机级别或由你的组织设置，请以管理员身份打开 PowerShell 并运行：",
       "Copy": "复制",
       "Copied": "已复制！",
       "Cursor download mac": "下载 macOS 的 .dmg 文件并将 Cursor 拖入应用程序文件夹。",
-      "Cursor download win": "下载 .exe 安装程序 — 它会自动将 CLI 注册到 PATH。",
+      "Cursor download win": "下载 .exe 安装程序。它会自动将 CLI 注册到 PATH。",
       "Cursor download linux": "下载 Linux 版 AppImage 或 .deb 包。",
       "Cursor CLI win": "若找不到命令，请打开 Cursor → Ctrl+Shift+P →「Install 'cursor' command in PATH」，然后重新打开终端。",
       "Run in terminal": "在终端中运行",
@@ -1134,7 +1140,7 @@
         "Efficiency": "效率",
         "Cost": "估算成本",
         "Prompts": "提示词",
-        "Token estimate hint": "此提供商不提供实时配额 — 数值是根据会话活动估算的。"
+        "Token estimate hint": "此提供商不提供实时配额：数值是根据会话活动估算的。"
       }
     },
     "COMPOSER": {
@@ -1182,7 +1188,7 @@
     "Slot edit hint": "Ctrl+Enter 保存",
     "HELP": {
       "Tooltip": "各项控件的作用是什么？",
-      "Title": "启动编辑器 — 快速指南",
+      "Title": "启动编辑器：快速指南",
       "Provider": "提供商",
       "Provider desc": "驱动 agent 的代理 CLI（Claude Code、Codex、Gemini……）。通用 Shell 则会打开一个普通终端。",
       "Type": "类型（feature / fix / bug）",
@@ -1200,7 +1206,7 @@
       "Prompt": "Prompt",
       "Prompt desc": "要执行的任务。输入 @ 提及工作区文件，输入 / 调用命令。Enter 启动，Shift+Enter 换行。",
       "Enhance": "增强",
-      "Enhance desc": "在启动前用 AI 重写你的 prompt — 可选择重写的深度。",
+      "Enhance desc": "在启动前用 AI 重写你的 prompt。可选择重写的深度。",
       "Voice": "语音",
       "Voice desc": "用语音口述 prompt。",
       "Resume": "恢复",
@@ -1212,7 +1218,7 @@
     },
     "INTENT": {
       "Title": "AI Squad",
-      "Tagline": "描述目标 — AI 生成一支并行在你的工作区中工作的专业代理团队。",
+      "Tagline": "描述目标：AI 生成一支并行在你的工作区中工作的专业代理团队。",
       "Cta title": "AI Squad",
       "Cta tooltip": "从高层目标并行启动 AI 代理团队",
       "How it works": "它是如何工作的？",
@@ -1239,7 +1245,7 @@
       "Executing wave": "正在执行 wave {{ current }}/{{ total }}",
       "Waiting": "等待中",
       "Spawning": "正在启动代理...",
-      "Background hint": "执行进行中 — 关闭此窗口后 wave 将在后台继续运行。",
+      "Background hint": "执行进行中：关闭此窗口后 wave 将在后台继续运行。",
       "Background running": "可以关闭：wave 在后台继续运行。重新打开 AI Squad 查看进度。",
       "Stop": "停止",
       "Stop tooltip": "停止尚未启动的 wave。已启动的代理保留在 agent 面板中。",
@@ -1285,7 +1291,8 @@
       "Remove agent": "移除此智能体",
       "Tasks": "任务",
       "Scope": "范围",
-      "Boundaries": "边界"
+      "Boundaries": "边界",
+      "Local plan": "AI 规划器没有响应：这是在本设备上生成的基础计划。运行前请检查各个代理。"
     },
     "Create workspace hint": "开启后，将为所选文件夹创建（或复用）一个工作区，并把会话关联到其中。关闭时，会话保持独立。",
     "Create as workspace toggle": "为此会话创建（或复用）工作区",
@@ -1318,7 +1325,7 @@
       "New": "新建档案",
       "NamePlaceholder": "档案名称",
       "Delete": "删除档案",
-      "ConfirmDelete": "确认 — 会话将移回标准档案",
+      "ConfirmDelete": "确认（会话将移回标准档案）",
       "Create": "创建",
       "ActiveTooltip": "档案：{{name}}",
       "CreateFailed": "无法创建配置文件，请重试。",
@@ -1332,7 +1339,7 @@
       "Default name": "新建文件夹",
       "Rename folder": "重命名文件夹",
       "Delete folder": "删除文件夹",
-      "Confirm delete": "确认 — 项目将保留",
+      "Confirm delete": "确认（项目将保留）",
       "Empty hint": "将项目拖到这里",
       "Remove drop zone": "拖放到此处以从文件夹中移除"
     },
@@ -1343,7 +1350,7 @@
     "MODEL": {
       "In use": "当前模型：{{model}}",
       "In use click": "当前模型：{{model}} · 点击更改",
-      "Switching": "正在切换到 {{model}} — 等待提供商确认",
+      "Switching": "正在切换到 {{model}}，等待提供商确认",
       "Launched with": "启动时使用：{{model}} · 当前模型：{{state}}",
       "Unknown": "模型：{{state}}",
       "Switch provider": "切换提供商…",
@@ -1358,7 +1365,8 @@
         "unsupported-provider": "此提供商不公开当前使用的模型",
         "detecting": "检测中"
       },
-      "Saves default": "Claude Code 会将所选模型保存为所有新会话的默认模型，包括在 PromptOps 之外。"
+      "Saves default": "Claude Code 会将所选模型保存为所有新会话的默认模型，包括在 PromptOps 之外。",
+      "Context tooltip": "已用上下文：{{used}} / {{total}} 个令牌（{{pct}}%）"
     },
     "CRUMB_NAV": {
       "Folders": "文件夹",
@@ -1754,7 +1762,7 @@
       "Hint": "此文件夹包含 {{count}} 个项目。是否作为文件夹导入，每个项目一个工作区？",
       "Hint action": "作为文件夹导入",
       "Partial failure": "无法创建 {{count}} 个工作区：{{names}}",
-      "Empty workspace tooltip": "暂无会话 — 点击启动一个"
+      "Empty workspace tooltip": "暂无会话：点击启动一个"
     },
     "HOST": {
       "Step title": "选择运行位置",
@@ -1781,7 +1789,15 @@
       "Placeholder": "搜索项目",
       "Clear": "清除搜索",
       "No results": "未找到项目"
-    }
+    },
+    "Restore_Notice_Title": "部分内容未能恢复",
+    "Restore_Notice_Dismiss": "关闭",
+    "Restore_Notice_list_failed": "无法加载会话列表。当前显示的是这台电脑上最后保存的列表。",
+    "Restore_Notice_partial_list": "有 {{detail}} 个会话无法读取，已跳过。",
+    "Restore_Notice_active_missing": "未找到之前打开的会话“{{detail}}”。",
+    "Restore_Notice_point_corrupt": "这台电脑上保存的布局无法读取。已保留一份副本，当前显示默认布局。",
+    "Restore_Notice_point_newer": "保存的布局由更新版本的 PromptOps 写入，未作改动。",
+    "Restore_Notice_missing_folders": "有 {{detail}} 个会话指向的文件夹在这台电脑上已不存在。"
   },
   "SUBAGENTS": {
     "Close lead confirm title": "关闭主会话？",
@@ -1845,7 +1861,7 @@
       "Confirm restart": "用 {{provider}} 重启",
       "FREE": {
         "opencode": "开源，无需账号：免费模型（OpenCode Zen）或本地模型。",
-        "zai": "Z.AI GLM：GLM-4.5-Flash 免费层，编程套餐约 $3/月起。",
+        "zai": "Z.AI GLM：GLM-4.5-Flash 免费层，另有付费编程套餐。",
         "kimi": "Kimi K2：入门赠送额度，低价 API — 无需订阅。",
         "copilot": "Copilot Free：每月 50 次高级请求，2,000 次补全。",
         "grok": "Grok：有限的每日免费额度，无需绑卡。",
@@ -1856,7 +1872,7 @@
         "zai": "便宜且能力强的编程模型，有真正的免费层 — 适合长时间重构。",
         "kimi": "长上下文模型，附带入门额度，非常适合阅读大型代码库。",
         "copilot": "你很可能已通过 GitHub 拥有它；免费套餐足以应对简短任务。",
-        "grok": "每日免费额度，推理能力不错 — 适合代码审查和小修复。",
+        "grok": "每日免费额度，推理能力不错。适合代码审查和小修复。",
         "promptops-cli": "始终可用且免费：在限额重置期间保持工作流运转。"
       },
       "Switch failed": "无法切换到 {{provider}}。会话保留之前的 provider。",
@@ -1865,7 +1881,13 @@
       "Switch failed no target": "未找到此面板中可用 {{provider}} 重启的运行中终端。",
       "Switch handoff not delivered": "{{provider}} 已运行，但交接消息未送达。请将你的指令粘贴到终端中。",
       "Handoff title": "交接消息（可编辑）",
-      "Handoff hint": "— 作为第一条消息发送给 {{provider}}：任务、你的指令、改动的文件、最后输出"
+      "Handoff hint": "（作为第一条消息发送给 {{provider}}：任务、你的指令、改动的文件、最后输出）",
+      "Account title": "继续使用 {{provider}}，切换到账号“{{account}}”",
+      "Account hint": "该账号尚未达到限额。代理会在相同的终端中用它重新启动，并附带已完成工作的摘要；之前的对话保留在旧账号中。",
+      "Account auto": "下次自动执行",
+      "Account cta": "切换到 {{account}}",
+      "Account switched title": "{{provider}} 已达到限额",
+      "Account switched": "已切换到账号“{{account}}”。已迁移的代理：{{count}}。"
     },
     "REVIEW": {
       "Check with another provider": "使用其他提供商验证",
@@ -2008,15 +2030,15 @@
     },
     "mainSession": {
       "title": "你的指挥中心",
-      "desc": "这是主会话：你与之交谈、提问并共同决策的 AI。很棒 — 但单凭它本身只是个开始。真正的威力近在咫尺…… 👇"
+      "desc": "这是主会话：你与之交谈、提问并共同决策的 AI。很棒，但单凭它本身只是个开始。真正的威力近在咫尺……"
     },
     "spawn": {
       "title": "启动一个 agent",
-      "desc": "在这个输入框中描述一个任务 — 例如「重构 auth 模块并添加测试」— 然后点击「启动」。每个任务都会成为一个专属的 AI。"
+      "desc": "在这个输入框中描述一个任务（例如「重构 auth 模块并添加测试」）然后点击「启动」。每个任务都会成为一个专属的 AI。"
     },
     "subAgents": {
       "title": "释放你的团队",
-      "desc": "你的 agent 并行运行，各自拥有独立的终端 — 一个搜索文件，一个审查代码，一个编写测试 — 而你在指挥中心统筹协调。这正是奇迹发生的地方。",
+      "desc": "你的 agent 并行运行，各自拥有独立的终端（一个搜索文件，一个审查代码，一个编写测试）而你在指挥中心统筹协调。你可以在这里跟进并指挥每个 agent。",
       "action": "创建你的第一个会话 →"
     },
     "mock": {
@@ -2146,7 +2168,13 @@
     "Open folder failed": "无法打开资源文件夹：{{error}}",
     "Desktop only": "仅在桌面应用中可用",
     "Unknown error": "未知错误",
-    "N files": "{{count}} 个文件"
+    "N files": "{{count}} 个文件",
+    "Search": "搜索",
+    "Search placeholder": "按名称搜索资源…",
+    "Clear search": "清除搜索",
+    "No matching assets": "没有符合搜索的资源",
+    "List view": "列表视图",
+    "Grid view": "图标视图"
   },
   "BOARD": {
     "New Session": "新建会话",
@@ -2167,7 +2195,7 @@
     "Run Cleanup": "立即清理",
     "Cleanup Confirm Title": "执行系统清理？",
     "Cleanup Confirm Message": "将删除网页视图缓存，以及超过 7 天的搜索索引、上下文快照和用量导出文件，并从你的工具配置文件中移除 PromptOps 钩子。你的会话、设置和历史不受影响。",
-    "Cleanup Success": "清理完成 — 已释放 {{freed}}。",
+    "Cleanup Success": "清理完成：已释放 {{freed}}。",
     "Cleanup Integrations Removed": "已从你的工具的 {{count}} 个配置文件中移除 PromptOps 钩子。",
     "Area semantic-index": "语义搜索索引",
     "Area context-snapshots": "项目上下文快照",
@@ -2355,7 +2383,10 @@
     "Terminal Host Screen": "快速切换会话",
     "Terminal Host Screen Hint": "应用会保存每个终端的屏幕，切换会话或工作区时立即重绘。仅当切换后终端显示异常时才关闭。",
     "Agent Chat View": "智能体聊天视图",
-    "Agent Chat View Hint": "为 Claude Code 智能体添加聊天/终端切换：同一段对话以消息形式显示，回答流式输出，工具调用和权限请求以卡片呈现。你可以随时返回终端。"
+    "Agent Chat View Hint": "为 Claude Code 智能体添加聊天/终端切换：同一段对话以消息形式显示，回答流式输出，工具调用和权限请求以卡片呈现。你可以随时返回终端。",
+    "Voice Language Label": "口语语言",
+    "Voice Language Hint": "你对麦克风说的语言。自动模式会在最近使用的语言、应用语言和系统语言之间选择。",
+    "Voice Language Auto": "自动"
   },
   "SSH": {
     "Security note": "所有 SSH 连接均以 AES-256-GCM 加密方式存储在本机的 PromptOps 应用文件夹中，不会向外部发送任何数据。",
@@ -2421,7 +2452,7 @@
       "RECOMMENDED": "推荐",
       "NEW": "新增",
       "CLOUD": "Cloud",
-      "CLOUD_TOOLTIP": "Requires an account or API key. More advanced AI capabilities.",
+      "CLOUD_TOOLTIP": "需要账户或 API 密钥。AI 能力更强。",
       "FREE_TOOLTIP": "无需付费套餐或 API 密钥。本地模型让代码留在本机；免费云端模型会把代码发送给其提供商。"
     },
     "STATUS": {
@@ -2450,13 +2481,13 @@
       "BEST_FOR": "最适合多步骤代理任务和编排。",
       "LIMITATIONS": "需要 Google 认证或 API 密钥。",
       "MICROCOPY": "Google 的代理平台。多代理编排、推理与代码执行。",
-      "INSTALL_HINT": "未检测到。安装：curl -fsSL https://antigravity.google/cli/install.sh | bash — 然后运行 `agy` 登录。"
+      "INSTALL_HINT": "未检测到。安装：curl -fsSL https://antigravity.google/cli/install.sh | bash，然后运行 `agy` 登录。"
     },
     "COPILOT": {
       "BEST_FOR": "最适合 GitHub 感知的代码建议。",
       "LIMITATIONS": "需要 Copilot CLI 和 GitHub Copilot 订阅。",
       "MICROCOPY": "运行 GitHub Copilot CLI，非常适合 GitHub workflow。",
-      "INSTALL_HINT": "未检测到。请安装 GitHub Copilot CLI：npm install -g @github/copilot — 然后运行 `copilot` 并登录。"
+      "INSTALL_HINT": "未检测到。请安装 GitHub Copilot CLI：npm install -g @github/copilot，然后运行 `copilot` 并登录。"
     },
     "CURSOR": {
       "BEST_FOR": "最适合 Cursor 风格的内联编辑。",
@@ -2465,34 +2496,34 @@
       "INSTALL_HINT": "未检测到，请从 cursor.com 安装 Cursor CLI。"
     },
     "ZAI": {
-      "BEST_FOR": "Ideal for cost-effective agentic coding on GLM models via the Z.AI GLM Coding Plan.",
-      "LIMITATIONS": "Requires the Claude Code CLI and a Z.AI GLM Coding Plan API key (ZAI_API_KEY).",
-      "MICROCOPY": "Runs Claude Code against Z.AI's GLM endpoint. Plans from $18/month.",
-      "INSTALL_HINT": "Not detected. Install Claude Code: npm install -g @anthropic-ai/claude-code — then set ZAI_API_KEY."
+      "BEST_FOR": "适合通过 Z.AI GLM Coding Plan 在 GLM 模型上进行高性价比的智能体编程。",
+      "LIMITATIONS": "需要 Claude Code CLI 和 Z.AI GLM Coding Plan 的 API 密钥（ZAI_API_KEY）。",
+      "MICROCOPY": "使用你的 Z.AI API 密钥，通过 Z.AI 的 GLM 端点运行 Claude Code。",
+      "INSTALL_HINT": "未检测到。请安装 Claude Code：npm install -g @anthropic-ai/claude-code，然后设置 ZAI_API_KEY。"
     },
     "KIMI": {
-      "BEST_FOR": "Ideal for long-context agentic coding on Kimi K2 models via Moonshot AI's coding plans.",
-      "LIMITATIONS": "Requires the Claude Code CLI and a Moonshot AI API key (KIMI_API_KEY).",
-      "MICROCOPY": "Runs Claude Code against Moonshot's Kimi endpoint. Pay-as-you-go or coding plans.",
-      "INSTALL_HINT": "Not detected. Install Claude Code: npm install -g @anthropic-ai/claude-code — then set KIMI_API_KEY."
+      "BEST_FOR": "适合通过 Moonshot AI 的编程套餐在 Kimi K2 模型上进行长上下文智能体编程。",
+      "LIMITATIONS": "需要 Claude Code CLI 和 Moonshot AI 的 API 密钥（KIMI_API_KEY）。",
+      "MICROCOPY": "通过 Moonshot 的 Kimi 端点运行 Claude Code。按量付费或编程套餐。",
+      "INSTALL_HINT": "未检测到。请安装 Claude Code：npm install -g @anthropic-ai/claude-code，然后设置 KIMI_API_KEY。"
     },
     "HERMES": {
-      "BEST_FOR": "Ideal for autonomous coding with open model choice (Nous, OpenRouter, OpenAI, Anthropic).",
-      "LIMITATIONS": "Requires the Hermes CLI and a configured backend (run `hermes setup`).",
-      "MICROCOPY": "Uses your Hermes setup. Bring your own model — no lock-in.",
-      "INSTALL_HINT": "Not detected. Install: curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash"
+      "BEST_FOR": "适合自主编程，可自由选择模型（Nous、OpenRouter、OpenAI、Anthropic）。",
+      "LIMITATIONS": "需要 Hermes CLI 和已配置的后端（运行 `hermes setup`）。",
+      "MICROCOPY": "使用你的 Hermes 配置。自带模型：不受厂商锁定。",
+      "INSTALL_HINT": "未检测到。安装：curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash"
     },
     "MUSE": {
-      "BEST_FOR": "Best for agentic coding on Meta's Muse Spark models, with per-task reasoning effort.",
-      "LIMITATIONS": "Requires the Muse Code CLI and a Meta sign-in or META_API_KEY.",
-      "MICROCOPY": "Uses your Muse Code setup (subscription or API key). Reads AGENTS.md.",
-      "INSTALL_HINT": "Not detected. Install: curl -fsSL https://dev.meta.ai/install.sh | sh — then run `muse` to sign in."
+      "BEST_FOR": "适合在 Meta 的 Muse Spark 模型上进行智能体编程，可按任务设置推理强度。",
+      "LIMITATIONS": "需要 Muse Code CLI 以及 Meta 登录或 META_API_KEY。",
+      "MICROCOPY": "使用你的 Muse Code 配置（订阅或 API 密钥）。读取 AGENTS.md。",
+      "INSTALL_HINT": "未检测到。安装：curl -fsSL https://dev.meta.ai/install.sh | sh，然后运行 `muse` 登录。"
     },
     "GROK": {
-      "BEST_FOR": "Best for real-time reasoning and code generation.",
-      "LIMITATIONS": "Requires an xAI account / Grok CLI login.",
-      "MICROCOPY": "Uses your Grok CLI authentication. xAI's Grok models for reasoning and code.",
-      "INSTALL_HINT": "Not detected. Install the Grok CLI from x.ai and sign in."
+      "BEST_FOR": "适合实时推理和代码生成。",
+      "LIMITATIONS": "需要 xAI 账户 / 登录 Grok CLI。",
+      "MICROCOPY": "使用你的 Grok CLI 认证。xAI 的 Grok 模型，用于推理和编码。",
+      "INSTALL_HINT": "未检测到。请从 x.ai 安装 Grok CLI 并登录。"
     },
     "OPENCODE": {
       "BEST_FOR": "确定性代码执行、重构和本地 workflow。",
@@ -2513,13 +2544,13 @@
       "INSTALL_HINT": "未检测到。安装：npm install -g kodinncli"
     },
     "GENERIC_SHELL": {
-      "BEST_FOR": "纯终端 — 无 AI。",
+      "BEST_FOR": "纯终端，无 AI。",
       "LIMITATIONS": "仅手动操作：无 AI 辅助。",
       "MICROCOPY": "纯 shell 会话，适合不使用 AI 直接运行命令。",
       "INSTALL_HINT": ""
     },
     "PROMPTOPS_CLI": {
-      "BEST_FOR": "Full coding CLI powered by local or free LLMs. No Anthropic key needed.",
+      "BEST_FOR": "由本地或免费 LLM 驱动的完整编程 CLI。无需 Anthropic 密钥。",
       "LIMITATIONS": "质量取决于所选模型。需要 Node.js。",
       "MICROCOPY": "内置编码 CLI，支持任何兼容 OpenAI 的模型，本地（Ollama、LM Studio、llama.cpp）或云端均可。请在 AI 账户中配置。",
       "INSTALL_HINT": "已内置于 PromptOps。需要 Node.js；请在 AI 账户 → PromptOps CLI 中选择模型。"
@@ -2533,7 +2564,7 @@
     "Local_Micro": "几秒内即可体验 PromptOps。",
     "Cloud_Title": "连接提供商",
     "Cloud_Desc": "Claude Code、Codex、Gemini 等。",
-    "Cloud_Micro": "解锁推理能力和高级 workflow。",
+    "Cloud_Micro": "支持推理能力和高级 workflow。",
     "Badge_Free": "免费",
     "Badge_Recommended": "推荐",
     "Later": "稍后再决定"
@@ -2571,9 +2602,9 @@
       "Saved": "已节省 Token",
       "SavedHint": "相比未优化基准",
       "Efficiency": "效率",
-      "EfficiencyHigh": "出色 — 优化效果显著",
-      "EfficiencyMedium": "良好 — 仍有提升空间",
-      "EfficiencyLow": "基准 — 启用更多优化"
+      "EfficiencyHigh": "出色：优化效果显著",
+      "EfficiencyMedium": "良好：仍有提升空间",
+      "EfficiencyLow": "基准：启用更多优化"
     },
     "Panels": {
       "ByProvider": "按提供商",
@@ -3518,7 +3549,8 @@
     "ai:generate": "在你自己的 Claude 上运行提示词，不带工具，也不能访问文件。每条提示词你都能看到并确认",
     "ai:benchmark": "测量你的 AI 模型的响应速度。提示词由 PromptOps 编写，插件只能拿到数字。每次运行都由你确认",
     "session:buttons": "在每个代理终端的工具栏中添加最多两个按钮。它发送给代理的任何内容都遵循你的确认设置",
-    "composer:read": "在你按下会话编辑器中的按钮时，读取你正在编写的文本"
+    "composer:read": "在你按下会话编辑器中的按钮时，读取你正在编写的文本",
+    "sessions:questions": "See the questions your agents are asking you and their options, not the rest of the conversation"
   },
   "BUILTIN_PLUGINS": {
     "Category": {
@@ -3792,6 +3824,22 @@
         "Name": "代理范围限定",
         "Desc": "代理提示词只针对最近改动和相关文件：跳过大范围项目探索，聚焦关键内容"
       }
+    },
+    "USAGE": {
+      "Title": "用量",
+      "All providers": "所有提供方",
+      "Used": "已用",
+      "Left": "剩余",
+      "Refresh": "刷新用量",
+      "Updated": "{{time}}前更新",
+      "Session": "会话",
+      "Week": "本周",
+      "This session": "本次会话",
+      "Efficiency report": "效率报告",
+      "Empty": "暂无用量数据。打开一个会话后会显示在这里。",
+      "Detailed": "详细",
+      "Compact": "紧凑",
+      "Manage accounts": "管理账号…"
     }
   },
   "PROVIDER_ACCOUNTS": {
@@ -4146,7 +4194,7 @@
     "Replace next": "替换下一个",
     "Replace all": "全部替换",
     "Results count": "第 {{current}} 个，共 {{total}} 个结果，位于 {{files}} 个文件中",
-    "Too many results": "结果太多 — 请缩小搜索范围",
+    "Too many results": "结果太多：请缩小搜索范围",
     "Previous result": "上一个结果",
     "Next result": "下一个结果",
     "Searching": "正在搜索…",
@@ -4156,7 +4204,7 @@
     "Compare head": "与 HEAD 比较 (⌥⌘D)",
     "Hide terminal": "隐藏终端",
     "Show terminal": "显示终端 (⌃`)",
-    "Preview not supported": "{{name}} — 不支持预览（{{error}}）",
+    "Preview not supported": "{{name}}：不支持预览（{{error}}）",
     "Empty before": "从资源管理器打开文件，或按",
     "Empty after": "进行搜索",
     "Terminal": "终端",
@@ -4776,6 +4824,74 @@
     "Spawn in chat tip": "以聊天方式而非终端打开新代理。同一段对话：可随时切换回终端。",
     "Copy code": "复制",
     "Copied": "已复制",
-    "Copy message": "复制消息"
+    "Copy message": "复制消息",
+    "Decision auto": "已由 Auto Approve 允许"
+  },
+  "VERSION_INFO": {
+    "Update mode": "应用更新",
+    "Update mode auto": "自动",
+    "Update mode notify": "仅通知",
+    "Update mode off": "关闭",
+    "Update mode hint auto": "新版本在后台下载。只有准备就绪时才会显示“重启以更新”。PromptOps 绝不会自行重启。",
+    "Update mode hint notify": "有新版本时 PromptOps 会通知你。在你点击之前不会下载任何内容。",
+    "Update mode hint off": "PromptOps 不会提示或下载新版本。可使用底部栏中的“Updates”自行检查。强制更新仍然生效。"
+  },
+  "A11Y_ADMIN_A": {
+    "Document type": "文档类型",
+    "File name": "文件名",
+    "Filter field": "筛选字段",
+    "Filter operator": "筛选运算符",
+    "Filter value": "筛选值"
+  },
+  "A11Y_ADMIN_B": {
+    "Cancel invitation": "取消邀请",
+    "Sort by": "排序方式",
+    "Document type": "文档类型",
+    "Column name": "列名称",
+    "Column category": "列类别",
+    "Voice API key": "语音 API 密钥"
+  },
+  "A11Y_SESSIONS": {
+    "Folder color": "文件夹颜色",
+    "No color": "无颜色",
+    "Go to step": "转到第 {{n}} 步",
+    "Expand or collapse": "展开或折叠",
+    "Host": "主机",
+    "Port": "端口",
+    "Authentication method": "认证方式",
+    "Docker none found": "未找到 Docker 容器",
+    "Docker none for project": "此项目没有容器",
+    "Docker show all": "显示全部",
+    "Docker other containers": "另有 {{count}} 个与项目无关的容器"
+  },
+  "A11Y_SHARED": {
+    "Go to step": "转到第 {{n}} 步",
+    "Verification code": "验证码",
+    "Code digit": "第 {{n}} 位，共 {{total}} 位",
+    "Restart and install": "重启并安装",
+    "Update not available yet": "更新尚不可用。请几分钟后重试。",
+    "Update check failed": "无法完成更新检查。请重试。",
+    "Retry": "重试",
+    "New version available": "有新版本可用",
+    "Downloading": "正在下载...",
+    "Hide update hint": "隐藏：更新会继续进行，你可以稍后安装",
+    "Update ready": "更新已就绪",
+    "Update later": "稍后",
+    "Update error": "更新出错",
+    "Download installer": "下载安装程序",
+    "Unsigned build apology": "抱歉给你带来不便。我们正在完成应用签名的所有步骤，目前仍处于测试阶段。感谢你的耐心。",
+    "Copy link": "复制链接",
+    "Copied": "已复制",
+    "Folder access denied": "macOS 拒绝了文件夹访问",
+    "Folder access blocked roots": "macOS 正在阻止访问",
+    "Open System Settings": "打开系统设置",
+    "Folder access parked one": "已将 {{count}} 个会话置于待机，以免终端无法正常工作。",
+    "Folder access parked many": "已将 {{count}} 个会话置于待机，以免终端无法正常工作。",
+    "Folder access how to": "前往<strong>系统设置 → 隐私与安全性 → 文件与文件夹 → PromptOps</strong>，启用该文件夹，然后返回此处：会话会自动恢复（或点击“重试”）。",
+    "Folder access translocated": "PromptOps 正在从 <strong>macOS 临时位置</strong>运行（App Translocation）：在此位置运行时，设置中授予的权限可能不会生效。请将 <strong>PromptOps Desktop</strong> 移到<strong>应用程序</strong>文件夹，然后重新打开。",
+    "Folder access posix": "报告的错误是 <code>EACCES</code>：看起来是<strong>文件夹本身的权限</strong>问题，而不是 macOS 隐私设置。请在终端中运行 <code>ls -led &lt;文件夹&gt;</code>，确认该文件夹属于你的用户且可读。",
+    "Folder access full disk hint": "设置显示已授予访问权限（例如<strong>完全磁盘访问权限</strong>），但仍被阻止？完全磁盘访问权限需要重启应用后才会生效；如果找不到该文件夹的开关，请重新向 macOS 申请授权。",
+    "Relaunch PromptOps": "重启 PromptOps",
+    "Reset permissions": "重置权限…"
   }
 }

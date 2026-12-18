@@ -68,6 +68,11 @@ sysinfo = "0.40"
 reqwest = { version = "0.13", features = ["json", "blocking"] }
 # Plugin runtime: SHA-256 check of the bundle (already in the lock as a transitive dependency)
 sha2 = "0.11"
+# Cookie import from Chrome (AES-128-CBC + PBKDF2-SHA1).
+aes = "0.8"
+cbc = { version = "0.1", features = ["alloc"] }
+pbkdf2 = "0.12"
+sha1 = "0.10"
 # Plugin runtime: encrypted secrets on disk (AES-256-GCM), key in the system keychain.
 # aes-gcm and getrandom are already in the lock as transitive dependencies.
 aes-gcm = "0.11"
@@ -106,7 +111,7 @@ objc2-foundation = { version = "0.3", features = ["NSArray", "NSString", "NSBund
 # the plugin goes through NSUserNotificationCenter, which macOS 26 no longer delivers.
 block2 = "0.6"
 objc2-user-notifications = { version = "0.3", features = ["bitflags", "block2", "UNUserNotificationCenter", "UNNotification", "UNNotificationContent", "UNNotificationRequest", "UNNotificationResponse", "UNNotificationSound", "UNNotificationTrigger", "UNNotificationSettings"] }
-objc2-app-kit = { version = "0.3", features = ["NSPasteboard", "NSResponder", "NSView", "NSWindow", "NSCursor", "NSApplication", "NSDockTile", "NSButton", "NSControl"] }
+objc2-app-kit = { version = "0.3", features = ["NSPasteboard", "NSResponder", "NSView", "NSWindow", "NSCursor", "NSApplication", "NSDockTile", "NSButton", "NSControl", "NSWorkspace", "NSRunningApplication"] }
 # Browser page, "My Chrome" mode: window list (CGWindowList) +
 # Screen Recording permission to capture the Chrome window.
 core-graphics = "0.25"

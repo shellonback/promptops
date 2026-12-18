@@ -43,17 +43,17 @@ const TRIGGER_REGEX = /(^|\s)@([^\s@]*)$/;
       >
         @if (!workspacePath()) {
           <div class="mention-row mention-status">
-            <iconify-icon icon="solar:info-circle-line-duotone" width="12"></iconify-icon>
+            <iconify-icon icon="lucide:info" width="12"></iconify-icon>
             <span>{{ 'AUTOCOMPLETE.No workspace' | translate }}</span>
           </div>
         } @else if (loading() && results().length === 0) {
           <div class="mention-row mention-status">
-            <iconify-icon icon="solar:refresh-bold" width="12" class="spin"></iconify-icon>
+            <iconify-icon icon="lucide:refresh-cw" width="12" class="spin"></iconify-icon>
             <span>{{ 'AUTOCOMPLETE.Searching' | translate }}</span>
           </div>
         } @else if (results().length === 0) {
           <div class="mention-row mention-status">
-            <iconify-icon icon="solar:info-circle-line-duotone" width="12"></iconify-icon>
+            <iconify-icon icon="lucide:info" width="12"></iconify-icon>
             <span>{{ 'AUTOCOMPLETE.No matches in' | translate: { workspace: shortWorkspace() } }}</span>
           </div>
         } @else {
@@ -68,7 +68,7 @@ const TRIGGER_REGEX = /(^|\s)@([^\s@]*)$/;
                 (click)="commit(item)"
               >
                 <iconify-icon
-                  [icon]="item.type === 'dir' ? 'solar:folder-bold-duotone' : 'solar:file-bold-duotone'"
+                  [icon]="item.type === 'dir' ? 'lucide:folder' : 'lucide:file'"
                   width="13"
                 ></iconify-icon>
                 <span class="mention-name">{{ basename(item.path) }}</span>
@@ -131,7 +131,7 @@ const TRIGGER_REGEX = /(^|\s)@([^\s@]*)$/;
     .mention-item.active,
     .mention-item:hover {
       background: rgba(99, 102, 241, 0.18);
-      color: #c7d2fe;
+      color: var(--po-accent-text, #c7d2fe);
     }
 
     .mention-name {
@@ -234,7 +234,7 @@ export class MentionAutocompleteComponent implements OnInit, OnDestroy {
     if (this.debounceHandle) clearTimeout(this.debounceHandle);
   }
 
-  // ── Listener wiring ─────────────────────────────────────────────
+  // Listener wiring
 
   private attach(el: HTMLTextAreaElement): void {
     this.attached = el;
@@ -254,7 +254,7 @@ export class MentionAutocompleteComponent implements OnInit, OnDestroy {
     this.close();
   }
 
-  // ── Trigger detection ──────────────────────────────────────────
+  // Trigger detection
 
   private handleInput(): void {
     const el = this.attached;
@@ -295,7 +295,7 @@ export class MentionAutocompleteComponent implements OnInit, OnDestroy {
     this.open.set(true);
   }
 
-  // ── Search & cache ──────────────────────────────────────────────
+  // Search & cache
 
   private scheduleSearch(query: string): void {
     if (this.debounceHandle) clearTimeout(this.debounceHandle);
@@ -358,7 +358,7 @@ export class MentionAutocompleteComponent implements OnInit, OnDestroy {
     this.cache.set(key, { items, ts: Date.now() });
   }
 
-  // ── Keyboard ────────────────────────────────────────────────────
+  // Keyboard
 
   private handleKeydown(e: KeyboardEvent): void {
     if (!this.open()) return;
@@ -417,7 +417,7 @@ export class MentionAutocompleteComponent implements OnInit, OnDestroy {
     });
   }
 
-  // ── Commit ──────────────────────────────────────────────────────
+  // Commit
 
   protected commit(item: MentionItem): void {
     const el = this.attached;
@@ -464,7 +464,7 @@ export class MentionAutocompleteComponent implements OnInit, OnDestroy {
     this.results.set([]);
   }
 
-  // ── Helpers ─────────────────────────────────────────────────────
+  // Helpers
 
   protected basename(p: string): string {
     const i = Math.max(p.lastIndexOf('/'), p.lastIndexOf('\\'));

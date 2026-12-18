@@ -184,7 +184,7 @@ test('the open-source server lists only local tools', async () => {
   await server.handle(request(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {} }));
   const listed = await server.handle(request(2, 'tools/list', {}));
   const names = listed.result.tools.map(tool => tool.name);
-  assert.ok(names.every(name => name.startsWith('promptops_agent_') || name === 'promptops_automation_create'), names.join(', '));
+  assert.ok(names.every(name => name.startsWith('promptops_agent_') || name.startsWith('promptops_browser_') || name === 'promptops_automation_create'), names.join(', '));
   assert.ok(!/board|team/i.test(INSTRUCTIONS));
 });
 
@@ -200,4 +200,40 @@ test('automation_create validates the schedule and forwards only known fields', 
   assert.equal(good.result.structuredContent.created, true);
   assert.equal(calls[0].url, 'automation/create');
   assert.deepEqual(calls[0].body, { name: 'Weekly triage', prompt: 'Triage the open issues.', repeat: 'weekly', time: '08:30', weekday: 4, minutes: 60, caller: 'parent-1' });
+});
+
+test('browser tools forward only typed fields to /ctl/browser and refuse malformed ones', async () => {
+  const { calls, fetchImpl } = recorder([reply({ page: 'P1' }), reply({ url: 'http://localhost:4200/' }), reply({ met: true })]);
+  await runTool(ctx, 'promptops_browser_open', { url: 'http://localhost:4200/', profile: 'personal' }, { fetchImpl });
+  await runTool(ctx, 'promptops_browser_click', { page: 'P1', ref: '@e3', button: 'right' }, { fetchImpl });
+  await runTool(ctx, 'promptops_browser_wait', { page: 'P1', text: 'Saved', timeout_ms: 5000 }, { fetchImpl });
+  assert.equal(calls[0].url, 'browser/open');
+  assert.deepEqual(calls[0].body, { url: 'http://localhost:4200/', caller: 'parent-1' });
+  assert.deepEqual(calls[1].body, { page: 'P1', ref: '@e3', caller: 'parent-1' });
+  assert.deepEqual(calls[2].body, { page: 'P1', text: 'Saved', timeout_ms: 5000, caller: 'parent-1' });
+  const none = { fetchImpl: async () => { throw new Error('must not reach the app'); } };
+  const bad = [
+    ['promptops_browser_open', {}],
+    ['promptops_browser_open', { url: 'x'.repeat(2049) }],
+    ['promptops_browser_close', {}],
+    ['promptops_browser_click', { x: -1, y: 5 }],
+    ['promptops_browser_fill', { ref: '@e1' }],
+    ['promptops_browser_fill', { ref: '@e1', value: 42 }],
+    ['promptops_browser_press', { key: 'ctrl+w' }],
+    ['promptops_browser_press', {}],
+    ['promptops_browser_scroll', { direction: 'sideways' }],
+    ['promptops_browser_wait', { timeout_ms: 60000 }],
+    ['promptops_browser_eval', {}],
+  ];
+  for (const [name, args] of bad) await assert.rejects(runTool(ctx, name, args, none), error => error.code === 'invalid_params', `${name} ${JSON.stringify(args).slice(0, 60)}`);
+});
+
+test('ctl browser maps flags to the same endpoints', async () => {
+  const { runCtl } = await import('../ctl.mjs');
+  const { calls, fetchImpl } = recorder([reply({ met: true })]);
+  const env = { PROMPTOPS_HOOK_PORT: '5123', PROMPTOPS_CTL_TOKEN: 'secret', PROMPTOPS_SESSION_ID: 'parent-1' };
+  await runCtl(['browser', 'wait', '--page', 'P1', '--text', 'Saved', '--timeout', '5000'], { env, fetchImpl });
+  assert.equal(calls[0].url, 'browser/wait');
+  assert.deepEqual(calls[0].body, { page: 'P1', text: 'Saved', timeout_ms: 5000, caller: 'parent-1' });
+  await assert.rejects(runCtl(['browser', 'teleport'], { env, fetchImpl }), error => error.code === 'invalid_syntax');
 });

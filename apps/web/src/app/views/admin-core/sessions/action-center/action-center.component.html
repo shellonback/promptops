@@ -1,8 +1,8 @@
 <div class="action-center" [class.collapsed]="collapsed()" [class.composer-only]="composerOnly()">
   @if (!composerOnly()) {
-  <div class="action-header" (click)="toggleCollapse()">
+  <div appA11yClick class="action-header" (click)="toggleCollapse()">
     <h6 class="action-title">
-      <iconify-icon icon="solar:cpu-bolt-bold-duotone" width="16"></iconify-icon>
+      <iconify-icon icon="lucide:cpu" width="16"></iconify-icon>
       {{ 'SUBAGENTS.Sub-Agents' | translate }}
       @if (activeAgents().length > 0) {
         <span class="badge bg-success ms-1">{{ activeAgents().length }}</span>
@@ -12,7 +12,7 @@
       }
     </h6>
     <iconify-icon
-      [icon]="collapsed() ? 'solar:alt-arrow-left-bold' : 'solar:alt-arrow-right-bold'"
+      [icon]="collapsed() ? 'lucide:chevron-left' : 'lucide:chevron-right'"
       width="16"
       class="collapse-icon"
     ></iconify-icon>
@@ -30,7 +30,7 @@
           [class.on]="isActiveSessionAutoApproved()"
           (click)="toggleAutoApprove()"
         >
-          <iconify-icon [icon]="isActiveSessionAutoApproved() ? 'solar:shield-warning-bold' : 'solar:shield-check-bold-duotone'" width="16"></iconify-icon>
+          <iconify-icon [icon]="isActiveSessionAutoApproved() ? 'lucide:shield-alert' : 'lucide:shield-check'" width="16"></iconify-icon>
           <span class="btn-auto-approve-label">
             {{ 'SESSIONS.AUTO_APPROVE.Label' | translate }}: {{ isActiveSessionAutoApproved() ? ('SESSIONS.AUTO_APPROVE.On' | translate) : ('SESSIONS.AUTO_APPROVE.Off' | translate) }}
           </span>
@@ -39,12 +39,12 @@
 
         @if (isActiveSessionThinking()) {
           <div class="aa-status-bar thinking">
-            <iconify-icon icon="solar:refresh-bold" width="13" class="spin"></iconify-icon>
+            <iconify-icon icon="lucide:refresh-cw" width="13" class="spin"></iconify-icon>
             {{ 'SESSIONS.AUTO_APPROVE.Thinking' | translate }}
           </div>
         } @else if (isActiveSessionAutoApproved()) {
           <div class="aa-status-bar active">
-            <span class="aa-status-dot"></span>
+            <span class="aa-status-dot" aria-hidden="true"></span>
             {{ 'SESSIONS.AUTO_APPROVE.Active indicator' | translate }}
           </div>
         }
@@ -52,7 +52,7 @@
         <!-- Selection-mode controls: title + helper + cancel/apply -->
         <div class="aa-select-inline">
           <div class="aa-select-inline-head">
-            <iconify-icon icon="solar:shield-warning-bold" width="16"></iconify-icon>
+            <iconify-icon icon="lucide:shield-alert" width="16"></iconify-icon>
             <span class="aa-select-inline-title">{{ 'SESSIONS.AUTO_APPROVE.Enable inline' | translate }}</span>
             @if (aaTotalCount() > 0) {
               <span class="aa-select-inline-progress"
@@ -63,7 +63,7 @@
             }
           </div>
           <p class="aa-select-inline-hint">
-            <iconify-icon icon="solar:cursor-bold" width="11"></iconify-icon>
+            <iconify-icon icon="lucide:mouse-pointer-2" width="11"></iconify-icon>
             {{ 'SESSIONS.AUTO_APPROVE.Pick hint' | translate }}
           </p>
           <div class="aa-select-inline-actions">
@@ -71,7 +71,7 @@
               {{ 'SESSIONS.Cancel' | translate }}
             </button>
             <button class="btn-aa-apply" (click)="onConfirmAutoApproveSelection.emit()">
-              <iconify-icon icon="solar:check-circle-bold" width="13"></iconify-icon>
+              <iconify-icon icon="lucide:circle-check" width="13"></iconify-icon>
               {{ 'SESSIONS.SOFT_SKILL.Apply' | translate }}
             </button>
           </div>
@@ -106,7 +106,7 @@
                 (click)="wt.toggle(); $event.stopPropagation()"
                 [appTooltip]="(wt.canOpen() ? 'SESSIONS.AGENT_WORKTREE.Select' : 'SESSIONS.AGENT_WORKTREE.Unavailable') | translate"
               >
-                <iconify-icon icon="mdi:pine-tree" width="12"></iconify-icon>
+                <iconify-icon icon="lucide:tree-pine" width="12"></iconify-icon>
               </button>
             }
           </div>
@@ -118,11 +118,11 @@
     @if (activeAgents().length > 0) {
       <div class="active-agents-section">
         <h6 class="section-label">
-          <iconify-icon icon="solar:play-circle-bold" width="13"></iconify-icon>
+          <iconify-icon icon="lucide:circle-play" width="13"></iconify-icon>
           {{ 'SESSIONS.Active' | translate }}
         </h6>
         @for (sa of activeAgents(); track sa.id) {
-          <div class="agent-card"
+          <div appA11yClick class="agent-card"
                [class.agent-card-main]="isMainPane(sa.id)"
                [class.active]="activeSubAgentId() === sa.id"
                (click)="onSelectSubAgent.emit(sa)">
@@ -134,7 +134,7 @@
                 <span class="agent-card-title" [appTooltip]="sa.userPrompt || sa.autoPrompt">{{ sa.title }}</span>
                 @if (sa.status === 'waiting_input') {
                   <span class="agent-attention-badge">
-                    <span class="agent-attention-dot"></span>
+                    <span class="agent-attention-dot" aria-hidden="true"></span>
                     {{ 'SESSIONS.Input required' | translate }}
                   </span>
                 } @else {
@@ -150,7 +150,7 @@
                   (click)="ecoService.toggleSessionStandalone(sa.sessionId); $event.stopPropagation()"
                   [appTooltip]="ecoService.isActiveForSession(sa.sessionId) ? ('SESSIONS.ACTION_CENTER.Eco on' | translate) : ('SESSIONS.ACTION_CENTER.Eco off' | translate)"
                 >
-                  <iconify-icon [icon]="ecoService.isActiveForSession(sa.sessionId) ? 'solar:leaf-bold' : 'solar:leaf-bold-duotone'" width="12"></iconify-icon>
+                  <iconify-icon [icon]="ecoService.isActiveForSession(sa.sessionId) ? 'lucide:leaf' : 'lucide:leaf'" width="12"></iconify-icon>
                 </button>
               }
               @if (builtins.isOn('auto-approve')) {
@@ -160,7 +160,7 @@
                   (click)="toggleSubAgentAutoApprove(sa.sessionId); $event.stopPropagation()"
                   [appTooltip]="isSubAgentAutoApproved(sa.sessionId) ? ('SESSIONS.AUTO_APPROVE.Agent on' | translate) : ('SESSIONS.AUTO_APPROVE.Agent off' | translate)"
                 >
-                  <iconify-icon [icon]="isSubAgentAutoApproved(sa.sessionId) ? 'solar:shield-warning-bold' : 'solar:shield-check-bold-duotone'" width="12"></iconify-icon>
+                  <iconify-icon [icon]="isSubAgentAutoApproved(sa.sessionId) ? 'lucide:shield-alert' : 'lucide:shield-check'" width="12"></iconify-icon>
                 </button>
               }
               @if (wt.available()) {
@@ -171,7 +171,7 @@
                   (click)="wt.toggle(); $event.stopPropagation()"
                   [appTooltip]="(wt.canOpen() ? 'SESSIONS.AGENT_WORKTREE.Select' : 'SESSIONS.AGENT_WORKTREE.Unavailable') | translate"
                 >
-                  <iconify-icon icon="mdi:pine-tree" width="12"></iconify-icon>
+                  <iconify-icon icon="lucide:tree-pine" width="12"></iconify-icon>
                 </button>
               }
               <button
@@ -180,10 +180,10 @@
                 (click)="benchAgent(sa); $event.stopPropagation()"
                 [appTooltip]="(subAgentService.benchFull() ? 'SESSIONS.TOOLTIPS.Bench full' : 'SESSIONS.TOOLTIPS.Bench sub-agent') | translate"
               >
-                <iconify-icon icon="solar:bed-bold-duotone" width="12"></iconify-icon>
+                <iconify-icon icon="lucide:bed" width="12"></iconify-icon>
               </button>
               <button class="btn-agent-close" (click)="onCloseAgent.emit(sa); $event.stopPropagation()" [appTooltip]="'SESSIONS.TOOLTIPS.Terminate sub-agent' | translate">
-                <iconify-icon icon="solar:close-circle-bold" width="12"></iconify-icon>
+                <iconify-icon icon="lucide:circle-x" width="12"></iconify-icon>
               </button>
             </div>
           </div>
@@ -195,11 +195,11 @@
     @if (benchedAgents().length > 0) {
       <div class="bench-section">
         <h6 class="section-label">
-          <iconify-icon icon="solar:bed-bold-duotone" width="13"></iconify-icon>
+          <iconify-icon icon="lucide:bed" width="13"></iconify-icon>
           {{ 'SESSIONS.Benched' | translate }} ({{ benchedAgents().length }}/{{ subAgentService.MAX_BENCH }})
         </h6>
         @for (sa of benchedAgents(); track sa.id) {
-          <div class="agent-card benched"
+          <div appA11yClick class="agent-card benched"
                [class.active]="activeSubAgentId() === sa.id"
                (click)="onSelectSubAgent.emit(sa)">
             <!-- Before the pine button: its reads need [agent] to be set. Visual order lives in the picker CSS. -->
@@ -210,7 +210,7 @@
                 <span class="agent-card-title" [appTooltip]="sa.userPrompt || sa.autoPrompt">{{ sa.title }}</span>
                 @if (sa.status === 'waiting_input') {
                   <span class="agent-attention-badge">
-                    <span class="agent-attention-dot"></span>
+                    <span class="agent-attention-dot" aria-hidden="true"></span>
                     {{ 'SESSIONS.Input required' | translate }}
                   </span>
                 } @else {
@@ -227,7 +227,7 @@
                   (click)="wt.toggle(); $event.stopPropagation()"
                   [appTooltip]="(wt.canOpen() ? 'SESSIONS.AGENT_WORKTREE.Select' : 'SESSIONS.AGENT_WORKTREE.Unavailable') | translate"
                 >
-                  <iconify-icon icon="mdi:pine-tree" width="12"></iconify-icon>
+                  <iconify-icon icon="lucide:tree-pine" width="12"></iconify-icon>
                 </button>
               }
               <button
@@ -235,10 +235,10 @@
                 (click)="unbenchAgent(sa); $event.stopPropagation()"
                 [appTooltip]="'SESSIONS.TOOLTIPS.Bring back sub-agent' | translate"
               >
-                <iconify-icon icon="solar:running-round-bold" width="12"></iconify-icon>
+                <iconify-icon icon="lucide:activity" width="12"></iconify-icon>
               </button>
               <button class="btn-agent-close" (click)="onCloseAgent.emit(sa); $event.stopPropagation()" [appTooltip]="'SESSIONS.TOOLTIPS.Terminate sub-agent' | translate">
-                <iconify-icon icon="solar:close-circle-bold" width="12"></iconify-icon>
+                <iconify-icon icon="lucide:circle-x" width="12"></iconify-icon>
               </button>
             </div>
           </div>
@@ -250,7 +250,7 @@
     @if (interactions().length > 0) {
       <div class="interactions-section">
         <h6 class="section-label">
-          <iconify-icon icon="solar:bell-bold-duotone" width="13"></iconify-icon>
+          <iconify-icon icon="lucide:bell" width="13"></iconify-icon>
           {{ 'SESSIONS.Pending Actions' | translate }}
         </h6>
         <div class="action-list">
@@ -258,7 +258,7 @@
             <div class="action-card">
               @if (item.type === 'input_request') {
                 <div class="action-badge input">
-                  <iconify-icon icon="solar:chat-round-dots-bold" width="14"></iconify-icon>
+                  <iconify-icon icon="lucide:message-circle-more" width="14"></iconify-icon>
                   {{ 'SESSIONS.Input Request' | translate }}
                 </div>
                 @if (item.context?.length) {
@@ -276,7 +276,7 @@
                   </div>
                 } @else {
                   <div class="action-input-row">
-                    <input
+                    <input [attr.aria-label]="'SESSIONS.Type response' | translate"
                       #inputField
                       type="text"
                       class="form-control form-control-sm"
@@ -293,7 +293,7 @@
                 }
               } @else {
                 <div class="action-badge action">
-                  <iconify-icon icon="solar:shield-warning-bold" width="14"></iconify-icon>
+                  <iconify-icon icon="lucide:shield-alert" width="14"></iconify-icon>
                   {{ 'SESSIONS.Action Request' | translate }}
                 </div>
                 @if (item.context?.length) {
@@ -312,11 +312,11 @@
                 }
                 <div class="action-buttons">
                   <button class="btn btn-sm btn-success" (click)="onApprove.emit(item.id)">
-                    <iconify-icon icon="solar:check-circle-bold" width="14"></iconify-icon>
+                    <iconify-icon icon="lucide:circle-check" width="14"></iconify-icon>
                     {{ 'SESSIONS.Approve' | translate }}
                   </button>
                   <button class="btn btn-sm btn-outline-danger" (click)="onDeny.emit(item.id)">
-                    <iconify-icon icon="solar:close-circle-bold" width="14"></iconify-icon>
+                    <iconify-icon icon="lucide:circle-x" width="14"></iconify-icon>
                     {{ 'SESSIONS.Deny' | translate }}
                   </button>
                 </div>
@@ -338,12 +338,12 @@
       <section #quickActionsPanel class="quick-actions-mini" [attr.aria-label]="'SESSIONS.Quick Actions' | translate">
         <div class="quick-actions-mini-header">
           <span>{{ 'SESSIONS.Quick Actions' | translate }}</span>
-          <button type="button" (click)="openQuickCreatePrompt()" [appTooltip]="'QUICK_ACTION_BUILDER.Create title' | translate" [attr.aria-label]="'QUICK_ACTION_BUILDER.Create title' | translate" ><iconify-icon icon="solar:add-circle-linear" width="14"></iconify-icon></button>
+          <button type="button" (click)="openQuickCreatePrompt()" [appTooltip]="'QUICK_ACTION_BUILDER.Create title' | translate" [attr.aria-label]="'QUICK_ACTION_BUILDER.Create title' | translate" ><iconify-icon icon="lucide:circle-plus" width="14"></iconify-icon></button>
         </div>
         <div class="quick-actions-mini-row">
           <span class="quick-action-scope" [class.global]="slotService.scopeMode() === 'global'" (click)="$event.stopPropagation()" [appTooltip]="(slotService.scopeMode() === 'global' ? 'QUICK_ACTION_SCOPE.Global switch hint' : 'QUICK_ACTION_SCOPE.Session switch hint') | translate">
-            <iconify-icon [icon]="slotService.scopeMode() === 'global' ? 'solar:global-linear' : 'solar:window-frame-linear'" width="15"></iconify-icon>
-            <iconify-icon icon="solar:alt-arrow-down-linear" width="10"></iconify-icon>
+            <iconify-icon [icon]="slotService.scopeMode() === 'global' ? 'lucide:globe' : 'lucide:app-window'" width="15"></iconify-icon>
+            <iconify-icon icon="lucide:chevron-down" width="10"></iconify-icon>
             <select [value]="slotService.scopeMode()" (change)="slotService.setScopeMode($any($event.target).value)" [attr.aria-label]="'QUICK_ACTION_SCOPE.Select scope' | translate">
               <option value="session">{{ 'QUICK_ACTION_SCOPE.Session' | translate }}</option>
               <option value="global">{{ 'QUICK_ACTION_SCOPE.Global' | translate }}</option>
@@ -357,8 +357,8 @@
             }
           </select>
           @if (selectedQuickSlot(); as slot) {
-            <button type="button" (click)="startEditing(slot, true)" [appTooltip]="'SESSIONS.TOOLTIPS.Edit prompt' | translate" [attr.aria-label]="'SESSIONS.TOOLTIPS.Edit prompt' | translate" [disabled]="!slot.prompt" [class.active]="editingSlotId() === slot.id" [attr.aria-expanded]="editingSlotId() === slot.id"><iconify-icon icon="solar:pen-2-linear" width="14"></iconify-icon></button>
-            <button type="button" (click)="spawnFromSlot(slot)" [appTooltip]="'SESSIONS.TOOLTIPS.Run prompt' | translate" [attr.aria-label]="'SESSIONS.TOOLTIPS.Run prompt' | translate" [disabled]="!activeSessionId() || !slot.prompt?.body || editingSlotId() !== null || runningSlotId() === slot.id" [class.active]="runningSlotId() === slot.id"><iconify-icon icon="solar:play-bold" width="14"></iconify-icon></button>
+            <button type="button" (click)="startEditing(slot, true)" [appTooltip]="'SESSIONS.TOOLTIPS.Edit prompt' | translate" [attr.aria-label]="'SESSIONS.TOOLTIPS.Edit prompt' | translate" [disabled]="!slot.prompt" [class.active]="editingSlotId() === slot.id" [attr.aria-expanded]="editingSlotId() === slot.id"><iconify-icon icon="lucide:pencil" width="14"></iconify-icon></button>
+            <button type="button" (click)="spawnFromSlot(slot)" [appTooltip]="'SESSIONS.TOOLTIPS.Run prompt' | translate" [attr.aria-label]="'SESSIONS.TOOLTIPS.Run prompt' | translate" [disabled]="!activeSessionId() || !slot.prompt?.body || editingSlotId() !== null || runningSlotId() === slot.id" [class.active]="runningSlotId() === slot.id"><iconify-icon icon="lucide:play" width="14"></iconify-icon></button>
           }
         </div>
         @if (selectedQuickSlot(); as slot) {
@@ -366,7 +366,7 @@
             <div class="quick-actions-mini-editor">
               <textarea class="slot-edit-textarea quick-actions-mini-textarea" [attr.aria-label]="'SESSIONS.TOOLTIPS.Edit prompt' | translate" [value]="editingBody()" (input)="editingBody.set($any($event.target).value)" (keydown.control.enter)="saveEditing(slot)" (keydown.meta.enter)="saveEditing(slot)" (keydown.escape)="cancelEditing()" rows="3"></textarea>
               <div class="quick-actions-mini-footer">
-                <button type="button" class="delete-edit-action" (click)="removeSlot(slot.id)" [disabled]="deletingSlotId() !== null" [attr.aria-label]="'SESSIONS.TOOLTIPS.Remove action' | translate" [title]="'SESSIONS.TOOLTIPS.Remove action' | translate"><iconify-icon icon="solar:trash-bin-trash-linear" width="14"></iconify-icon>{{ 'BUTTONS.Delete' | translate }}</button>
+                <button type="button" class="delete-edit-action" (click)="removeSlot(slot.id)" [disabled]="deletingSlotId() !== null" [attr.aria-label]="'SESSIONS.TOOLTIPS.Remove action' | translate" [title]="'SESSIONS.TOOLTIPS.Remove action' | translate"><iconify-icon icon="lucide:trash-2" width="14"></iconify-icon>{{ 'BUTTONS.Delete' | translate }}</button>
                 <button type="button" (click)="cancelEditing()">{{ 'BUTTONS.Cancel' | translate }}</button>
                 <button type="button" (click)="saveEditing(slot)" [disabled]="!editingBody().trim()">{{ 'BUTTONS.Save' | translate }}</button>
               </div>
@@ -376,7 +376,7 @@
         @if (slotService.loadError()) {
           <div class="quick-actions-mini-row">
             <small>{{ 'QUICK_ACTION_SCOPE.Load error' | translate }}</small>
-            <button type="button" (click)="slotService.loadSlots()" [attr.aria-label]="'QUICK_ACTION_SCOPE.Retry' | translate"><iconify-icon icon="solar:refresh-linear" width="12"></iconify-icon></button>
+            <button type="button" (click)="slotService.loadSlots()" [attr.aria-label]="'QUICK_ACTION_SCOPE.Retry' | translate"><iconify-icon icon="lucide:refresh-cw" width="12"></iconify-icon></button>
           </div>
         }
       </section>
@@ -391,8 +391,8 @@
                (and persisted per workspace) with the Git Explorer's repo switcher. -->
           @if (git.discoveredRepos().length > 1) {
             <div class="quick-commit-repo">
-              <iconify-icon icon="mdi:source-repository" width="12"></iconify-icon>
-              <select
+              <iconify-icon icon="lucide:folder-git-2" width="12"></iconify-icon>
+              <select aria-label="Switch repository"
                 class="quick-commit-repo-select"
                 [appTooltip]="'SESSIONS.ACTION_CENTER.Switch repository' | translate"
                 [attr.aria-label]="'SESSIONS.ACTION_CENTER.Switch repository' | translate"
@@ -408,7 +408,7 @@
                textarea zone (same pattern as the composer's enhance button), so it sits
                on the input line instead of crowding the action row below. -->
           <div class="quick-commit-input-zone">
-            <textarea
+            <textarea aria-label="Quick commit message"
               class="quick-commit-input"
               [class.generating]="git.generatingMessage()"
               rows="2"
@@ -426,7 +426,7 @@
               (click)="quickGenerateMessage()"
               [appTooltip]="'SESSIONS.TOOLTIPS.AI commit message' | translate"
             >
-              <iconify-icon [icon]="git.generatingMessage() ? 'mdi:refresh' : 'solar:magic-stick-3-bold-duotone'" width="13" [class.spinning]="git.generatingMessage()"></iconify-icon>
+              <iconify-icon [icon]="git.generatingMessage() ? 'lucide:refresh-cw' : 'lucide:wand-sparkles'" width="13" [class.spinning]="git.generatingMessage()"></iconify-icon>
             </button>
           </div>
           <div class="quick-commit-row">
@@ -436,7 +436,7 @@
               (click)="onOpenGitExplorer.emit()"
               [appTooltip]="'SESSIONS.TOOLTIPS.Git history' | translate"
             >
-              <iconify-icon icon="mdi:git" width="12"></iconify-icon>
+              <iconify-icon icon="lucide:git-branch" width="12"></iconify-icon>
               <span class="quick-commit-branch-name">{{ git.branch() || 'git' }}</span>
             </button>
             <button
@@ -446,18 +446,18 @@
               (click)="quickCommit()"
               [appTooltip]="'SESSIONS.TOOLTIPS.Stage commit' | translate"
             >
-              <iconify-icon [icon]="git.committing() ? 'mdi:refresh' : 'mdi:check'" width="13" [class.spinning]="git.committing()"></iconify-icon>
+              <iconify-icon [icon]="git.committing() ? 'lucide:refresh-cw' : 'lucide:check'" width="13" [class.spinning]="git.committing()"></iconify-icon>
               <span class="quick-commit-total">{{ git.addedCount() + git.modifiedCount() + git.deletedCount() }}</span>
               <span class="quick-commit-label">{{ 'SESSIONS.ACTION_CENTER.Stage commit' | translate }}</span>
               <span class="quick-commit-counts">
                 @if (git.addedCount() > 0) {
-                  <span class="qc-count qc-added"><iconify-icon icon="mdi:plus" width="11"></iconify-icon>{{ git.addedCount() }}</span>
+                  <span class="qc-count qc-added"><iconify-icon icon="lucide:plus" width="11"></iconify-icon>{{ git.addedCount() }}</span>
                 }
                 @if (git.modifiedCount() > 0) {
-                  <span class="qc-count qc-modified"><iconify-icon icon="mdi:pencil" width="11"></iconify-icon>{{ git.modifiedCount() }}</span>
+                  <span class="qc-count qc-modified"><iconify-icon icon="lucide:pencil" width="11"></iconify-icon>{{ git.modifiedCount() }}</span>
                 }
                 @if (git.deletedCount() > 0) {
-                  <span class="qc-count qc-deleted"><iconify-icon icon="mdi:minus" width="11"></iconify-icon>{{ git.deletedCount() }}</span>
+                  <span class="qc-count qc-deleted"><iconify-icon icon="lucide:minus" width="11"></iconify-icon>{{ git.deletedCount() }}</span>
                 }
               </span>
             </button>
@@ -468,7 +468,7 @@
               (click)="quickPush()"
               [appTooltip]="'SESSIONS.TOOLTIPS.Push' | translate"
             >
-              <iconify-icon icon="mdi:arrow-up-bold" width="13" [class.spinning]="git.pushing()"></iconify-icon>
+              <iconify-icon icon="lucide:arrow-up" width="13" [class.spinning]="git.pushing()"></iconify-icon>
             </button>
             <button
               type="button"
@@ -477,12 +477,12 @@
               [appTooltip]="'SESSIONS.ACTION_CENTER.Git settings' | translate"
               [attr.aria-label]="'SESSIONS.ACTION_CENTER.Git settings' | translate"
             >
-              <iconify-icon icon="mdi:cog-outline" width="13"></iconify-icon>
+              <iconify-icon icon="lucide:settings" width="13"></iconify-icon>
             </button>
           </div>
           @if (git.commitError() || git.generateError() || git.syncError()) {
             <div class="quick-commit-error" [title]="git.commitError() || git.generateError() || git.syncError()">
-              <iconify-icon icon="mdi:alert-circle-outline" width="12"></iconify-icon>
+              <iconify-icon icon="lucide:circle-alert" width="12"></iconify-icon>
               <span>{{ git.commitError() || git.generateError() || git.syncError() }}</span>
               @if (git.commitError() || git.syncError()) {
                 <button
@@ -492,7 +492,7 @@
                   (click)="aiResolveQuick()"
                   [appTooltip]="'SESSIONS.GIT_PANEL.AI resolver hint' | translate"
                 >
-                  <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="12" [class.spinning]="git.aiResolving()"></iconify-icon>
+                  <iconify-icon icon="lucide:wand-sparkles" width="12" [class.spinning]="git.aiResolving()"></iconify-icon>
                   {{ (git.aiResolving() ? 'SESSIONS.GIT_PANEL.Resolving' : 'SESSIONS.GIT_PANEL.AI resolver') | translate }}
                 </button>
               }
@@ -504,14 +504,14 @@
             <div class="quick-commit-ai-log">
               @if (git.aiResolving()) {
                 <div class="qc-ai-working">
-                  <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="12" class="spinning"></iconify-icon>
+                  <iconify-icon icon="lucide:wand-sparkles" width="12" class="spinning"></iconify-icon>
                   <span>{{ git.aiResolvePhase() || ('SESSIONS.GIT_PANEL.Working on it' | translate) }}</span>
                   <span class="qc-ai-dots"><i></i><i></i><i></i></span>
                 </div>
               }
               @for (s of git.aiResolveSteps(); track $index) {
                 <div class="qc-ai-step done">
-                  <iconify-icon icon="mdi:check" width="11"></iconify-icon>
+                  <iconify-icon icon="lucide:check" width="11"></iconify-icon>
                   <span>{{ s }}</span>
                 </div>
               }
@@ -521,7 +521,7 @@
                so normal quick push/pull success toasts don't leak into this bar. -->
           @if (git.syncSuccess() && git.aiResolveSteps().length > 0) {
             <div class="quick-commit-success">
-              <iconify-icon icon="mdi:check-circle" width="12"></iconify-icon>
+              <iconify-icon icon="lucide:circle-check" width="12"></iconify-icon>
               <span>{{ git.syncSuccess() }}</span>
             </div>
           }
@@ -550,7 +550,7 @@
               <button type="button" class="mode-chip-trigger" (click)="toggleModeMenu($event)" [attr.aria-label]="'SESSIONS.SOFT_SKILL.Chip label' | translate">
                 <iconify-icon [icon]="currentModeIcon()" width="14"></iconify-icon>
                 <span class="mode-chip-label">{{ currentModeLabel() }}</span>
-                <iconify-icon class="mode-chip-caret" icon="solar:alt-arrow-down-linear" width="12"></iconify-icon>
+                <iconify-icon class="mode-chip-caret" icon="lucide:chevron-down" width="12"></iconify-icon>
               </button>
               @if (modeMenuOpen()) {
                 <div class="mode-menu" role="listbox">
@@ -597,7 +597,7 @@
               (click)="openSoftSkillModal($event)"
               [appTooltip]="'SESSIONS.SOFT_SKILL.Pen tooltip' | translate"
             >
-              <iconify-icon icon="solar:pen-2-linear" width="14"></iconify-icon>
+              <iconify-icon icon="lucide:pencil" width="14"></iconify-icon>
             </button>
             <!-- Custom config — icon-only, pinned right -->
             <button
@@ -607,7 +607,7 @@
               (click)="toggleCustomConfig()"
               [appTooltip]="'SESSIONS.MODE.Custom config' | translate"
             >
-              <iconify-icon [icon]="showCustomConfig() ? 'solar:tuning-2-bold' : 'solar:tuning-2-linear'" width="14"></iconify-icon>
+              <iconify-icon [icon]="showCustomConfig() ? 'lucide:sliders-horizontal' : 'lucide:sliders-horizontal'" width="14"></iconify-icon>
             </button>
             <!-- Plugins & Skills — icon-only like the pen and the tuning, count badge when something is injected -->
             <button
@@ -617,7 +617,7 @@
               (click)="openInjectModal()"
               [appTooltip]="'INJECT.Plugins and Skills' | translate"
             >
-              <iconify-icon icon="solar:plug-circle-bold-duotone" width="14"></iconify-icon>
+              <iconify-icon icon="lucide:plug" width="14"></iconify-icon>
               @if (injectedCount() > 0) {
                 <span class="plugins-btn-badge">{{ injectedCount() }}</span>
               }
@@ -639,7 +639,7 @@
               (click)="onOpenIntent.emit()"
               [appTooltip]="'SESSIONS.INTENT.Cta tooltip' | translate"
             >
-              <iconify-icon icon="fluent:people-team-24-filled" width="13"></iconify-icon>
+              <iconify-icon icon="lucide:users" width="13"></iconify-icon>
               <span class="boost-chip-label">{{ 'SESSIONS.INTENT.Cta title' | translate }}</span>
             </button>
             }
@@ -648,13 +648,15 @@
               <button
                 type="button"
                 class="meta-chip worker-chip goal-chip"
-                [class.active]="goalMode()"
+                [class.active]="goalMode() && runtimeSupported()"
+                [class.chip-unavailable]="!runtimeSupported()"
+                [attr.aria-disabled]="!runtimeSupported()"
                 (click)="toggleGoalMode()"
-                [appTooltip]="'SESSIONS.ACTION_CENTER.Goal hint' | translate"
+                [appTooltip]="goalTooltip()"
               >
                 <span class="chip-toggle-knob"></span>
                 <span class="chip-toggle-label">
-                  <iconify-icon class="chip-toggle-icon" icon="solar:target-bold-duotone" width="14"></iconify-icon>
+                  <iconify-icon class="chip-toggle-icon" icon="lucide:target" width="14"></iconify-icon>
                   <span class="chip-toggle-text">{{ 'SESSIONS.ACTION_CENTER.Goal' | translate }}</span>
                 </span>
               </button>
@@ -664,13 +666,15 @@
             <button
               type="button"
               class="meta-chip worker-chip"
-              [class.active]="workerMode()"
+              [class.active]="workerMode() && runtimeSupported()"
+              [class.chip-unavailable]="!runtimeSupported()"
+              [attr.aria-disabled]="!runtimeSupported()"
               (click)="toggleWorkerMode()"
-              [appTooltip]="'SESSIONS.HELP.Worker desc' | translate"
+              [appTooltip]="workerTooltip()"
             >
               <span class="chip-toggle-knob"></span>
               <span class="chip-toggle-label">
-                <iconify-icon class="chip-toggle-icon" icon="solar:bolt-circle-bold-duotone" width="14"></iconify-icon>
+                <iconify-icon class="chip-toggle-icon" icon="lucide:bot" width="14"></iconify-icon>
                 <span class="chip-toggle-text">{{ 'SESSIONS.ACTION_CENTER.Worker' | translate }}</span>
               </span>
             </button>
@@ -689,10 +693,10 @@
           <div class="custom-config-panel">
             <div class="config-row">
               <span class="config-label">
-                <iconify-icon icon="solar:question-circle-linear" width="11" class="config-hint" [appTooltip]="'SESSIONS.MODE.Reasoning hint' | translate"></iconify-icon>
+                <iconify-icon icon="lucide:circle-help" width="11" class="config-hint" [appTooltip]="'SESSIONS.MODE.Reasoning hint' | translate"></iconify-icon>
                 {{ 'SESSIONS.MODE.Reasoning' | translate }}
               </span>
-              <select class="config-select" [value]="customReasoningDepth()" (change)="customReasoningDepth.set($any($event.target).value)">
+              <select [attr.aria-label]="'SESSIONS.MODE.Reasoning' | translate" class="config-select" [value]="customReasoningDepth()" (change)="customReasoningDepth.set($any($event.target).value)">
                 <option value="LOW">LOW</option>
                 <option value="MEDIUM">MEDIUM</option>
                 <option value="HIGH">HIGH</option>
@@ -701,10 +705,10 @@
             </div>
             <div class="config-row">
               <span class="config-label">
-                <iconify-icon icon="solar:question-circle-linear" width="11" class="config-hint" [appTooltip]="'SESSIONS.MODE.Verbosity hint' | translate"></iconify-icon>
+                <iconify-icon icon="lucide:circle-help" width="11" class="config-hint" [appTooltip]="'SESSIONS.MODE.Verbosity hint' | translate"></iconify-icon>
                 {{ 'SESSIONS.MODE.Verbosity' | translate }}
               </span>
-              <select class="config-select" [value]="customVerbosity()" (change)="customVerbosity.set($any($event.target).value)">
+              <select [attr.aria-label]="'SESSIONS.MODE.Verbosity' | translate" class="config-select" [value]="customVerbosity()" (change)="customVerbosity.set($any($event.target).value)">
                 <option value="ZERO">ZERO</option>
                 <option value="MINIMAL">MINIMAL</option>
                 <option value="MEDIUM">MEDIUM</option>
@@ -713,10 +717,10 @@
             </div>
             <div class="config-row">
               <span class="config-label">
-                <iconify-icon icon="solar:question-circle-linear" width="11" class="config-hint" [appTooltip]="'SESSIONS.MODE.Exploration hint' | translate"></iconify-icon>
+                <iconify-icon icon="lucide:circle-help" width="11" class="config-hint" [appTooltip]="'SESSIONS.MODE.Exploration hint' | translate"></iconify-icon>
                 {{ 'SESSIONS.MODE.Exploration' | translate }}
               </span>
-              <select class="config-select" [value]="customExploration()" (change)="customExploration.set($any($event.target).value)">
+              <select [attr.aria-label]="'SESSIONS.MODE.Exploration' | translate" class="config-select" [value]="customExploration()" (change)="customExploration.set($any($event.target).value)">
                 <option value="NONE">NONE</option>
                 <option value="LOW">LOW</option>
                 <option value="FOCUSED">FOCUSED</option>
@@ -727,10 +731,10 @@
             </div>
             <div class="config-row">
               <span class="config-label">
-                <iconify-icon icon="solar:question-circle-linear" width="11" class="config-hint" [appTooltip]="'SESSIONS.MODE.Speed hint' | translate"></iconify-icon>
+                <iconify-icon icon="lucide:circle-help" width="11" class="config-hint" [appTooltip]="'SESSIONS.MODE.Speed hint' | translate"></iconify-icon>
                 {{ 'SESSIONS.MODE.Speed' | translate }}
               </span>
-              <select class="config-select" [value]="customSpeedPriority()" (change)="customSpeedPriority.set($any($event.target).value)">
+              <select [attr.aria-label]="'SESSIONS.MODE.Speed' | translate" class="config-select" [value]="customSpeedPriority()" (change)="customSpeedPriority.set($any($event.target).value)">
                 <option value="LOW">LOW</option>
                 <option value="MEDIUM">MEDIUM</option>
                 <option value="HIGH">HIGH</option>
@@ -739,10 +743,10 @@
             </div>
             <div class="config-row">
               <span class="config-label">
-                <iconify-icon icon="solar:question-circle-linear" width="11" class="config-hint" [appTooltip]="'SESSIONS.MODE.Risk hint' | translate"></iconify-icon>
+                <iconify-icon icon="lucide:circle-help" width="11" class="config-hint" [appTooltip]="'SESSIONS.MODE.Risk hint' | translate"></iconify-icon>
                 {{ 'SESSIONS.MODE.Risk' | translate }}
               </span>
-              <select class="config-select" [value]="customRiskTolerance()" (change)="customRiskTolerance.set($any($event.target).value)">
+              <select [attr.aria-label]="'SESSIONS.MODE.Risk' | translate" class="config-select" [value]="customRiskTolerance()" (change)="customRiskTolerance.set($any($event.target).value)">
                 <option value="ZERO">ZERO</option>
                 <option value="LOW">LOW</option>
                 <option value="MEDIUM">MEDIUM</option>
@@ -758,14 +762,14 @@
               (click)="openInjectModal()"
             >
               <span class="config-label">
-                <iconify-icon icon="solar:plug-circle-bold-duotone" width="12"></iconify-icon>
+                <iconify-icon icon="lucide:plug" width="12"></iconify-icon>
                 {{ 'INJECT.Plugins and Skills' | translate }}
               </span>
               <span class="config-extensions-meta">
                 @if (injectedCount() > 0) {
                   <span class="config-extensions-count">{{ injectedCount() }}</span>
                 }
-                <iconify-icon icon="solar:alt-arrow-right-linear" width="12"></iconify-icon>
+                <iconify-icon icon="lucide:chevron-right" width="12"></iconify-icon>
               </span>
             </button>
           </div>
@@ -786,10 +790,10 @@
             @if (enhancing()) {
               <div class="enhance-spinner"></div>
             } @else {
-              <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="14"></iconify-icon>
+              <iconify-icon icon="lucide:wand-sparkles" width="14"></iconify-icon>
             }
           </button>
-          <textarea
+          <textarea [attr.aria-label]="(newAgentProvider() === 'generic-shell' ? 'SESSIONS.Shell placeholder' : 'SESSIONS.Agent placeholder') | translate"
             #promptTextarea
             class="composer-input"
             [class.enhancing]="enhancing()"
@@ -846,7 +850,7 @@
               <!-- mousedown.preventDefault: keep focus in the prompt textarea, so
                    opening/picking never triggers a blur-driven re-render that
                    could unmount the menu between mousedown and click. -->
-              <button type="button" class="provider-trigger" (mousedown)="$event.preventDefault()" (click)="toggleProviderMenu($event)">
+              <button [attr.aria-label]="getProviderLabel(newAgentProvider())" type="button" class="provider-trigger" (mousedown)="$event.preventDefault()" (click)="toggleProviderMenu($event)">
                 <!-- The picked logo shows at once; the CLI probe only adds a ring
                      around it. Hiding the logo behind a spinner read as "not
                      selected" whenever the IPC round-trip lagged. -->
@@ -856,7 +860,7 @@
                     <span class="provider-logo-spinner" role="status" [attr.aria-label]="'SESSIONS.ACTION_CENTER.Checking provider' | translate"></span>
                   }
                 </span>
-                <iconify-icon icon="solar:alt-arrow-down-linear" width="9" class="provider-caret"></iconify-icon>
+                <iconify-icon icon="lucide:chevron-down" width="9" class="provider-caret"></iconify-icon>
               </button>
               @if (providerMenuOpen()) {
                 <div class="provider-menu" role="listbox">
@@ -872,7 +876,7 @@
                       <img [src]="getProviderLogo(p.value)" class="provider-menu-logo" alt="" />
                       <span class="provider-menu-label">{{ p.labelKey | translate }}</span>
                       @if (p.value === newAgentProvider()) {
-                        <iconify-icon class="provider-menu-check" icon="solar:check-circle-bold" width="13"></iconify-icon>
+                        <iconify-icon class="provider-menu-check" icon="lucide:circle-check" width="13"></iconify-icon>
                       }
                     </button>
                   }
@@ -888,7 +892,7 @@
               >
                 <button type="button" class="provider-trigger" (click)="toggleModelMenu($event)">
                   <span class="model-chip-label">{{ currentModelLabel() }}</span>
-                  <iconify-icon icon="solar:alt-arrow-down-linear" width="9" class="provider-caret"></iconify-icon>
+                  <iconify-icon icon="lucide:chevron-down" width="9" class="provider-caret"></iconify-icon>
                 </button>
                 @if (modelMenuOpen()) {
                   <div class="provider-menu model-menu" role="listbox">
@@ -901,7 +905,7 @@
                     >
                       <span class="provider-menu-label">{{ 'SESSIONS.ACTION_CENTER.Auto' | translate }}</span>
                       @if (!newAgentModel()) {
-                        <iconify-icon class="provider-menu-check" icon="solar:check-circle-bold" width="13"></iconify-icon>
+                        <iconify-icon class="provider-menu-check" icon="lucide:circle-check" width="13"></iconify-icon>
                       }
                     </button>
                     @for (m of spawnModelOptions(); track m.id) {
@@ -914,7 +918,7 @@
                       >
                         <span class="provider-menu-label">{{ m.label }}</span>
                         @if (m.id === newAgentModel()) {
-                          <iconify-icon class="provider-menu-check" icon="solar:check-circle-bold" width="13"></iconify-icon>
+                          <iconify-icon class="provider-menu-check" icon="lucide:circle-check" width="13"></iconify-icon>
                         }
                       </button>
                     }
@@ -931,7 +935,7 @@
                         (click)="toggleEffortMenu($event)">
                   <span class="model-chip-label effort-full">{{ (effortLabels[selectedEffort() ?? ''] ?? 'SESSIONS.ACTION_CENTER.Auto') | translate }}</span>
                   <span class="model-chip-label effort-short" aria-hidden="true">{{ effortShortLabels[selectedEffort() ?? ''] ?? 'A' }}</span>
-                  <iconify-icon icon="solar:alt-arrow-down-linear" width="9" class="provider-caret"></iconify-icon>
+                  <iconify-icon icon="lucide:chevron-down" width="9" class="provider-caret"></iconify-icon>
                 </button>
                 @if (effortMenuOpen()) {
                   <div class="provider-menu effort-menu" role="menu">
@@ -965,9 +969,9 @@
               [appTooltip]="'SESSIONS.Attach image' | translate"
             >
               @if (attachingImage()) {
-                <iconify-icon icon="solar:refresh-bold" width="14" class="spin"></iconify-icon>
+                <iconify-icon icon="lucide:refresh-cw" width="14" class="spin"></iconify-icon>
               } @else {
-                <iconify-icon icon="solar:paperclip-bold-duotone" width="14"></iconify-icon>
+                <iconify-icon icon="lucide:paperclip" width="14"></iconify-icon>
               }
             </button>
             </div>
@@ -979,7 +983,7 @@
               [disabled]="!activeSessionId()"
               [appTooltip]="'SUBAGENTS.Resume a previously closed sub-agent session' | translate"
             >
-              <iconify-icon icon="solar:history-bold" width="14"></iconify-icon>
+              <iconify-icon icon="lucide:history" width="14"></iconify-icon>
             </button>
             <button
               type="button"
@@ -988,7 +992,7 @@
               [disabled]="!activeSessionId()"
               [appTooltip]="'TODOS.Open list' | translate"
             >
-              <iconify-icon icon="solar:checklist-minimalistic-bold" width="14"></iconify-icon>
+              <iconify-icon icon="lucide:list-checks" width="14"></iconify-icon>
             </button>
             <!-- Account: the selector in the session header drives it (new agents inherit it). -->
             <!-- Starting worktree of the new agent -->
@@ -1000,9 +1004,9 @@
                 [appTooltip]="worktreeMenuOpen() ? '' : (spawnWorktreeLabel() || ('SESSIONS.AGENT_WORKTREE.SpawnTip' | translate))"
               >
                 <button type="button" class="provider-trigger" (mousedown)="$event.preventDefault()" (click)="toggleWorktreeMenu($event)">
-                  <iconify-icon icon="mdi:pine-tree" width="14"></iconify-icon>
+                  <iconify-icon icon="lucide:tree-pine" width="14"></iconify-icon>
                   @if (spawnWorktreeLabel(); as label) { <span class="worktree-pick-label">{{ label }}</span> }
-                  <iconify-icon icon="solar:alt-arrow-down-linear" width="9" class="provider-caret"></iconify-icon>
+                  <iconify-icon icon="lucide:chevron-down" width="9" class="provider-caret"></iconify-icon>
                 </button>
                 @if (worktreeMenuOpen()) {
                   <div class="provider-menu worktree-menu" role="listbox" (click)="$event.stopPropagation()">
@@ -1015,10 +1019,10 @@
                         (mousedown)="$event.preventDefault()"
                         (click)="selectSpawnWorktree(wt)"
                       >
-                        <iconify-icon icon="mdi:pine-tree" width="13"></iconify-icon>
+                        <iconify-icon icon="lucide:tree-pine" width="13"></iconify-icon>
                         <span class="provider-menu-label">{{ agentWorktrees.title(wt) }}</span>
                         @if (wt.path === spawnWorktreePath()) {
-                          <iconify-icon class="provider-menu-check" icon="solar:check-circle-bold" width="13"></iconify-icon>
+                          <iconify-icon class="provider-menu-check" icon="lucide:circle-check" width="13"></iconify-icon>
                         }
                       </button>
                     }
@@ -1035,7 +1039,7 @@
                         (mousedown)="$event.preventDefault()"
                         (click)="$event.stopPropagation(); spawnWorktreeCreating.set(true)"
                       >
-                        <iconify-icon icon="mdi:plus" width="13"></iconify-icon>
+                        <iconify-icon icon="lucide:plus" width="13"></iconify-icon>
                         <span class="provider-menu-label">{{ 'SESSIONS.WORKTREES.New' | translate }}</span>
                       </button>
                     }
@@ -1049,12 +1053,12 @@
                 <button type="button" class="spawn-view-opt" [class.active]="!spawnInChat()" [attr.aria-pressed]="!spawnInChat()"
                         (mousedown)="$event.preventDefault()" (click)="setSpawnInChat(false)"
                         [appTooltip]="'AGENT_CHAT.Terminal' | translate" [attr.aria-label]="'AGENT_CHAT.Terminal' | translate">
-                  <iconify-icon icon="tabler:terminal-2" width="14"></iconify-icon>
+                  <iconify-icon icon="lucide:square-terminal" width="14"></iconify-icon>
                 </button>
                 <button type="button" class="spawn-view-opt spawn-view-chat" [class.active]="spawnInChat()" [attr.aria-pressed]="spawnInChat()"
                         (mousedown)="$event.preventDefault()" (click)="setSpawnInChat(true)"
                         [appTooltip]="'AGENT_CHAT.Spawn in chat tip' | translate" [attr.aria-label]="'AGENT_CHAT.Chat' | translate">
-                  <iconify-icon icon="tabler:message-2" width="14"></iconify-icon>
+                  <iconify-icon icon="lucide:message-square-text" width="14"></iconify-icon>
                 </button>
               </div>
             }
@@ -1068,11 +1072,11 @@
               [appTooltip]="voiceState() === 'listening' ? ('VOICE.Stop' | translate) : ('VOICE.Speak' | translate)"
             >
               @if (voiceState() === 'processing') {
-                <iconify-icon icon="solar:refresh-bold" width="14" class="spin"></iconify-icon>
+                <iconify-icon icon="lucide:refresh-cw" width="14" class="spin"></iconify-icon>
               } @else if (voiceState() === 'listening') {
-                <iconify-icon icon="solar:microphone-bold" width="14"></iconify-icon>
+                <iconify-icon icon="lucide:mic" width="14"></iconify-icon>
               } @else {
-                <iconify-icon icon="solar:microphone-bold-duotone" width="14"></iconify-icon>
+                <iconify-icon icon="lucide:mic" width="14"></iconify-icon>
               }
               <span class="beta-dot"></span>
             </button>
@@ -1089,7 +1093,7 @@
               (click)="spawnFromForm()"
               [disabled]="!activeSessionId() || !newAgentPrompt() || spawning() || enhancing()"
             >
-              <iconify-icon [icon]="spawning() ? 'solar:refresh-bold' : 'solar:play-bold'" width="13" [class.spin]="spawning()"></iconify-icon>
+              <iconify-icon [icon]="spawning() ? 'lucide:refresh-cw' : 'lucide:play'" width="13" [class.spin]="spawning()"></iconify-icon>
               <span class="btn-spawn-label">
                 {{ spawning() ? ('SESSIONS.Spawning' | translate) : ((newAgentProvider() === 'generic-shell' ? 'SESSIONS.Open Terminal' : 'SESSIONS.Spawn') | translate) }}
               </span>
@@ -1099,7 +1103,7 @@
         <!-- Voice feedback (inline) -->
         @if (voiceFeedback()) {
           <div class="voice-inline-feedback" [class.voice-fb-error]="voiceState() === 'idle' && !newAgentPrompt()">
-            <iconify-icon icon="solar:microphone-bold-duotone" width="11"></iconify-icon>
+            <iconify-icon icon="lucide:mic" width="11"></iconify-icon>
             {{ voiceFeedback() }}
           </div>
         }
@@ -1118,271 +1122,22 @@
     <!-- Bottom Accordions -->
     <div class="bottom-accordions">
 
-      <!-- Provider Usage (Claude Code + Codex = quota bars; Gemini = activity metrics) -->
-      @if (activeSessionId() && isUsageSupportedSession()) {
-      <div class="accordion-panel acc-panel-usage" [class.acc-collapsed]="!usageOpen()">
-        <div class="acc-header" (click)="usageOpen.set(!usageOpen())">
-          <h6 class="acc-title">
-            @if (usageProvider(); as up) {
-              <img [src]="getProviderLogo(up)" width="14" height="14" alt="" class="usage-provider-logo"
-                   [appTooltip]="getProviderLabel(up) + (providerUsage()?.accountName ? ' · ' + providerUsage()?.accountName : '')" />
-            }
-            {{ 'SESSIONS.ACTION_CENTER.Usage' | translate }}
-            @if (usageLoading()) {
-              <span class="usage-badge usage-badge-loading">
-                <iconify-icon icon="solar:refresh-bold" width="10" class="spin-slow"></iconify-icon>
-              </span>
-            } @else {
-              @if (providerUsage(); as pu) {
-                @if (hasTokenActivity() && activityMetrics(); as m) {
-                  @if (m.tokensUsed != null) {
-                    <span class="usage-badge">{{ formatTokenCount(m.tokensUsed) }}</span>
-                  }
-                } @else if (isGeminiSession()) {
-                  @if (activityMetrics(); as m) {
-                    @if (m.successRatePct != null) {
-                      <span class="usage-badge">{{ m.successRatePct }}%</span>
-                    } @else if (m.toolCalls != null) {
-                      <span class="usage-badge">{{ m.toolCalls }}</span>
-                    }
-                  }
-                } @else {
-                  <span class="usage-badge" [class.usage-badge-warn]="pu.sessionPercent >= 80" [class.usage-badge-crit]="pu.sessionPercent >= 95">
-                    {{ pu.sessionPercent }}%
-                  </span>
-                  <!-- Weekly quota scoped to a model bucket: Claude `/usage` → "Current week (Fable)".
-                       Dropped on a narrow panel — the bar inside still carries it. -->
-                  @if (pu.modelWeeklyLabel && !narrowPanel()) {
-                    <span class="usage-badge"
-                          [class.usage-badge-warn]="(pu.modelWeeklyPercent ?? 0) >= 80"
-                          [class.usage-badge-crit]="(pu.modelWeeklyPercent ?? 0) >= 95"
-                          [attr.title]="pu.modelWeeklyLabel + ' · ' + (pu.modelWeeklyPercent ?? 0) + '% weekly'">
-                    {{ pu.modelWeeklyLabel }} {{ pu.modelWeeklyPercent ?? 0 }}%
-                  </span>
-                  }
-                }
-              }
-            }
-          </h6>
-          <div class="acc-header-right">
-            <button type="button"
-                    class="usage-refresh-btn"
-                    (click)="manualRefreshUsage($event)"
-                    [disabled]="usageRefreshLockSec() > 0"
-                    [attr.aria-label]="'SESSIONS.USAGE.Refresh' | translate"
-                    [attr.title]="usageRefreshLockSec() > 0 ? (usageRefreshLockSec() + 's') : ('SESSIONS.USAGE.Refresh' | translate)">
-              @if (usageRefreshLockSec() > 0) {
-                <span class="usage-refresh-cd">{{ usageRefreshLockSec() }}</span>
-              } @else {
-                <iconify-icon icon="solar:refresh-bold" width="11"></iconify-icon>
-              }
-            </button>
-            <iconify-icon
-              [icon]="usageOpen() ? 'solar:alt-arrow-down-bold' : 'solar:alt-arrow-right-bold'"
-              width="14"
-              class="acc-chevron"
-            ></iconify-icon>
-          </div>
-        </div>
-        @if (usageOpen()) {
-          <div class="acc-body usage-body">
-            @if (hasTokenActivity() && activityMetrics()) {
-              @let m = activityMetrics()!;
-              <div class="activity-metrics">
-                @if (m.tier) {
-                  <div class="activity-row">
-                    <span class="activity-label">{{ 'SESSIONS.USAGE.ACTIVITY.Provider' | translate }}</span>
-                    <span class="activity-value">{{ m.tier }}</span>
-                  </div>
-                }
-                @if (m.tokensUsed != null) {
-                  <div class="activity-row">
-                    <span class="activity-label">{{ 'SESSIONS.USAGE.ACTIVITY.Tokens used' | translate }}</span>
-                    <span class="activity-value">{{ formatTokenCount(m.tokensUsed) }}</span>
-                  </div>
-                }
-                @if (m.tokensSaved != null && m.tokensSaved > 0) {
-                  <div class="activity-row">
-                    <span class="activity-label">{{ 'SESSIONS.USAGE.ACTIVITY.Tokens saved' | translate }}</span>
-                    <span class="activity-value">{{ formatTokenCount(m.tokensSaved) }}</span>
-                  </div>
-                }
-                @if (m.efficiencyPct != null && m.efficiencyPct > 0) {
-                  <div class="activity-row">
-                    <span class="activity-label">{{ 'SESSIONS.USAGE.ACTIVITY.Efficiency' | translate }}</span>
-                    <span class="activity-value">{{ m.efficiencyPct }}%</span>
-                  </div>
-                }
-                @if (m.costUsd != null && m.costUsd > 0) {
-                  <div class="activity-row">
-                    <span class="activity-label">{{ 'SESSIONS.USAGE.ACTIVITY.Cost' | translate }}</span>
-                    <span class="activity-value">${{ m.costUsd.toFixed(4) }}</span>
-                  </div>
-                }
-                @if (m.promptCount != null) {
-                  <div class="activity-row">
-                    <span class="activity-label">{{ 'SESSIONS.USAGE.ACTIVITY.Prompts' | translate }}</span>
-                    <span class="activity-value">{{ m.promptCount }}</span>
-                  </div>
-                }
-                <div class="activity-row activity-note">
-                  <span class="activity-label-sub">
-                    <iconify-icon icon="solar:info-circle-bold-duotone" width="11"></iconify-icon>
-                    {{ 'SESSIONS.USAGE.ACTIVITY.Token estimate hint' | translate }}
-                  </span>
-                </div>
-              </div>
-            } @else if (isGeminiSession() && activityMetrics()) {
-              @let m = activityMetrics()!;
-              <div class="activity-metrics">
-                @if (m.tier) {
-                  <div class="activity-row">
-                    <span class="activity-label">{{ 'SESSIONS.USAGE.ACTIVITY.Tier' | translate }}</span>
-                    <span class="activity-value">{{ m.tier }}</span>
-                  </div>
-                }
-                @if (m.authMethod) {
-                  <div class="activity-row">
-                    <span class="activity-label">{{ 'SESSIONS.USAGE.ACTIVITY.Auth' | translate }}</span>
-                    <span class="activity-value">{{ m.authMethod }}</span>
-                  </div>
-                }
-                @if (m.toolCalls != null) {
-                  <div class="activity-row">
-                    <span class="activity-label">{{ 'SESSIONS.USAGE.ACTIVITY.Tool calls' | translate }}</span>
-                    <span class="activity-value">
-                      {{ m.toolCalls }}
-                      @if (m.toolCallsSuccess != null || m.toolCallsError != null) {
-                        <span class="activity-sub">
-                          (<span class="ok">✓ {{ m.toolCallsSuccess ?? 0 }}</span>
-                          · <span class="err">✕ {{ m.toolCallsError ?? 0 }}</span>)
-                        </span>
-                      }
-                    </span>
-                  </div>
-                }
-                @if (m.successRatePct != null) {
-                  <div class="activity-row">
-                    <span class="activity-label">{{ 'SESSIONS.USAGE.ACTIVITY.Success rate' | translate }}</span>
-                    <span class="activity-value">{{ m.successRatePct }}%</span>
-                  </div>
-                }
-                @if (m.wallTime) {
-                  <div class="activity-row">
-                    <span class="activity-label">{{ 'SESSIONS.USAGE.ACTIVITY.Wall time' | translate }}</span>
-                    <span class="activity-value">{{ m.wallTime }}</span>
-                  </div>
-                }
-                @if (m.agentActive) {
-                  <div class="activity-row">
-                    <span class="activity-label">{{ 'SESSIONS.USAGE.ACTIVITY.Agent active' | translate }}</span>
-                    <span class="activity-value">{{ m.agentActive }}</span>
-                  </div>
-                }
-                @if (m.apiTime) {
-                  <div class="activity-row">
-                    <span class="activity-label">{{ 'SESSIONS.USAGE.ACTIVITY.API time' | translate }}</span>
-                    <span class="activity-value">{{ m.apiTime }}</span>
-                  </div>
-                }
-                @if (m.toolTime) {
-                  <div class="activity-row">
-                    <span class="activity-label">{{ 'SESSIONS.USAGE.ACTIVITY.Tool time' | translate }}</span>
-                    <span class="activity-value">{{ m.toolTime }}</span>
-                  </div>
-                }
-              </div>
-            } @else if (usageSections().length > 0) {
-              <!-- track by index: two model-scoped weeks can share a label if the CLI truncates it -->
-              @for (section of usageSections(); track $index) {
-                <div class="usage-section">
-                  <div class="usage-section-header">
-                    <span class="usage-section-label">{{ section.label }}</span>
-                    <span class="usage-section-pct" [class.warn]="section.pct >= 80" [class.crit]="section.pct >= 95">{{ section.pct }}%</span>
-                  </div>
-                  <div class="usage-bar-track">
-                    <div class="usage-bar-fill"
-                         [style.width.%]="section.pct"
-                         [class.usage-fill-warn]="section.pct >= 80"
-                         [class.usage-fill-crit]="section.pct >= 95">
-                    </div>
-                  </div>
-                  @if (section.resets) {
-                    <span class="usage-resets">{{ section.resets }}</span>
-                  }
-                </div>
-              }
-              @if (providerUsage() && !providerUsage()!.extraUsageEnabled) {
-                <div class="usage-footer">
-                  <span class="usage-extra-off">
-                    <iconify-icon icon="solar:danger-triangle-bold" width="11"></iconify-icon>
-                    {{ 'SESSIONS.ACTION_CENTER.Extra usage off' | translate }}
-                  </span>
-                </div>
-              }
-            } @else if (usageLoading()) {
-              <div class="usage-loading-body">
-                <div class="usage-section-skeleton">
-                  <div class="skel-label"></div>
-                  <div class="usage-bar-track"><div class="skel-bar-pulse"></div></div>
-                </div>
-                <div class="usage-section-skeleton">
-                  <div class="skel-label short"></div>
-                  <div class="usage-bar-track"><div class="skel-bar-pulse delay"></div></div>
-                </div>
-                <span class="usage-loading-hint">
-                  <iconify-icon icon="solar:refresh-bold" width="11" class="spin-slow"></iconify-icon>
-                  {{ 'SESSIONS.USAGE.Fetching' | translate }}
-                </span>
-              </div>
-            } @else {
-              <div class="usage-error-body">
-                <iconify-icon icon="solar:danger-triangle-bold-duotone" width="18" class="usage-error-icon"></iconify-icon>
-                <span class="usage-error-title">
-                  @switch (usageError()?.reason) {
-                    @case ('command-not-found') { {{ 'SESSIONS.USAGE.Title command not found' | translate }} }
-                    @case ('timeout') { {{ 'SESSIONS.USAGE.Title timeout' | translate }} }
-                    @case ('no-output') { {{ 'SESSIONS.USAGE.Title no output' | translate }} }
-                    @case ('user-action-required') { {{ 'SESSIONS.USAGE.Title user action' | translate }} }
-                    @default { {{ 'SESSIONS.USAGE.Unavailable title' | translate }} }
-                  }
-                </span>
-                <span class="usage-error-hint">
-                  @switch (usageError()?.reason) {
-                    @case ('command-not-found') { {{ 'SESSIONS.USAGE.Hint command not found' | translate }} }
-                    @case ('timeout') { {{ 'SESSIONS.USAGE.Hint timeout' | translate }} }
-                    @case ('no-output') { {{ 'SESSIONS.USAGE.Hint no output' | translate }} }
-                    @case ('user-action-required') { {{ 'SESSIONS.USAGE.Hint user action' | translate }} }
-                    @default { {{ 'SESSIONS.USAGE.Unavailable hint' | translate }} }
-                  }
-                </span>
-                <button type="button" class="usage-retry-btn" (click)="retryUsageProbe()">
-                  <iconify-icon icon="solar:refresh-bold" width="12"></iconify-icon>
-                  {{ 'SESSIONS.USAGE.Retry' | translate }}
-                </button>
-              </div>
-            }
-          </div>
-        }
-      </div>
-      }
-
       <!-- Quick Agents -->
       @if (ff.canAccess('quick_agents')) {
       <div class="accordion-panel acc-panel-quick-agents" [class.acc-collapsed]="quickAgentsCollapsed()" [style.height]="quickAgentsCollapsed() ? '36px' : quickAgentsHeight() + 'px'">
         @if (!quickAgentsCollapsed()) {
           <div class="acc-resize-handle" (mousedown)="onQaResizeStart($event)"></div>
         }
-        <div class="acc-header" (click)="toggleQuickAgentsCollapse()">
+        <div appA11yClick class="acc-header" (click)="toggleQuickAgentsCollapse()">
           <h6 class="acc-title">
-            <iconify-icon icon="solar:bolt-bold-duotone" width="14"></iconify-icon>
+            <iconify-icon icon="lucide:zap" width="14"></iconify-icon>
             {{ 'SESSIONS.Quick Agents' | translate }}
             @if (quickAgentsCollapsed()) {
               <span class="slots-count-badge">{{ quickAgents.length }}</span>
             }
           </h6>
           <iconify-icon
-            [icon]="quickAgentsCollapsed() ? 'solar:alt-arrow-up-bold' : 'solar:alt-arrow-down-bold'"
+            [icon]="quickAgentsCollapsed() ? 'lucide:chevron-up' : 'lucide:chevron-down'"
             width="14"
             class="acc-chevron"
           ></iconify-icon>
@@ -1401,7 +1156,7 @@
                   <iconify-icon [icon]="agent.icon" width="14"></iconify-icon>
                 </div>
                 <span class="acc-item-label">{{ agent.label }}</span>
-                <iconify-icon icon="solar:play-bold" width="11" class="acc-item-run"></iconify-icon>
+                <iconify-icon icon="lucide:play" width="11" class="acc-item-run"></iconify-icon>
               </button>
             }
           </div>
@@ -1414,11 +1169,11 @@
         @if (!slotsCollapsed()) {
           <div class="acc-resize-handle" (mousedown)="onSlotsResizeStart($event)"></div>
         }
-        <div class="acc-header" (click)="toggleSlotsCollapse()">
+        <div appA11yClick class="acc-header" (click)="toggleSlotsCollapse()">
           <h6 class="acc-title">
             <span class="quick-action-scope" [class.global]="slotService.scopeMode() === 'global'" (click)="$event.stopPropagation()" [appTooltip]="(slotService.scopeMode() === 'global' ? 'QUICK_ACTION_SCOPE.Global switch hint' : 'QUICK_ACTION_SCOPE.Session switch hint') | translate">
-            <iconify-icon [icon]="slotService.scopeMode() === 'global' ? 'solar:global-linear' : 'solar:window-frame-linear'" width="15"></iconify-icon>
-            <iconify-icon icon="solar:alt-arrow-down-linear" width="10"></iconify-icon>
+            <iconify-icon [icon]="slotService.scopeMode() === 'global' ? 'lucide:globe' : 'lucide:app-window'" width="15"></iconify-icon>
+            <iconify-icon icon="lucide:chevron-down" width="10"></iconify-icon>
             <select [value]="slotService.scopeMode()" (change)="slotService.setScopeMode($any($event.target).value)" [attr.aria-label]="'QUICK_ACTION_SCOPE.Select scope' | translate">
               <option value="session">{{ 'QUICK_ACTION_SCOPE.Session' | translate }}</option>
               <option value="global">{{ 'QUICK_ACTION_SCOPE.Global' | translate }}</option>
@@ -1433,15 +1188,15 @@
             @if (!slotsCollapsed()) {
               <div class="slots-actions" (click)="$event.stopPropagation()">
                 <button (click)="openQuickCreatePrompt()" [appTooltip]="'QUICK_ACTION_BUILDER.Create title' | translate">
-                  <iconify-icon icon="solar:add-circle-linear" width="16"></iconify-icon>
+                  <iconify-icon icon="lucide:circle-plus" width="16"></iconify-icon>
                 </button>
                 <button (click)="toggleEditMode()" [appTooltip]="(editMode() ? 'SESSIONS.TOOLTIPS.Done' : 'SESSIONS.TOOLTIPS.Edit') | translate">
-                  <iconify-icon [icon]="editMode() ? 'solar:check-circle-bold' : 'solar:pen-bold'" width="14"></iconify-icon>
+                  <iconify-icon [icon]="editMode() ? 'lucide:circle-check' : 'lucide:pencil'" width="14"></iconify-icon>
                 </button>
               </div>
             }
             <iconify-icon
-              [icon]="slotsCollapsed() ? 'solar:alt-arrow-up-bold' : 'solar:alt-arrow-down-bold'"
+              [icon]="slotsCollapsed() ? 'lucide:chevron-up' : 'lucide:chevron-down'"
               width="14"
               class="acc-chevron"
             ></iconify-icon>
@@ -1467,7 +1222,7 @@
                 <div class="slot-card-row">
                   @if (editMode()) {
                     <div class="slot-drag-handle" cdkDragHandle>
-                      <iconify-icon icon="solar:hamburger-menu-linear" width="14"></iconify-icon>
+                      <iconify-icon icon="lucide:menu" width="14"></iconify-icon>
                     </div>
                   } @else {
                     <button
@@ -1475,7 +1230,7 @@
                       (click)="startEditing(slot); $event.stopPropagation()"
                       [appTooltip]="'SESSIONS.TOOLTIPS.Edit prompt' | translate"
                     >
-                      <iconify-icon [icon]="editingSlotId() === slot.id ? 'solar:check-circle-bold' : 'solar:pen-2-bold'" width="12"></iconify-icon>
+                      <iconify-icon [icon]="editingSlotId() === slot.id ? 'lucide:circle-check' : 'lucide:pencil'" width="12"></iconify-icon>
                     </button>
                   }
 
@@ -1490,7 +1245,7 @@
                   <div class="slot-card-actions">
                     @if (editMode()) {
                       <button class="btn-remove-slot" (click)="removeSlot(slot.id)" [disabled]="deletingSlotId() !== null" [appTooltip]="'SESSIONS.TOOLTIPS.Remove action' | translate">
-                        <iconify-icon icon="solar:trash-bin-minimalistic-bold" width="14"></iconify-icon>
+                        <iconify-icon icon="lucide:trash-2" width="14"></iconify-icon>
                       </button>
                     } @else if (editingSlotId() !== slot.id) {
                       <button
@@ -1499,7 +1254,7 @@
                         [disabled]="!activeSessionId()"
                         [appTooltip]="'SESSIONS.TOOLTIPS.Run prompt' | translate"
                       >
-                        <iconify-icon icon="solar:play-bold" width="14"></iconify-icon>
+                        <iconify-icon icon="lucide:play" width="14"></iconify-icon>
                       </button>
                     }
                   </div>
@@ -1516,13 +1271,13 @@
                       rows="4"
                     ></textarea>
                     <div class="slot-edit-footer">
-                      <button type="button" class="delete-edit-action" (click)="removeSlot(slot.id)" [disabled]="deletingSlotId() !== null" [attr.aria-label]="'SESSIONS.TOOLTIPS.Remove action' | translate" [title]="'SESSIONS.TOOLTIPS.Remove action' | translate"><iconify-icon icon="solar:trash-bin-trash-linear" width="14"></iconify-icon>{{ 'BUTTONS.Delete' | translate }}</button>
+                      <button type="button" class="delete-edit-action" (click)="removeSlot(slot.id)" [disabled]="deletingSlotId() !== null" [attr.aria-label]="'SESSIONS.TOOLTIPS.Remove action' | translate" [title]="'SESSIONS.TOOLTIPS.Remove action' | translate"><iconify-icon icon="lucide:trash-2" width="14"></iconify-icon>{{ 'BUTTONS.Delete' | translate }}</button>
                       <span class="slot-edit-hint">{{ 'SESSIONS.Slot edit hint' | translate }}</span>
-                      <button class="btn-edit-save" (click)="saveEditing(slot)">
-                        <iconify-icon icon="solar:check-circle-bold" width="13"></iconify-icon>
+                      <button [attr.aria-label]="'COMMON.Save' | translate" class="btn-edit-save" (click)="saveEditing(slot)">
+                        <iconify-icon icon="lucide:circle-check" width="13"></iconify-icon>
                       </button>
-                      <button class="btn-edit-cancel" (click)="cancelEditing()">
-                        <iconify-icon icon="solar:close-circle-bold" width="13"></iconify-icon>
+                      <button [attr.aria-label]="'COMMON.Cancel' | translate" class="btn-edit-cancel" (click)="cancelEditing()">
+                        <iconify-icon icon="lucide:circle-x" width="13"></iconify-icon>
                       </button>
                     </div>
                   </div>
@@ -1530,7 +1285,7 @@
               </div>
             } @empty {
               <div class="slots-empty">
-                <iconify-icon icon="solar:bolt-circle-bold-duotone" width="28"></iconify-icon>
+                <iconify-icon icon="lucide:bot" width="28"></iconify-icon>
                 <span class="slots-empty-title">{{ 'SESSIONS.No action slots' | translate }}</span>
                 <span class="slots-empty-hint">{{ 'QUICK_ACTION_BUILDER.Empty hint' | translate }}</span>
               </div>
@@ -1557,7 +1312,7 @@
 <!-- No Session Toast -->
 @if (noSessionToast()) {
   <div class="no-session-toast">
-    <iconify-icon icon="solar:danger-triangle-bold" width="16"></iconify-icon>
+    <iconify-icon icon="lucide:triangle-alert" width="16"></iconify-icon>
     {{ 'SESSIONS.No active session' | translate }}
   </div>
 }
@@ -1565,7 +1320,7 @@
 <!-- Provider Switch Toast (missing CLI / failed save) -->
 @if (providerToast(); as toast) {
   <div class="no-session-toast">
-    <iconify-icon icon="solar:danger-triangle-bold" width="16"></iconify-icon>
+    <iconify-icon icon="lucide:triangle-alert" width="16"></iconify-icon>
     {{ toast.key | translate: (toast.params ?? {}) }}
   </div>
 }

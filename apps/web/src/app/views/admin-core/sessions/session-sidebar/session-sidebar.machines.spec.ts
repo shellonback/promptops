@@ -425,4 +425,25 @@ describe('SessionSidebarComponent — machine level', () => {
     expect(foldersSvc.assignSession).toHaveBeenCalledOnceWith('db-r1', 'new1');
     expect(JSON.parse(localStorage.getItem(FOLDER_MACHINE_STORAGE_KEY)!)['new1']).toBe('ssh:c1');
   });
+
+  // The single-session row of a workspace right-clicks its session.
+  it('"move to folder" on a single-session workspace row files the workspace, not the session', async () => {
+    folders.set([folder('testing', ['w1']), folder('production')]);
+    await create(LOCAL);
+    cmp.onSessionContext(new MouseEvent('contextmenu'), LOCAL[0]);
+    expect(cmp.ctxCanMoveToFolder()).toBeTrue();
+    expect(cmp.ctxCurrentFolderId()).toBe('testing');
+    cmp.ctxMoveTo('production');
+    expect(foldersSvc.assignWorkspace).toHaveBeenCalledOnceWith('w1', 'production');
+    expect(foldersSvc.assignSession).not.toHaveBeenCalled();
+  });
+
+  it('"move to folder" on a standalone session still files the session', async () => {
+    folders.set([folder('testing')]);
+    await create(LOCAL);
+    cmp.onSessionContext(new MouseEvent('contextmenu'), LOCAL[1]);
+    cmp.ctxMoveTo('testing');
+    expect(foldersSvc.assignSession).toHaveBeenCalledOnceWith('db-l2', 'testing');
+    expect(foldersSvc.assignWorkspace).not.toHaveBeenCalled();
+  });
 });

@@ -103,7 +103,6 @@ import { SwalService } from '@core/services/swal.service';
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.4);
-      backdrop-filter: blur(4px);
       z-index: 1050;
       display: flex;
       align-items: center;
@@ -138,7 +137,7 @@ import { SwalService } from '@core/services/swal.service';
       color: rgba(100, 116, 139, 0.5);
       padding: 0.15rem;
     }
-    .close-btn:hover { color: #ef4444; }
+    .close-btn:hover { color: var(--po-error); }
     .note-modal-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
     .context-info {
       display: flex;
@@ -184,8 +183,8 @@ import { SwalService } from '@core/services/swal.service';
     }
     .btn-save {
       padding: 0.4rem 0.8rem;
-      background: #6366f1;
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
       border: none;
       border-radius: 8px;
       font-size: 0.78rem;
@@ -195,7 +194,7 @@ import { SwalService } from '@core/services/swal.service';
       align-items: center;
       gap: 0.25rem;
     }
-    .btn-save:hover { background: #4f46e5; }
+    .btn-save:hover { background: var(--po-accent-hover); }
     .btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
     .existing-notes-loading { text-align: center; padding: 0.5rem; }
     .existing-notes {
@@ -243,7 +242,7 @@ import { SwalService } from '@core/services/swal.service';
       padding: 0;
       line-height: 1;
     }
-    .existing-note-delete:hover { color: #ef4444; }
+    .existing-note-delete:hover { color: var(--po-error); }
   `,
 })
 export class AddNoteModalComponent {

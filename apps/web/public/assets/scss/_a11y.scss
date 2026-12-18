@@ -12,7 +12,7 @@
 
 // Keyboard-only: steel-blue ring
 :focus-visible {
-  outline: 2px solid var(--po-accent);
+  outline: 2px solid var(--po-accent-text, var(--po-accent));
   outline-offset: 2px;
   border-radius: var(--po-radius-sm);
 }
@@ -26,7 +26,7 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 .btn:focus-visible {
-  outline: 2px solid var(--po-accent);
+  outline: 2px solid var(--po-accent-text, var(--po-accent));
   outline-offset: 2px;
   border-radius: inherit;
 }

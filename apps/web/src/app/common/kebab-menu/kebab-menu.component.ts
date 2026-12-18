@@ -20,7 +20,7 @@ export interface KebabMenuItem {
   id: string;
   /** Already-translated label shown to the user. */
   label: string;
-  /** Optional iconify icon name (e.g. `solar:copy-bold`). */
+  /** Optional iconify icon name (e.g. `lucide:copy`). */
   icon?: string;
   /** Render the item in the destructive/danger style (red). */
   danger?: boolean;

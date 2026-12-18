@@ -88,7 +88,7 @@ export class TodoStoreService {
     this.persist(session, (env) => ({ ...env, link }));
   }
 
-  // ── internals ──────────────────────────────────────────────────────
+  // internals
 
   private persist(session: SessionKeySource, mutate: (env: TodoEnvelope) => TodoEnvelope): void {
     try {

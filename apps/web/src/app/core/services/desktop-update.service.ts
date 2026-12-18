@@ -1,6 +1,7 @@
 import { Injectable, signal, inject, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
+import { UiStateFlushService } from '../../views/admin-core/sessions/services/ui-state-flush.service';
 
 export type DesktopUpdateState =
   | 'idle'
@@ -23,6 +24,7 @@ export interface DesktopUpdateInfo {
 @Injectable({ providedIn: 'root' })
 export class DesktopUpdateService implements OnDestroy {
   private store = inject(Store);
+  private uiStateFlush = inject(UiStateFlushService);
   private unsubscribers: Array<() => void> = [];
 
   info = signal<DesktopUpdateInfo>({
@@ -235,6 +237,9 @@ export class DesktopUpdateService implements OnDestroy {
     } catch {
       // Best effort: the update installs even if the layout is not saved.
     }
+
+    // Pending delayed UI saves (restore point, state snapshot) go out now.
+    try { await this.uiStateFlush.flushAll(4000); } catch { /* best effort */ }
 
     try {
       await this.api.installUpdate();

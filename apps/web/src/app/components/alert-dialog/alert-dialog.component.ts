@@ -75,11 +75,11 @@ export function sanitizeDialogHtml(html: string): string {
 }
 
 const ICONS: Record<AlertVariant, string> = {
-  success: "solar:check-circle-bold",
-  error: "solar:close-circle-bold",
-  warning: "solar:danger-triangle-bold",
-  info: "solar:info-circle-bold",
-  danger: "solar:trash-bin-trash-bold",
+  success: "lucide:circle-check",
+  error: "lucide:circle-x",
+  warning: "lucide:triangle-alert",
+  info: "lucide:info",
+  danger: "lucide:trash-2",
 };
 
 /** Small alert, confirm and prompt dialog, opened through SwalService. */

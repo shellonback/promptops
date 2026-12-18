@@ -1,3 +1,4 @@
+import { isLocalDevUrl, setTerminalLinkRouter } from '../../../core/helper/terminal-link-handler';
 import { Injectable, computed, signal } from '@angular/core';
 
 /**
@@ -18,6 +19,8 @@ export interface ChromeTarget {
   url: string;
   type: string;
   webSocketDebuggerUrl?: string;
+  /** PromptOps session that owns the tab (null = nobody's). */
+  sessionId?: string | null;
 }
 
 export interface ChromeStatus {
@@ -207,6 +210,10 @@ args = ["-y", "chrome-devtools-mcp@1.10.1", "--browserUrl", "${CDP_URL}"]`,
   },
 ];
 
+export interface BrowserProfile { id: string; name: string; imported: boolean; source: string | null; importedAt: number | null; cookies: number | null }
+export interface ChromeSourceProfile { dir: string; name: string; email: string; lastUsed: boolean }
+export interface BrowserProfiles { active: string; profiles: BrowserProfile[]; chrome: ChromeSourceProfile[] }
+
 @Injectable({ providedIn: 'root' })
 export class BrowserAgentService {
   private readonly api = signal<any>((window as any).promptops ?? null);
@@ -215,6 +222,46 @@ export class BrowserAgentService {
   readonly isDesktop = computed(() => !!this.api()?.browserMirrorStart);
 
   readonly port = 9222;
+
+  /** Session whose agent has just acted on the browser (promptops_browser_* tools); clears after a few seconds. */
+  readonly agentActivity = signal<string | null>(null);
+  private activityTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /**
+   * Request to show the browser pane: an agent opened a page (sessionId set)
+   * or the user clicked a link that belongs there (sessionId null = the session on screen).
+   */
+  readonly paneRequest = signal<{ sessionId: string | null; n: number } | null>(null);
+  private paneRequests = 0;
+
+  /** Opens a URL in the app browser and asks the session view to show the pane. */
+  openInPane(url: string): void {
+    this.paneRequest.set({ sessionId: null, n: ++this.paneRequests });
+    // 0.0.0.0 is a bind address, not a destination Chrome can open.
+    void this.launchChrome(url.replace(/^(https?:\/\/)0\.0\.0\.0(?=[:/]|$)/i, '$1localhost'), this.currentSessionId());
+  }
+
+  /** Session on screen: a link clicked in a terminal opens in that session's tabs. */
+  readonly currentSessionId = signal<string | null>(null);
+
+  constructor() {
+    // Terminal links: local dev servers open in the app browser, the rest in the
+    // system browser (where the user's accounts are). Shift+click swaps the two.
+    if (this.isDesktop()) {
+      setTerminalLinkRouter((uri, inverted) => {
+        if (!/^https?:\/\//i.test(uri) || isLocalDevUrl(uri) === inverted) return false;
+        this.openInPane(uri);
+        return true;
+      });
+    }
+    this.api()?.onCtlBrowserActivity?.((_e: unknown, ev: { parentSessionId?: string; verb?: string }) => {
+      if (!ev?.parentSessionId) return;
+      if (ev.verb === 'open') this.paneRequest.set({ sessionId: ev.parentSessionId, n: ++this.paneRequests });
+      this.agentActivity.set(ev.parentSessionId);
+      if (this.activityTimer) clearTimeout(this.activityTimer);
+      this.activityTimer = setTimeout(() => this.agentActivity.set(null), 6000);
+    });
+  }
 
   /** Provider whose CLI is running in the page terminal (survives route changes). */
   readonly runningProvider = signal<BrowserProvider | null>(null);
@@ -236,7 +283,7 @@ export class BrowserAgentService {
     try { return localStorage.getItem('po.browser.chromeMode') === 'own' ? 'own' : 'agent'; } catch { return 'agent'; }
   }
 
-  // ── Chrome status (shared by the Browser page, the guide and every mirror) ──
+  // Chrome status (shared by the Browser page, the guide and every mirror)
   readonly status = signal<ChromeStatus | null>(null);
   readonly launching = signal(false);
   readonly launchInfo = signal<string | null>(null);
@@ -249,7 +296,7 @@ export class BrowserAgentService {
     if (!this.isDesktop()) return;
     this.pollUsers++;
     void this.refreshStatus();
-    if (!this.pollTimer) this.pollTimer = setInterval(() => void this.refreshStatus(), 4000);
+    if (!this.pollTimer) this.pollTimer = setInterval(() => { if (!document.hidden) void this.refreshStatus(); }, 4000);
   }
 
   stopPolling(): void {
@@ -277,20 +324,20 @@ export class BrowserAgentService {
    * Make sure the agent Chrome is up BEFORE a CLI starts, so the CLI opens
    * already connected to the browser (Google as the default page).
    */
-  async ensureChrome(): Promise<boolean> {
+  async ensureChrome(sessionId: string | null = null): Promise<boolean> {
     const st = await this.refreshStatus();
     if (!st) return false;
     if (st.reachable) return true;
     if (!st.chromeInstalled) return false;
-    return this.launchChrome(BROWSER_HOME_URL);
+    return this.launchChrome(BROWSER_HOME_URL, sessionId);
   }
 
   /** Launch the agent Chrome profile (or just open a tab if Chrome is up). */
-  async launchChrome(url = BROWSER_HOME_URL): Promise<boolean> {
+  async launchChrome(url = BROWSER_HOME_URL, sessionId: string | null = null): Promise<boolean> {
     this.launching.set(true);
     this.statusError.set(null);
     try {
-      const res = await this.chromeLaunch(url);
+      const res = await this.chromeLaunch(url, sessionId);
       this.launchInfo.set(res.profileDir);
       const st = await this.refreshStatus();
       return !!st?.reachable;
@@ -312,16 +359,31 @@ export class BrowserAgentService {
     return this.p.browserChromeStatus(this.port);
   }
 
-  chromeLaunch(url?: string): Promise<{ binary: string; profileDir: string; port: number }> {
-    return this.p.browserChromeLaunch(url, this.port);
+  chromeLaunch(url?: string, sessionId: string | null = null): Promise<{ binary: string; profileDir: string; port: number }> {
+    return this.p.browserChromeLaunch(url, this.port, sessionId);
   }
 
-  chromeOpenTab(url?: string): Promise<ChromeTarget> {
-    return this.p.browserChromeOpenTab(url, this.port);
+  /** Opens a tab; with a session id the tab belongs to that session only. */
+  chromeOpenTab(url?: string, sessionId: string | null = null): Promise<ChromeTarget> {
+    return this.p.browserChromeOpenTab(url, this.port, sessionId);
+  }
+
+  /** Tabs that belong to no session become this session's. */
+  async adoptTabs(sessionId: string): Promise<number> {
+    try { return await this.p.browserChromeAdoptTabs(sessionId, this.port); } catch { return 0; }
   }
 
   chromeCloseTab(targetId: string): Promise<void> {
     return this.p.browserChromeCloseTab(targetId, this.port);
+  }
+
+  /** Browser closed by the user: Chrome quits unless other sessions still need it. */
+  async chromeRelease(sessionId: string | null, keep: string[] = []): Promise<void> {
+    if (typeof this.p?.browserChromeRelease !== 'function') return;
+    try {
+      await this.p.browserChromeRelease(sessionId, keep, this.port);
+      await this.refreshStatus();
+    } catch { /* Chrome already closed */ }
   }
 
   chromeActivateTab(targetId: string): Promise<void> {
@@ -361,7 +423,7 @@ export class BrowserAgentService {
     return this.p.browserIntegrationProbe(provider);
   }
 
-  // ── Integration probe (shared: page guide, mirror overlay, modal) ──
+  // Integration probe (shared: page guide, mirror overlay, modal)
   readonly probe = signal<IntegrationProbe | null>(null);
   readonly probing = signal(false);
 
@@ -421,6 +483,42 @@ export class BrowserAgentService {
   /** Copy the extension (files + install record, no cookies/passwords) from a normal Chrome profile into the agent profile. */
   importExtension(sourceDir: string, extensionId: string): Promise<{ sourceDir: string; extensionId: string; relaunched: boolean }> {
     return this.p.browserProfileImportExtension(sourceDir, extensionId, this.port);
+  }
+
+  // Browser profiles: the clean agent profile plus copies of the user's Chrome profiles (cookies only).
+
+  readonly profiles = signal<BrowserProfiles | null>(null);
+  readonly switchingProfile = signal(false);
+
+  async loadProfiles(): Promise<void> {
+    if (!this.api()?.browserProfilesList) return;
+    try { this.profiles.set(await this.p.browserProfilesList()); } catch { /* older desktop build */ }
+  }
+
+  /** Restart the browser on another profile (its tabs are closed: each profile is a separate Chrome). */
+  useProfile(id: string): Promise<boolean> {
+    return this.changeProfile(() => this.p.browserProfileUse(id, this.port));
+  }
+
+  /** Copy the cookies of a Chrome profile into its PromptOps twin (created on first import) and switch to it. */
+  importChromeProfile(sourceDir: string): Promise<boolean> {
+    return this.changeProfile(() => this.p.browserProfileImportCookies(sourceDir, this.port));
+  }
+
+  private async changeProfile(run: () => Promise<BrowserProfiles>): Promise<boolean> {
+    if (this.switchingProfile()) return false;
+    this.switchingProfile.set(true);
+    this.statusError.set(null);
+    try {
+      this.profiles.set(await run());
+      await this.refreshStatus();
+      return true;
+    } catch (e: any) {
+      this.statusError.set(e?.message ?? String(e));
+      return false;
+    } finally {
+      this.switchingProfile.set(false);
+    }
   }
 
   openExternal(url: string): void {

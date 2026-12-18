@@ -44,7 +44,7 @@ type TabType = "all" | "public" | "private" | "starred" | "shared";
       padding: 1.5rem;
     }
 
-    /* ─── Header ─── */
+    /* Header */
     .my-prompts-header {
       display: flex;
       align-items: center;
@@ -61,10 +61,10 @@ type TabType = "all" | "public" | "private" | "starred" | "shared";
       gap: 0.5rem;
       margin: 0;
     }
-    .my-prompts-title .ti { font-size: 1.3rem; color: #6366f1; }
+    .my-prompts-title .ti { font-size: 1.3rem; color: var(--po-accent-text); }
     .header-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 
-    /* ─── Tabs ─── */
+    /* Tabs */
     .tabs-bar {
       display: flex;
       gap: 0;
@@ -89,10 +89,10 @@ type TabType = "all" | "public" | "private" | "starred" | "shared";
       transition: all 0.2s;
       white-space: nowrap;
     }
-    .tab-btn:hover { color: #4f46e5; }
+    .tab-btn:hover { color: var(--po-accent-text); }
     .tab-btn.active {
-      color: #4f46e5;
-      border-bottom-color: #4f46e5;
+      color: var(--po-accent-text);
+      border-bottom-color: var(--po-accent);
     }
     .tab-count {
       font-size: 0.7rem;
@@ -100,13 +100,13 @@ type TabType = "all" | "public" | "private" | "starred" | "shared";
       padding: 0.05rem 0.4rem;
       border-radius: 10px;
       background: rgba(99, 102, 241, 0.08);
-      color: #6366f1;
+      color: var(--po-accent-text);
     }
     .tab-btn.active .tab-count {
       background: rgba(99, 102, 241, 0.15);
     }
 
-    /* ─── Filters inline ─── */
+    /* Filters inline */
     .filters-row {
       display: flex;
       gap: 0.5rem;
@@ -135,7 +135,6 @@ type TabType = "all" | "public" | "private" | "starred" | "shared";
       border-radius: 10px;
       font-size: 0.82rem;
       background: var(--bs-secondary-bg);
-      backdrop-filter: blur(6px);
       color: var(--bs-body-color);
       transition: all 0.2s;
     }
@@ -151,7 +150,6 @@ type TabType = "all" | "public" | "private" | "starred" | "shared";
       border-radius: 10px;
       font-size: 0.82rem;
       background: var(--bs-secondary-bg);
-      backdrop-filter: blur(6px);
       color: var(--bs-body-color);
       cursor: pointer;
     }
@@ -160,7 +158,7 @@ type TabType = "all" | "public" | "private" | "starred" | "shared";
       border-color: rgba(var(--bs-primary-rgb), 0.4);
     }
 
-    /* ─── Results count ─── */
+    /* Results count */
     .results-count {
       font-size: 0.78rem;
       color: var(--bs-secondary-color);
@@ -168,7 +166,7 @@ type TabType = "all" | "public" | "private" | "starred" | "shared";
       font-weight: 500;
     }
 
-    /* ─── Card wrapper ─── */
+    /* Card wrapper */
     .prompt-grid-card {
       background: var(--bs-secondary-bg);
       border: 1px solid var(--bs-border-color);
@@ -176,14 +174,14 @@ type TabType = "all" | "public" | "private" | "starred" | "shared";
       padding: 1.25rem;
     }
 
-    /* ─── Card Grid ─── */
+    /* Card Grid */
     .prompt-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
       gap: 1rem;
     }
 
-    /* ─── Pagination ─── */
+    /* Pagination */
     .pagination-bar {
       display: flex;
       align-items: center;
@@ -206,7 +204,7 @@ type TabType = "all" | "public" | "private" | "starred" | "shared";
     }
     .page-btn:hover:not(:disabled) {
       border-color: rgba(99, 102, 241, 0.3);
-      color: #4f46e5;
+      color: var(--po-accent-text);
     }
     .page-btn:disabled {
       opacity: 0.3;
@@ -218,7 +216,7 @@ type TabType = "all" | "public" | "private" | "starred" | "shared";
       font-weight: 500;
     }
 
-    /* ─── Loading & Empty ─── */
+    /* Loading & Empty */
     .list-loading {
       display: flex;
       justify-content: center;
@@ -264,7 +262,7 @@ export class PromptListComponent implements OnInit {
     this.loadData();
   }
 
-  // ── Tab switching ──
+  // Tab switching
 
   protected setTab(tab: TabType): void {
     if (this.activeTab() === tab) return;
@@ -273,7 +271,7 @@ export class PromptListComponent implements OnInit {
     this.loadData(1);
   }
 
-  // ── Filters ──
+  // Filters
 
   protected onSearch(): void {
     this.loadData(1);
@@ -291,7 +289,7 @@ export class PromptListComponent implements OnInit {
     this.loadData(1);
   }
 
-  // ── Data Loading ──
+  // Data Loading
 
   protected async loadData(page: number = 1): Promise<void> {
     this.loading.set(true);
@@ -384,7 +382,7 @@ export class PromptListComponent implements OnInit {
     this.categories.set(this.queryService.categories());
   }
 
-  // ── Actions ──
+  // Actions
 
   protected openPrompt(prompt: Prompt): void {
     this.router.navigate([prompt.id], { relativeTo: this.route });

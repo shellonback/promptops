@@ -7,11 +7,11 @@
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: var(--po-accent-muted-bg);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--po-accent-text);
   font-size: 1.35rem;
   flex-shrink: 0;
 }
@@ -71,7 +71,7 @@
       height: 1.6rem;
       border-radius: 50%;
       background: rgba(99, 102, 241, 0.12);
-      color: #6366f1;
+      color: var(--po-accent-text);
       font-weight: 700;
       font-size: 0.8rem;
       display: flex;
@@ -131,7 +131,7 @@
     height: 30px;
     border-radius: 8px;
     background: rgba(99, 102, 241, 0.1);
-    color: #6366f1;
+    color: var(--po-accent-text);
     display: flex;
     align-items: center;
     justify-content: center;

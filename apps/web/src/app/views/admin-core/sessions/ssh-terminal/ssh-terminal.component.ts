@@ -33,7 +33,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
     <div class="ssh-term">
       <div class="ssh-term-head">
         <span class="ssh-term-title">
-          <iconify-icon icon="solar:server-square-bold-duotone" width="13"></iconify-icon>
+          <iconify-icon icon="lucide:server" width="13"></iconify-icon>
           {{ connection.username }}&#64;{{ connection.host }}
           @if (status() === 'connecting') {
             <span class="ssh-term-dot connecting"></span>
@@ -47,10 +47,10 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
         </span>
         <div class="ssh-term-actions">
           <button class="btn-ssh-term" (click)="reconnect()" [title]="'SSH.Reconnect' | translate" [attr.aria-label]="'SSH.Reconnect' | translate" [disabled]="status() === 'connecting'">
-            <iconify-icon icon="solar:refresh-bold" width="12"></iconify-icon>
+            <iconify-icon icon="lucide:refresh-cw" width="12"></iconify-icon>
           </button>
           <button class="btn-ssh-term close" (click)="close()" [title]="'BUTTONS.Close' | translate" [attr.aria-label]="'BUTTONS.Close' | translate">
-            <iconify-icon icon="solar:close-circle-bold" width="12"></iconify-icon>
+            <iconify-icon icon="lucide:circle-x" width="12"></iconify-icon>
           </button>
         </div>
       </div>
@@ -77,10 +77,10 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
     .ssh-term-dot {
       width: 7px; height: 7px; border-radius: 50%; margin-left: 4px;
     }
-    .ssh-term-dot.connecting { background: #eab308; animation: ssh-pulse 1s ease-in-out infinite; }
-    .ssh-term-dot.connected { background: #22c55e; }
+    .ssh-term-dot.connecting { background: var(--po-warning); animation: ssh-pulse 1s ease-in-out infinite; }
+    .ssh-term-dot.connected { background: var(--po-success); }
     .ssh-term-dot.closed { background: #9ca3af; }
-    .ssh-term-dot.error { background: #ef4444; }
+    .ssh-term-dot.error { background: var(--po-error); }
     @keyframes ssh-pulse { 50% { opacity: 0.4; } }
     .btn-ssh-term {
       border: 0; background: transparent; padding: 2px 4px; border-radius: 4px;
@@ -88,7 +88,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
     }
     .btn-ssh-term:hover { background: var(--bs-body-bg); }
     .btn-ssh-term.close:hover { color: var(--bs-danger); }
-    .ssh-term-error { padding: 4px 8px; font-size: 10.5px; color: #ef4444; background: rgba(239,68,68,0.1); }
+    .ssh-term-error { padding: 4px 8px; font-size: 10.5px; color: var(--po-error); background: rgba(239,68,68,0.1); }
     .ssh-term-body { height: 280px; padding: 4px; }
   `],
 })

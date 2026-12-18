@@ -15,7 +15,21 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { CLEAR_SCRIPT, GrabbedElement, hoverScript, pickScript } from './element-grab';
 import { BROWSER_HOME_URL, BrowserAgentService, BrowserProvider, ChromeProfileHit, ChromeTarget, MirrorEvent } from './browser.service';
+
+/**
+ * Viewport widths for responsive checks (CSS pixels). The height always follows
+ * the pane's shape, so the page fills the pane with no empty band below it.
+ * The first one makes the page as wide as the pane itself.
+ */
+export const VIEWPORTS = [
+  { id: 'auto', label: 'Fit pane', width: 0, mobile: false },
+  { id: 'phone', label: 'Phone 390', width: 390, mobile: true },
+  { id: 'tablet', label: 'Tablet 820', width: 820, mobile: true },
+  { id: 'laptop', label: 'Laptop 1280', width: 1280, mobile: false },
+  { id: 'desktop', label: 'Desktop 1920', width: 1920, mobile: false },
+] as const;
 
 /** CDP modifier bitmask (Input.dispatchKeyEvent / dispatchMouseEvent). */
 const MOD_ALT = 1, MOD_CTRL = 2, MOD_META = 4, MOD_SHIFT = 8;
@@ -40,6 +54,9 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
 
   /** Label of the provider driving Chrome (setup card copy). */
   @Input() providerLabel = 'the agent';
+  /** Session whose tabs are shown: every session has its own. Unset (Browser page) = all tabs. */
+  @Input() set sessionId(id: string | null) { this.session.set(id || null); }
+  private readonly session = signal<string | null>(null);
   /** Provider id (integration probe + extension import). */
   @Input() providerId: BrowserProvider = 'claude-code-cli';
 
@@ -47,6 +64,15 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
   async importFromNormalChrome(hit: ChromeProfileHit): Promise<void> {
     await this.svc.importAndRelaunch(hit, this.providerId);
   }
+  /** Shows the "select element" tool: the host receives the pick through `elementGrabbed`. */
+  /** The "agent is acting in your normal Chrome" card: only where the agent drives the browser through its extension. */
+  @Input() extensionWarning = true;
+  @Input() grabEnabled = false;
+  /** Shows a close button at the right end of the toolbar (session pane). */
+  @Input() closable = false;
+  @Output() closeRequested = new EventEmitter<void>();
+  /** Element picked in the page (DOM, computed CSS, cropped screenshot). */
+  @Output() elementGrabbed = new EventEmitter<GrabbedElement>();
   /** Emits the current page URL (navigation + tab switch). */
   @Output() urlChange = new EventEmitter<string>();
   /** The setup card asks the host to show the provider guide. */
@@ -56,7 +82,11 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
   @ViewChild('mirrorHost') mirrorHost?: ElementRef<HTMLDivElement>;
 
   readonly status = this.svc.status;
-  readonly targets = computed(() => this.status()?.targets ?? []);
+  readonly targets = computed(() => {
+    const all = this.status()?.targets ?? [];
+    const id = this.session();
+    return id ? all.filter((t) => t.sessionId === id) : all;
+  });
   readonly activeTargetId = signal<string | null>(null);
   readonly activeTarget = computed(() => this.targets().find((t) => t.id === this.activeTargetId()) ?? null);
   readonly mirrorId = signal<string | null>(null);
@@ -66,6 +96,12 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
   readonly urlFocused = signal(false);
   readonly fps = signal(0);
   readonly error = signal<string | null>(null);
+  /** Element picker armed: hover outlines, click picks, Esc cancels. */
+  readonly grabMode = signal(false);
+  readonly grabbing = signal(false);
+  /** CDP replies awaited by `call()`; `early` keeps replies that beat the command id. */
+  private pending = new Map<number, (v: any) => void>();
+  private early = new Map<number, unknown>();
 
   private frameMeta = { deviceWidth: 0, deviceHeight: 0 };
   private fpsCount = 0;
@@ -75,7 +111,7 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
   private destroyed = false;
   private attaching = false;
 
-  // ── "My Chrome" live view (window capture of the user's normal Chrome) ──
+  // "My Chrome" live view (window capture of the user's normal Chrome)
   readonly liveView = computed(() => this.svc.chromeMode() === 'own');
   readonly windowMirrorId = signal<string | null>(null);
   readonly windowStatus = signal<{ message: string; permission: boolean } | null>(null);
@@ -85,7 +121,7 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
     effect(() => {
       const st = this.status();
       if (!st) return;
-      void this.reconcile(st.reachable, st.targets);
+      void this.reconcile(st.reachable, this.targets());
     });
     // Mode switch: CDP mirror (agent profile) ⇄ window capture (normal Chrome).
     effect(() => {
@@ -94,21 +130,44 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
     });
   }
 
+  /**
+   * Hidden or minimized window: nobody is watching the mirror, but the
+   * screencast would keep sending JPEG frames to decode. It stops and
+   * restarts when the window is back in view. The agents' browser tools do
+   * not go through the mirror and keep working.
+   */
+  private readonly onVisibility = (): void => {
+    if (this.destroyed) return;
+    if (document.hidden) {
+      this.activeTargetId.set(null);
+      void this.stopMirror();
+      void this.stopWindowMirror();
+      return;
+    }
+    if (this.svc.chromeMode() === 'own') void this.startWindowMirror();
+    void this.svc.refreshStatus();
+  };
+
   ngOnInit(): void {
+    document.addEventListener('visibilitychange', this.onVisibility);
     this.svc.startPolling();
+    void this.svc.loadProfiles();
     this.fpsTimer = setInterval(() => { this.fps.set(this.fpsCount); this.fpsCount = 0; }, 1000);
   }
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    document.removeEventListener('visibilitychange', this.onVisibility);
     if (this.fpsTimer) clearInterval(this.fpsTimer);
+    this.hostObserver?.disconnect();
+    if (this.resizeTimer) clearTimeout(this.resizeTimer);
     void this.stopMirror();
     void this.stopWindowMirror();
     this.svc.stopPolling();
   }
 
   private async startWindowMirror(): Promise<void> {
-    if (this.windowMirrorId() || this.destroyed || !this.svc.isDesktop()) return;
+    if (this.windowMirrorId() || this.destroyed || document.hidden || !this.svc.isDesktop()) return;
     this.frameSrc.set(null);
     this.windowStatus.set(null);
     try {
@@ -148,10 +207,10 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
 
   focusChrome(): void { void this.svc.chromeFocus().catch(() => {}); }
 
-  // ── Tabs ─────────────────────────────────────────────────────────
+  // Tabs
 
   private async reconcile(reachable: boolean, targets: ChromeTarget[]): Promise<void> {
-    if (this.destroyed || this.attaching) return;
+    if (this.destroyed || this.attaching || document.hidden) return;
     // "My Chrome" mode: nothing to mirror.
     if (this.svc.chromeMode() !== 'agent') {
       if (this.mirrorId()) await this.stopMirror();
@@ -175,7 +234,7 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
 
   async newTab(url = BROWSER_HOME_URL): Promise<void> {
     try {
-      const t = await this.svc.chromeOpenTab(url);
+      const t = await this.svc.chromeOpenTab(url, this.session());
       await this.svc.refreshStatus();
       await this.attach(t);
     } catch (e: any) {
@@ -189,6 +248,8 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
       if (t.id === this.activeTargetId()) await this.stopMirror();
       await this.svc.chromeCloseTab(t.id);
       await this.svc.refreshStatus();
+      // Last tab closed: Chrome does not stay open for nothing.
+      if (this.svc.status()?.targets?.length === 0) await this.svc.chromeRelease(null);
     } catch (e: any) {
       this.error.set(e?.message ?? String(e));
     }
@@ -205,9 +266,9 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
     else void this.newTab(url);
   }
 
-  launchChrome(): void { void this.svc.launchChrome(); }
+  launchChrome(): void { void this.svc.launchChrome(undefined, this.session()); }
 
-  // ── Mirror lifecycle ─────────────────────────────────────────────
+  // Mirror lifecycle
 
   private async attach(t: ChromeTarget): Promise<void> {
     if (!t.webSocketDebuggerUrl) { this.error.set(this.translate.instant('BROWSER_PAGE.No devtools socket')); return; }
@@ -233,13 +294,27 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
         (ev) => this.onMirrorEvent(ev),
       );
       this.mirrorId.set(id);
+      // A new attach starts without emulation: size the page to the pane again.
+      this.watchHost();
+      this.applyViewport();
       // The provider's extension acts on the active tab: keep Chrome in sync.
       void this.svc.chromeActivateTab(t.id).catch(() => {});
     } catch (e: any) {
-      this.error.set(e?.message ?? String(e));
       this.activeTargetId.set(null);
+      // Tab gone in the meantime (browser closed and reopened, stale list):
+      // not an error, the refreshed list reattaches the right tab.
+      const fresh = await this.svc.refreshStatus();
+      const gone = !fresh?.reachable || !fresh.targets.some((x) => x.id === t.id);
+      if (gone) this.error.set(null);
+      else this.error.set(e?.message ?? String(e));
     } finally {
       this.attaching = false;
+      // The reconcile of the new list arrived while `attaching` was true: run it again.
+      const st = this.status();
+      if (st && !this.destroyed && !this.activeTargetId()) {
+        const next = this.targets();
+        if (!st.reachable || !next.some((x) => x.id === t.id)) void this.reconcile(st.reachable, next);
+      }
     }
   }
 
@@ -257,9 +332,15 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
       case 'closed':
         this.mirrorId.set(null);
         this.frameSrc.set(null);
+        this.grabMode.set(false);
         break;
-      case 'result':
+      case 'result': {
+        const done = this.pending.get(ev.id);
+        if (done) { this.pending.delete(ev.id); done(ev.result); break; }
+        this.early.set(ev.id, ev.result);
+        if (this.early.size > 20) this.early.delete(this.early.keys().next().value as number);
         break;
+      }
     }
   }
 
@@ -282,7 +363,136 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
     void this.svc.mirrorSend(id, method, params).catch(() => {});
   }
 
-  // ── Navigation controls ──────────────────────────────────────────
+  /** CDP command with its reply (null on timeout or when the mirror is offline). */
+  private async call(method: string, params: Record<string, unknown>, timeoutMs = 5000): Promise<any> {
+    const id = this.mirrorId();
+    if (!id) return null;
+    let cmdId: number;
+    try { cmdId = await this.svc.mirrorSend(id, method, params); } catch { return null; }
+    if (this.early.has(cmdId)) {
+      const v = this.early.get(cmdId);
+      this.early.delete(cmdId);
+      return v;
+    }
+    return new Promise((resolve) => {
+      const t = setTimeout(() => { this.pending.delete(cmdId); resolve(null); }, timeoutMs);
+      this.pending.set(cmdId, (v) => { clearTimeout(t); resolve(v); });
+    });
+  }
+
+  // Element grab
+
+  // Profiles (accounts): the clean agent profile or a copy of one of the user's Chrome profiles
+
+  readonly profiles = this.svc.profiles;
+  readonly profileMenu = signal(false);
+  readonly activeProfile = computed(() => {
+    const p = this.profiles();
+    return p?.profiles.find((x) => x.id === p.active) ?? null;
+  });
+  /** Chrome profiles not imported yet. */
+  readonly importable = computed(() => {
+    const p = this.profiles();
+    return (p?.chrome ?? []).filter((c) => !p!.profiles.some((x) => x.source === c.dir));
+  });
+
+  toggleProfileMenu(): void {
+    this.profileMenu.update((open) => !open);
+    if (this.profileMenu()) void this.svc.loadProfiles();
+  }
+
+  async useProfile(id: string): Promise<void> {
+    this.profileMenu.set(false);
+    if (id !== this.profiles()?.active) await this.svc.useProfile(id);
+  }
+
+  async importProfile(sourceDir: string): Promise<void> {
+    this.profileMenu.set(false);
+    await this.svc.importChromeProfile(sourceDir);
+  }
+
+  importedLabel(p: { importedAt: number | null; cookies: number | null }): string {
+    if (!p.importedAt) return '';
+    const when = new Date(p.importedAt * 1000).toLocaleDateString();
+    return p.cookies ? `${p.cookies} cookies copied ${when}` : `cookies copied ${when}`;
+  }
+
+  // Viewport emulation (lasts while this mirror is attached to the tab)
+
+  readonly viewports = VIEWPORTS;
+  readonly viewport = signal<string>('auto');
+
+  setViewport(id: string): void {
+    this.viewport.set((VIEWPORTS.find((x) => x.id === id) ?? VIEWPORTS[0]).id);
+    this.applyViewport();
+  }
+
+  /** Page viewport = chosen width (or the pane's) with the pane's proportions: the frame covers the pane exactly. */
+  private applyViewport(): void {
+    const host = this.mirrorHost?.nativeElement;
+    if (!host || !this.mirrorId() || host.clientWidth < 50 || host.clientHeight < 50) return;
+    const v = VIEWPORTS.find((x) => x.id === this.viewport()) ?? VIEWPORTS[0];
+    const width = v.width || host.clientWidth;
+    const height = Math.max(200, Math.round((width * host.clientHeight) / host.clientWidth));
+    // Sharp text: as many device pixels as the pane has, within what Chrome renders comfortably.
+    const scale = Math.max(1, Math.min(2, (host.clientWidth * (window.devicePixelRatio || 1)) / width));
+    this.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: Math.round(scale * 100) / 100, mobile: v.mobile });
+  }
+
+  private hostObserver: ResizeObserver | null = null;
+  private resizeTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** Follows the pane: resizing it (or the window) reflows the page instead of leaving bands. */
+  private watchHost(): void {
+    this.hostObserver?.disconnect();
+    const host = this.mirrorHost?.nativeElement;
+    if (!host || typeof ResizeObserver === 'undefined') return;
+    this.hostObserver = new ResizeObserver(() => {
+      if (this.resizeTimer) clearTimeout(this.resizeTimer);
+      this.resizeTimer = setTimeout(() => this.applyViewport(), 150);
+    });
+    this.hostObserver.observe(host);
+  }
+
+  toggleGrab(): void {
+    if (this.grabMode()) this.cancelGrab();
+    else if (this.mirrorId()) { this.grabMode.set(true); this.mirrorHost?.nativeElement.focus(); }
+  }
+
+  private cancelGrab(): void {
+    this.grabMode.set(false);
+    this.send('Runtime.evaluate', { expression: CLEAR_SCRIPT });
+  }
+
+  private async pick(p: { x: number; y: number }): Promise<void> {
+    if (this.grabbing()) return;
+    this.grabbing.set(true);
+    try {
+      const res = await this.call('Runtime.evaluate', { expression: pickScript(p.x, p.y), returnByValue: true });
+      const raw = res?.result?.value;
+      if (typeof raw !== 'string') { this.error.set('Could not read the element under the pointer'); return; }
+      const g = JSON.parse(raw) as GrabbedElement;
+      const pad = 8;
+      const w = Math.min(g.rect.width + pad * 2, 2000);
+      const h = Math.min(g.rect.height + pad * 2, 2000);
+      if (w > 1 && h > 1) {
+        const shot = await this.call('Page.captureScreenshot', {
+          format: 'png',
+          captureBeyondViewport: true,
+          clip: { x: Math.max(0, g.rect.x + g.scroll.x - pad), y: Math.max(0, g.rect.y + g.scroll.y - pad), width: w, height: h, scale: 1 },
+        });
+        if (typeof shot?.data === 'string') g.screenshotBase64 = shot.data;
+      }
+      this.elementGrabbed.emit(g);
+    } catch {
+      this.error.set('Could not read the element under the pointer');
+    } finally {
+      this.grabbing.set(false);
+      this.grabMode.set(false);
+    }
+  }
+
+  // Navigation controls
 
   navigate(): void {
     const raw = this.urlInput().trim();
@@ -301,7 +511,7 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
   goForward(): void { this.send('Runtime.evaluate', { expression: 'history.forward()' }); }
   reload(): void { this.send('Page.reload', {}); }
 
-  // ── Input forwarding ─────────────────────────────────────────────
+  // Input forwarding
 
   private mods(ev: MouseEvent | KeyboardEvent): number {
     return (ev.altKey ? MOD_ALT : 0) | (ev.ctrlKey ? MOD_CTRL : 0) | (ev.metaKey ? MOD_META : 0) | (ev.shiftKey ? MOD_SHIFT : 0);
@@ -332,7 +542,8 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
       this.moveRaf = 0;
       const m = this.pendingMove;
       this.pendingMove = null;
-      if (m) this.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: m.x, y: m.y, modifiers: m.mods });
+      if (m && this.grabMode()) this.send('Runtime.evaluate', { expression: hoverScript(m.x, m.y) });
+      else if (m) this.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: m.x, y: m.y, modifiers: m.mods });
     });
   }
 
@@ -341,12 +552,14 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
     this.mirrorHost?.nativeElement.focus();
     const p = this.toPage(ev);
     if (!p) return;
+    if (this.grabMode()) { void this.pick(p); return; }
     this.send('Input.dispatchMouseEvent', {
       type: 'mousePressed', ...p, button: this.cdpButton(ev), clickCount: ev.detail || 1, modifiers: this.mods(ev),
     });
   }
 
   onMouseUp(ev: MouseEvent): void {
+    if (this.grabMode() || this.grabbing()) return;
     const p = this.toPage(ev);
     if (!p) return;
     this.send('Input.dispatchMouseEvent', {
@@ -367,6 +580,12 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
 
   onKey(ev: KeyboardEvent): void {
     if (!this.mirrorId()) return;
+    if (this.grabMode()) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (ev.type === 'keydown' && ev.key === 'Escape') this.cancelGrab();
+      return;
+    }
     // Let the app keep its own global shortcuts (Cmd+R reload, Cmd+Q…).
     if (ev.metaKey && !['c', 'v', 'x', 'a', 'z'].includes(ev.key.toLowerCase())) return;
     ev.preventDefault();
@@ -392,7 +611,6 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
     this.send('Input.dispatchKeyEvent', params);
   }
 
-  // ─────────────────────────────────────────────────────────────────
 
   trackTarget(_i: number, t: ChromeTarget): string { return t.id; }
 

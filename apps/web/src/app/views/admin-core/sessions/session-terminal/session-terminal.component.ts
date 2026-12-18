@@ -126,18 +126,12 @@ interface DetachedTerminal {
       display: flex;
       align-items: center;
       justify-content: center;
-      background:
-        radial-gradient(120% 90% at 50% 45%, rgba(99, 102, 241, 0.10) 0%, transparent 60%),
-        rgba(6, 7, 12, 0.94);
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
+      background: rgba(6, 7, 12, 0.94);
       cursor: wait;
     }
     /* [Tauri] Snapshot-first: let the previous frame show through the veil. */
     .spawn-overlay.soft {
-      background:
-        radial-gradient(120% 90% at 50% 45%, rgba(99, 102, 241, 0.10) 0%, transparent 60%),
-        rgba(6, 7, 12, 0.55);
+      background: rgba(6, 7, 12, 0.55);
     }
     .spawn-box {
       display: flex;
@@ -150,8 +144,8 @@ interface DetachedTerminal {
       font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
       font-size: 26px;
       line-height: 1;
+      /* reason: drawn over the terminal, which stays dark in both themes */
       color: #a5b4fc;
-      text-shadow: 0 0 12px rgba(99, 102, 241, 0.55);
     }
     .spawn-brand {
       margin: 0;
@@ -164,6 +158,8 @@ interface DetachedTerminal {
     .terminal-container {
       position: absolute;
       inset: 0;
+      /* content-box: FitAddon does not subtract the container padding (see sub-agent-terminal). */
+      box-sizing: content-box;
       overflow: hidden;
       padding: 10px 4px 6px 12px;
       z-index: 2;
@@ -202,13 +198,11 @@ interface DetachedTerminal {
       position: fixed;
       z-index: 10000;
       min-width: 150px;
-      background: rgba(23, 24, 36, 0.92);
-      backdrop-filter: blur(14px) saturate(1.4);
-      -webkit-backdrop-filter: blur(14px) saturate(1.4);
-      border: 1px solid rgba(99, 102, 241, 0.25);
+      background: var(--po-bg-3);
+      border: 1px solid var(--po-border-strong);
       border-radius: 10px;
       padding: 5px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      box-shadow: var(--po-shadow-lg);
     }
     .ctx-item {
       display: flex;
@@ -219,7 +213,7 @@ interface DetachedTerminal {
       background: none;
       border: none;
       border-radius: 6px;
-      color: #cdd6f4;
+      color: var(--po-text-primary);
       font-size: 13px;
       cursor: pointer;
       white-space: nowrap;
@@ -490,7 +484,7 @@ export class SessionTerminalComponent implements AfterViewInit, OnChanges, OnDes
   private lastSentRows = -1;
   private dimsRegistry = inject(PtyDimsRegistry);
 
-  // ── Double buffering (Tauri only) ────────────────────────
+  // Double buffering (Tauri only)
   /** The outgoing terminal, frozen on screen until the new one is painted. */
   private detached: DetachedTerminal | null = null;
   /** Safety valve: never leave a frozen frame on screen if the swap never commits. */
@@ -909,7 +903,7 @@ export class SessionTerminalComponent implements AfterViewInit, OnChanges, OnDes
     this.teardown();
   }
 
-  // ── Private ──────────────────────────────────────────────
+  // Private
 
   private async initTerminal(): Promise<void> {
     const gen = ++this.setupGeneration;

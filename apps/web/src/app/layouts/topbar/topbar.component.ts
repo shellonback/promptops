@@ -27,7 +27,8 @@ import { appData, languages } from "./data";
 import { SimplebarAngularModule } from "simplebar-angular";
 import { splitArray } from "@core/helper/utils";
 import { User } from "@core/models/user";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { SwalService } from "@core/services/swal.service";
 import { DataBackend } from "@core/data/data-backend";
 import { APP_VERSION } from "@environment/version";
 import { TutorialService } from "@/app/components/tutorial/tutorial.service";
@@ -45,11 +46,25 @@ import { NotificationCenterComponent } from "@/app/components/notification-cente
 import { openSessionTarget } from "../open-session-target";
 
 interface TopbarSearchResult {
-  type: 'workspace' | 'session' | 'prompt';
+  type: 'workspace' | 'session' | 'prompt' | 'conversation';
   id: string;
   name: string;
   subtitle?: string;
   icon: string;
+  /** Conversation hit: PromptOps session open on it (if any) and the provider's conversation id. */
+  sessionId?: string;
+  conversationId?: string;
+}
+
+/** Hit of the desktop `history_search` command (local provider transcripts). */
+interface HistoryHit {
+  conversationId: string;
+  role: string;
+  snippet: string;
+  cwd?: string;
+  timestamp?: string;
+  sessionId?: string;
+  title?: string;
 }
 
 interface TopbarSearchGroup {
@@ -78,7 +93,7 @@ interface TopbarSearchGroup {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
-    /* ── Mobile (remote access) button ── */
+    /* Mobile (remote access) button */
     .topbar-mobile-btn {
       position: relative;
       display: inline-flex;
@@ -109,7 +124,7 @@ interface TopbarSearchGroup {
     .topbar-mobile-btn .mobile-dot.live { background: #56d364; }
     .topbar-mobile-btn .mobile-dot.idle { background: #ffb454; }
 
-    /* ══════════════ TOPBAR — tokenized ══════════════ */
+    /* TOPBAR — tokenized */
     .tutorial-start-btn {
       display: inline-flex;
       align-items: center;
@@ -121,7 +136,7 @@ interface TopbarSearchGroup {
     }
     .tutorial-label { font-size: var(--po-text-sm); }
 
-    /* ── Pro trial badge (semantic: warning) ── */
+    /* Pro trial badge (semantic: warning) */
     .pro-days-badge {
       display: inline-flex;
       align-items: center;
@@ -145,7 +160,7 @@ interface TopbarSearchGroup {
     .pro-days-badge i { font-size: 0.85rem; }
 
 
-    /* ── Pro request + refresh system (brand accent) ── */
+    /* Pro request + refresh system (brand accent) */
     .pro-request-btn,
     .refresh-system-btn {
       display: inline-flex;
@@ -203,7 +218,7 @@ interface TopbarSearchGroup {
       color: var(--po-text-secondary);
     }
 
-    /* ── Ranking CTA (subtle — dashed accent, hover fills) ── */
+    /* Ranking CTA (subtle — dashed accent, hover fills) */
     .ranking-cta {
       display: inline-flex;
       align-items: center;
@@ -211,7 +226,7 @@ interface TopbarSearchGroup {
       padding: 3px var(--po-space-3);
       border-radius: var(--po-radius-pill);
       background: var(--po-accent-muted-bg, rgba(99, 102, 241, 0.10));
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       border: 1px dashed var(--po-accent);
       font-size: var(--po-text-xs);
       font-weight: var(--po-weight-semibold);
@@ -231,7 +246,7 @@ interface TopbarSearchGroup {
     }
     .ranking-cta i { font-size: 0.85rem; }
 
-    /* ── Global Search ── */
+    /* Global Search */
     .topbar-search-wrapper { position: relative; }
 
     .topbar-search-input {
@@ -287,7 +302,7 @@ interface TopbarSearchGroup {
     }
     .search-clear-btn:hover { color: var(--po-error); }
 
-    /* ── Search Dropdown — solid, no glass ── */
+    /* Search Dropdown — solid, no glass */
     .topbar-search-dropdown {
       position: absolute;
       top: calc(100% + var(--po-space-2));
@@ -327,7 +342,7 @@ interface TopbarSearchGroup {
       color: var(--po-text-primary);
     }
     .search-result-item > i {
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       flex-shrink: 0;
     }
     .search-result-text {
@@ -365,7 +380,7 @@ interface TopbarSearchGroup {
     }
     .topbar-spin { animation: topbar-spin 0.8s linear infinite; }
 
-    /* ── UI style switcher (Classic / Minimal) ── */
+    /* UI style switcher (Classic / Minimal) */
     .ui-style-toggle { position: relative; }
     .ui-style-new {
       position: absolute;
@@ -409,10 +424,10 @@ interface TopbarSearchGroup {
       padding: 0 5px;
       border-radius: var(--po-radius-pill);
       background: var(--po-accent-muted-bg);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       line-height: 1.6;
     }
-    .ui-style-check { color: var(--po-accent); }
+    .ui-style-check { color: var(--po-accent-text); }
   `,
 })
 export class TopbarComponent implements OnInit, OnDestroy {
@@ -442,6 +457,8 @@ export class TopbarComponent implements OnInit, OnDestroy {
   ff = inject(FeatureFlagService);
   private workspaceApi = inject(WorkspaceApiService);
   private desktopSessionApi = inject(DesktopSessionApiService);
+  private swalService = inject(SwalService);
+  private translate = inject(TranslateService);
 
   user = signal<User | null>(null);
   appVersion = APP_VERSION;
@@ -449,14 +466,14 @@ export class TopbarComponent implements OnInit, OnDestroy {
   readonly isDesktop = !!(window as any).promptops;
 
 
-  // ── Global Search ────────────────────────────────
+  // Global Search
   searchQuery = '';
   searchResults: TopbarSearchResult[] = [];
   showSearchDropdown = false;
   searchLoading = false;
   private searchTimeout: any = null;
 
-  // ── Refresh cooldown (survives the reload) ───────
+  // Refresh cooldown (survives the reload)
   private readonly REFRESH_COOLDOWN_MS = 5000;
   private readonly REFRESH_COOLDOWN_KEY = 'topbar_refresh_cooldown_until';
   refreshCountdown = signal<number>(0);
@@ -551,7 +568,7 @@ export class TopbarComponent implements OnInit, OnDestroy {
     }, 200);
   }
 
-  // ── Global Search ────────────────────────────────
+  // Global Search
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
@@ -568,6 +585,8 @@ export class TopbarComponent implements OnInit, OnDestroy {
     if (workspaces.length) groups.push({ type: 'workspace', label: 'TOPBAR.SearchWorkspaces', items: workspaces });
     if (sessions.length) groups.push({ type: 'session', label: 'TOPBAR.SearchSessions', items: sessions });
     if (prompts.length) groups.push({ type: 'prompt', label: 'TOPBAR.SearchPrompts', items: prompts });
+    const conversations = this.searchResults.filter(r => r.type === 'conversation');
+    if (conversations.length) groups.push({ type: 'conversation', label: 'TOPBAR.SearchConversations', items: conversations });
     return groups;
   }
 
@@ -603,6 +622,21 @@ export class TopbarComponent implements OnInit, OnDestroy {
       case 'prompt':
         this.router.navigate(['/admin/prompt-library', result.id]);
         break;
+      case 'conversation':
+        if (result.sessionId) {
+          this.router.navigate(['/admin/sessions'], { queryParams: { session: result.sessionId } });
+        } else if (result.conversationId) {
+          // No open session holds this conversation: hand over the command that resumes it.
+          const command = `claude --resume ${result.conversationId}`;
+          navigator.clipboard?.writeText(command).then(
+            () => this.swalService.autoClose(
+              this.translate.instant('TOPBAR.SearchConversationCopiedTitle'),
+              this.translate.instant('TOPBAR.SearchConversationCopied', { command }),
+            ),
+            () => undefined,
+          );
+        }
+        break;
     }
   }
 
@@ -611,10 +645,14 @@ export class TopbarComponent implements OnInit, OnDestroy {
     const results: TopbarSearchResult[] = [];
 
     try {
-      const [workspacesRes, sessionsRes, promptsRes] = await Promise.allSettled([
+      const searchHistory = (window as unknown as { promptops?: { searchHistory?: (q: string, limit?: number) => Promise<HistoryHit[]> } })
+        .promptops?.searchHistory;
+      const [workspacesRes, sessionsRes, promptsRes, historyRes] = await Promise.allSettled([
         firstValueFrom(this.workspaceApi.list()),
         firstValueFrom(this.desktopSessionApi.list()),
         this.localData.call<{ prompts: any[] }>('prompts.list', { search: query, per_page: 5, page: 1 }),
+        // Text of past conversations: local transcripts only (desktop), 3+ characters.
+        searchHistory && query.trim().length >= 3 ? searchHistory(query, 8) : Promise.resolve([] as HistoryHit[]),
       ]);
 
       // Workspaces
@@ -643,6 +681,22 @@ export class TopbarComponent implements OnInit, OnDestroy {
         for (const p of promptList.slice(0, 3)) {
           results.push({ type: 'prompt', id: String(p.id), name: p.title || 'Untitled', subtitle: p.category?.name, icon: 'ti ti-file-text' });
         }
+      }
+      // Conversations
+      if (historyRes.status === 'fulfilled') {
+        (historyRes.value ?? []).forEach((h, i) => {
+          const folder = h.cwd ? h.cwd.split(/[\\/]/).filter(Boolean).pop() : '';
+          const day = h.timestamp ? new Date(h.timestamp).toLocaleDateString() : '';
+          results.push({
+            type: 'conversation',
+            id: `${h.conversationId}:${i}`,
+            name: h.snippet,
+            subtitle: [h.title || folder, day].filter(Boolean).join(' · '),
+            icon: h.role === 'user' ? 'ti ti-message' : 'ti ti-message-chatbot',
+            conversationId: h.conversationId,
+            ...(h.sessionId ? { sessionId: h.sessionId } : {}),
+          });
+        });
       }
     } catch (e) {
       // silently fail — results stay empty

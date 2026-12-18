@@ -26,7 +26,9 @@ import { loadSessionTokenStats } from '@/store/token-efficiency/token-efficiency
 import { SessionTokenStats, OptimizationAnalytics } from '@/store/token-efficiency/token-efficiency.state';
 import { KebabMenuComponent, KebabMenuItem } from '@/app/common/kebab-menu/kebab-menu.component';
 import { EscCloseDirective } from '@/app/common/esc-close.directive';
+import { A11yClickDirective } from '@common/a11y-click.directive';
 import { ClaudeHookService } from '../../views/admin-core/sessions/services/claude-hook.service';
+import { BottomBarUsageComponent } from './bottom-bar-usage.component';
 import { GITHUB_ISSUES_URL, openExternal } from '@core/local-mode';
 
 /**
@@ -50,83 +52,34 @@ interface OptimizationEntry {
 
 /** name / description are translation keys (rendered with the translate pipe). */
 const OPTIMIZATION_META: Record<string, { name: string; icon: string; description: string }> = {
-  used_context_injection: { name: 'BOTTOM_BAR.ENGINES.used_context_injection.Name', icon: 'solar:map-bold', description: 'BOTTOM_BAR.ENGINES.used_context_injection.Desc' },
-  used_cache: { name: 'BOTTOM_BAR.ENGINES.used_cache.Name', icon: 'solar:database-bold', description: 'BOTTOM_BAR.ENGINES.used_cache.Desc' },
-  used_graph_query: { name: 'BOTTOM_BAR.ENGINES.used_graph_query.Name', icon: 'solar:share-circle-bold', description: 'BOTTOM_BAR.ENGINES.used_graph_query.Desc' },
-  used_compaction: { name: 'BOTTOM_BAR.ENGINES.used_compaction.Name', icon: 'solar:minimize-square-bold', description: 'BOTTOM_BAR.ENGINES.used_compaction.Desc' },
-  used_tool_filtering: { name: 'BOTTOM_BAR.ENGINES.used_tool_filtering.Name', icon: 'solar:filter-bold', description: 'BOTTOM_BAR.ENGINES.used_tool_filtering.Desc' },
-  used_code_execution: { name: 'BOTTOM_BAR.ENGINES.used_code_execution.Name', icon: 'solar:play-bold', description: 'BOTTOM_BAR.ENGINES.used_code_execution.Desc' },
-  used_prompt_dedup: { name: 'BOTTOM_BAR.ENGINES.used_prompt_dedup.Name', icon: 'solar:copy-bold', description: 'BOTTOM_BAR.ENGINES.used_prompt_dedup.Desc' },
-  used_diff_only: { name: 'BOTTOM_BAR.ENGINES.used_diff_only.Name', icon: 'solar:document-medicine-bold', description: 'BOTTOM_BAR.ENGINES.used_diff_only.Desc' },
-  used_batch_reads: { name: 'BOTTOM_BAR.ENGINES.used_batch_reads.Name', icon: 'solar:layers-bold', description: 'BOTTOM_BAR.ENGINES.used_batch_reads.Desc' },
-  used_conversation_pruning: { name: 'BOTTOM_BAR.ENGINES.used_conversation_pruning.Name', icon: 'solar:scissors-bold', description: 'BOTTOM_BAR.ENGINES.used_conversation_pruning.Desc' },
-  used_subagent_scoping: { name: 'BOTTOM_BAR.ENGINES.used_subagent_scoping.Name', icon: 'solar:target-bold', description: 'BOTTOM_BAR.ENGINES.used_subagent_scoping.Desc' },
+  used_context_injection: { name: 'BOTTOM_BAR.ENGINES.used_context_injection.Name', icon: 'lucide:map', description: 'BOTTOM_BAR.ENGINES.used_context_injection.Desc' },
+  used_cache: { name: 'BOTTOM_BAR.ENGINES.used_cache.Name', icon: 'lucide:database', description: 'BOTTOM_BAR.ENGINES.used_cache.Desc' },
+  used_graph_query: { name: 'BOTTOM_BAR.ENGINES.used_graph_query.Name', icon: 'lucide:share-2', description: 'BOTTOM_BAR.ENGINES.used_graph_query.Desc' },
+  used_compaction: { name: 'BOTTOM_BAR.ENGINES.used_compaction.Name', icon: 'lucide:minimize-2', description: 'BOTTOM_BAR.ENGINES.used_compaction.Desc' },
+  used_tool_filtering: { name: 'BOTTOM_BAR.ENGINES.used_tool_filtering.Name', icon: 'lucide:funnel', description: 'BOTTOM_BAR.ENGINES.used_tool_filtering.Desc' },
+  used_code_execution: { name: 'BOTTOM_BAR.ENGINES.used_code_execution.Name', icon: 'lucide:play', description: 'BOTTOM_BAR.ENGINES.used_code_execution.Desc' },
+  used_prompt_dedup: { name: 'BOTTOM_BAR.ENGINES.used_prompt_dedup.Name', icon: 'lucide:copy', description: 'BOTTOM_BAR.ENGINES.used_prompt_dedup.Desc' },
+  used_diff_only: { name: 'BOTTOM_BAR.ENGINES.used_diff_only.Name', icon: 'lucide:file-heart', description: 'BOTTOM_BAR.ENGINES.used_diff_only.Desc' },
+  used_batch_reads: { name: 'BOTTOM_BAR.ENGINES.used_batch_reads.Name', icon: 'lucide:layers', description: 'BOTTOM_BAR.ENGINES.used_batch_reads.Desc' },
+  used_conversation_pruning: { name: 'BOTTOM_BAR.ENGINES.used_conversation_pruning.Name', icon: 'lucide:scissors', description: 'BOTTOM_BAR.ENGINES.used_conversation_pruning.Desc' },
+  used_subagent_scoping: { name: 'BOTTOM_BAR.ENGINES.used_subagent_scoping.Name', icon: 'lucide:target', description: 'BOTTOM_BAR.ENGINES.used_subagent_scoping.Desc' },
 };
 
 @Component({
   selector: 'app-bottom-bar',
   standalone: true,
-  imports: [TranslateModule, RouterModule, NgbDropdownModule, VoiceAgentComponent, KebabMenuComponent, EscCloseDirective],
+  imports: [TranslateModule, RouterModule, NgbDropdownModule, VoiceAgentComponent, KebabMenuComponent, EscCloseDirective, A11yClickDirective, BottomBarUsageComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <div class="bottom-bar" [class.in-session]="inSession()">
-      <!-- Minimal: the mic dock has two states with per-context defaults —
-           in session it starts as the liquid orb fixed top-center (can be
-           minimized into the bar); everywhere else it starts in the bar at
-           far left under the sidebar avatar (can be expanded to the orb). -->
-      @if (uiStyle() === 'minimal') {
-        @if (voiceDockExpanded()) {
-          <app-voice-agent variant="fab" [minimizable]="true" (minimize)="setVoiceDockExpanded(false)"></app-voice-agent>
-        } @else {
-          <app-voice-agent #voiceLeft class="bb-voice bb-voice-left" [showGuideButton]="true" [bubbleAbove]="true"
-                           [expandable]="true" (expand)="setVoiceDockExpanded(true)"></app-voice-agent>
-        }
-      }
-
       <!-- Left group: horizontally scrollable on narrow screens (mobile-tabbar style) -->
-      <div class="bb-scroll" [style.--bb-voice-reserve]="voiceLeftReserve() + 'px'">
+      <div class="bb-scroll">
 
-      <!-- Token efficiency section (only in sessions, offset to match content area) -->
-      @if (inSession() && stats()) {
-        <div class="token-section" (click)="openTokenModal()">
-          <span class="tc title">
-            {{ 'TOKEN_STATS.Efficiency' | translate }}
-          </span>
-          <span class="tc">
-            <span class="tl" [title]="'BOTTOM_BAR.Used tooltip' | translate">{{ 'BOTTOM_BAR.Used' | translate }}</span>
-            <span class="tv">{{ fmtNum(stats()!.tokensUsed) }}</span>
-          </span>
-          @if (stats()!.savingsAvailable === false) {
-            <!-- No measured PromptOps saving: show the provider's prompt cache
-                 instead of a SAVED that would always read 0. -->
-            @if ((stats()!.cacheHitPercentage ?? 0) > 0) {
-              <span class="tc">
-                <span class="tl" [title]="cacheTooltip()">{{ 'BOTTOM_BAR.Cache' | translate }}</span>
-                <span class="tv" [class.green]="stats()!.cacheHitPercentage! >= 50">{{ fmtPct(stats()!.cacheHitPercentage!) }}%</span>
-              </span>
-            }
-          } @else {
-            <span class="tc">
-              <span class="tl" [title]="'BOTTOM_BAR.Saved tooltip' | translate">{{ 'BOTTOM_BAR.Saved' | translate }}</span>
-              <span class="tv green">{{ fmtNum(stats()!.tokensSaved) }}</span>
-            </span>
-            <span class="tc">
-              <span class="tv" [class.green]="stats()!.efficiencyPercentage > 0">{{ fmtPct(stats()!.efficiencyPercentage) + '%' }}</span>
-            </span>
-          }
-          @if (hasActiveFlags(stats()!)) {
-            <span class="tc chips">
-              @for (opt of activeOptimizations(); track opt.key) {
-                <span class="chip" [title]="chipTooltip(opt)">
-                  <iconify-icon [icon]="opt.icon" width="10"></iconify-icon>
-                </span>
-              }
-            </span>
-          }
-        </div>
+      <!-- Provider usage (one chip per provider); the token efficiency of the
+           active session lives inside its provider, in the usage panel. -->
+      @if (inSession()) {
+        <app-bottom-bar-usage [stats]="stats()" (openEfficiency)="openTokenModal()"></app-bottom-bar-usage>
       }
-
-      <!-- Provider usage: moved to action-center sidebar accordion -->
 
       <!-- Knowledge Graph query (moved inside efficiency modal) -->
 
@@ -136,7 +89,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
                 [class.scanning]="smartActionService.scanning()"
                 (click)="openCommandsModal()">
           <iconify-icon
-            [icon]="smartActionService.scanning() ? 'solar:refresh-bold' : 'solar:folder-with-files-bold-duotone'"
+            [icon]="smartActionService.scanning() ? 'lucide:refresh-cw' : 'lucide:folders'"
             width="12"
             [class.cmd-spin]="smartActionService.scanning()"></iconify-icon>
           {{ 'BOTTOM_BAR.Commands' | translate }}
@@ -149,7 +102,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
       <!-- Eco Mode (energy saving) -->
       @if (ecoService.available() && inSession() && activeSessionId()) {
         <button class="eco-btn" [class.active]="ecoMode()" (click)="openEcoModal()">
-          <iconify-icon [icon]="ecoMode() ? 'solar:leaf-bold' : 'solar:leaf-bold-duotone'" width="12"></iconify-icon>
+          <iconify-icon [icon]="ecoMode() ? 'lucide:leaf' : 'lucide:leaf'" width="12"></iconify-icon>
           {{ 'BOTTOM_BAR.Eco' | translate }}
           @if (ecoMode()) {
             <span class="eco-badge">{{ 'BOTTOM_BAR.On' | translate }}</span>
@@ -165,111 +118,23 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
       <!-- Update chip — web only: on desktop the new version lives on the Updates button (in-app updater, not GitHub). -->
       @if (!desktopUpdate.isDesktop && versionService.state().updateAvailable && !versionService.state().updateRequired) {
         <a class="update-chip" [href]="versionService.state().updateUrl" target="_blank" rel="noopener noreferrer">
-          <span class="update-dot"></span>
+          <span class="update-dot" role="img" aria-label="Update available"></span>
           v{{ versionService.state().latestVersion }}
         </a>
       }
 
-      <!-- Right cells that collapse into the ⋮ menu on narrow screens -->
-      <div class="bb-right">
-
-      <!-- Minimal: mobile relocated here from the hidden header (mic moved to far left). -->
+      <!-- Right side: mic with its shortcut, mobile, ⋮ with everything else,
+           and the update cell only when a new version exists. -->
       @if (uiStyle() === 'minimal') {
+        <app-voice-agent class="bb-voice" [showGuideButton]="true" [bubbleAbove]="true" [bubbleEnd]="true"></app-voice-agent>
         @if (isDesktop) {
-          <button class="bottom-bar-cell link bb-icon bb-mobile" (click)="openRemoteAccessModal()" [title]="'CLOUD.Locked tooltip' | translate">
+          <button class="bottom-bar-cell link bb-icon bb-mobile" (click)="openRemoteAccessModal()"
+                  [title]="'CLOUD.Locked tooltip' | translate" [attr.aria-label]="'BOTTOM_BAR.Connect mobile' | translate">
             <i class="ti ti-device-mobile"></i>
-            <span class="bb-mobile-label">{{ 'BOTTOM_BAR.Mobile' | translate }}</span>
-          </button>
-        }
-        @if (inSession()) {
-          <button class="bottom-bar-cell link bb-icon" type="button" (click)="openShortcutsModal()"
-                  [title]="'BOTTOM_BAR.Keyboard shortcuts' | translate" [attr.aria-label]="'BOTTOM_BAR.Keyboard shortcuts' | translate">
-            <i class="ti ti-keyboard"></i>
           </button>
         }
       }
 
-      <!-- Interface switcher — always here (classic + minimal). -->
-      <div ngbDropdown placement="top-end" class="bb-ui-switch">
-        <button ngbDropdownToggle class="bottom-bar-cell link bb-icon" type="button" [attr.aria-label]="'BOTTOM_BAR.Interface style' | translate" [title]="'BOTTOM_BAR.Interface' | translate">
-          <i class="ti ti-layout-2"></i>
-          UI
-        </button>
-        <div ngbDropdownMenu class="dropdown-menu-end">
-          <button ngbDropdownItem type="button" (click)="setUiStyle('classic')">
-            <i class="ti ti-layout-navbar me-1"></i> {{ 'BOTTOM_BAR.Classic' | translate }}
-            @if (uiStyle() === 'classic') { <i class="ti ti-check ms-1"></i> }
-          </button>
-          <button ngbDropdownItem type="button" (click)="setUiStyle('minimal')">
-            <i class="ti ti-layout-sidebar-right-collapse me-1"></i> {{ 'BOTTOM_BAR.Minimal' | translate }}
-            @if (uiStyle() === 'minimal') { <i class="ti ti-check ms-1"></i> }
-          </button>
-        </div>
-      </div>
-
-      <!-- Right cells -->
-      <a class="bottom-bar-cell link" (click)="openLanguageModal()">
-        <i class="ti ti-world"></i>
-        {{ currentLang().toUpperCase() }}
-      </a>
-      <!-- No feedback page in this edition: Support opens the project's GitHub issues. -->
-      <a class="bottom-bar-cell link" (click)="openSupport()">
-        <i class="ti ti-lifebuoy"></i>
-        {{ 'TOPBAR.Support' | translate }}
-      </a>
-
-      <!-- Desktop update button -->
-      @if (desktopUpdate.isDesktop) {
-        @switch (desktopUpdate.info().state) {
-          @case ('available') {
-            <a class="bottom-bar-cell link update-available" (click)="downloadUpdate()">
-              <i class="ti ti-download"></i>
-              {{ 'BOTTOM_BAR.Update version' | translate: { version: desktopUpdate.info().version } }}
-            </a>
-          }
-          @case ('downloading') {
-            <span class="bottom-bar-cell update-progress">
-              <i class="ti ti-loader spin"></i>
-              {{ desktopUpdate.info().progress?.percent?.toFixed(0) || 0 }}%
-            </span>
-          }
-          @case ('downloaded') {
-            <a class="bottom-bar-cell link update-ready" (click)="installUpdate()">
-              <i class="ti ti-refresh"></i>
-              {{ 'BOTTOM_BAR.Restart' | translate }}
-            </a>
-          }
-          @case ('checking') {
-            <span class="bottom-bar-cell update-checking">
-              <i class="ti ti-loader spin"></i>
-              {{ 'BOTTOM_BAR.Checking' | translate }}
-            </span>
-          }
-          @case ('error') {
-            <a class="bottom-bar-cell link update-error" (click)="checkForUpdates()">
-              <i class="ti ti-alert-triangle"></i>
-              {{ 'BOTTOM_BAR.Retry' | translate }}
-            </a>
-          }
-          @default {
-            @if (versionService.state().updateAvailable && !versionService.state().updateRequired) {
-              <a class="bottom-bar-cell link update-chip" (click)="checkForUpdates()" [title]="'BOTTOM_BAR.Check updates' | translate">
-                <span class="update-dot"></span>
-                v{{ versionService.state().latestVersion }}
-              </a>
-            } @else {
-              <a class="bottom-bar-cell link" (click)="checkForUpdates()">
-                <i class="ti ti-refresh"></i>
-                {{ 'BOTTOM_BAR.Updates' | translate }}
-              </a>
-            }
-          }
-        }
-      }
-
-      </div><!-- /bb-right -->
-
-      <!-- ⋮ menu replacing the right cells on narrow screens -->
       <div class="bb-more">
         <app-kebab-menu
           [items]="moreMenuItems()"
@@ -278,16 +143,45 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
         ></app-kebab-menu>
       </div>
 
+      <!-- Desktop update cell: rendered only while a new version is around. -->
+      @switch (updateCell()) {
+        @case ('available') {
+          <a class="bottom-bar-cell link update-available" appA11yClick (click)="downloadUpdate()"
+             [title]="'BOTTOM_BAR.Update version' | translate: { version: desktopUpdate.info().version }">
+            <i class="ti ti-refresh"></i>
+            v{{ desktopUpdate.info().version }}
+          </a>
+        }
+        @case ('downloading') {
+          <span class="bottom-bar-cell update-progress">
+            <i class="ti ti-loader spin"></i>
+            {{ desktopUpdate.info().progress?.percent?.toFixed(0) || 0 }}%
+          </span>
+        }
+        @case ('downloaded') {
+          <a class="bottom-bar-cell link update-ready" appA11yClick (click)="installUpdate()">
+            <i class="ti ti-refresh"></i>
+            {{ 'BOTTOM_BAR.Restart' | translate }}
+          </a>
+        }
+        @case ('spotted') {
+          <a class="bottom-bar-cell link update-chip" appA11yClick (click)="checkForUpdates()" [title]="'BOTTOM_BAR.Check updates' | translate">
+            <i class="ti ti-refresh"></i>
+            v{{ versionService.state().latestVersion }}
+          </a>
+        }
+      }
+
       <span class="bottom-bar-cell version">v{{ version }}</span>
     </div>
 
-    <!-- ── Token Efficiency Modal (with Knowledge tab) ── -->
+    <!-- Token Efficiency Modal (with Knowledge tab) -->
     @if (showModal && inSession() && stats()) {
       <div class="modal-backdrop" (click)="showModal = false"></div>
       <div class="modal-panel" appEscClose (escClose)="showModal = false">
         <div class="modal-header">
           <div class="modal-title">
-            <iconify-icon icon="solar:chart-square-bold-duotone" width="18"></iconify-icon>
+            <iconify-icon icon="lucide:chart-column" width="18"></iconify-icon>
             {{ (modalTab() === 'efficiency' ? 'BOTTOM_BAR.REPORT.Title efficiency' : 'BOTTOM_BAR.REPORT.Title knowledge') | translate }}
           </div>
           <div class="modal-header-right">
@@ -300,7 +194,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
               </span>
             }
             <button class="modal-close" (click)="showModal = false" [attr.aria-label]="'BOTTOM_BAR.REPORT.Close' | translate">
-              <iconify-icon icon="solar:close-circle-bold" width="16"></iconify-icon>
+              <iconify-icon icon="lucide:circle-x" width="16"></iconify-icon>
             </button>
           </div>
         </div>
@@ -315,7 +209,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
           @if (modalTab() === 'efficiency') {
             @if (stats()!.savingsAvailable === false) {
               <div class="savings-note" role="note">
-                <iconify-icon icon="solar:info-circle-linear" width="14"></iconify-icon>
+                <iconify-icon icon="lucide:info" width="14"></iconify-icon>
                 <span>{{ 'TOKEN_STATS.Savings unavailable' | translate }}</span>
               </div>
             }
@@ -326,7 +220,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
                 <span class="summary-label">{{ 'BOTTOM_BAR.Used' | translate }}</span>
                 <span class="summary-val">{{ fmtExact(stats()!.tokensUsed) }}</span>
               </div>
-              <div class="summary-sep"><iconify-icon icon="solar:arrow-right-linear" width="14"></iconify-icon></div>
+              <div class="summary-sep"><iconify-icon icon="lucide:arrow-right" width="14"></iconify-icon></div>
               <div class="summary-cell">
                 <span class="summary-label" [title]="'BOTTOM_BAR.REPORT.Reference tip' | translate">{{ 'BOTTOM_BAR.REPORT.Reference' | translate }}</span>
                 <span class="summary-val dim">{{ stats()!.savingsAvailable === false ? '—' : fmtExact(stats()!.tokensEstimated) }}</span>
@@ -349,17 +243,17 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
                   <thead><tr><th>{{ 'BOTTOM_BAR.REPORT.Source' | translate }}</th><th class="r">{{ 'BOTTOM_BAR.REPORT.Tokens' | translate }}</th><th class="r">%</th></tr></thead>
                   <tbody>
                     <tr>
-                      <td><iconify-icon icon="solar:file-text-bold" width="12"></iconify-icon> {{ 'BOTTOM_BAR.REPORT.File reads' | translate }}</td>
+                      <td><iconify-icon icon="lucide:file-text" width="12"></iconify-icon> {{ 'BOTTOM_BAR.REPORT.File reads' | translate }}</td>
                       <td class="r mono">{{ fmtExact(stats()!.breakdown!.file_reads_estimated) }}</td>
                       <td class="r mono dim">{{ srcPct(stats()!.breakdown!.file_reads_estimated) }}%</td>
                     </tr>
                     <tr>
-                      <td><iconify-icon icon="solar:settings-bold" width="12"></iconify-icon> {{ 'BOTTOM_BAR.REPORT.Tool schemas' | translate }}</td>
+                      <td><iconify-icon icon="lucide:settings" width="12"></iconify-icon> {{ 'BOTTOM_BAR.REPORT.Tool schemas' | translate }}</td>
                       <td class="r mono">{{ fmtExact(stats()!.breakdown!.tool_schema_estimated) }}</td>
                       <td class="r mono dim">{{ srcPct(stats()!.breakdown!.tool_schema_estimated) }}%</td>
                     </tr>
                     <tr>
-                      <td><iconify-icon icon="solar:database-bold" width="12"></iconify-icon> {{ 'BOTTOM_BAR.REPORT.Context' | translate }}</td>
+                      <td><iconify-icon icon="lucide:database" width="12"></iconify-icon> {{ 'BOTTOM_BAR.REPORT.Context' | translate }}</td>
                       <td class="r mono">{{ fmtExact(stats()!.breakdown!.context_estimated) }}</td>
                       <td class="r mono dim">{{ srcPct(stats()!.breakdown!.context_estimated) }}%</td>
                     </tr>
@@ -419,24 +313,24 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
             <!-- Knowledge sub-tabs -->
             @if (knIndexing()) {
               <div class="kn-indexing">
-                <iconify-icon icon="solar:refresh-bold" width="12" class="cmd-spin"></iconify-icon>
+                <iconify-icon icon="lucide:refresh-cw" width="12" class="cmd-spin"></iconify-icon>
                 {{ (knIndexing() === 'semantic' ? 'BOTTOM_BAR.REPORT.Indexing semantic' : 'BOTTOM_BAR.REPORT.Indexing') | translate }}
               </div>
             }
             <div class="kn-tabs">
               <button class="kn-tab" [class.active]="knTab() === 'graph'" (click)="knTab.set('graph')">
-                <iconify-icon icon="solar:share-circle-bold" width="12"></iconify-icon> {{ 'BOTTOM_BAR.REPORT.Graph' | translate }}
+                <iconify-icon icon="lucide:share-2" width="12"></iconify-icon> {{ 'BOTTOM_BAR.REPORT.Graph' | translate }}
               </button>
               @if (knSemanticAvailable()) {
                 <button class="kn-tab" [class.active]="knTab() === 'semantic'" (click)="knTab.set('semantic')">
-                  <iconify-icon icon="solar:magnifer-bold" width="12"></iconify-icon> {{ 'BOTTOM_BAR.REPORT.Semantic' | translate }}
+                  <iconify-icon icon="lucide:search" width="12"></iconify-icon> {{ 'BOTTOM_BAR.REPORT.Semantic' | translate }}
                 </button>
               }
               <button class="kn-tab" [class.active]="knTab() === 'impact'" (click)="knTab.set('impact')">
-                <iconify-icon icon="solar:danger-triangle-bold" width="12"></iconify-icon> {{ 'BOTTOM_BAR.REPORT.Impact' | translate }}
+                <iconify-icon icon="lucide:triangle-alert" width="12"></iconify-icon> {{ 'BOTTOM_BAR.REPORT.Impact' | translate }}
               </button>
               <button class="kn-tab" [class.active]="knTab() === 'memory'" (click)="knTab.set('memory')">
-                <iconify-icon icon="solar:brain-bold" width="12"></iconify-icon> {{ 'BOTTOM_BAR.REPORT.Memory' | translate }}
+                <iconify-icon icon="lucide:brain" width="12"></iconify-icon> {{ 'BOTTOM_BAR.REPORT.Memory' | translate }}
               </button>
             </div>
             @if (!knSemanticAvailable()) {
@@ -450,7 +344,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
                   <select class="kn-select" [value]="knDepth()" (change)="knDepth.set(+$any($event.target).value)">
                     <option value="1">{{ 'BOTTOM_BAR.REPORT.Depth' | translate: { n: 1 } }}</option><option value="2">{{ 'BOTTOM_BAR.REPORT.Depth' | translate: { n: 2 } }}</option><option value="3">{{ 'BOTTOM_BAR.REPORT.Depth' | translate: { n: 3 } }}</option>
                   </select>
-                  <button class="kn-run" (click)="execKnGraphQuery()" [disabled]="!knGraphInput() || knLoading()"><iconify-icon icon="solar:play-bold" width="12"></iconify-icon></button>
+                  <button class="kn-run" (click)="execKnGraphQuery()" [disabled]="!knGraphInput() || knLoading()" [attr.aria-label]="'SESSIONS.COMPOSER.Run' | translate"><iconify-icon icon="lucide:play" width="12"></iconify-icon></button>
                 </div>
                 @if (knGraphResult()) {
                   <div class="kn-meta">{{ 'BOTTOM_BAR.REPORT.Graph meta' | translate: { nodes: knGraphResult()!.nodes.length, edges: knGraphResult()!.edges.length, tokens: knGraphResult()!.estimatedTokens } }}</div>
@@ -468,7 +362,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
                       <option value="code">{{ 'BOTTOM_BAR.REPORT.Code' | translate }}</option>
                     </select>
                   }
-                  <button class="kn-run" (click)="execKnSemanticSearch()" [disabled]="!knSemanticInput() || knLoading()"><iconify-icon icon="solar:play-bold" width="12"></iconify-icon></button>
+                  <button class="kn-run" (click)="execKnSemanticSearch()" [disabled]="!knSemanticInput() || knLoading()" [attr.aria-label]="'SESSIONS.COMPOSER.Run' | translate"><iconify-icon icon="lucide:play" width="12"></iconify-icon></button>
                 </div>
                 @if (knSemanticResult()) {
                   <div class="kn-meta">{{ 'BOTTOM_BAR.REPORT.Chunks meta' | translate: { count: knSemanticResult()!.chunks.length, tokens: knSemanticResult()!.estimatedTokens } }}</div>
@@ -480,7 +374,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
               <div class="kn-body">
                 <div class="kn-input-row">
                   <input class="kn-input" [placeholder]="'BOTTOM_BAR.REPORT.Impact placeholder' | translate" [value]="knImpactInput()" (input)="knImpactInput.set($any($event.target).value)" (keydown.enter)="execKnImpact()" />
-                  <button class="kn-run" (click)="execKnImpact()" [disabled]="!knImpactInput() || knLoading()"><iconify-icon icon="solar:play-bold" width="12"></iconify-icon></button>
+                  <button class="kn-run" (click)="execKnImpact()" [disabled]="!knImpactInput() || knLoading()"><iconify-icon icon="lucide:play" width="12"></iconify-icon></button>
                 </div>
                 @if (knImpactResult()) {
                   <div class="kn-meta">{{ 'BOTTOM_BAR.REPORT.Impacted files' | translate: { count: knImpactResult()!.nodes.length } }}</div>
@@ -492,7 +386,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
               <div class="kn-body">
                 <div class="kn-input-row">
                   <input class="kn-input" [placeholder]="'BOTTOM_BAR.REPORT.Memory placeholder' | translate" [value]="knMemoryInput()" (input)="knMemoryInput.set($any($event.target).value)" (keydown.enter)="execKnMemorySearch()" />
-                  <button class="kn-run" (click)="execKnMemorySearch()" [disabled]="knLoading()"><iconify-icon icon="solar:play-bold" width="12"></iconify-icon></button>
+                  <button class="kn-run" (click)="execKnMemorySearch()" [disabled]="knLoading()"><iconify-icon icon="lucide:play" width="12"></iconify-icon></button>
                 </div>
                 @if (knMemoryResult()) {
                   @for (entry of knMemoryResult()!.entries; track entry.id) {
@@ -511,23 +405,23 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
       </div>
     }
 
-    <!-- ── Commands Map Modal ── -->
+    <!-- Commands Map Modal -->
     @if (showCommandsModal && inSession() && activeSessionId()) {
       <div class="modal-backdrop" (click)="showCommandsModal = false"></div>
       <div class="modal-panel cmd-modal" appEscClose (escClose)="showCommandsModal = false">
         <div class="modal-header">
           <div class="modal-title">
-            <iconify-icon icon="solar:folder-with-files-bold-duotone" width="18"></iconify-icon>
+            <iconify-icon icon="lucide:folders" width="18"></iconify-icon>
             {{ 'QUICK_ACTION_BUILDER.Workspace commands' | translate }}
           </div>
           <div class="modal-header-right">
             <span class="modal-prompts">{{ 'QUICK_ACTION_BUILDER.Folders scanned' | translate: { count: smartActionService.folderMap().length } }}</span>
             <button class="cmd-rescan-btn" [disabled]="smartActionService.scanning()" (click)="rescanFolders()">
-              <iconify-icon icon="solar:refresh-bold" width="13" [class.cmd-spin]="smartActionService.scanning()"></iconify-icon>
+              <iconify-icon icon="lucide:refresh-cw" width="13" [class.cmd-spin]="smartActionService.scanning()"></iconify-icon>
               {{ 'QUICK_ACTION_BUILDER.Rescan' | translate }}
             </button>
-            <button class="modal-close" (click)="showCommandsModal = false">
-              <iconify-icon icon="solar:close-circle-bold" width="16"></iconify-icon>
+            <button class="modal-close" [attr.aria-label]="'COMMON.Close' | translate" (click)="showCommandsModal = false">
+              <iconify-icon icon="lucide:circle-x" width="16"></iconify-icon>
             </button>
           </div>
         </div>
@@ -535,12 +429,12 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
         <div class="modal-body cmd-body">
           @if (smartActionService.scanning()) {
             <div class="cmd-scanning">
-              <iconify-icon icon="solar:refresh-bold" width="20" class="cmd-spin"></iconify-icon>
+              <iconify-icon icon="lucide:refresh-cw" width="20" class="cmd-spin"></iconify-icon>
               <span>{{ 'QUICK_ACTION_BUILDER.Scanning' | translate }}</span>
             </div>
           } @else if (smartActionService.folderMap().length === 0) {
             <div class="cmd-empty">
-              <iconify-icon icon="solar:folder-error-bold-duotone" width="32"></iconify-icon>
+              <iconify-icon icon="lucide:folder-x" width="32"></iconify-icon>
               <span>{{ 'QUICK_ACTION_BUILDER.No commands' | translate }}</span>
             </div>
           } @else {
@@ -550,7 +444,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
             @for (folder of smartActionService.folderMap(); track folder.folderPath) {
               <div class="cmd-folder">
                 <div class="cmd-folder-header">
-                  <iconify-icon icon="solar:folder-bold" width="14"></iconify-icon>
+                  <iconify-icon icon="lucide:folder" width="14"></iconify-icon>
                   <span class="cmd-folder-name">{{ folder.folderName }}</span>
                   <span class="cmd-folder-path">{{ folder.folderPath }}</span>
                   <span class="cmd-folder-pm">{{ folder.commands.packageManager }}</span>
@@ -559,7 +453,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
                 @if (safeWords(objectKeys(folder.commands.npmScripts)).length > 0) {
                   <div class="cmd-section">
                     <span class="cmd-section-label">
-                      <iconify-icon icon="solar:code-file-bold" width="11"></iconify-icon>
+                      <iconify-icon icon="lucide:file-code" width="11"></iconify-icon>
                       package.json scripts
                     </span>
                     <div class="cmd-grid">
@@ -589,7 +483,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
                 @if (folder.commands.hasMakefile && safeWords(folder.commands.makeTargets).length > 0) {
                   <div class="cmd-section">
                     <span class="cmd-section-label">
-                      <iconify-icon icon="solar:settings-bold" width="11"></iconify-icon>
+                      <iconify-icon icon="lucide:settings" width="11"></iconify-icon>
                       {{ 'BOTTOM_BAR.REPORT.Makefile targets' | translate }}
                     </span>
                     <div class="cmd-grid">
@@ -603,7 +497,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
                 @if (safeWords(folder.commands.scriptFiles).length > 0) {
                   <div class="cmd-section">
                     <span class="cmd-section-label">
-                      <iconify-icon icon="solar:programming-bold" width="11"></iconify-icon>
+                      <iconify-icon icon="lucide:code-xml" width="11"></iconify-icon>
                       scripts/
                     </span>
                     <div class="cmd-grid">
@@ -621,19 +515,19 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
       </div>
     }
 
-    <!-- ── Eco Mode Modal ── -->
+    <!-- Eco Mode Modal -->
     @if (showEcoModal && inSession() && activeSessionId()) {
       <div class="modal-backdrop" (click)="showEcoModal = false"></div>
       <div class="modal-panel eco-modal" appEscClose (escClose)="showEcoModal = false">
         <div class="modal-header">
           <div class="modal-title">
-            <iconify-icon icon="solar:leaf-bold" width="18"></iconify-icon>
+            <iconify-icon icon="lucide:leaf" width="18"></iconify-icon>
             {{ 'BOTTOM_BAR.ECO.Title' | translate }}
           </div>
           <div class="modal-header-right">
             <span class="eco-status-label" [class.on]="ecoMode()">{{ (ecoMode() ? 'BOTTOM_BAR.ECO.Active' : 'BOTTOM_BAR.ECO.Inactive') | translate }}</span>
             <button class="modal-close" (click)="showEcoModal = false" [attr.aria-label]="'BOTTOM_BAR.REPORT.Close' | translate">
-              <iconify-icon icon="solar:close-circle-bold" width="16"></iconify-icon>
+              <iconify-icon icon="lucide:circle-x" width="16"></iconify-icon>
             </button>
           </div>
         </div>
@@ -642,7 +536,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
           <!-- Hero section -->
           <div class="eco-hero">
             <div class="eco-hero-icon" [class.active]="ecoMode()">
-              <iconify-icon icon="solar:leaf-bold" width="28"></iconify-icon>
+              <iconify-icon icon="lucide:leaf" width="28"></iconify-icon>
             </div>
             <div class="eco-hero-text">
               <span class="eco-hero-title">{{ 'BOTTOM_BAR.ECO.Hero title' | translate }}</span>
@@ -672,26 +566,6 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
             </div>
           </div>
 
-          <!-- Stats -->
-          <div class="eco-section">
-            <div class="eco-section-label">{{ 'BOTTOM_BAR.ECO.Bench title' | translate }}</div>
-            <p class="eco-desc">{{ 'BOTTOM_BAR.ECO.Bench note' | translate }}</p>
-            <div class="eco-stats">
-              <div class="eco-stat">
-                <span class="eco-stat-val green">~75%</span>
-                <span class="eco-stat-label">{{ 'BOTTOM_BAR.ECO.Stat tokens' | translate }}</span>
-              </div>
-              <div class="eco-stat">
-                <span class="eco-stat-val">100%</span>
-                <span class="eco-stat-label">{{ 'BOTTOM_BAR.ECO.Stat accuracy' | translate }}</span>
-              </div>
-              <div class="eco-stat">
-                <span class="eco-stat-val green">+26pp</span>
-                <span class="eco-stat-label">{{ 'BOTTOM_BAR.ECO.Stat improvement' | translate }}</span>
-              </div>
-            </div>
-          </div>
-
           <!-- Intensity selector -->
           <div class="eco-section">
             <div class="eco-section-label">{{ 'BOTTOM_BAR.ECO.Intensity' | translate }}</div>
@@ -708,7 +582,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
           <!-- Toggle -->
           <div class="eco-toggle-section">
             <button class="eco-toggle-btn" [class.active]="ecoMode()" (click)="toggleEcoMode()">
-              <iconify-icon [icon]="ecoMode() ? 'solar:pause-bold' : 'solar:play-bold'" width="14"></iconify-icon>
+              <iconify-icon [icon]="ecoMode() ? 'lucide:pause' : 'lucide:play'" width="14"></iconify-icon>
               {{ (ecoMode() ? 'BOTTOM_BAR.ECO.Deactivate' : 'BOTTOM_BAR.ECO.Activate') | translate }}
             </button>
             @if (ecoMode()) {
@@ -722,7 +596,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
-    /* ══════════════ BOTTOM BAR — tokenized ══════════════ */
+    /* BOTTOM BAR — tokenized */
     .bottom-bar {
       position: fixed;
       bottom: 0;
@@ -742,7 +616,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
 
     .spacer { flex: 1; }
 
-    /* ── Responsive: left group scrolls, right group collapses into ⋮ ── */
+    /* Responsive: left group scrolls, right group collapses into ⋮ */
     .bb-scroll {
       display: flex;
       align-items: center;
@@ -756,10 +630,8 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
 
     /* Children participate directly in the bar's flex row; the wrapper only
        exists so a single media-query rule can hide the whole group. */
-    .bb-right { display: contents; }
-
     .bb-more {
-      display: none;
+      display: inline-flex;
       align-items: center;
       height: 100%;
       padding: 0 var(--po-space-2);
@@ -767,34 +639,16 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
       flex-shrink: 0;
     }
 
-    .bottom-bar-cell, .bb-ui-switch, .update-chip { flex-shrink: 0; }
+    .bottom-bar-cell, .update-chip { flex-shrink: 0; }
 
-    /* In-session the left side needs ~920px (rail sidenav) to ~1110px (full
-       sidenav) and the right cells ~430-560px, so the bar overflows between
-       ~1350px and ~1540px of viewport. Collapse at 1500px to cover both
-       sidenav states with margin. */
-    @media (max-width: 1499.98px) {
-      .bottom-bar.in-session .bb-right { display: none; }
-      .bottom-bar.in-session .bb-more { display: inline-flex; }
-    }
-    /* Outside sessions the bar is nearly empty — collapse only on true
-       small screens (same breakpoint the bar already uses for mobile). */
-    @media (max-width: 767.98px) {
-      .bb-right { display: none; }
-      .bb-more { display: inline-flex; }
-    }
-
-    /* Outside a session: mic anchored to the bar's left edge, below
-       the sidebar rail avatar. Absolute so it does not shift the offset of the
-       efficiency section. */
-    .bb-voice-left {
-      position: absolute;
-      left: var(--po-space-2);
-      top: 0;
-      bottom: 0;
+    /* Mic with its shortcut chip, first cell of the right side. */
+    .bb-voice {
       display: inline-flex;
       align-items: center;
-      z-index: 2;
+      height: 100%;
+      padding: 0 var(--po-space-2);
+      border-left: 1px solid var(--po-border-subtle);
+      flex-shrink: 0;
     }
 
     /* Content-area offset lives on whichever element is first in the scroll
@@ -806,11 +660,11 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
     /* max(): with the session sidebar collapsed (48px) the content offset is
        narrower than the absolute mic dock, which would sit on "Efficiency". */
     .bb-scroll > :first-child {
-      margin-left: max(var(--bb-offset), var(--bb-voice-reserve, 0px));
+      margin-left: var(--bb-offset);
       transition: margin-left var(--po-duration-base) var(--po-ease-out);
     }
 
-    /* ── Token section ── */
+    /* Token section */
     .token-section {
       display: flex;
       align-items: center;
@@ -869,10 +723,10 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
       height: 18px;
       background: var(--po-accent-muted-bg);
       border-radius: var(--po-radius-sm);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
 
-    /* ── Right cells ── */
+    /* Right cells */
     .bottom-bar-cell {
       display: inline-flex;
       align-items: center;
@@ -910,15 +764,8 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
       border: 0;
       border-left: 1px solid var(--po-border-subtle);
     }
-    .bb-ui-switch { display: inline-flex; align-items: center; height: 100%; }
 
-    /* Mobile connect cell shows a short label next to the icon. */
     .bb-mobile { position: relative; }
-    .bb-mobile-label {
-      font-size: var(--po-text-xs);
-      font-weight: var(--po-weight-semibold);
-      letter-spacing: 0.02em;
-    }
 
     .bottom-bar-cell.version {
       color: var(--po-text-tertiary);
@@ -930,13 +777,13 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
       white-space: nowrap;
     }
 
-    /* ── Update chip ── */
+    /* Update chip */
     .update-chip {
       display: inline-flex;
       align-items: center;
       gap: var(--po-space-1);
       background: var(--po-accent-muted-bg);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       font-weight: var(--po-weight-semibold);
       padding: 2px var(--po-space-2);
       border-radius: var(--po-radius-pill);
@@ -946,7 +793,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
       font-size: var(--po-text-xs);
       transition: background var(--po-duration-fast) var(--po-ease-out);
     }
-    .update-chip:hover { background: var(--po-accent-muted-bg); color: var(--po-accent-hover); }
+    .update-chip:hover { background: var(--po-accent-muted-bg); color: var(--po-accent-text); }
 
     .update-dot {
       width: 5px; height: 5px; border-radius: var(--po-radius-pill);
@@ -955,7 +802,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
     }
     @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 
-    /* ── Update states ── */
+    /* Update states */
     .update-available { color: var(--po-success) !important; }
     .update-available:hover { color: var(--po-success) !important; background: var(--po-success-bg); }
     .update-ready { color: var(--po-success) !important; font-weight: var(--po-weight-bold); }
@@ -967,9 +814,9 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
     .spin { animation: spin 1s linear infinite; display: inline-block; }
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-    /* ── Semantic color helper ── */
+    /* Semantic color helper */
     .green { color: var(--po-success) !important; }
-    .red { color: var(--po-danger, #ef4444) !important; }
+    .red { color: var(--po-error, #ef4444) !important; }
 
 
     /* Sidebar condensed mode */
@@ -990,7 +837,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
       .bb-scroll > :first-child { margin-left: 0; }
     }
 
-    /* ══════════ MODAL — solid surface, tokenized ══════════ */
+    /* MODAL — solid surface, tokenized */
     .modal-backdrop {
       position: fixed; inset: 0;
       background: rgb(0 0 0 / 0.55);
@@ -1072,7 +919,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
         border-color var(--po-duration-fast) var(--po-ease-out);
     }
     .modal-tab:hover { color: var(--po-text-secondary); }
-    .modal-tab.active { color: var(--po-accent); border-bottom-color: var(--po-accent); }
+    .modal-tab.active { color: var(--po-accent-text); border-bottom-color: var(--po-accent); }
 
     /* Summary */
     .savings-note {
@@ -1082,14 +929,13 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
       margin: 0 0 var(--po-space-3, 12px);
       padding: var(--po-space-2, 8px) var(--po-space-3, 12px);
       border: 1px solid var(--po-border-subtle, rgba(127,127,127,.2));
-      border-left: 2px solid var(--po-accent, #7c5cff);
       border-radius: var(--po-radius-md, 8px);
       background: var(--po-bg-2, rgba(127,127,127,.06));
       color: var(--po-text-secondary, inherit);
       font-size: var(--po-text-xs, 11px);
       line-height: 1.45;
     }
-    .savings-note iconify-icon { flex-shrink: 0; margin-top: 1px; color: var(--po-accent, #7c5cff); }
+    .savings-note iconify-icon { flex-shrink: 0; margin-top: 1px; color: var(--po-accent-text, #7c5cff); }
     .summary-row {
       display: flex; align-items: center;
       padding: var(--po-space-3) var(--po-space-4);
@@ -1157,7 +1003,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
     .dim { color: var(--po-text-tertiary); }
 
     .engine-name { display: flex; align-items: center; gap: var(--po-space-1); }
-    .engine-name iconify-icon { opacity: 0.8 !important; color: var(--po-accent); }
+    .engine-name iconify-icon { opacity: 0.8 !important; color: var(--po-accent-text); }
     .impact-bar-wrap {
       width: 60px; height: 4px; background: var(--po-bg-2);
       border-radius: var(--po-radius-pill); overflow: hidden; display: inline-block;
@@ -1193,7 +1039,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
       line-height: var(--po-leading-body);
     }
 
-    /* ══════════ COMMANDS SCAN BUTTON ══════════ */
+    /* COMMANDS SCAN BUTTON */
     .cmd-scan-btn {
       display: inline-flex; align-items: center; gap: var(--po-space-1);
       height: 100%; padding: 0 var(--po-space-3);
@@ -1214,7 +1060,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
       padding: 0 3px; border-radius: var(--po-radius-xs); line-height: 1.4;
     }
 
-    /* ══════════ COMMANDS MODAL ══════════ */
+    /* COMMANDS MODAL */
     .cmd-modal { width: 640px; }
     .cmd-body { padding: 0; }
     .cmd-hint {
@@ -1249,7 +1095,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
       font-size: var(--po-text-xs); font-weight: var(--po-weight-semibold);
       text-transform: uppercase;
       padding: 1px 5px; border-radius: var(--po-radius-xs);
-      background: var(--po-accent-muted-bg); color: var(--po-accent);
+      background: var(--po-accent-muted-bg); color: var(--po-accent-text);
       letter-spacing: 0.04em;
     }
     .cmd-section { padding: var(--po-space-1) var(--po-space-4) var(--po-space-2) var(--po-space-6); }
@@ -1291,11 +1137,11 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
     .cmd-rescan-btn:hover { background: var(--po-warning-bg); }
     .cmd-rescan-btn:disabled { opacity: 0.5; pointer-events: none; }
 
-    /* ══════════════ KNOWLEDGE (inside efficiency modal) ══════════════ */
+    /* KNOWLEDGE (inside efficiency modal) */
     .kn-indexing {
       display: flex; align-items: center; gap: var(--po-space-2);
       padding: var(--po-space-2) var(--po-space-4);
-      font-size: var(--po-text-xs); color: var(--po-accent);
+      font-size: var(--po-text-xs); color: var(--po-accent-text);
       border-bottom: 1px solid var(--po-border-subtle);
     }
     .kn-tabs { display: flex; border-bottom: 1px solid var(--po-border-subtle); }
@@ -1311,7 +1157,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
         border-color var(--po-duration-fast) var(--po-ease-out);
     }
     .kn-tab:hover { color: var(--po-text-secondary); }
-    .kn-tab.active { color: var(--po-accent); border-bottom-color: var(--po-accent); }
+    .kn-tab.active { color: var(--po-accent-text); border-bottom-color: var(--po-accent); }
     .kn-body { padding: var(--po-space-3) var(--po-space-4); }
     .kn-input-row { display: flex; gap: var(--po-space-1); margin-bottom: var(--po-space-2); }
     .kn-input {
@@ -1326,6 +1172,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
     }
     .kn-input::placeholder { color: var(--po-text-tertiary); }
     .kn-input:focus { border-color: var(--po-accent); }
+    .kn-select:focus-visible { outline: 2px solid var(--po-accent-text, #6366F1); outline-offset: 2px; }
     .kn-select {
       background: var(--po-bg-2); border: 1px solid var(--po-border-subtle);
       color: var(--po-text-secondary);
@@ -1371,11 +1218,11 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
       font-size: var(--po-text-xs); font-weight: var(--po-weight-bold);
       text-transform: uppercase;
       padding: 1px 5px; border-radius: var(--po-radius-xs); flex-shrink: 0;
-      background: var(--po-accent-muted-bg); color: var(--po-accent);
+      background: var(--po-accent-muted-bg); color: var(--po-accent-text);
     }
     .kmc-bug         { background: var(--po-error-bg);   color: var(--po-error); }
-    .kmc-architecture{ background: var(--po-accent-muted-bg); color: var(--po-accent); }
-    .kmc-pattern     { background: var(--po-accent-muted-bg); color: var(--po-accent); }
+    .kmc-architecture{ background: var(--po-accent-muted-bg); color: var(--po-accent-text); }
+    .kmc-pattern     { background: var(--po-accent-muted-bg); color: var(--po-accent-text); }
     .kmc-config      { background: var(--po-warning-bg); color: var(--po-warning); }
     .kmc-dependency  { background: var(--po-info-bg);    color: var(--po-info); }
     .kmc-warning     { background: var(--po-warning-bg); color: var(--po-warning); }
@@ -1389,7 +1236,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
       text-align: center; padding: var(--po-space-3) 0;
     }
 
-    /* ══════════════ ECO MODE BUTTON ══════════════ */
+    /* ECO MODE BUTTON */
     .eco-btn {
       display: inline-flex; align-items: center; gap: var(--po-space-1);
       height: 100%; padding: 0 var(--po-space-3);
@@ -1410,7 +1257,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
       letter-spacing: 0.06em;
     }
 
-    /* ══════════════ ECO MODAL ══════════════ */
+    /* ECO MODAL */
     .eco-modal { width: 640px; max-height: none; overflow-y: visible; }
     .eco-body { padding: 0; }
 
@@ -1467,7 +1314,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
     }
     .eco-desc:last-child { margin-bottom: 0; }
     .eco-link {
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       text-decoration: none;
       font-weight: var(--po-weight-semibold);
     }
@@ -1494,28 +1341,6 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
       font-style: italic;
     }
     .eco-example-text.dim { color: var(--po-text-tertiary); }
-
-    .eco-stats {
-      display: flex; gap: var(--po-space-3);
-    }
-    .eco-stat {
-      flex: 1; display: flex; flex-direction: column; align-items: center;
-      gap: 2px;
-      padding: var(--po-space-2);
-      background: var(--po-bg-2);
-      border-radius: var(--po-radius-md);
-      border: 1px solid var(--po-border-subtle);
-    }
-    .eco-stat-val {
-      font-size: var(--po-text-lg); font-weight: var(--po-weight-bold);
-      color: var(--po-text-primary);
-      font-variant-numeric: tabular-nums;
-    }
-    .eco-stat-label {
-      font-size: 9px; font-weight: var(--po-weight-semibold);
-      color: var(--po-text-tertiary);
-      text-align: center; letter-spacing: 0.02em;
-    }
 
     .eco-levels {
       display: flex; flex-direction: column; gap: var(--po-space-1);
@@ -1646,16 +1471,6 @@ export class BottomBarComponent implements OnDestroy {
 
   inSession = signal(false);
 
-  /** Voice dock expanded state — per-context default lives in VoiceAgentService. */
-  voiceDockExpanded = computed(() =>
-    this.inSession() ? this.voiceUi.dockExpandedInSession() : this.voiceUi.dockExpandedElsewhere(),
-  );
-
-  setVoiceDockExpanded(expanded: boolean): void {
-    if (this.inSession()) this.voiceUi.dockExpandedInSession.set(expanded);
-    else this.voiceUi.dockExpandedElsewhere.set(expanded);
-  }
-
   stats = signal<SessionTokenStats | null>(null);
   activeWorkspacePath = signal<string | null>(null);
   activeSessionId = signal<string | null>(null);
@@ -1672,10 +1487,6 @@ export class BottomBarComponent implements OnDestroy {
     return Math.round(s.promptCount / days);
   }
 
-  /** Right edge of the absolute mic dock (+ gap): minimum left offset of the scroll group. */
-  private voiceLeft = viewChild('voiceLeft', { read: ElementRef });
-  voiceLeftReserve = signal(0);
-
   private hookService = inject(ClaudeHookService);
   /** Cold-resume check: provider cache expired while the session was idle. */
   private checkColdResume = () => { if (this.inSession()) this.hookService.maybeWarnColdResume(this.stats()); };
@@ -1684,14 +1495,6 @@ export class BottomBarComponent implements OnDestroy {
   constructor() {
     effect(() => { this.stats(); this.checkColdResume(); });
     window.addEventListener('focus', this.checkColdResume);
-
-    effect((onCleanup) => {
-      const el = this.voiceLeft()?.nativeElement as HTMLElement | undefined;
-      if (!el) { this.voiceLeftReserve.set(0); return; }
-      const ro = new ResizeObserver(() => this.voiceLeftReserve.set(Math.ceil(el.offsetLeft + el.offsetWidth + 12)));
-      ro.observe(el);
-      onCleanup(() => ro.disconnect());
-    });
 
     this.subs.push(this.smartActionService.commandsModalRequested.subscribe(() => this.openCommandsModal()));
 
@@ -1737,9 +1540,9 @@ export class BottomBarComponent implements OnDestroy {
     this.subs.forEach((s) => s.unsubscribe());
   }
 
-  // ── Provider usage helpers ──────────────────────────────────────
+  // Provider usage helpers
 
-  // ── Token efficiency helpers ──────────────────────────────────
+  // Token efficiency helpers
 
   fmtNum(n: number): string {
     if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'M';
@@ -1785,27 +1588,38 @@ export class BottomBarComponent implements OnDestroy {
       .sort((a, b) => (b!.analytics?.tokensSaved ?? 0) - (a!.analytics?.tokensSaved ?? 0));
   });
 
-  /** Items for the ⋮ menu that replaces the right cells on narrow screens. */
-  moreMenuItems(): KebabMenuItem[] {
+  /**
+   * Update cell beside ⋮: null (nothing rendered) unless a new version is
+   * around. Derived from signals the updater already keeps — no extra polling.
+   */
+  updateCell = computed<'available' | 'downloading' | 'downloaded' | 'spotted' | null>(() => {
+    if (!this.desktopUpdate.isDesktop) return null;
+    const st = this.desktopUpdate.info().state;
+    if (st === 'available' || st === 'downloading' || st === 'downloaded') return st;
+    if (st === 'checking' || st === 'error') return null;
+    const v = this.versionService.state();
+    return v.updateAvailable && !v.updateRequired ? 'spotted' : null;
+  });
+
+  /** ⋮ menu: everything that is not mic, mobile or a pending update. */
+  moreMenuItems = computed<KebabMenuItem[]>(() => {
     const items: KebabMenuItem[] = [];
     const t = (key: string, params?: Record<string, unknown>): string => this.translate.instant(key, params);
-    if (this.uiStyle() === 'minimal' && this.isDesktop) {
-      items.push({ id: 'mobile', label: t('BOTTOM_BAR.Connect mobile'), icon: 'solar:smartphone-bold' });
-    }
     if (this.uiStyle() === 'minimal' && this.inSession()) {
-      items.push({ id: 'shortcuts', label: t('BOTTOM_BAR.Keyboard shortcuts'), icon: 'solar:keyboard-bold' });
+      items.push({ id: 'shortcuts', label: t('BOTTOM_BAR.Keyboard shortcuts'), icon: 'lucide:keyboard' });
     }
+    items.push({ id: 'voice-commands', label: t('voice.guide.title'), icon: 'lucide:mic' });
     items.push(
-      { id: 'ui-classic', label: `${t('BOTTOM_BAR.Classic UI')}${this.uiStyle() === 'classic' ? '  ✓' : ''}`, icon: 'solar:widget-2-bold', divider: items.length > 0 },
-      { id: 'ui-minimal', label: `${t('BOTTOM_BAR.Minimal UI')}${this.uiStyle() === 'minimal' ? '  ✓' : ''}`, icon: 'solar:sidebar-minimalistic-bold' },
-      { id: 'language', label: t('BOTTOM_BAR.Language code', { code: this.currentLang().toUpperCase() }), icon: 'solar:global-bold', divider: true },
-      { id: 'support', label: t('TOPBAR.Support'), icon: 'solar:chat-round-call-bold' },
+      { id: 'ui-classic', label: `${t('BOTTOM_BAR.Classic UI')}${this.uiStyle() === 'classic' ? '  ✓' : ''}`, icon: 'lucide:layout-grid', divider: items.length > 0 },
+      { id: 'ui-minimal', label: `${t('BOTTOM_BAR.Minimal UI')}${this.uiStyle() === 'minimal' ? '  ✓' : ''}`, icon: 'lucide:panel-left' },
+      { id: 'language', label: t('BOTTOM_BAR.Language code', { code: this.currentLang().toUpperCase() }), icon: 'lucide:globe', divider: true },
+      { id: 'support', label: t('TOPBAR.Support'), icon: 'lucide:phone-call' },
     );
     if (this.desktopUpdate.isDesktop) {
       const info = this.desktopUpdate.info();
-      const upd: KebabMenuItem = { id: 'updates', label: t('BOTTOM_BAR.Check updates'), icon: 'solar:refresh-bold', divider: true };
+      const upd: KebabMenuItem = { id: 'updates', label: t('BOTTOM_BAR.Check updates'), icon: 'lucide:refresh-cw', divider: true };
       switch (info.state) {
-        case 'available': upd.label = t('BOTTOM_BAR.Update version', { version: info.version }); upd.icon = 'solar:download-bold'; break;
+        case 'available': upd.label = t('BOTTOM_BAR.Update version', { version: info.version }); upd.icon = 'lucide:download'; break;
         case 'downloading': upd.label = t('BOTTOM_BAR.Downloading percent', { percent: info.progress?.percent?.toFixed(0) || 0 }); upd.disabled = true; break;
         case 'downloaded': upd.label = t('BOTTOM_BAR.Restart to update'); break;
         case 'checking': upd.label = t('BOTTOM_BAR.Checking'); upd.disabled = true; break;
@@ -1814,7 +1628,7 @@ export class BottomBarComponent implements OnDestroy {
       items.push(upd);
     }
     return items;
-  }
+  });
 
   /** `/admin/feedback` does not exist here: the wildcard route silently sent people to Sessions. */
   openSupport(): void {
@@ -1825,6 +1639,7 @@ export class BottomBarComponent implements OnDestroy {
     switch (id) {
       case 'mobile': this.openRemoteAccessModal(); break;
       case 'shortcuts': this.openShortcutsModal(); break;
+      case 'voice-commands': this.voiceUi.openHelpRequest.update((n) => n + 1); break;
       case 'ui-classic': this.setUiStyle('classic'); break;
       case 'ui-minimal': this.setUiStyle('minimal'); break;
       case 'language': this.openLanguageModal(); break;
@@ -1855,7 +1670,7 @@ export class BottomBarComponent implements OnDestroy {
     return this.activeOptimizations().reduce((sum, o) => sum + (o.analytics?.tokensSaved ?? 0), 0);
   });
 
-  // ── Language picker ─────────────────────────────────────────────
+  // Language picker
 
   /** Connecting a phone is a PromptOps Desktop feature: opens its locked dialog. */
   openRemoteAccessModal(): void {
@@ -1960,7 +1775,7 @@ export class BottomBarComponent implements OnDestroy {
     return (names ?? []).filter(isSafeCommandWord);
   }
 
-  // ── Eco Mode ────────────────────────────────
+  // Eco Mode
 
   openEcoModal(): void {
     this.showModal = false;

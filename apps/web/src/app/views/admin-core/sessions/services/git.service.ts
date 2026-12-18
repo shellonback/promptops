@@ -148,7 +148,7 @@ export class GitService {
   commitError = scopedSignal<string | null>(() => this.effectiveCwd(), null);
   generatingMessage = signal(false);
   generateError = scopedSignal<string | null>(() => this.effectiveCwd(), null);
-  // ── Git tooling preferences (persisted in localStorage) ──────────────
+  // Git tooling preferences (persisted in localStorage)
   /** Commit-message convention used by AI generation.
    *  'conventional' → Conventional Commits (feat:, fix:, docs:, …); 'plain' → free-form. */
   commitConvention = signal<'conventional' | 'plain'>(
@@ -450,7 +450,7 @@ export class GitService {
     }
   }
 
-  // ── Pull ──────────────────────────────────────────────────────────────
+  // Pull
   async pull(cwd: string): Promise<void> {
     this.pulling.set(true);
     this.syncError.set(null, cwd);
@@ -479,7 +479,7 @@ export class GitService {
     }
   }
 
-  // ── Push ──────────────────────────────────────────────────────────────
+  // Push
   async push(cwd: string): Promise<void> {
     // Safe-push preferences (configured in the Git Settings modal).
     if (this.confirmBeforePush()) {
@@ -511,7 +511,7 @@ export class GitService {
     }
   }
 
-  // ── Mini terminal (exec arbitrary git command) ───────────────────
+  // Mini terminal (exec arbitrary git command)
   miniTerminalOpen = signal(false);
   miniTerminalOutput = signal<string[]>([]);
   miniTerminalRunning = signal(false);
@@ -544,7 +544,7 @@ export class GitService {
     this.miniTerminalOutput.set([]);
   }
 
-  // ── File diff viewer ─────────────────────────────────────────────────
+  // File diff viewer
   async viewFileDiff(cwd: string, filePath: string): Promise<void> {
     this.diffViewFile.set(filePath);
     this.diffViewContent.set('');
@@ -565,7 +565,7 @@ export class GitService {
     this.diffViewContent.set('');
   }
 
-  // ── Base64 file readers (image previews) ────────────────────────────
+  // Base64 file readers (image previews)
   async readFileBase64(cwd: string, filePath: string): Promise<{ ok: boolean; data?: string; mimeType?: string; size?: number; error?: string }> {
     if (!this.isDesktop) return { ok: false, error: 'Not in the desktop app' };
     try {
@@ -584,7 +584,7 @@ export class GitService {
     }
   }
 
-  // ── Commit log ──────────────────────────────────────────────────────
+  // Commit log
   async fetchLog(cwd: string, limit: number = 100): Promise<{ ok: boolean; commits?: any[]; branches?: string[]; currentBranch?: string; error?: string }> {
     if (!this.isDesktop) return { ok: false, error: 'Not in the desktop app' };
     try {
@@ -623,7 +623,7 @@ export class GitService {
     this.commitViewDiff.set('');
   }
 
-  // ── Conflict resolution ─────────────────────────────────────────────
+  // Conflict resolution
   async checkConflicts(cwd: string): Promise<void> {
     try {
       const result = await this.api.gitConflictFiles(cwd);
@@ -658,7 +658,7 @@ export class GitService {
     }
   }
 
-  // ── Branches ──────────────────────────────────────────────────────────
+  // Branches
   async loadBranches(cwd: string): Promise<void> {
     this.branchLoading.set(true);
     try {
@@ -715,7 +715,7 @@ export class GitService {
     }
   }
 
-  // ── AI branch name generation ────────────────────────────────────────
+  // AI branch name generation
   async generateBranchName(cwd: string, provider: ProviderType): Promise<void> {
     this.generatingBranchName.set(true);
     this.syncError.set(null, cwd);
@@ -736,7 +736,7 @@ export class GitService {
     }
   }
 
-  // ── Clone ──────────────────────────────────────────────────────────────
+  // Clone
   cloning = signal(false);
   cloneError = signal<string | null>(null);
 
@@ -757,7 +757,7 @@ export class GitService {
     }
   }
 
-  // ── Discover repos in subfolders ─────────────────────────────────────
+  // Discover repos in subfolders
   async discoverRepos(cwd: string): Promise<DiscoveredRepo[]> {
     if (!this.isDesktop || !cwd) return [];
     try {
@@ -768,7 +768,7 @@ export class GitService {
     }
   }
 
-  // ── Multi-repo workspace context (quick-commit ⇄ Git Explorer sync) ──
+  // Multi-repo workspace context (quick-commit ⇄ Git Explorer sync)
   /** Workspace root the sidebar git widgets are scoped to (the session cwd). */
   workspaceRoot = signal<string | null>(null);
   /** Repos found in the root's immediate subfolders when the root itself is
@@ -874,7 +874,7 @@ export class GitService {
     } catch { /* ignore */ }
   }
 
-  // ── Merge ─────────────────────────────────────────────────────────
+  // Merge
   merging = signal(false);
   mergeError = signal<string | null>(null);
   mergeResults = signal<{ source: string; ok: boolean; error?: string; conflict?: boolean }[]>([]);
@@ -927,7 +927,7 @@ export class GitService {
     }
   }
 
-  // ── History-graph context-menu operations ──────────────────────────
+  // History-graph context-menu operations
   // Thin wrappers: no shared signal state — the Git explorer surfaces
   // results/errors locally next to the gesture that triggered them.
 
@@ -1051,7 +1051,7 @@ export class GitService {
     }
   }
 
-  // ── Worktrees ────────────────────────────────────────────────────────
+  // Worktrees
   async listWorktrees(cwd: string): Promise<{ ok: boolean; worktrees?: GitWorktree[]; error?: string }> {
     if (!this.isDesktop || !cwd) return { ok: false, error: 'Not in the desktop app' };
     try {
@@ -1088,7 +1088,7 @@ export class GitService {
     }
   }
 
-  // ── AI Resolver for pull/push failures ───────────────────────────────
+  // AI Resolver for pull/push failures
   aiResolving = scopedSignal<boolean>(() => this.effectiveCwd(), false);
   aiResolveSteps = scopedSignal<string[]>(() => this.effectiveCwd(), []);
   aiResolvePhase = scopedSignal<string>(() => this.effectiveCwd(), '');
@@ -1130,8 +1130,8 @@ export class GitService {
     const r = await this.aiResolveSync(cwd, op, 'claude-code-cli', error, { auto: true });
     if (r.ok && !r.partial) {
       this.syncSuccess.set(op === 'push'
-        ? 'Remote had new commits — merged safely and pushed ✓'
-        : 'Pull needed a merge — done safely ✓', cwd);
+        ? 'Remote had new commits: merged safely and pushed ✓'
+        : 'Pull needed a merge: done safely ✓', cwd);
     }
     return true;
   }
@@ -1191,7 +1191,7 @@ export class GitService {
     }
   }
 
-  // ── AI commit message generation ──────────────────────────────────────
+  // AI commit message generation
   setCommitConvention(c: string): void {
     const v: 'conventional' | 'plain' = c === 'plain' ? 'plain' : 'conventional';
     this.commitConvention.set(v);

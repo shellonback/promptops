@@ -5,7 +5,13 @@
   // Support kill switch: localStorage promptops.linux-perf = off.
   try { if (localStorage.getItem('promptops.linux-perf') === 'off') return; } catch (e) {}
   // WebKitGTK (Linux desktop app): "(X11; Linux x86_64) AppleWebKit" without Chrome.
-  if (/Linux/.test(ua) && /AppleWebKit/.test(ua) && !/Chrome|Chromium|Android/.test(ua)) {
+  // The native side injects the real OS (window.__PROMPTOPS_OS__): the WebKitGTK
+  // UA can pose as Safari on macOS, so the UA test alone may not fire.
+  var injectedOs = window.__PROMPTOPS_OS__;
+  var isGtk = injectedOs
+    ? injectedOs === 'linux'
+    : /Linux/.test(ua) && /AppleWebKit/.test(ua) && !/Chrome|Chromium|Android/.test(ua);
+  if (isGtk) {
     document.documentElement.classList.add('po-webkitgtk');
   }
   // Intel Mac (flag injected by the native side): dual GPU and external

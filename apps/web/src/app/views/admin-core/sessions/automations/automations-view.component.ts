@@ -12,6 +12,7 @@ import { LOCAL_MACHINE, UNKNOWN_REMOTE_MACHINE, machineKeyForPath } from '../ses
 import { SidebarMachineStateService } from '../session-sidebar/sidebar-machine-state.service';
 import { SPAWN_PROVIDERS } from '../services/spawn-providers.const';
 import { Automation, AutomationKind, AutomationRun, AutomationsService, WEEKDAYS, describeSchedule, recapLine, skipReason } from './automations.service';
+import { A11yClickDirective } from '@common/a11y-click.directive';
 
 interface PickRow {
   key: string; kind: 'folder' | 'workspace' | 'session'; depth: number; name: string;
@@ -33,7 +34,7 @@ const RUN_LABEL: Record<AutomationRun['status'], string> = { started: 'Started',
 @Component({
   selector: 'app-automations-view',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, A11yClickDirective],
   template: `
     <div class="au">
       <header class="au-head">
@@ -219,7 +220,7 @@ const RUN_LABEL: Record<AutomationRun['status'], string> = { started: 'Started',
             <section class="au-section">
               <div class="au-section-title">Recent runs</div>
               @for (r of recentRuns(); track r.id) {
-                <div class="au-run" [class.has-recap]="!!r.summary" (click)="r.summary && toggleRecap(r.id)">
+                <div appA11yClick [a11yDisabled]="!r.summary" class="au-run" [class.has-recap]="!!r.summary" (click)="r.summary && toggleRecap(r.id)">
                   <span class="au-run-status" [class]="'au-run-status s-' + r.status">{{ runLabel[r.status] }}</span>
                   <span class="au-run-name">{{ r.automationName }}</span>
                   <span class="au-run-detail">{{ r.summary ? line(r.summary) : (r.detail || (r.manual ? 'Run now' : 'On schedule')) }}</span>
@@ -341,7 +342,7 @@ const RUN_LABEL: Record<AutomationRun['status'], string> = { started: 'Started',
     .au-run-status { flex: none; width: 58px; font-family: var(--au-mono); font-size: 0.66rem; font-weight: 700; text-transform: uppercase; }
     .s-started { color: var(--au-success); } .s-error { color: var(--au-error); } .s-skipped, .s-missed { color: var(--au-warning); }
     .au-run-name { flex: 0 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .au-from-agent { margin-left: 10px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--po-accent, #7c6cff); background: color-mix(in srgb, var(--po-accent, #7c6cff) 14%, transparent); vertical-align: middle; }
+    .au-from-agent { margin-left: 10px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--po-accent-text, #7c6cff); background: color-mix(in srgb, var(--po-accent, #7c6cff) 14%, transparent); vertical-align: middle; }
     .au-run.has-recap { cursor: pointer; }
     .au-run.has-recap:hover { background: color-mix(in srgb, var(--po-text-primary) 4%, transparent); }
     .au-run-status.s-done { color: var(--au-success); }

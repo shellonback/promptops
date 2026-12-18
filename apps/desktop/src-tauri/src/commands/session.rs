@@ -178,6 +178,19 @@ pub struct SessionViewState {
     pub ide_right_collapsed: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub locked_sub_agent_ids: Option<Vec<String>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sidebar_width: Option<f64>,
+    /// 'auto' | 'columns' | 'rows' | 'tabs' (free string: a new value from
+    /// the renderer must not make the read fail).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sub_agent_layout: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sub_agents_cover_main: Option<bool>,
+    /// Fields this version does not know: kept as they are. The save on exit
+    /// writes the whole object back to the store, and without this every
+    /// field added by the renderer was lost on each close.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, JsonValue>,
 }
 
 /// SessionEvent — history log entry.
@@ -422,6 +435,12 @@ struct SessionPty {
     /// destroy/standby for providers that ignore the SIGHUP from closing the
     /// master. The reap (wait) is done by the reader thread at EOF.
     killer: Mutex<Box<dyn ChildKiller + Send + Sync>>,
+    /// PID of the PTY's root process (the session shell), to verify the
+    /// background tasks before auto-standby. None = remote/unknown.
+    root_pid: Option<u32>,
+    /// Epoch-ms of the FIRST background tool (Bash run_in_background, Monitor)
+    /// still to verify; 0 = none. Lives with the PTY: a wake starts again from 0.
+    bg_task_since_ms: std::sync::atomic::AtomicU64,
 }
 
 /// Session PTY teardown: explicit kill of the child, then drop (closes
@@ -585,6 +604,16 @@ impl Default for SessionManager {
 }
 
 impl SessionManager {
+    /// Session open on the provider conversation `sid`: (id, name).
+    pub(crate) fn session_for_conversation(&self, sid: &str) -> Option<(String, String)> {
+        self.state
+            .lock()
+            .sessions
+            .iter()
+            .find(|(_, s)| s.claude_session_id.as_deref() == Some(sid))
+            .map(|(id, s)| (id.clone(), s.name.clone()))
+    }
+
     pub fn new() -> Self {
         Self {
             state: Mutex::new(ManagerState::default()),
@@ -1308,8 +1337,14 @@ impl SessionManager {
     /// Dedup by name against already live sessions. BLOCKING.
     pub fn restore_from_store(&self) -> usize {
         let auth = self.snapshot_auth();
-        let rows = api_list(&auth);
+        let listed = api_list(&auth);
+        let received = listed
+            .as_ref()
+            .map(|rows| rows.len())
+            .map_err(|e| e.clone());
+        let rows = listed.unwrap_or_default();
         let mut restored = 0usize;
+        let mut skipped = 0usize;
         // Stable sidebar order from one launch to the next. The renderer sorts
         // by createdAt and restored sessions get the restore timestamp: with
         // `now_iso()` per row, consecutive rows land in the same
@@ -1325,6 +1360,7 @@ impl SessionManager {
         let mut guard = self.state.lock();
         for (idx, row) in rows.into_iter().enumerate() {
             let Some(name) = row.get("name").and_then(|v| v.as_str()) else {
+                skipped += 1;
                 continue;
             };
             // Same comparison as the store and create_session: a live "API"
@@ -1345,87 +1381,18 @@ impl SessionManager {
             {
                 continue;
             }
-            let id = Uuid::new_v4().to_string();
-            let now = now_iso();
-            // createdAt = created_at of the stored record (immutable): the sidebar
-            // sorts by createdAt, so the order stays the creation order on
-            // every launch, on all platforms. Fallback (row without a
-            // valid created_at): base + row index, never the per-row timestamp.
-            let created_at =
-                row_created_at_iso(&row).unwrap_or_else(|| iso_from_epoch_ms(base_ms + idx as u64));
-            let provider = restored_provider(&row);
-            let mut config: SessionConfig = row
-                .get("config")
-                .cloned()
-                .and_then(|c| serde_json::from_value(c).ok())
-                .unwrap_or_default();
-            if config.token_history_id.is_none() {
-                config.token_history_id = Some(
-                    row.get("id")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or(&id)
-                        .to_string(),
-                );
-            }
-            restored_account_compat(&mut config);
-            let workspace =
-                row.get("workspace_path")
-                    .and_then(|v| v.as_str())
-                    .map(|p| WorkspaceBinding {
-                        path: p.to_string(),
-                        name: row
-                            .get("workspace_name")
-                            .and_then(|v| v.as_str())
-                            .map(str::to_string)
-                            .unwrap_or_else(|| basename(p)),
-                    });
-            let session = AgentSession {
-                id: id.clone(),
-                name: name.to_string(),
-                provider,
-                status: "standby".into(),
-                config,
-                workspace,
-                workspace_id: row
-                    .get("workspace_id")
-                    .and_then(|v| v.as_str())
-                    .map(str::to_string),
-                claude_session_id: row
-                    .get("claude_session_id")
-                    .and_then(|v| v.as_str())
-                    .map(str::to_string),
-                parent_session_id: None,
-                created_at,
-                updated_at: now.clone(),
-                history: vec![SessionEvent {
-                    timestamp: now,
-                    event_type: "restored".into(),
-                    data: None,
-                }],
-                pending_interactions: Vec::new(),
-                view_state: row
-                    .get("view_state")
-                    .cloned()
-                    .and_then(|v| serde_json::from_value(v).ok()),
-                has_terminal: false,
-                pty: None,
-                standby_at: Some(
-                    row.get("standby_at")
-                        .and_then(|v| v.as_str())
-                        .map(str::to_string)
-                        .unwrap_or_else(now_iso),
-                ),
-                parked_buffer: row
-                    .get("id")
-                    .and_then(|v| v.as_str())
-                    .and_then(read_parked_buffer_file),
+            let Some((id, session, db_id)) = session_from_row(&row, base_ms + idx as u64) else {
+                skipped += 1;
+                continue;
             };
-            if let Some(db_id) = row.get("id").and_then(|v| v.as_str()) {
-                guard.db_ids.insert(id.clone(), db_id.to_string());
+            if let Some(db_id) = db_id {
+                guard.db_ids.insert(id.clone(), db_id);
             }
             guard.sessions.insert(id, session);
             restored += 1;
         }
+        drop(guard);
+        *boot_restore_cell().lock() = restore_outcome(&received, restored, skipped);
         restored
     }
 
@@ -1444,9 +1411,106 @@ impl SessionManager {
             .map(|(local_id, _)| local_id.clone())
     }
 
+    /// A session the store knows and Rust does not (the boot restore missed
+    /// or skipped it): ONLY that one is restored, parked as at boot, so the
+    /// wake resumes its conversation. A record of another profile is not
+    /// returned by the store: nothing to do. Returns the local id.
+    pub fn restore_one_from_store(&self, db_id: &str) -> Option<String> {
+        if let Some(local) = self.resolve_local_id(db_id) {
+            return Some(local);
+        }
+        if !looks_like_db_id(db_id) {
+            return None;
+        }
+        let auth = self.snapshot_auth();
+        let row = store_call(&auth, "sessions.get", serde_json::json!({ "id": db_id })).ok()?;
+        if row.get("id").and_then(|v| v.as_str()) != Some(db_id) {
+            return None;
+        }
+        // The lookup by id does not apply the profile scope: a record of
+        // another profile must not show up in this one.
+        let row_profile = row.get("session_profile_id").and_then(|v| v.as_str());
+        if row_profile != auth.profile_id.as_deref() {
+            return None;
+        }
+        let (id, session, _) = session_from_row(&row, epoch_ms())?;
+        let mut guard = self.state.lock();
+        // Checked again under the lock: a concurrent restore may have just inserted it.
+        if let Some((local, _)) = guard.db_ids.iter().find(|(_, d)| d.as_str() == db_id) {
+            return Some(local.clone());
+        }
+        // A session with the same name is already there (another record):
+        // never two sessions with the same name, the webapp pairs them by name.
+        let key = crate::local_data::name_key(&session.name);
+        if guard
+            .sessions
+            .values()
+            .any(|s| crate::local_data::name_key(&s.name) == key)
+        {
+            return None;
+        }
+        guard.db_ids.insert(id.clone(), db_id.to_string());
+        guard.sessions.insert(id.clone(), session);
+        Some(id)
+    }
+
     /// Stored dbId of a local session (for the sub-agent stash mirror).
     pub fn db_id_of(&self, session_id: &str) -> Option<String> {
         self.state.lock().db_ids.get(session_id).cloned()
+    }
+
+    /// State of the session PTY (the lead): None = unknown session,
+    /// Some(true) = live PTY. Read only, for the post-reopen check.
+    pub fn session_pty_live(&self, session_id: &str) -> Option<bool> {
+        let resolved = self.resolve_local_id(session_id)?;
+        self.state
+            .lock()
+            .sessions
+            .get(&resolved)
+            .map(|s| s.pty.is_some())
+    }
+
+    /// Agents v2 — must the session PTY be restarted by `agents_ensure_lead`?
+    /// Ok(()) only for the "awake without a terminal" state: known to Rust, not
+    /// parked (there the Resume cover is up), no PTY, not in error and not
+    /// just created (create_session inserts the record BEFORE the spawn:
+    /// without this exclusion a double PTY was possible). Err = reason.
+    pub fn lead_respawn_check(&self, session_id: &str) -> Result<(), &'static str> {
+        let Some(resolved) = self.resolve_local_id(session_id) else {
+            return Err("session_not_found");
+        };
+        let guard = self.state.lock();
+        let Some(s) = guard.sessions.get(&resolved) else {
+            return Err("session_not_found");
+        };
+        if s.pty.is_some() {
+            return Err("pty_live");
+        }
+        if s.standby_at.is_some() {
+            return Err("parked");
+        }
+        if s.status == "error" {
+            return Err("status_error");
+        }
+        if s.parent_session_id.is_some() {
+            return Err("not_a_main");
+        }
+        let only_created =
+            s.history.len() <= 1 && s.history.first().is_none_or(|e| e.event_type == "created");
+        if only_created {
+            return Err("just_created");
+        }
+        Ok(())
+    }
+
+    /// Standby of the Rust record (for the lifecycle log).
+    pub fn standby_of(&self, session_id: &str) -> Option<bool> {
+        let resolved = self.resolve_local_id(session_id)?;
+        self.state
+            .lock()
+            .sessions
+            .get(&resolved)
+            .map(|s| s.standby_at.is_some())
     }
 
     /// Main sessions open right now, for the local `open-state.json` record
@@ -1655,6 +1719,10 @@ impl SessionManager {
             return WakeStart::Unknown;
         };
         let Some(prev) = session.standby_at.clone() else {
+            crate::commands::agents::lifecycle_note(
+                "wake.not_parked_noop",
+                &format!("session={session_id} pty={}", session.pty.is_some()),
+            );
             let summary = session.to_summary(); // not parked: no-op
             return WakeStart::NotParked(summary.with_db_id(guard.db_ids.get(session_id).cloned()));
         };
@@ -2477,6 +2545,10 @@ pub struct SessionSwitchProviderRequest {
     pub prompt: String,
     #[serde(default)]
     pub model: Option<String>,
+    /// Account switch (usage limit): the new launch starts with this
+    /// account, even when staying on the same provider.
+    #[serde(default)]
+    pub provider_account_id: Option<String>,
 }
 
 /// `session:provider-switch` payload — phases of the in-place switch of the
@@ -2764,7 +2836,22 @@ pub async fn session_switch_provider(
         return Ok(OkResult::err("Cannot switch a session to generic-shell"));
     }
     let model = sanitize_model_flag(request.model.as_deref());
-    let (writer, buffer, config, previous, resume_sid) = {
+    // Account switch: prefix to put in front of the launch, computed BEFORE
+    // touching meta and PTY (if it cannot be done, nothing changes).
+    let account_prefix = match request.provider_account_id.as_deref() {
+        Some(account) => {
+            match crate::commands::provider_account::switch_launch_prefix(
+                &provider,
+                account,
+                &login_shell(),
+            ) {
+                Ok(prefix) => prefix,
+                Err(err) => return Ok(OkResult::err(err)),
+            }
+        }
+        None => None,
+    };
+    let (writer, buffer, config, previous, previous_account, resume_sid) = {
         let mut state = manager.state.lock();
         let device_id = state.api_device_id.clone();
         let state_db = state.db_ids.get(&request.session_id).cloned();
@@ -2784,6 +2871,18 @@ pub async fn session_switch_provider(
             session.claude_session_id.clone(),
             session.config.provider_options.clone(),
         );
+        let previous_account = (
+            session.config.provider_account_id.clone(),
+            session.config.launched_provider_account_id.clone(),
+        );
+        if request.provider_account_id.is_some()
+            && (session.config.remote_command.is_some()
+                || crate::commands::remote::is_remote_path(session.config.cwd.as_deref()))
+        {
+            return Ok(OkResult::err(
+                "Account switch is not available on remote sessions",
+            ));
+        }
         // Going back to a provider already used in THIS session resumes
         // ITS conversation (providerSessionIds map), not a new one: the
         // decisions made with it stay (UX audit 10/2026, item 4).
@@ -2791,9 +2890,17 @@ pub async fn session_switch_provider(
         // and never within the same family (claude → zai/kimi starts clean as
         // in 2.1.7: Anthropic-signed transcripts on compatible endpoints).
         let same_family = provider_resume_family(&provider) == provider_resume_family(&previous.0);
-        let resume_sid = (!same_family && provider_resumes_by_id(&provider))
-            .then(|| switch_resume_id(&session.config, &provider, device_id.as_deref()))
-            .flatten();
+        // With a new account nothing is resumed: the transcript lives in the
+        // other account's config dir.
+        let resume_sid = (!same_family
+            && request.provider_account_id.is_none()
+            && provider_resumes_by_id(&provider))
+        .then(|| switch_resume_id(&session.config, &provider, device_id.as_deref()))
+        .flatten();
+        if let Some(account) = &request.provider_account_id {
+            session.config.provider_account_id = Some(Some(account.clone()));
+            session.config.launched_provider_account_id = Some(account.clone());
+        }
         // Meta: new provider, conversation id cleared, the old provider's
         // providerOptions (command/args/resume) discarded. The model,
         // if given, travels as args of the new provider.
@@ -2837,6 +2944,7 @@ pub async fn session_switch_provider(
             pty.buffer.clone(),
             session.config.clone(),
             previous,
+            previous_account,
             resume_sid,
         )
     };
@@ -2867,16 +2975,24 @@ pub async fn session_switch_provider(
             "No launch command for provider {provider}"
         )));
     };
-    let resume_launch = resume_sid.as_deref().and_then(|sid| {
-        build_launch_command_inner(
-            &provider,
-            &config,
-            Some(sid),
-            false,
-            None,
-            Some(&request.session_id),
-        )
-    });
+    let with_account = |launch: String| match &account_prefix {
+        Some(prefix) => format!("{prefix} && {launch}"),
+        None => launch,
+    };
+    let fresh_launch = with_account(fresh_launch);
+    let resume_launch = resume_sid
+        .as_deref()
+        .and_then(|sid| {
+            build_launch_command_inner(
+                &provider,
+                &config,
+                Some(sid),
+                false,
+                None,
+                Some(&request.session_id),
+            )
+        })
+        .map(with_account);
     match (&resume_launch, &resume_sid, &fresh_sid) {
         (Some(_), Some(sid), _) => manager.set_claude_session_id(&request.session_id, sid),
         (_, _, Some(sid)) => manager.set_claude_session_id(&request.session_id, sid),
@@ -2956,6 +3072,8 @@ pub async fn session_switch_provider(
                     session.provider = prev_provider;
                     session.config.provider_options = prev_options;
                     session.claude_session_id = None;
+                    session.config.provider_account_id = previous_account.0.clone();
+                    session.config.launched_provider_account_id = previous_account.1.clone();
                 }
             }
             if let Some(sid) = prev_sid {
@@ -3227,9 +3345,21 @@ pub(crate) fn wake_session_impl(
     // resolveSession: the renderer may pass the local id or the stored dbId
     // (session restored at boot) — without this resolution, wake by dbId
     // would clear standby_at in the store without respawning anything.
-    let resolved = manager
-        .resolve_local_id(session_id)
-        .unwrap_or_else(|| session_id.to_string());
+    // Unknown to Rust but with a dbId (the boot restore missed it): it is
+    // restored from the store, parked, and the wake below resumes it.
+    // It used to end in `session_not_found` and Reopen lead did nothing.
+    let resolved = match manager.resolve_local_id(session_id) {
+        Some(local) => local,
+        None if looks_like_db_id(session_id) => {
+            let restored = manager.restore_one_from_store(session_id);
+            crate::commands::agents::lifecycle_note(
+                "wake.restore_one",
+                &format!("session={session_id} ok={}", restored.is_some()),
+            );
+            restored.unwrap_or_else(|| session_id.to_string())
+        }
+        None => session_id.to_string(),
+    };
     let session_id = resolved.as_str();
 
     // The in-RAM record may be stale: if in the meantime the stored record
@@ -3246,6 +3376,10 @@ pub(crate) fn wake_session_impl(
     // summary; parked sub-agents are restored by the caller via stash
     // (the subagent_restore_stash poll knows how to skip waiting for the PTY).
     if crate::commands::agents::is_lead_closed(manager, session_id) {
+        crate::commands::agents::lifecycle_note(
+            "wake.lead_closed_skip",
+            &format!("session={session_id}"),
+        );
         let Some((summary, db_id)) = manager.wake_closed_lead_state(session_id) else {
             return Ok(None);
         };
@@ -3266,6 +3400,10 @@ pub(crate) fn wake_session_impl(
 
     let (provider, config, prev_standby_at) = match manager.begin_wake(session_id, cols, rows) {
         WakeStart::Unknown => {
+            crate::commands::agents::lifecycle_note(
+                "wake.session_not_found",
+                &format!("session={session_id}"),
+            );
             let auth = manager.snapshot_auth();
             // Only the stored marker (api_update queues, never blocking).
             api_update(
@@ -3318,6 +3456,10 @@ pub(crate) fn wake_session_impl(
             Ok(Some(summary))
         }
         Err(err) => {
+            crate::commands::agents::lifecycle_note(
+                "wake.spawn_error",
+                &format!("session={session_id} err={err}"),
+            );
             // Re-park: never leave the session half-awake (e.g. folder
             // access denied). A park that arrived meanwhile already set its
             // own marker: keep it.
@@ -3410,6 +3552,191 @@ pub fn auto_standby_set_config(config: AutoStandbyConfig) -> AutoStandbyConfigRe
     AutoStandbyConfigResult {
         ok: true,
         config: clamped,
+    }
+}
+
+/// States in which a session is never parked: an open turn, or the agent
+/// waiting for an answer from the user (permission/question) — parking it
+/// would close the request before the user has seen it.
+pub(crate) fn status_blocks_auto_standby(status: &str) -> bool {
+    matches!(status, "running" | "in_progress" | "waiting_input")
+}
+
+/// Tools that leave live work in the PTY after the turn ends: a Bash with
+/// `run_in_background` (dev server, build, long tests) or a Monitor.
+pub(crate) fn is_background_task_tool(tool_name: &str, tool_input: &JsonValue) -> bool {
+    match tool_name {
+        "Bash" => {
+            tool_input
+                .get("run_in_background")
+                .and_then(|v| v.as_bool())
+                == Some(true)
+        }
+        "Monitor" => true,
+        _ => false,
+    }
+}
+
+/// Slack on the comparison between process start and marker (`ps` etime has
+/// 1 s granularity; the marker may be armed at PostToolUse if the Pre is lost).
+const BG_TASK_START_SLACK_MS: u64 = 10_000;
+
+/// `ps -o etime` ([[dd-]hh:]mm:ss) → ms. None if unreadable: the caller
+/// SKIPS the row (a fake "old" start would make a live task disappear).
+pub(crate) fn parse_etime_ms(etime: &str) -> Option<u64> {
+    let etime = etime.trim();
+    let (days, rest) = match etime.split_once('-') {
+        Some((d, r)) => (d.parse::<u64>().ok()?, r),
+        None => (0, etime),
+    };
+    let parts: Vec<&str> = rest.split(':').collect();
+    let nums: Vec<u64> = parts
+        .iter()
+        .map(|p| p.parse::<u64>().ok())
+        .collect::<Option<_>>()?;
+    let (h, m, sec) = match nums.as_slice() {
+        [m, s] => (0, *m, *s),
+        [h, m, s] => (*h, *m, *s),
+        _ => return None,
+    };
+    if sec >= 60 || m >= 60 {
+        return None;
+    }
+    Some(((days * 86_400) + h * 3_600 + m * 60 + sec) * 1_000)
+}
+
+/// A process of a snapshot: (pid, ppid, approximate start in epoch-ms).
+pub(crate) type ProcRow = (u32, u32, u64);
+
+/// Is there a descendant of `root` (excluded) started from `since_ms` on? BFS
+/// with a visited set: pid reuse can create cycles in the snapshot.
+pub(crate) fn has_descendant_started_since(procs: &[ProcRow], root: u32, since_ms: u64) -> bool {
+    let mut by_parent: HashMap<u32, Vec<&ProcRow>> = HashMap::new();
+    for p in procs {
+        by_parent.entry(p.1).or_default().push(p);
+    }
+    let mut visited = std::collections::HashSet::from([root]);
+    let mut queue = std::collections::VecDeque::from([root]);
+    while let Some(pid) = queue.pop_front() {
+        for child in by_parent.get(&pid).map(Vec::as_slice).unwrap_or(&[]) {
+            if !visited.insert(child.0) {
+                continue;
+            }
+            if child.2 >= since_ms {
+                return true;
+            }
+            queue.push_back(child.0);
+        }
+    }
+    false
+}
+
+/// Process snapshot (`ps -axo pid=,ppid=,etime=`). Err = cannot be verified
+/// → the caller keeps the session awake.
+#[cfg(unix)]
+fn list_processes() -> Result<Vec<ProcRow>, String> {
+    let out = std::process::Command::new("ps")
+        .args(["-axo", "pid=,ppid=,etime="])
+        .output()
+        .map_err(|e| e.to_string())?;
+    if !out.status.success() {
+        return Err(format!("ps exit {:?}", out.status.code()));
+    }
+    let sampled_at = epoch_ms();
+    Ok(String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .filter_map(|line| {
+            let mut it = line.split_whitespace();
+            let pid = it.next()?.parse::<u32>().ok()?;
+            let ppid = it.next()?.parse::<u32>().ok()?;
+            let etime = parse_etime_ms(it.next()?)?;
+            Some((pid, ppid, sampled_at.saturating_sub(etime)))
+        })
+        .collect())
+}
+
+/// Windows: no verification (background_task_alive returns earlier).
+#[cfg(not(unix))]
+fn list_processes() -> Result<Vec<ProcRow>, String> {
+    Err("process snapshot not supported".into())
+}
+
+impl SessionManager {
+    /// Hook of a background tool (see is_background_task_tool): arms the
+    /// marker on the session's live PTY. The FIRST one wins: with several tasks
+    /// the cautious question is "is anything born after the first launch alive?".
+    pub fn note_background_task(&self, session_id: &str) {
+        let local = self
+            .resolve_local_id(session_id)
+            .unwrap_or_else(|| session_id.to_string());
+        let guard = self.state.lock();
+        if let Some(pty) = guard.sessions.get(&local).and_then(|s| s.pty.as_ref()) {
+            let armed = pty
+                .bg_task_since_ms
+                .compare_exchange(
+                    0,
+                    epoch_ms(),
+                    std::sync::atomic::Ordering::Relaxed,
+                    std::sync::atomic::Ordering::Relaxed,
+                )
+                .is_ok();
+            if armed {
+                eprintln!("[AutoStandby] background-task marker armed for {local}");
+            }
+        }
+    }
+
+    /// Is the background work launched by the session still alive? Unix
+    /// only: on Windows the previous behavior stays (no verification).
+    /// Marker armed but not verifiable (unknown pid, `ps` failed) = alive.
+    /// Verified and finished → marker cleared.
+    fn background_task_alive(
+        &self,
+        session_id: &str,
+        procs: &mut Option<Result<Vec<ProcRow>, String>>,
+    ) -> bool {
+        if !cfg!(unix) {
+            return false;
+        }
+        let (root_pid, since) = {
+            let guard = self.state.lock();
+            let Some(pty) = guard.sessions.get(session_id).and_then(|s| s.pty.as_ref()) else {
+                return false;
+            };
+            let since = pty
+                .bg_task_since_ms
+                .load(std::sync::atomic::Ordering::Relaxed);
+            if since == 0 {
+                return false;
+            }
+            (pty.root_pid, since)
+        };
+        let Some(root) = root_pid else { return true };
+        let snapshot = procs.get_or_insert_with(list_processes);
+        let alive = match snapshot {
+            Ok(rows) => has_descendant_started_since(
+                rows,
+                root,
+                since.saturating_sub(BG_TASK_START_SLACK_MS),
+            ),
+            Err(e) => {
+                eprintln!("[AutoStandby] process snapshot failed ({e}): {session_id} stays awake");
+                true
+            }
+        };
+        if !alive {
+            let guard = self.state.lock();
+            if let Some(pty) = guard.sessions.get(session_id).and_then(|s| s.pty.as_ref()) {
+                // Only if nobody re-armed it in the meantime.
+                let _ = pty.bg_task_since_ms.compare_exchange(
+                    since,
+                    0,
+                    std::sync::atomic::Ordering::Relaxed,
+                    std::sync::atomic::Ordering::Relaxed,
+                );
+            }
+        }
+        alive
     }
 }
 
@@ -3779,8 +4106,7 @@ pub fn start_auto_standby_scheduler(
                             && !s.name.starts_with("[sub]")
                             && s.standby_at.is_none()
                             && s.pty.is_some()
-                            && s.status != "running"
-                            && s.status != "in_progress"
+                            && !status_blocks_auto_standby(&s.status)
                             && quiet_for > OUTPUT_QUIET_MS
                             && quiet_for > grace_ms
                     })
@@ -3788,8 +4114,14 @@ pub fn start_auto_standby_scheduler(
                     .collect()
             };
 
+            // Process snapshot taken at most once per round, and only if
+            // some candidate has a background task to verify.
+            let mut procs: Option<Result<Vec<ProcRow>, String>> = None;
             for id in candidates {
                 if subagents.has_active_children(&id) {
+                    continue;
+                }
+                if sessions.background_task_alive(&id, &mut procs) {
                     continue;
                 }
                 eprintln!("[AutoStandby] parking inactive session {id}");
@@ -4916,7 +5248,7 @@ fn spawn_session_pty(
 
     // PTY in the external host (termd, beta) or in the app process.
     let mut reattached = false;
-    let (backing, writer, killer) = if crate::commands::termd_link::enabled() {
+    let (backing, writer, killer, root_pid) = if crate::commands::termd_link::enabled() {
         // Key stable across app restarts (the dbId), so after a crash the
         // wake finds the PTY still alive instead of launching another one.
         let key = manager
@@ -4926,13 +5258,14 @@ fn spawn_session_pty(
             .get(session_id)
             .cloned()
             .unwrap_or_else(|| session_id.to_string());
-        let alive = crate::commands::termd_link::list()
-            .iter()
-            .any(|p| p.id == key && p.alive);
-        if alive {
+        let live = crate::commands::termd_link::list()
+            .into_iter()
+            .find(|p| p.id == key && p.alive);
+        let root_pid = if let Some(info) = live {
             crate::commands::termd_link::attach(&key, sink.clone())?;
             reattached = true;
             eprintln!("[termd] re-attached to live session {key}");
+            info.pid
         } else {
             let argv = cmd.get_argv();
             let program = argv
@@ -4958,8 +5291,8 @@ fn spawn_session_pty(
                 cols,
                 rows,
                 sink.clone(),
-            )?;
-        }
+            )?
+        };
         let writer: Box<dyn Write + Send> =
             Box::new(crate::commands::termd_link::TermdWriter(key.clone()));
         let killer: Box<dyn ChildKiller + Send + Sync> =
@@ -4968,6 +5301,7 @@ fn spawn_session_pty(
             PtyBacking::Termd(key),
             Arc::new(Mutex::new(writer)),
             Mutex::new(killer),
+            root_pid,
         )
     } else {
         let pair = NativePtySystem::default()
@@ -4982,6 +5316,7 @@ fn spawn_session_pty(
         // did it for us); the killer is needed for the explicit destroy/standby teardown.
         let mut child = pair.slave.spawn_command(cmd).map_err(|e| e.to_string())?;
         let killer = Mutex::new(child.clone_killer());
+        let root_pid = child.process_id();
         let mut reader = pair.master.try_clone_reader().map_err(|e| e.to_string())?;
         let writer = Arc::new(Mutex::new(
             pair.master.take_writer().map_err(|e| e.to_string())?,
@@ -5026,7 +5361,7 @@ fn spawn_session_pty(
             let exit_code = child.wait().ok().map(|s| s.exit_code());
             rd_sink.exit(exit_code);
         });
-        (PtyBacking::Local(pair), writer, killer)
+        (PtyBacking::Local(pair), writer, killer, root_pid)
     };
 
     crate::commands::term_host::spawn_session_flusher(session_id, pump_state, on_output);
@@ -5041,6 +5376,8 @@ fn spawn_session_pty(
             buffer: buffer.clone(),
             last_output_ms,
             killer,
+            root_pid,
+            bg_task_since_ms: std::sync::atomic::AtomicU64::new(0),
         },
     )?;
 
@@ -5525,6 +5862,8 @@ fn spawn_remote_session_pty(
             buffer: buffer.clone(),
             last_output_ms,
             killer,
+            root_pid: None,
+            bg_task_since_ms: std::sync::atomic::AtomicU64::new(0),
         },
     )?;
 
@@ -7087,19 +7426,255 @@ fn api_persist(auth: &AuthSnapshot, sessions: JsonValue) -> bool {
 }
 
 /// `sessions.list` — full list of the active profile (for restore). BLOCKING.
-fn api_list(auth: &AuthSnapshot) -> Vec<JsonValue> {
+/// `Err` = the call failed or returned no list: NOT the same as "no
+/// sessions" (the caller must be able to tell the user).
+fn api_list(auth: &AuthSnapshot) -> Result<Vec<JsonValue>, String> {
     match store_call(auth, "sessions.list", JsonValue::Null) {
-        Ok(res) => res.as_array().cloned().unwrap_or_default(),
+        Ok(res) => sessions_from_list_response(&res),
         Err(err) => {
             eprintln!("[SessionStore] list failed: {err}");
-            Vec::new()
+            Err(err)
         }
     }
+}
+
+fn sessions_from_list_response(res: &JsonValue) -> Result<Vec<JsonValue>, String> {
+    res.as_array()
+        .cloned()
+        .ok_or_else(|| "reply without a session list".to_string())
+}
+
+/// Outcome of the last restore from the store, for the partial-restore notice.
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BootRestoreStatus {
+    /// `pending` | `ok` | `failed` | `partial` | `skipped` (restore not run).
+    pub state: String,
+    /// Rows received from the store.
+    pub received: usize,
+    /// Sessions recreated locally.
+    pub restored: usize,
+    /// Rows discarded because unreadable (no name or malformed).
+    pub skipped: usize,
+    pub error: Option<String>,
+    /// Restored sessions whose working folder no longer exists here.
+    /// They stay in the list: it is only a notice.
+    pub missing_workspace_sessions: Vec<String>,
+}
+
+fn boot_restore_cell() -> &'static Mutex<BootRestoreStatus> {
+    static CELL: std::sync::OnceLock<Mutex<BootRestoreStatus>> = std::sync::OnceLock::new();
+    CELL.get_or_init(|| {
+        Mutex::new(BootRestoreStatus {
+            state: "pending".into(),
+            ..Default::default()
+        })
+    })
+}
+
+/// Classifies the restore outcome. Pure.
+fn restore_outcome(
+    list: &Result<usize, String>,
+    restored: usize,
+    skipped: usize,
+) -> BootRestoreStatus {
+    match list {
+        Err(err) => BootRestoreStatus {
+            state: "failed".into(),
+            error: Some(err.clone()),
+            ..Default::default()
+        },
+        Ok(received) => BootRestoreStatus {
+            state: if skipped > 0 { "partial" } else { "ok" }.into(),
+            received: *received,
+            restored,
+            skipped,
+            error: None,
+            ..Default::default()
+        },
+    }
+}
+
+/// session:retry-boot-restore — "Retry" of the partial-restore notice:
+/// runs the restore from the store again. It only adds (sessions already
+/// present are skipped by name), then tells the renderer to reload.
+#[tauri::command]
+pub async fn session_retry_boot_restore(
+    app: tauri::AppHandle,
+    manager: tauri::State<'_, Arc<SessionManager>>,
+) -> Result<BootRestoreStatus, String> {
+    let manager = manager.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let restored = manager.restore_from_store();
+        note_missing_workspace_paths(&manager);
+        if restored > 0 {
+            let _ = app.emit(
+                "sessions:restored",
+                serde_json::json!({ "count": restored }),
+            );
+        }
+        boot_restore_cell().lock().clone()
+    })
+    .await
+    .map_err(|e| e.to_string())
+}
+
+/// session:live-in-termd — are the session's terminals still alive in
+/// termd (survived a restart for an update, or a crash)? If so the wake is
+/// a re-attach: no CLI is relaunched. Does not start termd.
+#[tauri::command]
+pub async fn session_live_in_termd(
+    manager: tauri::State<'_, Arc<SessionManager>>,
+    session_id: String,
+) -> Result<bool, String> {
+    let manager = manager.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let key = {
+            let guard = manager.state.lock();
+            let local = guard
+                .db_ids
+                .iter()
+                .find(|(local, db)| **local == session_id || **db == session_id)
+                .map(|(_, db)| db.clone());
+            local.unwrap_or(session_id)
+        };
+        crate::commands::termd_link::list_if_running()
+            .iter()
+            .any(|p| p.id == key && p.alive)
+    })
+    .await
+    .map_err(|e| e.to_string())
+}
+
+/// Sessions whose working folder no longer exists on this computer.
+/// Computed outside the restore (a dead network drive must not block it).
+pub(crate) fn note_missing_workspace_paths(manager: &SessionManager) {
+    let rows: Vec<(String, String)> = {
+        let guard = manager.state.lock();
+        guard
+            .sessions
+            .values()
+            .filter_map(|s| Some((s.name.clone(), s.workspace.as_ref()?.path.clone())))
+            .collect()
+    };
+    let missing = missing_paths(rows, |p| std::path::Path::new(p).exists());
+    boot_restore_cell().lock().missing_workspace_sessions = missing;
+}
+
+/// Names of the sessions with a missing folder. Pure (`exists` injected).
+fn missing_paths(rows: Vec<(String, String)>, exists: impl Fn(&str) -> bool) -> Vec<String> {
+    let mut names: Vec<String> = rows
+        .into_iter()
+        .filter(|(_, path)| !path.trim().is_empty() && !exists(path))
+        .map(|(name, _)| name)
+        .collect();
+    names.sort();
+    names
+}
+
+/// session:boot-restore-status — how the restore from the store went.
+#[tauri::command]
+pub fn boot_restore_status() -> BootRestoreStatus {
+    boot_restore_cell().lock().clone()
 }
 
 // ─────────────────────────────────────────────────────────────────────────
 // Utilities — shell helpers + misc.
 // ─────────────────────────────────────────────────────────────────────────
+
+/// Store record → parked local record, as the boot restore creates it.
+/// `fallback_created_ms`: epoch for rows without a valid `created_at`.
+/// Returns (new local id, session, dbId).
+fn session_from_row(
+    row: &JsonValue,
+    fallback_created_ms: u64,
+) -> Option<(String, AgentSession, Option<String>)> {
+    let name = row.get("name").and_then(|v| v.as_str())?;
+    let id = Uuid::new_v4().to_string();
+    let now = now_iso();
+    // createdAt = created_at of the stored record (immutable): the sidebar
+    // sorts by createdAt, so the order stays the creation order on
+    // every launch, on all platforms. Fallback (row without a valid
+    // created_at): the epoch passed by the caller (base + row index in the
+    // restore), never the per-row timestamp.
+    let created_at =
+        row_created_at_iso(row).unwrap_or_else(|| iso_from_epoch_ms(fallback_created_ms));
+    let provider = restored_provider(row);
+    let mut config: SessionConfig = row
+        .get("config")
+        .cloned()
+        .and_then(|c| serde_json::from_value(c).ok())
+        .unwrap_or_default();
+    if config.token_history_id.is_none() {
+        config.token_history_id = Some(
+            row.get("id")
+                .and_then(|v| v.as_str())
+                .unwrap_or(&id)
+                .to_string(),
+        );
+    }
+    restored_account_compat(&mut config);
+    let workspace = row
+        .get("workspace_path")
+        .and_then(|v| v.as_str())
+        .map(|p| WorkspaceBinding {
+            path: p.to_string(),
+            name: row
+                .get("workspace_name")
+                .and_then(|v| v.as_str())
+                .map(str::to_string)
+                .unwrap_or_else(|| basename(p)),
+        });
+    let session = AgentSession {
+        id: id.clone(),
+        name: name.to_string(),
+        provider,
+        status: "standby".into(),
+        config,
+        workspace,
+        workspace_id: row
+            .get("workspace_id")
+            .and_then(|v| v.as_str())
+            .map(str::to_string),
+        claude_session_id: row
+            .get("claude_session_id")
+            .and_then(|v| v.as_str())
+            .map(str::to_string),
+        parent_session_id: None,
+        created_at,
+        updated_at: now.clone(),
+        history: vec![SessionEvent {
+            timestamp: now,
+            event_type: "restored".into(),
+            data: None,
+        }],
+        pending_interactions: Vec::new(),
+        view_state: row
+            .get("view_state")
+            .cloned()
+            .and_then(|v| serde_json::from_value(v).ok()),
+        has_terminal: false,
+        pty: None,
+        standby_at: Some(
+            row.get("standby_at")
+                .and_then(|v| v.as_str())
+                .map(str::to_string)
+                .unwrap_or_else(now_iso),
+        ),
+        parked_buffer: row
+            .get("id")
+            .and_then(|v| v.as_str())
+            .and_then(read_parked_buffer_file),
+    };
+    let db_id = row.get("id").and_then(|v| v.as_str()).map(str::to_string);
+    Some((id, session, db_id))
+}
+
+/// Id of a stored record (ULID, 26 alphanumeric characters). Local ids are
+/// uuids with dashes: never confused.
+pub(crate) fn looks_like_db_id(id: &str) -> bool {
+    id.len() == 26 && id.chars().all(|c| c.is_ascii_alphanumeric())
+}
 
 /// Epoch in milliseconds (Date.now()).
 fn epoch_ms() -> u64 {
@@ -7680,11 +8255,78 @@ fn merge_view_state(base: Option<SessionViewState>, next: SessionViewState) -> S
     merge!(ide_right_width);
     merge!(ide_right_collapsed);
     merge!(locked_sub_agent_ids);
+    merge!(sidebar_width);
+    merge!(sub_agent_layout);
+    merge!(sub_agents_cover_main);
+    for (key, value) in next.extra {
+        out.extra.insert(key, value);
+    }
     out
 }
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn view_state_keeps_renderer_fields_across_a_round_trip() {
+        use super::{merge_view_state, SessionViewState};
+        // Stored record written by the renderer: three fields the struct did
+        // not have and one it does not know yet.
+        let row = serde_json::json!({
+            "sidebarCollapsed": true,
+            "sidebarWidth": 312.5,
+            "subAgentLayout": "columns",
+            "subAgentsCoverMain": true,
+            "ideRightWidth": null,
+            "futureField": { "a": [1, 2] },
+        });
+        let parsed: SessionViewState = serde_json::from_value(row).unwrap();
+        // What the save on exit sends back to the store.
+        let sent = serde_json::to_value(&parsed).unwrap();
+        assert_eq!(sent["sidebarWidth"], 312.5);
+        assert_eq!(sent["subAgentLayout"], "columns");
+        assert_eq!(sent["subAgentsCoverMain"], true);
+        assert_eq!(sent["futureField"]["a"][1], 2);
+        assert_eq!(sent["sidebarCollapsed"], true);
+        // A partial update does not erase the rest.
+        let next: SessionViewState =
+            serde_json::from_value(serde_json::json!({ "subAgentLayout": "tabs", "other": 1 }))
+                .unwrap();
+        let merged = serde_json::to_value(merge_view_state(Some(parsed), next)).unwrap();
+        assert_eq!(merged["subAgentLayout"], "tabs");
+        assert_eq!(merged["sidebarWidth"], 312.5);
+        assert_eq!(merged["futureField"]["a"][0], 1);
+        assert_eq!(merged["other"], 1);
+    }
+
+    #[test]
+    fn failed_list_is_not_an_empty_list() {
+        use super::{restore_outcome, sessions_from_list_response};
+        assert_eq!(
+            sessions_from_list_response(&serde_json::json!([])),
+            Ok(vec![])
+        );
+        // Malformed reply: an error, not "no sessions".
+        assert!(sessions_from_list_response(&serde_json::json!({})).is_err());
+        assert!(sessions_from_list_response(&serde_json::json!("x")).is_err());
+
+        let failed = restore_outcome(&Err("timeout".into()), 0, 0);
+        assert_eq!(failed.state, "failed");
+        assert_eq!(failed.error.as_deref(), Some("timeout"));
+        assert_eq!(restore_outcome(&Ok(0), 0, 0).state, "ok");
+        let rows = vec![
+            ("b".to_string(), "/gone".to_string()),
+            ("a".to_string(), "/gone/too".to_string()),
+            ("c".to_string(), "/here".to_string()),
+            ("d".to_string(), "  ".to_string()),
+        ];
+        assert_eq!(super::missing_paths(rows, |p| p == "/here"), vec!["a", "b"]);
+        let partial = restore_outcome(&Ok(500), 498, 2);
+        assert_eq!(
+            (partial.state.as_str(), partial.restored, partial.skipped),
+            ("partial", 498, 2)
+        );
+    }
+
     #[test]
     fn terminal_path_gets_missing_cli_dirs_appended_once() {
         use super::path_with_missing_dirs as merge;
@@ -8045,6 +8687,47 @@ mod tests {
     }
 
     #[test]
+    fn looks_like_db_id_matches_ulids_only() {
+        assert!(looks_like_db_id("01m0sn7q8gbymaesd2dpe5h4w2"));
+        assert!(!looks_like_db_id("a44f548f-d636-453c-8844-4576eee488d6"));
+        assert!(!looks_like_db_id("sub-39ed0772"));
+        assert!(!looks_like_db_id(""));
+        assert!(!looks_like_db_id("01m0sn7q8gbymaesd2dpe5h4w/"));
+    }
+
+    #[test]
+    fn session_from_row_builds_parked_restored_record() {
+        let row = serde_json::json!({
+            "id": "01m0sn7q8gbymaesd2dpe5h4w2",
+            "name": "my-project",
+            "provider": "claude-code-cli",
+            "claude_session_id": "42580a17-67ef-43c3-90c2-3e76cd9a0c8a",
+            "workspace_path": "/tmp/x",
+            "standby_at": null,
+            "created_at": "2026-11-01T10:00:00.000000Z",
+        });
+        let (id, s, db) = session_from_row(&row, 0).expect("row");
+        assert_eq!(db.as_deref(), Some("01m0sn7q8gbymaesd2dpe5h4w2"));
+        assert_eq!(s.id, id);
+        assert_eq!(s.status, "standby");
+        assert!(
+            s.standby_at.is_some(),
+            "parked: the wake respawns with the resume"
+        );
+        assert!(s.pty.is_none());
+        assert_eq!(
+            s.claude_session_id.as_deref(),
+            Some("42580a17-67ef-43c3-90c2-3e76cd9a0c8a")
+        );
+        assert_eq!(s.history.len(), 1);
+        assert_eq!(s.history[0].event_type, "restored");
+        assert!(
+            session_from_row(&serde_json::json!({ "id": "x" }), 0).is_none(),
+            "no name: discarded"
+        );
+    }
+
+    #[test]
     fn row_created_at_iso_uses_stored_timestamp() {
         let row = serde_json::json!({ "created_at": "2001-09-09T01:46:40.000000Z" });
         assert_eq!(
@@ -8350,6 +9033,8 @@ mod tests {
             writer: Arc::new(Mutex::new(writer)),
             buffer,
             last_output_ms: Arc::new(std::sync::atomic::AtomicU64::new(0)),
+            root_pid: None,
+            bg_task_since_ms: std::sync::atomic::AtomicU64::new(0),
         }
     }
 
@@ -8927,5 +9612,101 @@ mod restart_and_workspace_tests {
         let o = serde_json::json!({ "args": "--settings-extra --model x" });
         assert!(!launch_args_have(Some(&o), "--settings"));
         assert!(!launch_args_have(None, "--settings"));
+    }
+}
+
+#[cfg(test)]
+mod auto_standby_tests {
+    use super::*;
+
+    #[test]
+    fn auto_standby_never_parks_working_or_waiting_sessions() {
+        for st in ["running", "in_progress", "waiting_input"] {
+            assert!(status_blocks_auto_standby(st), "{st}");
+        }
+        for st in ["idle", "completed", "exited", "error"] {
+            assert!(!status_blocks_auto_standby(st), "{st}");
+        }
+    }
+
+    #[test]
+    fn background_task_tools() {
+        let bg = serde_json::json!({ "command": "npm run dev", "run_in_background": true });
+        let fg = serde_json::json!({ "command": "ls" });
+        assert!(is_background_task_tool("Bash", &bg));
+        assert!(!is_background_task_tool("Bash", &fg));
+        assert!(!is_background_task_tool(
+            "Bash",
+            &serde_json::json!({ "run_in_background": "true" })
+        ));
+        assert!(is_background_task_tool("Monitor", &fg));
+        assert!(!is_background_task_tool("Read", &bg));
+    }
+
+    #[test]
+    fn etime_parsing() {
+        assert_eq!(parse_etime_ms("00:05"), Some(5_000));
+        assert_eq!(parse_etime_ms("  12:34 "), Some((12 * 60 + 34) * 1_000));
+        assert_eq!(parse_etime_ms("01:02:03"), Some(3_723_000));
+        assert_eq!(
+            parse_etime_ms("2-01:02:03"),
+            Some((2 * 86_400 + 3_723) * 1_000)
+        );
+        assert_eq!(parse_etime_ms(""), None);
+        assert_eq!(parse_etime_ms("abc"), None);
+        assert_eq!(parse_etime_ms("1:2:3:4"), None);
+        assert_eq!(parse_etime_ms("00:75"), None);
+    }
+
+    #[test]
+    fn descendants_started_since_marker() {
+        // shell 10 → claude 11 (old) → mcp 12 (old), bash bg 13 (new) → node 14
+        let procs: Vec<ProcRow> = vec![
+            (10, 1, 0),
+            (11, 10, 1_000),
+            (12, 11, 1_500),
+            (13, 11, 50_000),
+            (14, 13, 50_100),
+            (99, 1, 60_000), // unrelated, new
+        ];
+        assert!(has_descendant_started_since(&procs, 10, 40_000));
+        // Task finished: only the processes born before the marker are left.
+        let done: Vec<ProcRow> = procs
+            .iter()
+            .copied()
+            .filter(|p| p.0 != 13 && p.0 != 14)
+            .collect();
+        assert!(!has_descendant_started_since(&done, 10, 40_000));
+        // New grandchild under an old child: it counts.
+        assert!(has_descendant_started_since(
+            &[(10, 1, 0), (11, 10, 0), (14, 11, 50_000)],
+            10,
+            40_000
+        ));
+        // Cycles from pid reuse: it terminates.
+        assert!(!has_descendant_started_since(
+            &[(20, 21, 0), (21, 20, 0)],
+            20,
+            40_000
+        ));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn real_ps_snapshot_sees_a_fresh_child() {
+        let since = epoch_ms();
+        let mut child = std::process::Command::new("sleep")
+            .arg("5")
+            .spawn()
+            .unwrap();
+        let rows = list_processes().unwrap();
+        let me = std::process::id();
+        assert!(has_descendant_started_since(
+            &rows,
+            me,
+            since.saturating_sub(BG_TASK_START_SLACK_MS)
+        ));
+        child.kill().ok();
+        child.wait().ok();
     }
 }

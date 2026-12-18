@@ -331,6 +331,12 @@ pub struct TranscribeResult {
 pub struct TranscribeOpts {
     #[serde(default)]
     pub lang: Option<String>,
+    /// Candidate languages for "auto", in order of preference.
+    #[serde(default)]
+    pub langs: Option<Vec<String>>,
+    /// "dictation" = free speech (composer, chat); otherwise commands.
+    #[serde(default)]
+    pub mode: Option<String>,
     #[serde(rename = "audioBase64", default)]
     pub audio_base64: Option<String>,
     #[serde(rename = "mimeType", default)]
@@ -526,6 +532,12 @@ fn voice_transcribe_impl(
     opts: Option<TranscribeOpts>,
 ) -> Result<TranscribeResult, String> {
     let opts = opts.unwrap_or_default();
+    // Engines without detection (macOS): with "auto" they use the first
+    // candidate language instead of the fixed default.
+    let fixed_lang: Option<String> = match opts.lang.as_deref() {
+        Some(l) if l != "auto" && !l.is_empty() => Some(l.to_string()),
+        _ => opts.langs.as_ref().and_then(|v| v.first().cloned()),
+    };
     let mut files_to_clean: Vec<PathBuf> = Vec::new();
     // The recording lives in a folder only this user can read (0700, random
     // name), removed with everything in it when this function returns: never
@@ -568,9 +580,13 @@ fn voice_transcribe_impl(
     // 0. In-process local Whisper — zero network. If the model is not on
     //    disk yet the download starts in the background and we continue with the cloud.
     if super::voice_local::model_ready(&app) {
-        if let Some((text, detected)) =
-            super::voice_local::transcribe_local(&app, &audio_file, opts.lang.as_deref())
-        {
+        if let Some((text, detected)) = super::voice_local::transcribe_local(
+            &app,
+            &audio_file,
+            opts.lang.as_deref(),
+            opts.langs.as_deref().unwrap_or(&[]),
+            opts.mode.as_deref() == Some("dictation"),
+        ) {
             // Never log the dictated text: it is user content.
             eprintln!(
                 "[voice] whisper-local: {} chars (lang {:?})",
@@ -593,7 +609,21 @@ fn voice_transcribe_impl(
     }
 
     // 1. Groq Whisper API, only with the user's own key.
-    let groq = try_groq_whisper(&app, &audio_file, opts.lang.as_deref());
+    let mut groq = try_groq_whisper(&app, &audio_file, opts.lang.as_deref());
+    // "auto" in the cloud = free detection: if the language found is not among
+    // the user's candidates, retry once with the preferred one as a hint.
+    if groq.text.is_some() && outside_candidates(&opts, groq.detected_lang.as_deref()) {
+        let retry = try_groq_whisper(&app, &audio_file, fixed_lang.as_deref());
+        if retry.text.is_some() {
+            groq = retry;
+            if groq.detected_lang.is_none() {
+                groq.detected_lang = fixed_lang
+                    .as_deref()
+                    .and_then(map_whisper_language)
+                    .map(String::from);
+            }
+        }
+    }
     if let Some(text) = groq.text {
         cleanup_all(&files_to_clean);
         return Ok(TranscribeResult {
@@ -621,7 +651,7 @@ fn voice_transcribe_impl(
             }
         }
         if wav_for_native.extension().and_then(|e| e.to_str()) == Some("wav") {
-            if let Some(text) = try_macos_speech(&wav_for_native, opts.lang.as_deref()) {
+            if let Some(text) = try_macos_speech(&wav_for_native, fixed_lang.as_deref()) {
                 cleanup_all(&files_to_clean);
                 return Ok(TranscribeResult {
                     ok: true,
@@ -922,7 +952,21 @@ fn try_groq_whisper(app: &AppHandle, file: &Path, lang: Option<&str>) -> GroqRes
     }
 }
 
-/// `mapWhisperLanguage` — Whisper supports 99 languages; we map only the 5 UI ones.
+/// True when in "auto" with candidates and the language detected by the
+/// cloud engine is not among them (or is not a language we know).
+fn outside_candidates(opts: &TranscribeOpts, detected: Option<&str>) -> bool {
+    let auto = matches!(opts.lang.as_deref(), None | Some("auto") | Some(""));
+    let cands = match opts.langs.as_ref() {
+        Some(c) if auto && !c.is_empty() => c,
+        _ => return false,
+    };
+    match detected {
+        Some(d) => !cands.iter().any(|c| c.eq_ignore_ascii_case(d)),
+        None => true,
+    }
+}
+
+/// `mapWhisperLanguage` — Whisper supports 99 languages; we map the app's 15.
 pub(crate) fn map_whisper_language(raw: &str) -> Option<&'static str> {
     match raw.to_lowercase().trim() {
         "italian" | "it" | "ita" => Some("it"),
@@ -930,6 +974,16 @@ pub(crate) fn map_whisper_language(raw: &str) -> Option<&'static str> {
         "spanish" | "es" | "spa" => Some("es"),
         "french" | "fr" | "fra" | "fre" => Some("fr"),
         "portuguese" | "pt" | "por" => Some("pt"),
+        "german" | "de" | "deu" | "ger" => Some("de"),
+        "dutch" | "nl" | "nld" => Some("nl"),
+        "polish" | "pl" | "pol" => Some("pl"),
+        "swedish" | "sv" | "swe" => Some("sv"),
+        "russian" | "ru" | "rus" => Some("ru"),
+        "chinese" | "zh" | "zho" | "mandarin" => Some("zh"),
+        "japanese" | "ja" | "jpn" => Some("ja"),
+        "korean" | "ko" | "kor" => Some("ko"),
+        "arabic" | "ar" | "ara" => Some("ar"),
+        "hindi" | "hi" | "hin" => Some("hi"),
         _ => None,
     }
 }

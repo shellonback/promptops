@@ -31,10 +31,10 @@ interface CommandItem {
 }
 
 const KIND_ICON: Record<CommandKind, string> = {
-  npm: 'solar:box-bold-duotone',
-  make: 'solar:sledgehammer-bold-duotone',
-  docker: 'solar:server-square-bold-duotone',
-  script: 'solar:code-square-bold-duotone',
+  npm: 'lucide:box',
+  make: 'lucide:hammer',
+  docker: 'lucide:server',
+  script: 'lucide:square-code',
 };
 
 /** Fixed docker compose commands — kept identical to the bottom-bar Commands modal. */
@@ -76,17 +76,17 @@ const MIN_QUERY_LEN = 2;
       >
         @if (!workspacePath()) {
           <div class="cmd-row cmd-status">
-            <iconify-icon icon="solar:info-circle-line-duotone" width="12"></iconify-icon>
+            <iconify-icon icon="lucide:info" width="12"></iconify-icon>
             <span>{{ 'AUTOCOMPLETE.No workspace' | translate }}</span>
           </div>
         } @else if (loading() && allCommands().length === 0) {
           <div class="cmd-row cmd-status">
-            <iconify-icon icon="solar:refresh-bold" width="12" class="spin"></iconify-icon>
+            <iconify-icon icon="lucide:refresh-cw" width="12" class="spin"></iconify-icon>
             <span>{{ 'AUTOCOMPLETE.Scanning commands' | translate }}</span>
           </div>
         } @else if (results().length === 0) {
           <div class="cmd-row cmd-status">
-            <iconify-icon icon="solar:info-circle-line-duotone" width="12"></iconify-icon>
+            <iconify-icon icon="lucide:info" width="12"></iconify-icon>
             <span>{{ 'AUTOCOMPLETE.No commands in' | translate: { workspace: shortWorkspace() } }}</span>
           </div>
         } @else {
@@ -176,7 +176,7 @@ const MIN_QUERY_LEN = 2;
     .cmd-item.active,
     .cmd-item:hover {
       background: rgba(99, 102, 241, 0.18);
-      color: #c7d2fe;
+      color: var(--po-accent-text, #c7d2fe);
     }
 
     .cmd-name {
@@ -212,7 +212,7 @@ const MIN_QUERY_LEN = 2;
       align-items: center;
       gap: 3px;
       flex-shrink: 0;
-      color: #c7d2fe;
+      color: var(--po-accent-text, #c7d2fe);
       font-size: 0.62rem;
       font-weight: 600;
       background: rgba(99, 102, 241, 0.18);
@@ -354,7 +354,7 @@ export class CommandAutocompleteComponent implements OnInit, OnDestroy {
     window.removeEventListener('scroll', this.boundScroll, true);
   }
 
-  // ── Listener wiring ─────────────────────────────────────────────
+  // Listener wiring
 
   private attach(el: HTMLTextAreaElement): void {
     this.attached = el;
@@ -374,7 +374,7 @@ export class CommandAutocompleteComponent implements OnInit, OnDestroy {
     this.close();
   }
 
-  // ── Candidate building ──────────────────────────────────────────
+  // Candidate building
 
   /**
    * Flattens the folder map into a deduped command list, formatted byte-for-byte
@@ -415,7 +415,7 @@ export class CommandAutocompleteComponent implements OnInit, OnDestroy {
     return out;
   }
 
-  // ── Trigger detection ──────────────────────────────────────────
+  // Trigger detection
 
   private handleInput(): void {
     const el = this.attached;
@@ -500,7 +500,7 @@ export class CommandAutocompleteComponent implements OnInit, OnDestroy {
     this.open.set(true);
   }
 
-  // ── Keyboard ────────────────────────────────────────────────────
+  // Keyboard
 
   private handleKeydown(e: KeyboardEvent): void {
     if (!this.open()) return;
@@ -583,7 +583,7 @@ export class CommandAutocompleteComponent implements OnInit, OnDestroy {
     });
   }
 
-  // ── Commit ──────────────────────────────────────────────────────
+  // Commit
 
   protected commit(item: CommandItem): void {
     const el = this.attached;
@@ -622,7 +622,7 @@ export class CommandAutocompleteComponent implements OnInit, OnDestroy {
     this.engaged.set(false);
   }
 
-  // ── Helpers ─────────────────────────────────────────────────────
+  // Helpers
 
   protected iconFor(kind: CommandKind): string {
     return KIND_ICON[kind];

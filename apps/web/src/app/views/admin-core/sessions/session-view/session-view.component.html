@@ -1,5 +1,14 @@
 <div class="sessions-page" [class.focus-mode]="focusMode()" [class.has-focus-strip]="focusMode() && !saFocusToggleVisible()">
 
+  <!-- Partial restore after a restart/update: never silent. -->
+  @if (!dedicatedSessionId) {
+    <app-restore-notice
+      [notices]="uiRestore.notices()"
+      [retrying]="restoreRetrying()"
+      (retry)="retryRestore()"
+      (dismiss)="uiRestore.dismissNotices()" />
+  }
+
   <!-- ═══ Reusable Auto-Approve picker card ═══
        Rendered inside every terminal pane when aaSelectMode() is on.
        Kept compact so it stays usable in narrow panes (3+ sub-agents
@@ -9,7 +18,7 @@
   <ng-template #aaPickerCard let-sessionId="sessionId" let-target="target" let-eyebrow="eyebrow" let-compact="compact">
     <div class="aa-picker-card" [class.compact]="compact" (click)="$event.stopPropagation()">
       <div class="aa-picker-header">
-        <iconify-icon [icon]="getAaMode(sessionId) ? 'solar:check-circle-bold' : 'solar:shield-warning-bold'"></iconify-icon>
+        <iconify-icon [icon]="getAaMode(sessionId) ? 'lucide:circle-check' : 'lucide:shield-alert'"></iconify-icon>
         <span class="aa-picker-eyebrow">{{ eyebrow | translate }}</span>
         <span class="aa-picker-sep">·</span>
         <span class="aa-picker-target" [appTooltip]="target">{{ target }}</span>
@@ -22,21 +31,21 @@
                 [class.active]="getAaMode(sessionId) === null"
                 (click)="clearAaMode(sessionId); $event.stopPropagation()"
                 [appTooltip]="'SESSIONS.VIEW.Mode off hint' | translate">
-          <iconify-icon icon="solar:shield-cross-bold-duotone"></iconify-icon>
+          <iconify-icon icon="lucide:shield-x"></iconify-icon>
           <span class="aa-opt-label">{{ 'SESSIONS.AUTO_APPROVE.Mode off' | translate }}</span>
         </button>
         <button class="aa-opt quick"
                 [class.active]="getAaMode(sessionId) === 'quick'"
                 (click)="setAaMode(sessionId, 'quick'); $event.stopPropagation()"
                 [appTooltip]="'SESSIONS.VIEW.Mode quick hint' | translate">
-          <iconify-icon icon="solar:bolt-bold-duotone"></iconify-icon>
+          <iconify-icon icon="lucide:zap"></iconify-icon>
           <span class="aa-opt-label">{{ 'SESSIONS.AUTO_APPROVE.Mode quick' | translate }}</span>
         </button>
         <button class="aa-opt ai"
                 [class.active]="getAaMode(sessionId) === 'ai'"
                 (click)="setAaMode(sessionId, 'ai'); $event.stopPropagation()"
                 [appTooltip]="'SESSIONS.VIEW.Mode ai hint' | translate">
-          <iconify-icon icon="solar:cpu-bolt-bold-duotone"></iconify-icon>
+          <iconify-icon icon="lucide:cpu"></iconify-icon>
           <span class="aa-opt-label">{{ 'SESSIONS.AUTO_APPROVE.Mode ai' | translate }}</span>
         </button>
       </div>
@@ -52,30 +61,30 @@
     <button class="btn-expand-subagent" [class.sa-btn-locked]="lockedSubAgents().has(sa.id)"
             (click)="toggleLockSubAgent(sa.id, $event)"
             [appTooltip]="lockedSubAgents().has(sa.id) ? ('SESSIONS.TOOLTIPS.Unlock' | translate) : ('SESSIONS.TOOLTIPS.Lock' | translate)">
-      <iconify-icon [icon]="lockedSubAgents().has(sa.id) ? 'solar:lock-bold' : 'solar:lock-unlocked-bold'" width="13"></iconify-icon>
+      <iconify-icon [icon]="lockedSubAgents().has(sa.id) ? 'lucide:lock' : 'lucide:lock-open'" width="13"></iconify-icon>
     </button>
     <button class="btn-expand-subagent" (click)="toggleExpandSubAgent(sa.id)"
             [appTooltip]="expandedSubAgentId() === sa.id ? ('SESSIONS.TOOLTIPS.Collapse sub-agent' | translate) : ('SESSIONS.TOOLTIPS.Expand sub-agent' | translate)">
-      <iconify-icon [icon]="expandedSubAgentId() === sa.id ? 'solar:minimize-bold' : 'solar:maximize-bold'" width="13"></iconify-icon>
+      <iconify-icon [icon]="expandedSubAgentId() === sa.id ? 'lucide:minimize' : 'lucide:maximize'" width="13"></iconify-icon>
     </button>
     @if (sa.userPrompt || sa.autoPrompt) {
       <button class="btn-expand-subagent" (click)="copySubAgentPrompt(sa, $event)"
               [appTooltip]="'SESSIONS.TOOLTIPS.Copy prompt' | translate">
-        <iconify-icon icon="solar:copy-bold" width="13"></iconify-icon>
+        <iconify-icon icon="lucide:copy" width="13"></iconify-icon>
       </button>
     }
     <button class="btn-expand-subagent" [disabled]="subAgentService.benchFull()"
             (click)="benchPane(sa.id, $event)"
             [appTooltip]="(subAgentService.benchFull() ? 'SESSIONS.TOOLTIPS.Bench full' : 'SESSIONS.TOOLTIPS.Bench sub-agent') | translate">
-      <iconify-icon icon="solar:bed-bold-duotone" width="13"></iconify-icon>
+      <iconify-icon icon="lucide:bed" width="13"></iconify-icon>
     </button>
     @if (!guardExpanded || expandedSubAgentId() !== sa.id) {
       @if (agentsEnabled) {
         @if (isLeadPane(sa.id)) {
-          <span class="sa-lead-badge" [appTooltip]="'SUBAGENTS.Lead' | translate"><iconify-icon icon="solar:star-bold" width="12"></iconify-icon></span>
+          <span class="sa-lead-badge" [appTooltip]="'SUBAGENTS.Lead' | translate"><iconify-icon icon="lucide:star" width="12"></iconify-icon></span>
         } @else {
           <button class="btn-expand-subagent" (click)="promoteToLead(sa.id, $event)" [appTooltip]="'SUBAGENTS.Promote to lead' | translate">
-            <iconify-icon icon="solar:star-line-duotone" width="13"></iconify-icon>
+            <iconify-icon icon="lucide:star" width="13"></iconify-icon>
           </button>
         }
       }
@@ -83,7 +92,7 @@
         <button class="btn-close-subagent" (click)="destroySubAgent(sa.id, $event)"
                 [appTooltip]="'SESSIONS.TOOLTIPS.Close sub-agent' | translate"
                 [class.disabled]="lockedSubAgents().has(sa.id)">
-          <iconify-icon icon="solar:close-circle-bold" width="13"></iconify-icon>
+          <iconify-icon icon="lucide:circle-x" width="13"></iconify-icon>
         </button>
       }
     }
@@ -97,12 +106,12 @@
         <button class="btn-expand-subagent sa-btn-locked sa-lock-indicator"
                 (click)="toggleLockSubAgent(sa.id, $event)"
                 [appTooltip]="'SESSIONS.TOOLTIPS.Unlock' | translate">
-          <iconify-icon icon="solar:lock-bold" width="13"></iconify-icon>
+          <iconify-icon icon="lucide:lock" width="13"></iconify-icon>
         </button>
       }
       <div class="sa-actions-flyout">
         <button class="btn-expand-subagent sa-actions-trigger" [appTooltip]="'SESSIONS.TOOLTIPS.More actions' | translate">
-          <iconify-icon icon="solar:menu-dots-bold" width="13"></iconify-icon>
+          <iconify-icon icon="lucide:ellipsis" width="13"></iconify-icon>
         </button>
         <div class="sa-actions-menu">
           <ng-container *ngTemplateOutlet="saPaneActionButtons; context: { sa: sa, guardExpanded: guardExpanded, noClose: true }"></ng-container>
@@ -113,7 +122,7 @@
         <button class="btn-close-subagent" (click)="destroySubAgent(sa.id, $event)"
                 [appTooltip]="'SESSIONS.TOOLTIPS.Close sub-agent' | translate"
                 [class.disabled]="lockedSubAgents().has(sa.id)">
-          <iconify-icon icon="solar:close-circle-bold" width="13"></iconify-icon>
+          <iconify-icon icon="lucide:circle-x" width="13"></iconify-icon>
         </button>
       }
     } @else {
@@ -133,7 +142,7 @@
     @if (showTermToolbar(sessionId, provider, sa)) {
       @for (notice of actionNotices.notices(); track notice.id) {
         @if ((sa && notice.agentId === sa.id) || ((!sa || isMainPane(sa.id)) && notice.agentId === mainReviewTaskId(sessionId))) {
-          <button class="agent-action-notice" role="status"
+          <button type="button" class="agent-action-notice" aria-live="polite"
                   (click)="$event.stopPropagation(); actionNotices.activate(notice)">{{ notice.label | translate }}</button>
         }
       }
@@ -144,13 +153,13 @@
             <button type="button" class="sa-view-opt" [class.active]="!agentChat.isChat(sa.id)"
                     [disabled]="agentChat.isSwitching(sa.id) || !agentChat.isChat(sa.id)"
                     (click)="toggleAgentChat(sa, $event)" [appTooltip]="'AGENT_CHAT.Back to terminal' | translate" [attr.aria-label]="'AGENT_CHAT.Back to terminal' | translate">
-              <iconify-icon icon="tabler:terminal-2" width="13"></iconify-icon>
+              <iconify-icon icon="lucide:square-terminal" width="13"></iconify-icon>
               <span class="sa-view-label">{{ 'AGENT_CHAT.Terminal' | translate }}</span>
             </button>
             <button type="button" class="sa-view-opt sa-view-chat" [class.active]="agentChat.isChat(sa.id)"
                     [disabled]="agentChat.isSwitching(sa.id) || agentChat.isChat(sa.id)"
                     (click)="toggleAgentChat(sa, $event)" [appTooltip]="'AGENT_CHAT.Open chat' | translate" [attr.aria-label]="'AGENT_CHAT.Open chat' | translate">
-              <iconify-icon icon="tabler:message-2" width="13"></iconify-icon>
+              <iconify-icon icon="lucide:message-square-text" width="13"></iconify-icon>
               <span class="sa-view-label">{{ 'AGENT_CHAT.Chat' | translate }}</span>
             </button>
           </div>
@@ -171,10 +180,17 @@
             <span class="tb-model-text">{{ modelLabel }}</span>
           </button>
         }
+        @if (terminalContext(sessionId, provider, sa); as ctx) {
+          <span class="tb-model tb-ctx" [class.tb-ctx-warn]="ctx.level === 'warn'" [class.tb-ctx-high]="ctx.level === 'high'"
+                [appTooltip]="ctx.tip" [attr.aria-label]="ctx.tip">
+            <iconify-icon icon="lucide:layers" width="11"></iconify-icon>
+            <span class="tb-model-text">{{ ctx.pct }}%</span>
+          </span>
+        }
         @if (terminalWorktree(sessionId, sa); as at) {
           <span class="tb-model tb-worktree"
-                [appTooltip]="(at.specific ? ('SESSIONS.AGENT_WORKTREE.InUse' | translate: { name: at.wt.name, branch: at.wt.branch ?? at.wt.shortHead }) : agentWorktrees.title(at.wt)) + ' — ' + at.wt.path">
-            <iconify-icon icon="mdi:pine-tree" width="12"></iconify-icon>
+                [appTooltip]="(at.specific ? ('SESSIONS.AGENT_WORKTREE.InUse' | translate: { name: at.wt.name, branch: at.wt.branch ?? at.wt.shortHead }) : agentWorktrees.title(at.wt)) + ' (' + at.wt.path + ')'">
+            <iconify-icon icon="lucide:tree-pine" width="12"></iconify-icon>
             @if (at.specific) {
               <span class="tb-model-text">{{ agentWorktrees.title(at.wt) }}</span>
             }
@@ -202,13 +218,13 @@
           <button class="btn-review-overlay"
                   (click)="openMainCheckModal(sessionId, $event)"
                   [appTooltip]="'SUBAGENTS.REVIEW.Check with another provider' | translate">
-            <iconify-icon icon="solar:eye-scan-bold-duotone" width="14"></iconify-icon>
+            <iconify-icon icon="lucide:scan-eye" width="14"></iconify-icon>
           </button>
         } @else if (sa.executionMode !== 'worker') {
           <button class="btn-review-overlay"
                   (click)="openCheckModal(sa, $event)"
                   [appTooltip]="'SUBAGENTS.REVIEW.Check with another provider' | translate">
-            <iconify-icon icon="solar:eye-scan-bold-duotone" width="14"></iconify-icon>
+            <iconify-icon icon="lucide:scan-eye" width="14"></iconify-icon>
           </button>
         }
         <!-- Eco — always available: one click flips eco for this terminal
@@ -218,7 +234,7 @@
                 [class.eco-on]="ecoService.isActiveForSession(sessionId)"
                 (click)="toggleTerminalEco(sessionId, $event)"
                 [appTooltip]="ecoService.isActiveForSession(sessionId) ? ('SESSIONS.ACTION_CENTER.Eco on' | translate) : ('SESSIONS.ACTION_CENTER.Eco off' | translate)">
-          <iconify-icon [icon]="ecoService.isActiveForSession(sessionId) ? 'solar:leaf-bold' : 'solar:leaf-bold-duotone'" width="14"></iconify-icon>
+          <iconify-icon [icon]="ecoService.isActiveForSession(sessionId) ? 'lucide:leaf' : 'lucide:leaf'" width="14"></iconify-icon>
         </button>
         }
         @if (!sa || sa.executionMode !== 'worker') {
@@ -249,7 +265,7 @@
                     (click)="toggleAutoApprove(sessionId); $event.stopPropagation()"
                     [appTooltip]="'SESSIONS.AUTO_APPROVE.Agent off' | translate"
                     [attr.aria-label]="'SESSIONS.AUTO_APPROVE.Agent off' | translate">
-              <iconify-icon icon="solar:shield-check-bold-duotone" width="14"></iconify-icon>
+              <iconify-icon icon="lucide:shield-check" width="14"></iconify-icon>
             </button>
           } @else {
             <div class="aa-quick-switch">
@@ -257,21 +273,21 @@
                       [class.active]="getSessionAaMode(sessionId) === 'quick'"
                       (click)="setSessionAaMode(sessionId, 'quick'); $event.stopPropagation()"
                       [appTooltip]="'SESSIONS.VIEW.Switch quick' | translate">
-                <iconify-icon icon="solar:bolt-bold-duotone"></iconify-icon>
+                <iconify-icon icon="lucide:zap"></iconify-icon>
                 {{ 'SESSIONS.AUTO_APPROVE.Mode quick' | translate }}
               </button>
               <button class="aa-qs-btn ai"
                       [class.active]="getSessionAaMode(sessionId) === 'ai'"
                       (click)="setSessionAaMode(sessionId, 'ai'); $event.stopPropagation()"
                       [appTooltip]="'SESSIONS.VIEW.Switch ai' | translate">
-                <iconify-icon icon="solar:cpu-bolt-bold-duotone"></iconify-icon>
+                <iconify-icon icon="lucide:cpu"></iconify-icon>
                 {{ 'SESSIONS.AUTO_APPROVE.Mode ai' | translate }}
               </button>
               <button class="aa-qs-btn off"
                       (click)="toggleAutoApprove(sessionId); $event.stopPropagation()"
                       [appTooltip]="'SESSIONS.VIEW.Turn off' | translate"
                       [attr.aria-label]="'SESSIONS.VIEW.Turn off' | translate">
-                <iconify-icon icon="solar:close-circle-bold"></iconify-icon>
+                <iconify-icon icon="lucide:circle-x"></iconify-icon>
               </button>
             </div>
           }
@@ -302,9 +318,14 @@
         [sessions]="sessions()"
         [workspaces]="workspaces()"
         [activeSessionId]="activeSessionId()"
-        [collapsed]="sidebarCollapsed()"
+        [collapsed]="sidebarCollapsed() && !sidebarPeek()"
         [class.no-transition]="sidebarResizing()"
-        [style.width]="sidebarCollapsed() ? '48px' : sidebarWidth() + 'px'"
+        [class.rail]="sidebarCollapsed()"
+        [class.peek]="sidebarCollapsed() && sidebarPeek()"
+        [peek]="sidebarCollapsed() && sidebarPeek()"
+        [style.width]="sidebarCollapsed() && !sidebarPeek() ? '48px' : sidebarWidth() + 'px'"
+        (mouseenter)="onSidebarHoverEnter($event)"
+        (mouseleave)="onSidebarHoverLeave()"
         (selectSession)="selectSession($event)"
         (selectSubAgent)="onSidebarSelectSubAgent($event)"
         (onCreateSession)="openCreateModal()"
@@ -324,6 +345,12 @@
         (onOpenTerminal)="openTerminalsPanel($event)"
         (onDropFolder)="onSidebarDropFolder($event)"
       ></app-session-sidebar>
+
+      <!-- Sidebar closed: the 48px rail sits above the content (it opens on hover
+           without moving the rest), here we keep its place in the layout -->
+      @if (sidebarCollapsed()) {
+        <div class="sessions-sidebar-rail-spacer"></div>
+      }
 
       <!-- Sidebar drag-resize splitter -->
       @if (!sidebarCollapsed()) {
@@ -358,17 +385,17 @@
         } @else if (sessionWindows.isDetached(activeSessionId())) {
           <!-- Session open in its own window: the terminals are there, never in two places (single PTY size) -->
           <div class="detached-cover">
-            <iconify-icon icon="solar:window-frame-bold-duotone" width="40"></iconify-icon>
+            <iconify-icon icon="lucide:app-window" width="40"></iconify-icon>
             <h5>{{ 'SESSIONS.DETACHED.Title' | translate }}</h5>
             @if (activeSession(); as s) { <strong class="detached-cover-name">{{ s.name }}</strong> }
             <p>{{ 'SESSIONS.DETACHED.Text' | translate }}</p>
             @if (activeSession(); as s) {
               <div class="detached-cover-actions">
                 <button type="button" class="btn btn-primary btn-sm" (click)="sessionWindows.show(s)">
-                  <iconify-icon icon="solar:square-top-up-linear" width="15"></iconify-icon> {{ 'SESSIONS.DETACHED.Show' | translate }}
+                  <iconify-icon icon="lucide:square-arrow-up" width="15"></iconify-icon> {{ 'SESSIONS.DETACHED.Show' | translate }}
                 </button>
                 <button type="button" class="btn btn-outline-secondary btn-sm" (click)="sessionWindows.bringBack(s.id)">
-                  <iconify-icon icon="solar:arrow-to-down-left-linear" width="15"></iconify-icon> {{ 'SESSIONS.DETACHED.Back' | translate }}
+                  <iconify-icon icon="lucide:corner-down-left" width="15"></iconify-icon> {{ 'SESSIONS.DETACHED.Back' | translate }}
                 </button>
               </div>
             }
@@ -380,16 +407,16 @@
           <!-- Agents | Ports | Editor tabs: shared between the sub-agent bar, the "main only" bar and the editor layout. -->
           <ng-template #saPanelTabsTpl let-solo="solo">
             <div class="sa-panel-tabs" role="tablist">
-                <button class="sa-panel-tab" role="tab" [class.active]="saPanelTabActive('agents')"
+                <button class="sa-panel-tab" role="tab" [class.active]="saPanelTabActive('agents')" title="Agents"
                         [attr.aria-selected]="saPanelTabActive('agents')"
                         (click)="selectSaPanelTab('agents', $event, solo)">
-                  <iconify-icon icon="solar:cpu-bolt-linear" width="14"></iconify-icon>
+                  <iconify-icon icon="lucide:cpu" width="14"></iconify-icon>
                   @let agentCount = solo ? 1 : paneRoster().length;
                   <span>{{ (agentCount > 1 ? 'SESSIONS.VIEW.Agents' : 'SESSIONS.VIEW.Agent') | translate }}</span>
                   <span class="sa-panel-count">{{ agentCount }}</span>
                 </button>
                 @if (forwardPorts.isAvailable) {
-                  <button class="sa-panel-tab" role="tab" [class.active]="saPanelTabActive('ports')"
+                  <button class="sa-panel-tab" role="tab" [class.active]="saPanelTabActive('ports')" title="Ports"
                           [attr.aria-selected]="saPanelTabActive('ports')"
                           (click)="selectSaPanelTab('ports', $event, solo)">
                     <iconify-icon icon="codicon:plug" width="14"></iconify-icon>
@@ -399,7 +426,7 @@
                     }
                   </button>
                 }
-                <button class="sa-panel-tab" role="tab" [class.active]="saPanelTabActive('editor')"
+                <button class="sa-panel-tab" role="tab" [class.active]="saPanelTabActive('editor')" title="Editor"
                         [attr.aria-selected]="saPanelTabActive('editor')"
                         (click)="selectSaPanelTab('editor', $event, solo)">
                   <iconify-icon icon="tabler:code" width="14"></iconify-icon>
@@ -409,9 +436,20 @@
                         [attr.aria-selected]="saPanelTabActive('brief')"
                         (click)="selectSaPanelTab('brief', $event, solo)"
                         [appTooltip]="'BRIEF.Project brief' | translate">
-                  <iconify-icon icon="solar:presentation-graph-linear" width="14"></iconify-icon>
+                  <iconify-icon icon="lucide:presentation" width="14"></iconify-icon>
                   <span>Brief</span>
                 </button>
+                @if (browserTabAvailable()) {
+                  <button class="sa-panel-tab" role="tab" [class.active]="saPanelTabActive('browser')" title="Browser"
+                          [attr.aria-selected]="saPanelTabActive('browser')"
+                          (click)="selectSaPanelTab('browser', $event, solo)">
+                    <iconify-icon icon="lucide:globe" width="14"></iconify-icon>
+                    <span>Browser</span>
+                    @if (browserAgentActivity() === activeSession()?.id) {
+                      <span class="sa-panel-tab-live" role="status" aria-label="An agent is using the browser"></span>
+                    }
+                  </button>
+                }
               </div>
           </ng-template>
 
@@ -517,13 +555,13 @@
           <!-- TODO List Modal (local-only checklist; items inject/spawn) -->
           <app-todo-modal #todoModal [session]="session"></app-todo-modal>
 
-          <!-- ═══ PROVIDER INSTALL GUIDE (full-space) ═══ -->
+          <!-- PROVIDER INSTALL GUIDE (full-space) -->
           @if (providerMissing()) {
             <div class="provider-install-guide" @layoutFade>
               <div class="install-guide-card">
                 <div class="install-guide-header">
                   <div class="install-guide-icon">
-                    <iconify-icon icon="solar:download-minimalistic-bold-duotone" width="32"></iconify-icon>
+                    <iconify-icon icon="lucide:download" width="32"></iconify-icon>
                   </div>
                   <div class="install-guide-heading">
                     <h3>{{ 'SESSIONS.INSTALL_GUIDE.Title' | translate:{ provider: providerCommand() } }}</h3>
@@ -540,13 +578,13 @@
                   <!-- No auto-installer for this provider/platform: only the manual steps. -->
                   @if (canAutoInstall()) {
                     <button type="button" role="tab" class="install-tab" [class.active]="installGuideTab() === 'auto'" (click)="installGuideTab.set('auto')">
-                      <iconify-icon icon="solar:bolt-bold-duotone" width="16"></iconify-icon>
+                      <iconify-icon icon="lucide:zap" width="16"></iconify-icon>
                       <span>{{ 'SESSIONS.INSTALL_GUIDE.Tab auto' | translate }}</span>
                       <span class="install-tab-chip">{{ 'SESSIONS.INSTALL_GUIDE.Tab recommended' | translate }}</span>
                     </button>
                   }
                   <button type="button" role="tab" class="install-tab" [class.active]="installGuideTab() === 'manual' || !canAutoInstall()" (click)="installGuideTab.set('manual')">
-                    <iconify-icon icon="solar:book-bookmark-bold-duotone" width="16"></iconify-icon>
+                    <iconify-icon icon="lucide:book-marked" width="16"></iconify-icon>
                     <span>{{ 'SESSIONS.INSTALL_GUIDE.Tab manual' | translate }}</span>
                   </button>
                 </div>
@@ -563,7 +601,7 @@
                         @if (installerRunning()) {
                           <span class="spinner-border spinner-border-sm"></span>
                         } @else {
-                          <iconify-icon icon="solar:play-bold" width="16"></iconify-icon>
+                          <iconify-icon icon="lucide:play" width="16"></iconify-icon>
                         }
                         {{ 'SESSIONS.INSTALL_GUIDE.Start auto' | translate }}
                       </button>
@@ -573,15 +611,15 @@
                       <div class="install-terminal-wrapper">
                         <div class="install-terminal-header">
                           <span>
-                            <iconify-icon icon="solar:monitor-bold-duotone" width="14"></iconify-icon>
+                            <iconify-icon icon="lucide:monitor" width="14"></iconify-icon>
                             {{ 'SESSIONS.INSTALL_GUIDE.Install terminal' | translate }}
                           </span>
                           <span class="install-terminal-actions">
                             <button class="install-terminal-close" (click)="copyInstallOutput()" [appTooltip]="(installOutputCopied ? 'SESSIONS.INSTALL_GUIDE.Output copied' : 'SESSIONS.INSTALL_GUIDE.Copy output') | translate">
-                              <iconify-icon [icon]="installOutputCopied ? 'solar:check-circle-bold' : 'solar:copy-bold'" width="14"></iconify-icon>
+                              <iconify-icon [icon]="installOutputCopied ? 'lucide:circle-check' : 'lucide:copy'" width="14"></iconify-icon>
                             </button>
                             <button class="install-terminal-close" (click)="closeInstallTerminal()" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Close terminal' | translate">
-                              <iconify-icon icon="solar:close-circle-bold" width="14"></iconify-icon>
+                              <iconify-icon icon="lucide:circle-x" width="14"></iconify-icon>
                             </button>
                           </span>
                         </div>
@@ -638,7 +676,7 @@
                             <div class="install-code-row">
                               <code>{{ claudeNativeInstall }}</code>
                               <button class="install-run-btn" (click)="runInstallCommand(claudeNativeInstall)" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate">
-                                <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+                                <iconify-icon icon="lucide:play" width="12"></iconify-icon>
                               </button>
                             </div>
                           </li>
@@ -652,7 +690,7 @@
                             <div class="install-code-row">
                               <code>brew install node</code>
                               <button class="install-run-btn" (click)="runInstallCommand('brew install node')" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate">
-                                <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+                                <iconify-icon icon="lucide:play" width="12"></iconify-icon>
                               </button>
                             </div>
                           } @else if (manualPlatform() === 'win32') {
@@ -660,7 +698,7 @@
                             <div class="install-code-row">
                               <code>winget install OpenJS.NodeJS.LTS</code>
                               <button class="install-run-btn" (click)="runInstallCommand('winget install OpenJS.NodeJS.LTS --accept-package-agreements --accept-source-agreements')" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate">
-                                <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+                                <iconify-icon icon="lucide:play" width="12"></iconify-icon>
                               </button>
                             </div>
                             <p class="install-step-hint">{{ 'SESSIONS.INSTALL_GUIDE.Node win fallback' | translate }} <a href="https://nodejs.org/en/download" target="_blank" rel="noopener">nodejs.org</a></p>
@@ -669,13 +707,13 @@
                             <div class="install-code-row">
                               <code>curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -</code>
                               <button class="install-run-btn" (click)="runInstallCommand('curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -')" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate">
-                                <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+                                <iconify-icon icon="lucide:play" width="12"></iconify-icon>
                               </button>
                             </div>
                             <div class="install-code-row">
                               <code>sudo apt-get install -y nodejs</code>
                               <button class="install-run-btn" (click)="runInstallCommand('sudo apt-get install -y nodejs')" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate">
-                                <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+                                <iconify-icon icon="lucide:play" width="12"></iconify-icon>
                               </button>
                             </div>
                           }
@@ -689,7 +727,7 @@
                             <div class="install-code-row">
                               <code>node --version</code>
                               <button class="install-run-btn" (click)="runInstallCommand('node --version')" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate">
-                                <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+                                <iconify-icon icon="lucide:play" width="12"></iconify-icon>
                               </button>
                             </div>
                           </li>
@@ -701,13 +739,13 @@
                           <div class="install-code-row">
                             <code>{{ npmInstallCmd(pkg) }}</code>
                             <button class="install-run-btn" (click)="runInstallCommand(npmInstallCmd(pkg))" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate">
-                              <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+                              <iconify-icon icon="lucide:play" width="12"></iconify-icon>
                             </button>
                           </div>
                           @if (manualPlatform() === 'linux') {
                             <div class="install-troubleshoot">
                               <div class="install-troubleshoot-head">
-                                <iconify-icon icon="solar:shield-warning-bold-duotone" width="14"></iconify-icon>
+                                <iconify-icon icon="lucide:shield-alert" width="14"></iconify-icon>
                                 <strong>{{ 'SESSIONS.INSTALL_GUIDE.Linux eacces title' | translate }}</strong>
                               </div>
                               <p>{{ 'SESSIONS.INSTALL_GUIDE.Linux eacces desc' | translate }}</p>
@@ -715,7 +753,7 @@
                                 <div class="install-code-row">
                                   <code>{{ cmd }}</code>
                                   <button class="install-run-btn" (click)="runInstallCommand(cmd)" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate">
-                                    <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+                                    <iconify-icon icon="lucide:play" width="12"></iconify-icon>
                                   </button>
                                 </div>
                               }
@@ -732,7 +770,7 @@
                               <div class="install-code-row">
                                 <code>setx {{ envVar }} "YOUR_API_KEY"</code>
                                 <button class="install-run-btn" (click)="runInstallCommand('setx ' + envVar + ' \'YOUR_API_KEY\'')" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate">
-                                  <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+                                  <iconify-icon icon="lucide:play" width="12"></iconify-icon>
                                 </button>
                               </div>
                             } @else {
@@ -740,7 +778,7 @@
                               <div class="install-code-row">
                                 <code>export {{ envVar }}="YOUR_API_KEY"</code>
                                 <button class="install-run-btn" (click)="runInstallCommand('export ' + envVar + '=\'YOUR_API_KEY\'')" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate">
-                                  <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+                                  <iconify-icon icon="lucide:play" width="12"></iconify-icon>
                                 </button>
                               </div>
                               <p class="install-step-hint">{{ 'SESSIONS.INSTALL_GUIDE.Env var unix persist' | translate:{ file: manualPlatform() === 'darwin' ? '~/.zshrc' : '~/.bashrc' } }}</p>
@@ -754,54 +792,54 @@
                           <div class="install-code-row">
                             <code>{{ bin }} --version</code>
                             <button class="install-run-btn" (click)="runInstallCommand(bin + ' --version')" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate">
-                              <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+                              <iconify-icon icon="lucide:play" width="12"></iconify-icon>
                             </button>
                           </div>
                           @if (manualPlatform() === 'win32') {
                             <div class="install-troubleshoot">
                               <div class="install-troubleshoot-head">
-                                <iconify-icon icon="solar:info-circle-bold-duotone" width="14"></iconify-icon>
+                                <iconify-icon icon="lucide:info" width="14"></iconify-icon>
                                 <strong>{{ 'SESSIONS.INSTALL_GUIDE.Win path title' | translate }}</strong>
                               </div>
                               <p>{{ 'SESSIONS.INSTALL_GUIDE.Win path desc' | translate }}</p>
                               <div class="install-code-row">
                                 <code>[Environment]::SetEnvironmentVariable("Path", $env:Path + ";$env:APPDATA\npm", "User")</code>
                                 <button class="install-run-btn" (click)="runInstallCommand('[Environment]::SetEnvironmentVariable(\'Path\', $env:Path + \';$env:APPDATA\\npm\', \'User\')')" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate">
-                                  <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+                                  <iconify-icon icon="lucide:play" width="12"></iconify-icon>
                                 </button>
                               </div>
                             </div>
                             <div class="install-troubleshoot">
                               <div class="install-troubleshoot-head">
-                                <iconify-icon icon="solar:shield-warning-bold-duotone" width="14"></iconify-icon>
+                                <iconify-icon icon="lucide:shield-alert" width="14"></iconify-icon>
                                 <strong>{{ 'SESSIONS.INSTALL_GUIDE.Win policy title' | translate }}</strong>
                               </div>
                               <p>{{ 'SESSIONS.INSTALL_GUIDE.Win policy desc' | translate }}</p>
                               <div class="install-code-row">
                                 <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>
                                 <button class="install-run-btn" (click)="runInstallCommand('Set-ExecutionPolicy -Scope CurrentUser RemoteSigned')" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate">
-                                  <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+                                  <iconify-icon icon="lucide:play" width="12"></iconify-icon>
                                 </button>
                               </div>
                               <p>{{ 'SESSIONS.INSTALL_GUIDE.Win policy admin desc' | translate }}</p>
                               <div class="install-code-row">
                                 <code>Set-ExecutionPolicy RemoteSigned</code>
                                 <button class="install-run-btn" (click)="copyInstallCommand('Set-ExecutionPolicy RemoteSigned')" [appTooltip]="(policyAdminCmdCopied ? 'SESSIONS.INSTALL_GUIDE.Copied' : 'SESSIONS.INSTALL_GUIDE.Copy') | translate">
-                                  <iconify-icon [icon]="policyAdminCmdCopied ? 'solar:check-circle-bold' : 'solar:copy-bold'" width="12"></iconify-icon>
+                                  <iconify-icon [icon]="policyAdminCmdCopied ? 'lucide:circle-check' : 'lucide:copy'" width="12"></iconify-icon>
                                 </button>
                               </div>
                             </div>
                             @if (session.provider === 'claude-code-cli') {
                               <div class="install-troubleshoot">
                                 <div class="install-troubleshoot-head">
-                                  <iconify-icon icon="solar:shield-warning-bold-duotone" width="14"></iconify-icon>
+                                  <iconify-icon icon="lucide:shield-alert" width="14"></iconify-icon>
                                   <strong>{{ 'SESSIONS.INSTALL_GUIDE.Win gitbash title' | translate }}</strong>
                                 </div>
                                 <p>{{ 'SESSIONS.INSTALL_GUIDE.Win gitbash desc' | translate }}</p>
                                 <div class="install-code-row">
                                   <code>npm.cmd update -g &#64;anthropic-ai/claude-code</code>
                                   <button class="install-run-btn" (click)="runInstallCommand('npm.cmd update -g @anthropic-ai/claude-code')" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate">
-                                    <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+                                    <iconify-icon icon="lucide:play" width="12"></iconify-icon>
                                   </button>
                                 </div>
                               </div>
@@ -837,7 +875,7 @@
                             <div class="install-code-row">
                               <code>curl https://cursor.com/install -fsS | bash</code>
                               <button class="install-run-btn" (click)="runInstallCommand('curl https://cursor.com/install -fsS | bash')" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate">
-                                <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+                                <iconify-icon icon="lucide:play" width="12"></iconify-icon>
                               </button>
                             </div>
                           }
@@ -847,7 +885,7 @@
                           <div class="install-code-row">
                             <code>cursor-agent --version</code>
                             <button class="install-run-btn" (click)="runInstallCommand('cursor-agent --version')" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate">
-                              <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+                              <iconify-icon icon="lucide:play" width="12"></iconify-icon>
                             </button>
                           </div>
                         </li>
@@ -863,7 +901,7 @@
                           <div class="install-code-row">
                             <code>npm install -g &#64;github/copilot</code>
                             <button class="install-run-btn" (click)="runInstallCommand('npm install -g @github/copilot')" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate" [attr.aria-label]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate">
-                              <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+                              <iconify-icon icon="lucide:play" width="12"></iconify-icon>
                             </button>
                           </div>
                         </li>
@@ -872,7 +910,7 @@
                           <div class="install-code-row">
                             <code>copilot login</code>
                             <button class="install-run-btn" (click)="runInstallCommand('copilot login')" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate" [attr.aria-label]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate">
-                              <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+                              <iconify-icon icon="lucide:play" width="12"></iconify-icon>
                             </button>
                           </div>
                         </li>
@@ -881,7 +919,7 @@
                           <div class="install-code-row">
                             <code>copilot --version</code>
                             <button class="install-run-btn" (click)="runInstallCommand('copilot --version')" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate" [attr.aria-label]="'SESSIONS.INSTALL_GUIDE.Run in terminal' | translate">
-                              <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+                              <iconify-icon icon="lucide:play" width="12"></iconify-icon>
                             </button>
                           </div>
                         </li>
@@ -892,15 +930,15 @@
                       <div class="install-terminal-wrapper">
                         <div class="install-terminal-header">
                           <span>
-                            <iconify-icon icon="solar:monitor-bold-duotone" width="14"></iconify-icon>
+                            <iconify-icon icon="lucide:monitor" width="14"></iconify-icon>
                             {{ 'SESSIONS.INSTALL_GUIDE.Install terminal' | translate }}
                           </span>
                           <span class="install-terminal-actions">
                             <button class="install-terminal-close" (click)="copyInstallOutput()" [appTooltip]="(installOutputCopied ? 'SESSIONS.INSTALL_GUIDE.Output copied' : 'SESSIONS.INSTALL_GUIDE.Copy output') | translate">
-                              <iconify-icon [icon]="installOutputCopied ? 'solar:check-circle-bold' : 'solar:copy-bold'" width="14"></iconify-icon>
+                              <iconify-icon [icon]="installOutputCopied ? 'lucide:circle-check' : 'lucide:copy'" width="14"></iconify-icon>
                             </button>
                             <button class="install-terminal-close" (click)="closeInstallTerminal()" [appTooltip]="'SESSIONS.INSTALL_GUIDE.Close terminal' | translate">
-                              <iconify-icon icon="solar:close-circle-bold" width="14"></iconify-icon>
+                              <iconify-icon icon="lucide:circle-x" width="14"></iconify-icon>
                             </button>
                           </span>
                         </div>
@@ -949,7 +987,7 @@
                     @if (providerChecking()) {
                       <span class="spinner-border spinner-border-sm"></span>
                     } @else {
-                      <iconify-icon icon="solar:refresh-bold" width="14"></iconify-icon>
+                      <iconify-icon icon="lucide:refresh-cw" width="14"></iconify-icon>
                     }
                     {{ 'SESSIONS.INSTALL_GUIDE.Retry' | translate }}
                   </button>
@@ -968,7 +1006,7 @@
                    (fileDropped)="onSaDropZoneDrop($event)">
                 @if (saDropZoneActive()) {
                   <div class="sa-drop-overlay">
-                    <iconify-icon icon="solar:upload-minimalistic-bold" width="18"></iconify-icon>
+                    <iconify-icon icon="lucide:upload" width="18"></iconify-icon>
                     <span>{{ 'SUBAGENTS.Drop or paste files' | translate }}</span>
                   </div>
                 }
@@ -1018,7 +1056,7 @@
                      [class.aa-picked-ai]="aaSelectMode() && getAaMode(session.id) === 'ai'"
                      (focusin)="focusedPaneId.set('main')">
                   <div class="focus-pane-label fpl-main">
-                    <iconify-icon icon="solar:monitor-bold" width="12"></iconify-icon>
+                    <iconify-icon icon="lucide:monitor" width="12"></iconify-icon>
                     {{ 'SESSIONS.VIEW.Main pane' | translate }}
                   </div>
                   @if (interactionService.isAutoApproved(session.id)) {
@@ -1030,11 +1068,11 @@
                   }
                   @if (isTauriHost && session.standbyAt) {
                     <div class="standby-cover" role="status">
-                      <iconify-icon icon="solar:moon-sleep-bold-duotone" width="30" aria-hidden="true"></iconify-icon>
+                      <iconify-icon icon="lucide:moon-star" width="30" aria-hidden="true"></iconify-icon>
                       <div class="standby-cover-title">{{ 'SESSIONS.Standby_Cover_Title' | translate }}</div>
                       <div class="standby-cover-subtitle">{{ 'SESSIONS.Standby_Cover_Subtitle' | translate }}</div>
                       <button class="btn btn-sm btn-primary" (click)="wakeParkedSession(session.id)">
-                        <iconify-icon icon="solar:play-circle-bold" width="14"></iconify-icon>
+                        <iconify-icon icon="lucide:circle-play" width="14"></iconify-icon>
                         {{ 'SESSIONS.Standby_Cover_Resume' | translate }}
                       </button>
                     </div>
@@ -1069,21 +1107,21 @@
                      only the sub-agents (Rust doesn't respawn the session PTY). -->
                 @if (isTauriHost && session.standbyAt) {
                 <div class="main-dismissed-empty">
-                  <iconify-icon icon="solar:moon-sleep-bold-duotone" width="28"></iconify-icon>
+                  <iconify-icon icon="lucide:moon-star" width="28"></iconify-icon>
                   <div class="mde-title">{{ 'SESSIONS.Standby_Cover_Title' | translate }}</div>
                   <div class="mde-hint">{{ 'SESSIONS.Standby_Cover_Subtitle' | translate }}</div>
                   <button type="button" class="btn btn-sm btn-primary" (click)="wakeParkedSession(session.id)">
-                    <iconify-icon icon="solar:play-circle-bold" width="14"></iconify-icon>
+                    <iconify-icon icon="lucide:circle-play" width="14"></iconify-icon>
                     {{ 'SESSIONS.Standby_Cover_Resume' | translate }}
                   </button>
                 </div>
                 } @else {
                 <div class="main-dismissed-empty">
-                  <iconify-icon icon="solar:monitor-bold" width="28"></iconify-icon>
+                  <iconify-icon icon="lucide:monitor" width="28"></iconify-icon>
                   <div class="mde-title">{{ (agentsEnabled ? 'SUBAGENTS.Lead closed' : 'SUBAGENTS.Main dismissed') | translate }}</div>
                   <div class="mde-hint">{{ (agentsEnabled ? 'SUBAGENTS.Lead closed hint' : 'SUBAGENTS.Main dismissed hint') | translate }}</div>
                   <button type="button" class="btn btn-sm btn-outline-primary" (click)="restoreMain($event)">
-                    <iconify-icon icon="solar:restart-bold" width="14"></iconify-icon>
+                    <iconify-icon icon="lucide:rotate-ccw" width="14"></iconify-icon>
                     {{ (agentsEnabled ? 'SUBAGENTS.Reopen lead' : 'SUBAGENTS.Restore main') | translate }}
                   </button>
                 </div>
@@ -1112,28 +1150,28 @@
                       </div>
                     }
                     @if (subAgentsExpanded()) {
-                      <!-- ── TAB MODE ── -->
+                      <!-- TAB MODE -->
                       @if (subAgentTabMode()) {
                         <!-- Tab bar (a single agent: the Agent | Ports tabs are already in the pane header) -->
                         <div class="sa-tab-bar" [class.d-none]="saTabsInPane()">
                           @for (sa of paneRoster(); track sa.id; let i = $index) {
-                            <div class="sa-tab"
+                            <div appA11yClick a11yRole="tab" class="sa-tab"
                                  [class.sa-tab-active]="activeSubAgentTab() === sa.id"
                                  [class.sa-tab-locked]="lockedSubAgents().has(sa.id)"
                                  [class.sa-tab-needs-input]="sa.status === 'waiting_input'"
                                  (click)="switchSubAgentTab(sa.id)">
-                              <span class="sa-tab-dot" [class]="'dot-' + sa.status"></span>
+                              <span class="sa-tab-dot" [class]="'dot-' + sa.status" role="img" [attr.aria-label]="'SESSIONS.Status ' + sa.status | translate"></span>
                               <img [src]="getProviderLogo(sa.provider)" width="11" height="11" alt="" class="provider-logo" [appTooltip]="getProviderLabel(sa.provider)" />
                               <span [appTooltip]="sa.userPrompt || sa.autoPrompt">{{ sa.title }}</span>
                               <span class="sa-tab-shortcut">{{ i + 1 }}</span>
                               <button class="sa-tab-close" (click)="toggleLockSubAgent(sa.id, $event)"
                                       [appTooltip]="lockedSubAgents().has(sa.id) ? ('SESSIONS.TOOLTIPS.Unlock' | translate) : ('SESSIONS.TOOLTIPS.Lock' | translate)">
-                                <iconify-icon [icon]="lockedSubAgents().has(sa.id) ? 'solar:lock-bold' : 'solar:lock-unlocked-bold'" width="11"></iconify-icon>
+                                <iconify-icon [icon]="lockedSubAgents().has(sa.id) ? 'lucide:lock' : 'lucide:lock-open'" width="11"></iconify-icon>
                               </button>
                               <button class="sa-tab-close sa-tab-destroy" (click)="destroySubAgent(sa.id, $event)"
                                       [appTooltip]="'SESSIONS.TOOLTIPS.Close sub-agent' | translate"
                                       [class.disabled]="lockedSubAgents().has(sa.id)">
-                                <iconify-icon icon="solar:close-circle-bold" width="11"></iconify-icon>
+                                <iconify-icon icon="lucide:circle-x" width="11"></iconify-icon>
                               </button>
                             </div>
                           }
@@ -1457,7 +1495,7 @@
 
           <!-- ═══ PROJECT BRIEF (tab next to Editor) ═══
                Covers the area like Editor; Agents/Editor stay mounted underneath (display:none) and the terminals stay alive. -->
-          @if (briefView() && !providerMissing()) {
+          @if (overlayView() === 'brief' && !providerMissing()) {
             <div class="brief-view-pane">
               @if (!saBarInHeader()) {
                 <div class="subagents-accordion-header solo-bar">
@@ -1479,7 +1517,7 @@
             </div>
           }
 
-          <!-- ═══ CODE EDITOR (IDE) LAYOUT ═══ -->
+          <!-- CODE EDITOR (IDE) LAYOUT -->
           @if (!providerMissing() && (currentLayoutMode() === 'code' || editorSessionId() === session.id)) {
             <!-- Same tab bar as the standard layout: this is the way back to Agents or Ports. -->
             @if (currentLayoutMode() === 'code' && !saBarInHeader() && !briefView()) {
@@ -1507,7 +1545,7 @@
                 ></div>
                 <button class="ide-collapse-btn ide-collapse-right" (click)="ideRightCollapsed.set(!ideRightCollapsed())"
                         [appTooltip]="(ideRightCollapsed() ? 'SESSIONS.Show Terminal' : 'SESSIONS.Hide Terminal') | translate">
-                  <iconify-icon [icon]="ideRightCollapsed() ? 'solar:alt-arrow-left-bold' : 'solar:alt-arrow-right-bold'" width="12"></iconify-icon>
+                  <iconify-icon [icon]="ideRightCollapsed() ? 'lucide:chevron-left' : 'lucide:chevron-right'" width="12"></iconify-icon>
                 </button>
                 <div class="ide-right-content" [style.display]="ideRightCollapsed() ? 'none' : null">
                   <div class="ide-terminal-tabs" role="tablist" [attr.aria-label]="'SESSIONS.VIEW.Terminals' | translate" (keydown)="onIdeTabKeydown($event)">
@@ -1516,7 +1554,7 @@
                         [class.active]="ideSelectedTerminal() === 'main'" [class.needs-input]="session.status === 'waiting_input'" (click)="selectIdeTerminal('main')">
                         <img [src]="getProviderLogo(session.provider)" width="13" height="13" alt="" class="provider-logo" />
                         <span class="ide-tab-title">{{ 'SESSIONS.VIEW.Main' | translate }}</span>
-                        <span class="sa-status-dot-compact" [class]="'sadc-' + session.status"></span>
+                        <span class="sa-status-dot-compact" [class]="'sadc-' + session.status" role="img" [attr.aria-label]="'SESSIONS.Status ' + session.status | translate"></span>
                       </button>
                     }
                     @for (sa of paneRoster(); track sa.id) {
@@ -1525,7 +1563,7 @@
                         [appTooltip]="sa.userPrompt || sa.autoPrompt || sa.title">
                         <img [src]="getProviderLogo(sa.provider)" width="13" height="13" alt="" class="provider-logo" />
                         <span class="ide-tab-title">{{ sa.title }}</span>
-                        <span class="sa-status-dot-compact" [class]="'sadc-' + sa.status"></span>
+                        <span class="sa-status-dot-compact" [class]="'sadc-' + sa.status" role="img" [attr.aria-label]="'SESSIONS.Status ' + sa.status | translate"></span>
                       </button>
                     }
                   </div>
@@ -1543,7 +1581,7 @@
                          (focusin)="focusedPaneId.set('main')">
                       @if (saDropZoneActive()) {
                         <div class="sa-drop-overlay">
-                          <iconify-icon icon="solar:upload-minimalistic-bold" width="18"></iconify-icon>
+                          <iconify-icon icon="lucide:upload" width="18"></iconify-icon>
                           <span>{{ 'SUBAGENTS.Drop or paste files' | translate }}</span>
                         </div>
                       }
@@ -1556,11 +1594,11 @@
                       }
                       @if (isTauriHost && session.standbyAt) {
                         <div class="standby-cover" role="status">
-                          <iconify-icon icon="solar:moon-sleep-bold-duotone" width="30" aria-hidden="true"></iconify-icon>
+                          <iconify-icon icon="lucide:moon-star" width="30" aria-hidden="true"></iconify-icon>
                           <div class="standby-cover-title">{{ 'SESSIONS.Standby_Cover_Title' | translate }}</div>
                           <div class="standby-cover-subtitle">{{ 'SESSIONS.Standby_Cover_Subtitle' | translate }}</div>
                           <button class="btn btn-sm btn-primary" (click)="wakeParkedSession(session.id)">
-                            <iconify-icon icon="solar:play-circle-bold" width="14"></iconify-icon>
+                            <iconify-icon icon="lucide:circle-play" width="14"></iconify-icon>
                             {{ 'SESSIONS.Standby_Cover_Resume' | translate }}
                           </button>
                         </div>
@@ -1608,21 +1646,21 @@
                                       <button class="btn-expand-subagent" [class.sa-btn-locked]="lockedSubAgents().has(sa.id)"
                                               (click)="toggleLockSubAgent(sa.id, $event)"
                                               [appTooltip]="lockedSubAgents().has(sa.id) ? ('SESSIONS.TOOLTIPS.Unlock' | translate) : ('SESSIONS.TOOLTIPS.Lock' | translate)">
-                                        <iconify-icon [icon]="lockedSubAgents().has(sa.id) ? 'solar:lock-bold' : 'solar:lock-unlocked-bold'" width="13"></iconify-icon>
+                                        <iconify-icon [icon]="lockedSubAgents().has(sa.id) ? 'lucide:lock' : 'lucide:lock-open'" width="13"></iconify-icon>
                                       </button>
                                       <button class="btn-expand-subagent" (click)="toggleExpandSubAgent(sa.id)"
                                               [appTooltip]="expandedSubAgentId() === sa.id ? ('SESSIONS.TOOLTIPS.Collapse sub-agent' | translate) : ('SESSIONS.TOOLTIPS.Expand sub-agent' | translate)">
-                                        <iconify-icon [icon]="expandedSubAgentId() === sa.id ? 'solar:minimize-bold' : 'solar:maximize-bold'" width="13"></iconify-icon>
+                                        <iconify-icon [icon]="expandedSubAgentId() === sa.id ? 'lucide:minimize' : 'lucide:maximize'" width="13"></iconify-icon>
                                       </button>
                                       <button class="btn-expand-subagent" [disabled]="subAgentService.benchFull()"
                                               (click)="benchPane(sa.id, $event)"
                                               [appTooltip]="(subAgentService.benchFull() ? 'SESSIONS.TOOLTIPS.Bench full' : 'SESSIONS.TOOLTIPS.Bench sub-agent') | translate">
-                                        <iconify-icon icon="solar:bed-bold-duotone" width="13"></iconify-icon>
+                                        <iconify-icon icon="lucide:bed" width="13"></iconify-icon>
                                       </button>
                                       @if (expandedSubAgentId() !== sa.id) {
-                                        <button class="btn-close-subagent" (click)="destroySubAgent(sa.id)"
+                                        <button [attr.aria-label]="'SESSIONS.TOOLTIPS.Close sub-agent' | translate" class="btn-close-subagent" (click)="destroySubAgent(sa.id)"
                                                 [class.disabled]="lockedSubAgents().has(sa.id)">
-                                          <iconify-icon icon="solar:close-circle-bold" width="13"></iconify-icon>
+                                          <iconify-icon icon="lucide:circle-x" width="13"></iconify-icon>
                                         </button>
                                       }
                                     </div>
@@ -1656,19 +1694,19 @@
                           @if (benchedPanes().length > 0) {
                             <div class="ide-bench-list">
                               <div class="ide-bench-label">
-                                <iconify-icon icon="solar:bed-bold-duotone" width="13"></iconify-icon>
+                                <iconify-icon icon="lucide:bed" width="13"></iconify-icon>
                                 {{ 'SESSIONS.Benched' | translate }} ({{ benchedPanes().length }}/{{ subAgentService.MAX_BENCH }})
                               </div>
                               @for (sa of benchedPanes(); track sa.id) {
-                                <div class="ide-bench-item" (click)="switchSubAgentTab(sa.id)">
-                                  <img [src]="getProviderLogo(sa.provider)" width="13" height="13" alt="" class="provider-logo" [appTooltip]="getProviderLabel(sa.provider)" />
+                                <div appA11yClick class="ide-bench-item" (click)="switchSubAgentTab(sa.id)">
+                                  <iconify-icon icon="lucide:bed" width="14" class="ide-bench-icon" [appTooltip]="getProviderLabel(sa.provider)"></iconify-icon>
                                   <span class="ide-bench-name" [appTooltip]="sa.userPrompt || sa.autoPrompt">{{ sa.title }}</span>
                                   <button class="btn-expand-subagent bench-back" (click)="unbenchPane(sa, $event)"
                                           [appTooltip]="'SESSIONS.TOOLTIPS.Bring back sub-agent' | translate">
-                                    <iconify-icon icon="solar:running-round-bold" width="13"></iconify-icon>
+                                    <iconify-icon icon="lucide:activity" width="13"></iconify-icon>
                                   </button>
-                                  <button class="btn-close-subagent" (click)="destroySubAgent(sa.id, $event)">
-                                    <iconify-icon icon="solar:close-circle-bold" width="13"></iconify-icon>
+                                  <button [attr.aria-label]="'SESSIONS.TOOLTIPS.Close sub-agent' | translate" class="btn-close-subagent" (click)="destroySubAgent(sa.id, $event)">
+                                    <iconify-icon icon="lucide:circle-x" width="13"></iconify-icon>
                                   </button>
                                 </div>
                               }
@@ -1676,14 +1714,14 @@
                           }                    <!-- ▶ Accordion: Pending Interactions -->
                     @if (activeInteractions().length > 0) {
                       <div class="ide-accordion-section" [class.open]="ideAccordion() === 'interactions'">
-                        <div class="ide-accordion-header ide-acc-warning" (click)="toggleIdeAccordion('interactions')">
+                        <div appA11yClick class="ide-accordion-header ide-acc-warning" (click)="toggleIdeAccordion('interactions')">
                           <span class="ide-accordion-title">
-                            <iconify-icon icon="solar:bell-bold-duotone" width="14"></iconify-icon>
+                            <iconify-icon icon="lucide:bell" width="14"></iconify-icon>
                             {{ 'SESSIONS.Pending Actions' | translate }}
                             <span class="ide-acc-badge bg-warning text-dark">{{ activeInteractions().length }}</span>
                           </span>
                           <iconify-icon
-                            [icon]="ideAccordion() === 'interactions' ? 'solar:alt-arrow-down-bold' : 'solar:alt-arrow-right-bold'"
+                            [icon]="ideAccordion() === 'interactions' ? 'lucide:chevron-down' : 'lucide:chevron-right'"
                             width="12" class="ide-acc-chevron"
                           ></iconify-icon>
                         </div>
@@ -1695,15 +1733,15 @@
                                 @if (item.inputType === 'confirmation' || item.type === 'human_action_request') {
                                   <div class="ide-interaction-btns">
                                     <button class="btn btn-sm btn-success" (click)="handleApprove(item.id)">
-                                      <iconify-icon icon="solar:check-circle-bold" width="13"></iconify-icon> {{ 'SESSIONS.Approve' | translate }}
+                                      <iconify-icon icon="lucide:circle-check" width="13"></iconify-icon> {{ 'SESSIONS.Approve' | translate }}
                                     </button>
                                     <button class="btn btn-sm btn-outline-danger" (click)="handleDeny(item.id)">
-                                      <iconify-icon icon="solar:close-circle-bold" width="13"></iconify-icon> {{ 'SESSIONS.Deny' | translate }}
+                                      <iconify-icon icon="lucide:circle-x" width="13"></iconify-icon> {{ 'SESSIONS.Deny' | translate }}
                                     </button>
                                   </div>
                                 } @else {
                                   <div class="ide-interaction-input">
-                                    <input #ideInput type="text" class="form-control form-control-sm" [placeholder]="'SESSIONS.Type response' | translate"
+                                    <input [attr.aria-label]="'SESSIONS.Type response' | translate" #ideInput type="text" class="form-control form-control-sm" [placeholder]="'SESSIONS.Type response' | translate"
                                            (keyup.enter)="handleRespond({ interactionId: item.id, value: ideInput.value }); ideInput.value = ''" />
                                     <button class="btn btn-sm btn-primary" (click)="handleRespond({ interactionId: item.id, value: ideInput.value }); ideInput.value = ''">{{ 'SESSIONS.Send' | translate }}</button>
                                   </div>
@@ -1732,7 +1770,6 @@
                we know whether the user has sessions to restore. -->
           <div class="bootstrap-main" role="status" aria-live="polite">
             <div class="bootstrap-logo-wrap">
-              <div class="bootstrap-halo" aria-hidden="true"></div>
               <img
                 class="bootstrap-logo"
                 src="assets/logos/compact-logo-v3.png"
@@ -1747,15 +1784,15 @@
           <!-- Load error — the list fetch failed (offline / local store down) and
                nothing is cached: never show the first-run welcome here. -->
           <div class="empty-main" role="alert">
-            <iconify-icon icon="solar:cloud-cross-bold-duotone" width="64" class="text-muted"></iconify-icon>
+            <iconify-icon icon="lucide:cloud-off" width="64" class="text-muted"></iconify-icon>
             <h5 class="mt-3 mb-1">{{ 'SESSIONS.Load_Failed_Title' | translate }}</h5>
             <p class="text-muted mb-0">{{ 'SESSIONS.Load_Failed_Desc' | translate }}</p>
             <button class="btn btn-primary mt-3" (click)="retrySessionsLoad()" [disabled]="sessionsRetrying()">
-              <iconify-icon [icon]="sessionsRetrying() ? 'codicon:loading' : 'solar:refresh-bold'" [class.sa-spin]="sessionsRetrying()" width="16"></iconify-icon>
+              <iconify-icon [icon]="sessionsRetrying() ? 'codicon:loading' : 'lucide:refresh-cw'" [class.sa-spin]="sessionsRetrying()" width="16"></iconify-icon>
               {{ 'SESSIONS.Load_Failed_Retry' | translate }}
             </button>
             <button class="btn btn-link mt-2" (click)="reloadApp()">
-              <iconify-icon icon="solar:restart-bold" width="16"></iconify-icon>
+              <iconify-icon icon="lucide:rotate-ccw" width="16"></iconify-icon>
               {{ 'SESSIONS.Reload_App' | translate }}
             </button>
           </div>
@@ -1765,7 +1802,6 @@
                  failed read has its own screen above, so an empty list really is empty. -->
             <div class="welcome-main">
               <div class="welcome-hero">
-                <div class="welcome-emoji" aria-hidden="true">👋</div>
                 <h1 class="welcome-title">
                   @if (userFirstName()) {
                     {{ 'SESSIONS.Welcome_Title_Named' | translate: { name: userFirstName() } }}
@@ -1779,26 +1815,26 @@
               <div class="welcome-grid">
                 <button type="button" class="quickstart-card" data-accent="indigo"
                         (click)="openCreateModalForKind('debug')">
-                  <div class="qs-icon"><iconify-icon icon="solar:bug-bold-duotone" width="22"></iconify-icon></div>
+                  <div class="qs-icon"><iconify-icon icon="lucide:bug" width="22"></iconify-icon></div>
                   <h3 class="qs-title">{{ 'SESSIONS.Quickstart_Debug_Title' | translate }}</h3>
                   <p class="qs-desc">{{ 'SESSIONS.Quickstart_Debug_Desc' | translate }}</p>
-                  <span class="qs-arrow" aria-hidden="true"><iconify-icon icon="solar:arrow-right-linear" width="16"></iconify-icon></span>
+                  <span class="qs-arrow" aria-hidden="true"><iconify-icon icon="lucide:arrow-right" width="16"></iconify-icon></span>
                 </button>
 
                 <button type="button" class="quickstart-card" data-accent="purple"
                         (click)="openCreateModalForKind('refactor')">
-                  <div class="qs-icon"><iconify-icon icon="solar:code-square-bold-duotone" width="22"></iconify-icon></div>
+                  <div class="qs-icon"><iconify-icon icon="lucide:square-code" width="22"></iconify-icon></div>
                   <h3 class="qs-title">{{ 'SESSIONS.Quickstart_Refactor_Title' | translate }}</h3>
                   <p class="qs-desc">{{ 'SESSIONS.Quickstart_Refactor_Desc' | translate }}</p>
-                  <span class="qs-arrow" aria-hidden="true"><iconify-icon icon="solar:arrow-right-linear" width="16"></iconify-icon></span>
+                  <span class="qs-arrow" aria-hidden="true"><iconify-icon icon="lucide:arrow-right" width="16"></iconify-icon></span>
                 </button>
 
                 <button type="button" class="quickstart-card" data-accent="violet"
                         (click)="openCreateModalForKind('explore')">
-                  <div class="qs-icon"><iconify-icon icon="solar:lightbulb-bolt-bold-duotone" width="22"></iconify-icon></div>
+                  <div class="qs-icon"><iconify-icon icon="lucide:lightbulb" width="22"></iconify-icon></div>
                   <h3 class="qs-title">{{ 'SESSIONS.Quickstart_Explore_Title' | translate }}</h3>
                   <p class="qs-desc">{{ 'SESSIONS.Quickstart_Explore_Desc' | translate }}</p>
-                  <span class="qs-arrow" aria-hidden="true"><iconify-icon icon="solar:arrow-right-linear" width="16"></iconify-icon></span>
+                  <span class="qs-arrow" aria-hidden="true"><iconify-icon icon="lucide:arrow-right" width="16"></iconify-icon></span>
                 </button>
               </div>
 
@@ -1809,16 +1845,16 @@
           } @else {
             <!-- Empty state — user has sessions but none selected -->
             <div class="empty-main">
-              <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="64" class="text-muted"></iconify-icon>
+              <iconify-icon icon="lucide:file-terminal" width="64" class="text-muted"></iconify-icon>
               <p class="text-muted mt-3 mb-0">{{ (sessions().length === 0 ? 'SESSIONS.No_Sessions_Loaded' : 'SESSIONS.Select or create') | translate }}</p>
               <div class="d-flex gap-2 mt-3">
                 <button class="btn btn-primary" (click)="openCreateModal()" [appTooltip]="'SESSIONS.TOOLTIPS.Create new session' | translate">
-                  <iconify-icon icon="solar:add-circle-bold" width="16"></iconify-icon>
+                  <iconify-icon icon="lucide:circle-plus" width="16"></iconify-icon>
                   {{ 'SESSIONS.New Session' | translate }}
                 </button>
                 @if (sessions().length === 0) {
                   <button class="btn btn-outline-secondary" (click)="reloadApp()">
-                    <iconify-icon icon="solar:restart-bold" width="16"></iconify-icon>
+                    <iconify-icon icon="lucide:rotate-ccw" width="16"></iconify-icon>
                     {{ 'SESSIONS.Reload_App' | translate }}
                   </button>
                 }
@@ -1829,24 +1865,36 @@
         }
       </div>
 
+      <!-- Browser: panel side by side with the agents (Chrome mirror), resizable from its left edge. -->
+      @if (browserPaneOpen() && browserTabAvailable() && activeSession(); as bs) {
+        <div class="browser-pane" [style.width.px]="browserPaneWidth()">
+          <div class="browser-pane-resize" role="separator" aria-orientation="vertical" aria-label="Resize browser"
+               (pointerdown)="startBrowserResize($event)" (pointermove)="onBrowserResize($event)"
+               (pointerup)="endBrowserResize($event)" (pointercancel)="endBrowserResize($event)"></div>
+          <app-session-browser-panel
+            [sessionId]="bs.id" [workspacePath]="bs.workspace?.path ?? null"
+            [providerLabel]="browserProviderLabel(bs.provider)" [providerId]="browserProviderId(bs.provider)" [autoStart]="browserPaneAutoStart" (closed)="toggleBrowserPane()"></app-session-browser-panel>
+        </div>
+      }
+
     </div>
   }
 
-  <!-- ═══ SESSIONS FIRST-RUN GUIDE (dedicated, separate from global tutorial) ═══ -->
+  <!-- SESSIONS FIRST-RUN GUIDE (dedicated, separate from global tutorial) -->
   <app-sessions-guide-overlay />
 
-  <!-- ═══ TAILER RESPONSE PREVIEW MODAL ═══ -->
+  <!-- TAILER RESPONSE PREVIEW MODAL -->
   @if (interactionService.tailerResponse(); as tr) {
     <div class="tailer-preview-overlay" (click)="interactionService.dismissTailerResponse()">
       <div class="tailer-preview-modal" (click)="$event.stopPropagation()">
         <div class="tailer-preview-header">
-          <iconify-icon icon="solar:cpu-bolt-bold-duotone" width="18"></iconify-icon>
+          <iconify-icon icon="lucide:cpu" width="18"></iconify-icon>
           <span>{{ 'SESSIONS.VIEW.Tailer title' | translate }}</span>
           <span class="tailer-preview-badge" [class.ai]="tr.type === 'ai'" [class.heuristic]="tr.type === 'heuristic'">
             {{ tr.type }}
           </span>
           <button class="tailer-preview-close" (click)="interactionService.dismissTailerResponse()" [attr.aria-label]="'SESSIONS.VIEW.Close' | translate">
-            <iconify-icon icon="solar:close-circle-bold" width="16"></iconify-icon>
+            <iconify-icon icon="lucide:circle-x" width="16"></iconify-icon>
           </button>
         </div>
         <div class="tailer-preview-body">
@@ -1860,7 +1908,7 @@
             {{ 'FORWARD_PORTS.Dismiss' | translate }}
           </button>
           <button class="btn btn-sm btn-primary" (click)="interactionService.injectTailerResponse()">
-            <iconify-icon icon="solar:play-bold" width="14"></iconify-icon>
+            <iconify-icon icon="lucide:play" width="14"></iconify-icon>
             {{ 'SESSIONS.VIEW.Inject' | translate }}
           </button>
         </div>
@@ -1905,7 +1953,7 @@
       }
       <!-- Same in-place restart as the limit modal, for THIS pane only. -->
       <button class="tb-model-opt tb-model-switch" (click)="openSwitchProviderModal(mm, $event)">
-        <iconify-icon icon="solar:refresh-circle-bold-duotone" width="13"></iconify-icon>
+        <iconify-icon icon="lucide:refresh-cw" width="13"></iconify-icon>
         {{ 'SESSIONS.MODEL.Switch provider' | translate }}
       </button>
       @if (modelOptions(mm.provider).length > 0) {
@@ -1915,7 +1963,7 @@
         <!-- Claude saves the /model as the global default (settings.json):
              the user knows it BEFORE choosing (UX audit 10/2026). -->
         <div class="tb-model-menu-foot tb-model-default-warn">
-          <iconify-icon icon="solar:info-circle-linear" width="12"></iconify-icon>
+          <iconify-icon icon="lucide:info" width="12"></iconify-icon>
           {{ 'SESSIONS.MODEL.Saves default' | translate }}
         </div>
       }

@@ -156,7 +156,7 @@ import { NotificationCenterComponent } from "@/app/components/notification-cente
     /* "BETA" badge — same shape as NEW, accent color */
     :host ::ng-deep .badge.bg-beta {
       background: var(--po-accent-muted-bg) !important;
-      color: var(--po-accent) !important;
+      color: var(--po-accent-text) !important;
     }
   `,
 })

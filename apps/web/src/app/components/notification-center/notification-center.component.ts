@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateModule } from '@ngx-translate/core';
+import { A11yClickDirective } from '@common/a11y-click.directive';
 import {
   NotificationCenterService,
   UnifiedNotification,
@@ -16,6 +17,7 @@ import {
     RouterModule,
     NgbDropdownModule,
     TranslateModule,
+    A11yClickDirective,
   ],
   styles: `
     /* ═══════════════════════════════════════════════
@@ -29,14 +31,13 @@ import {
       height: 18px;
       padding: 0 5px;
       border-radius: 9px;
-      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      background: var(--po-error);
       color: #fff;
       font-size: 0.58rem;
       font-weight: 700;
       line-height: 18px;
       text-align: center;
       pointer-events: none;
-      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
     }
 
     /* ═══════════════════════════════════════════════
@@ -47,16 +48,14 @@ import {
       max-width: 96vw;
       border-radius: 16px;
       overflow: hidden;
-      background: var(--bs-body-bg);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      background: var(--po-bg-3);
       border: 1px solid rgba(0, 0, 0, 0.06);
       box-shadow:
         0 4px 6px -1px rgba(0, 0, 0, 0.05),
         0 20px 50px -12px rgba(0, 0, 0, 0.15);
     }
     :host-context([data-bs-theme="dark"]) .nc-dropdown {
-      background: rgba(15, 23, 42, 0.96);
+      background: var(--po-bg-3);
       border-color: rgba(255, 255, 255, 0.06);
       box-shadow:
         0 4px 6px -1px rgba(0, 0, 0, 0.15),
@@ -71,11 +70,9 @@ import {
       align-items: center;
       justify-content: space-between;
       padding: 16px 20px 14px;
-      background: linear-gradient(180deg, rgba(99, 102, 241, 0.03) 0%, transparent 100%);
       border-bottom: 1px solid rgba(0, 0, 0, 0.05);
     }
     :host-context([data-bs-theme="dark"]) .nc-header {
-      background: linear-gradient(180deg, rgba(99, 102, 241, 0.06) 0%, transparent 100%);
       border-bottom-color: rgba(255, 255, 255, 0.05);
     }
     .nc-header-title {
@@ -97,17 +94,13 @@ import {
       border-radius: 11px;
       font-size: 0.65rem;
       font-weight: 700;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(139, 92, 246, 0.12) 100%);
-      color: #6366f1;
-    }
-    :host-context([data-bs-theme="dark"]) .nc-header-count {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(139, 92, 246, 0.2) 100%);
-      color: #a5b4fc;
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
     }
     .nc-mark-btn {
       font-size: 0.73rem;
       font-weight: 600;
-      color: #6366f1;
+      color: var(--po-accent-text);
       background: rgba(99, 102, 241, 0.06);
       border: none;
       border-radius: 8px;
@@ -120,11 +113,11 @@ import {
     }
     .nc-mark-btn:hover {
       background: rgba(99, 102, 241, 0.12);
-      color: #4f46e5;
+      color: var(--po-accent-text);
     }
     :host-context([data-bs-theme="dark"]) .nc-mark-btn {
       background: rgba(99, 102, 241, 0.1);
-      color: #a5b4fc;
+      color: var(--po-accent-text);
     }
     :host-context([data-bs-theme="dark"]) .nc-mark-btn:hover {
       background: rgba(99, 102, 241, 0.18);
@@ -210,17 +203,17 @@ import {
       background: rgba(99, 102, 241, 0.1);
     }
 
-    /* Left accent stripe */
+    /* Left stripe: it IS the unread/actionable state indicator */
     .nc-item.unread::after {
       content: '';
       position: absolute;
       inset-inline-start: 0; top: 6px; bottom: 6px;
-      width: 3px;
+      width: 2px;
       border-radius: 0 4px 4px 0;
-      background: linear-gradient(180deg, #6366f1, #818cf8);
+      background: var(--po-accent);
     }
     .nc-item.actionable::after {
-      background: linear-gradient(180deg, #f59e0b, #fbbf24);
+      background: var(--po-warning);
     }
 
     /* ═══════════════════════════════════════════════
@@ -239,29 +232,30 @@ import {
     }
     .nc-item:hover .nc-icon { transform: scale(1.05); }
 
+    /* reason: tile hue tells the notification type apart */
     .nc-icon.team {
-      background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(16, 185, 129, 0.1));
-      color: #22c55e;
+      background: var(--po-success-bg);
+      color: var(--po-success);
     }
     .nc-icon.share {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
-      color: #6366f1;
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
     }
     .nc-icon.promo {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(251, 191, 36, 0.08));
-      color: #f59e0b;
+      background: var(--po-warning-bg);
+      color: var(--po-warning);
     }
     .nc-icon.task {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(234, 179, 8, 0.08));
-      color: #d97706;
+      background: var(--po-warning-bg);
+      color: var(--po-warning);
     }
     .nc-icon.comment {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(168, 85, 247, 0.08));
-      color: #818cf8;
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
     }
     .nc-icon.general {
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(6, 182, 212, 0.08));
-      color: #0ea5e9;
+      background: var(--po-info-bg);
+      color: var(--po-info);
     }
 
     /* ═══════════════════════════════════════════════
@@ -340,15 +334,12 @@ import {
       font-weight: 600;
       border: none;
       cursor: pointer;
-      background: linear-gradient(135deg, #4f46e5, #6366f1);
-      color: #fff;
-      box-shadow: 0 1px 3px rgba(79, 70, 229, 0.3);
+      background: var(--po-accent);
+      color: var(--po-accent-on);
       transition: all 0.15s ease;
     }
     .nc-btn-accept:hover {
-      background: linear-gradient(135deg, #4338ca, #4f46e5);
-      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
-      transform: translateY(-1px);
+      background: var(--po-accent-hover);
     }
     .nc-btn-decline {
       display: inline-flex;
@@ -361,7 +352,7 @@ import {
       border: 1px solid rgba(239, 68, 68, 0.2);
       cursor: pointer;
       background: rgba(239, 68, 68, 0.05);
-      color: #ef4444;
+      color: var(--po-error);
       transition: all 0.15s ease;
     }
     .nc-btn-decline:hover {
@@ -374,7 +365,7 @@ import {
        ═══════════════════════════════════════════════ */
     .nc-unread-dot {
       width: 8px; height: 8px; border-radius: 50%;
-      background: linear-gradient(135deg, #6366f1, #818cf8);
+      background: var(--po-accent);
       flex-shrink: 0; margin-top: 6px;
       box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
     }
@@ -388,12 +379,12 @@ import {
     }
     .nc-empty-icon {
       width: 56px; height: 56px; border-radius: 16px;
-      background: linear-gradient(135deg, rgba(100, 116, 139, 0.06), rgba(100, 116, 139, 0.02));
+      background: rgba(100, 116, 139, 0.04);
       display: inline-flex; align-items: center; justify-content: center;
       font-size: 26px; color: var(--bs-tertiary-color); margin-bottom: 12px;
     }
     :host-context([data-bs-theme="dark"]) .nc-empty-icon {
-      background: linear-gradient(135deg, rgba(100, 116, 139, 0.12), rgba(100, 116, 139, 0.06));
+      background: rgba(100, 116, 139, 0.09);
     }
     .nc-empty-title {
       font-size: 0.85rem;
@@ -419,21 +410,21 @@ import {
       border-top: 1px solid rgba(0, 0, 0, 0.05);
       font-size: 0.78rem;
       font-weight: 600;
-      color: #6366f1;
+      color: var(--po-accent-text);
       text-decoration: none;
       transition: all 0.15s ease;
     }
     :host-context([data-bs-theme="dark"]) .nc-footer {
       border-top-color: rgba(255, 255, 255, 0.05);
-      color: #a5b4fc;
+      color: var(--po-accent-text);
     }
     .nc-footer:hover {
       background: rgba(99, 102, 241, 0.04);
-      color: #4f46e5;
+      color: var(--po-accent-text);
     }
     :host-context([data-bs-theme="dark"]) .nc-footer:hover {
       background: rgba(99, 102, 241, 0.08);
-      color: #c7d2fe;
+      color: var(--po-accent-text);
     }
     .nc-footer i {
       font-size: 15px;
@@ -504,6 +495,7 @@ import {
                     role="button"
                     tabindex="0"
                     [class.unread]="!item.read"
+                    appA11yClick
                     (click)="handleClick(item); $event.stopPropagation()"
                     (keydown.enter)="handleClick(item); $event.stopPropagation()"
                     (keydown.space)="handleClick(item); $event.preventDefault(); $event.stopPropagation()"
@@ -520,7 +512,7 @@ import {
 
                     </div>
                     @if (!item.read) {
-                      <div class="nc-unread-dot"></div>
+                      <div class="nc-unread-dot" role="img" [attr.aria-label]="'NOTIFICATIONS.FilterUnread' | translate"></div>
                     }
                   </div>
                 }

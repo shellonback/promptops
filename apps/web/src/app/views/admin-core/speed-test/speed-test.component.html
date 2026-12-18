@@ -1,6 +1,6 @@
 <div class="speed-test-page">
 
-  <!-- ── Header ─────────────────────────────────────────────────────── -->
+  <!-- Header -->
   <div class="st-header">
     <div>
       <h2 class="st-title"><i class="ti ti-gauge"></i> {{ 'MENU.AI Agent Evals' | translate }}</h2>
@@ -26,9 +26,9 @@
     </div>
   }
 
-  <!-- ═══════════ SETUP (hidden while a run is in progress) ═══════════ -->
+  <!-- SETUP (hidden while a run is in progress) -->
   @if (!svc.running()) {
-    <!-- ── Model selection — 3 comparison slots (hdblog-compara style) ── -->
+    <!-- Model selection — 3 comparison slots (hdblog-compara style) -->
     <div class="st-section-label">
       {{ 'SPEED_TEST.Models' | translate }} <span class="st-count">{{ 'SPEED_TEST.Selected' | translate: { count: svc.selected().length, max: maxModels } }}</span>
     </div>
@@ -72,7 +72,7 @@
           }
 
           <!-- Step 1: provider -->
-          <select
+          <select aria-label="Provider"
             class="form-select st-slot-select"
             [value]="slotProvider()[i] ?? ''"
             (change)="onProviderChange(i, $event)"
@@ -84,7 +84,7 @@
           </select>
 
           <!-- Step 2: model of that provider -->
-          <select
+          <select aria-label="Model"
             class="form-select st-slot-select"
             [value]="modelAt(i)?.id ?? ''"
             (change)="onModelChange(i, $event)"
@@ -118,7 +118,7 @@
     </div>
   }
 
-  <!-- ═══════════ RUNNING — the race: one live card per model ═══════════ -->
+  <!-- RUNNING — the race: one live card per model -->
   @if (svc.running()) {
     <div class="st-run-panel">
       <!-- ONE clock for the whole race: everyone started on this gun. -->
@@ -167,7 +167,7 @@
               <div class="st-spinner-model">{{ m.label }}</div>
               @switch (liveFor(id).status) {
                 @case ('done') {
-                  <div class="st-spinner-round">{{ 'SPEED_TEST.Finished' | translate }} 🏁</div>
+                  <div class="st-spinner-round">{{ 'SPEED_TEST.Finished' | translate }}</div>
                   <!-- Its finish time: crossed the line at this mark on the race clock. -->
                   <div class="st-spinner-timer done">{{ secs(liveFor(id).wallMs ?? 0) }}</div>
                 }
@@ -200,7 +200,7 @@
     </div>
   }
 
-  <!-- ═══════════ BENCHMARK TABLE (primary result) ═══════════ -->
+  <!-- BENCHMARK TABLE (primary result) -->
   @if (svc.results().length >= 1) {
     <div class="st-results-header">
       <div class="st-section-label">{{ 'SPEED_TEST.Results' | translate }}</div>
@@ -232,7 +232,7 @@
 
       <div class="st-leaders">
         <div class="st-leader-axis">
-          <span class="st-leader-label">🚀 {{ 'SPEED_TEST.Speed' | translate }}</span>
+          <span class="st-leader-label">{{ 'SPEED_TEST.Speed' | translate }}</span>
           @if (speedLeader(); as s) {
             @if (s.decisive) {
               <span class="st-leader-name">{{ s.result.label }}</span>
@@ -247,7 +247,7 @@
 
         @if (gradedRun()) {
           <div class="st-leader-axis">
-            <span class="st-leader-label">🎯 {{ 'SPEED_TEST.Accuracy' | translate }}</span>
+            <span class="st-leader-label">{{ 'SPEED_TEST.Accuracy' | translate }}</span>
             @if (accuracyLeader(); as a) {
               @if (a.decisive) {
                 <span class="st-leader-name">{{ a.result.label }}</span>
@@ -263,7 +263,7 @@
 
         @if (hasTaskRound()) {
         <div class="st-leader-axis">
-          <span class="st-leader-label">⏱️ {{ 'SPEED_TEST.Task time' | translate }}</span>
+          <span class="st-leader-label">{{ 'SPEED_TEST.Task time' | translate }}</span>
           @if (timeLeader(); as t) {
             @if (t.decisive) {
               <span class="st-leader-name">{{ t.result.label }}</span>
@@ -326,7 +326,7 @@
             @if (hasBaselines()) {
               <tr>
                 <td class="st-metric-col">
-                  <div class="st-metric-name">📏 {{ 'SPEED_TEST.Expected range' | translate }}</div>
+                  <div class="st-metric-name">{{ 'SPEED_TEST.Expected range' | translate }}</div>
                   <div class="st-metric-hint">{{ 'SPEED_TEST.Expected range hint' | translate }}</div>
                 </td>
                 @for (r of svc.results(); track r.modelId) {
@@ -377,7 +377,7 @@
 
     @if (accuracyAudit(); as audit) {
       <details class="st-audit">
-        <summary>🎯 {{ 'SPEED_TEST.Accuracy detail' | translate }}</summary>
+        <summary>{{ 'SPEED_TEST.Accuracy detail' | translate }}</summary>
         <div class="st-audit-wrap">
           <table class="st-audit-table">
             <thead>
@@ -406,7 +406,7 @@
     }
   }
 
-  <!-- ── Small collapsible terminal (raw CLI output, for consultation) ── -->
+  <!-- Small collapsible terminal (raw CLI output, for consultation) -->
   @if (svc.logLines().length || svc.running()) {
     <div class="st-log-toggle-row">
       <button type="button" class="st-log-toggle" (click)="showLog.set(!showLog())">

@@ -79,7 +79,7 @@ type SwitcherMode = "picker" | "global";
               }
             </span>
           }
-          <iconify-icon icon="solar:alt-arrow-down-bold" width="10"></iconify-icon>
+          <iconify-icon icon="lucide:chevron-down" width="10"></iconify-icon>
         }
       </button>
 
@@ -99,7 +99,7 @@ type SwitcherMode = "picker" | "global";
             [class.pa-item-active]="value() === undefined"
             (click)="pick(undefined)"
           >
-            <iconify-icon icon="solar:link-bold" width="14"></iconify-icon>
+            <iconify-icon icon="lucide:link" width="14"></iconify-icon>
             <div class="pa-item-text">
               <span>{{ 'PROVIDER_ACCOUNTS.SWITCHER.Inherit active' | translate }}</span>
               @if (activeAccount(); as a) {
@@ -120,7 +120,7 @@ type SwitcherMode = "picker" | "global";
           [class.pa-item-active]="isStandardSelected()"
           (click)="pickStandard()"
         >
-          <iconify-icon icon="solar:home-smile-bold-duotone" width="14"></iconify-icon>
+          <iconify-icon icon="lucide:house" width="14"></iconify-icon>
           <div class="pa-item-text">
             <span>{{ 'PROVIDER_ACCOUNTS.Standard' | translate }}</span>
             @if (capability()?.defaultCliPath; as p) {
@@ -150,7 +150,7 @@ type SwitcherMode = "picker" | "global";
               @if (a.color) {
                 <span class="pa-dot" [style.background-color]="a.color"></span>
               } @else {
-                <iconify-icon icon="solar:user-circle-bold-duotone" width="14"></iconify-icon>
+                <iconify-icon icon="lucide:circle-user" width="14"></iconify-icon>
               }
               <span class="flex-grow-1 text-truncate">{{ a.name }}</span>
               @if (isActiveAccount(a.id) && mode() === 'global') {
@@ -162,7 +162,7 @@ type SwitcherMode = "picker" | "global";
 
         <div class="pa-divider"></div>
         <button ngbDropdownItem type="button" class="pa-item" (click)="openManageAccounts()">
-          <iconify-icon icon="solar:settings-bold-duotone" width="14"></iconify-icon>
+          <iconify-icon icon="lucide:settings" width="14"></iconify-icon>
           <span>{{ 'PROVIDER_ACCOUNTS.SWITCHER.Manage accounts' | translate }}</span>
         </button>
       </div>
@@ -278,12 +278,12 @@ type SwitcherMode = "picker" | "global";
         border-radius: 4px;
       }
       .pa-support-native {
-        background: rgba(34, 197, 94, 0.18);
-        color: #16a34a;
+        background: var(--po-success-bg, rgba(34, 197, 94, 0.18));
+        color: var(--po-success, #16a34a);
       }
       .pa-support-partial {
-        background: rgba(245, 158, 11, 0.18);
-        color: #d97706;
+        background: var(--po-warning-bg, rgba(245, 158, 11, 0.18));
+        color: var(--po-warning, #d97706);
       }
       .pa-support-unsupported {
         background: rgba(107, 114, 128, 0.2);
@@ -315,7 +315,7 @@ type SwitcherMode = "picker" | "global";
       }
       .pa-badge-active {
         background: var(--bs-primary, #6366f1);
-        color: #fff;
+        color: var(--po-accent-on, #fff);
         padding: 1px 6px;
         border-radius: 4px;
         font-size: 10px;
@@ -400,17 +400,17 @@ export class ProviderAccountSwitcherComponent implements OnInit {
 
   iconFor(p: ProviderId): string {
     const map: Partial<Record<ProviderId, string>> = {
-      "claude-code-cli": "solar:user-circle-bold-duotone",
-      codex: "solar:chat-square-code-bold-duotone",
-      "gemini-cli": "solar:stars-bold-duotone",
-      antigravity: "solar:rocket-2-bold-duotone",
-      copilot: "solar:plain-bold-duotone",
-      cursor: "solar:cursor-bold-duotone",
-      grok: "solar:black-hole-bold-duotone",
-      opencode: "solar:code-square-bold-duotone",
-      "generic-shell": "solar:file-terminal-bold-duotone",
+      "claude-code-cli": "lucide:circle-user",
+      codex: "lucide:message-square-code",
+      "gemini-cli": "lucide:sparkles",
+      antigravity: "lucide:rocket",
+      copilot: "lucide:send",
+      cursor: "lucide:mouse-pointer-2",
+      grok: "lucide:orbit",
+      opencode: "lucide:square-code",
+      "generic-shell": "lucide:file-terminal",
     };
-    return map[p] ?? "solar:file-terminal-bold-duotone";
+    return map[p] ?? "lucide:file-terminal";
   }
 
   openManageAccounts(): void {

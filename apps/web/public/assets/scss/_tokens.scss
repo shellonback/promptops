@@ -101,14 +101,17 @@
   // Text — indigo-tinted neutrals (without overloading with high chroma)
   --po-text-primary:   oklch(92% 0.008 275);  // body default     ≈ #e6e7f0
   --po-text-secondary: oklch(72% 0.030 275);  // secondary labels ≈ #a5a8c2 (WCAG AA on bg-1)
-  --po-text-tertiary:  oklch(62% 0.020 275);  // hint/meta: ≥4.5:1 on bg-0…bg-3 (WCAG AA)
+  --po-text-tertiary:  oklch(66% 0.020 275);  // hint/disabled: ≥4.5:1 on bg-0…bg-4 (WCAG AA)
 
   // Brand accent — PromptOps indigo (hue 275°, preserved from the template)
-  --po-accent:          oklch(62% 0.19 275);  // ≈ #6366F1 (indigo-500)
-  --po-accent-hover:    oklch(68% 0.19 275);  // lighter
-  --po-accent-active:   oklch(56% 0.19 275);  // ≈ #4F46E5 (indigo-600)
+  // Accent as a FILL (buttons, solid badges): --po-accent-on text is ≥4.5:1.
+  // As TEXT or a focus ring on a dark background use --po-accent-text.
+  --po-accent:          oklch(56% 0.19 275);  // ≈ #5862E1, white on top 4.6:1
+  --po-accent-hover:    oklch(52% 0.19 275);  // darker hover: white stays readable
+  --po-accent-active:   oklch(48% 0.19 275);
   --po-accent-muted-bg: oklch(62% 0.19 275 / 14%);
   --po-accent-on:       oklch(98% 0.005 275); // text on solid accent (near white)
+  --po-accent-text:     oklch(78% 0.11 275);  // ≈ #a3b2fe (brand #a5b4fc), ≥5:1 on every dark surface
 
   // Semantic (close to the original hex values)
   --po-success:   oklch(68% 0.18 145);  // ≈ #3fb950
@@ -132,6 +135,22 @@
   --bs-warning:       var(--po-warning);
   --bs-danger:        var(--po-error);
   --bs-info:          var(--po-info);
+  // Used by components but never defined before (the Bootstrap prefix is
+  // `promptops-`): with no value the text inherited the primary color.
+  --bs-secondary-color:           var(--po-text-secondary);
+  --bs-tertiary-color:            var(--po-text-tertiary);
+  --bs-emphasis-color:            var(--po-text-primary);
+  --bs-border-color-translucent:  var(--po-border-subtle);
+  --bs-font-monospace:            var(--po-font-mono);
+  --bs-secondary-rgb:             108, 117, 125;
+  --bs-secondary-bg-rgb:          35, 40, 48;
+  --bs-warning-rgb:               210, 153, 34;
+  --bs-warning-text-emphasis:     var(--po-warning);
+
+  // Elevation (the minimal skin redefines these values with its own).
+  --po-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --po-shadow-md: 0 6px 16px -4px rgb(0 0 0 / 0.45);
+  --po-shadow-lg: 0 18px 40px -10px rgb(0 0 0 / 0.55);
 }
 
 // =============================================================================
@@ -149,13 +168,18 @@
 
   --po-text-primary:   oklch(18% 0.012 275);
   --po-text-secondary: oklch(42% 0.015 275);
-  --po-text-tertiary:  oklch(50% 0.015 275);  // ≥4.5:1 on bg-0…bg-3 (WCAG AA)
+  --po-text-tertiary:  oklch(50% 0.015 275);  // ≥4.5:1 on bg-0…bg-4 (WCAG AA)
 
-  --po-accent:          oklch(54% 0.20 275);  // ≈ #4F46E5
-  --po-accent-hover:    oklch(48% 0.20 275);
+  --po-accent:          oklch(50% 0.20 275);  // ≈ #484DD2: text ≥4.9:1 on every surface, white on top 6.2:1
+  --po-accent-hover:    oklch(46% 0.20 275);
   --po-accent-active:   oklch(42% 0.20 275);
   --po-accent-muted-bg: oklch(54% 0.20 275 / 10%);
   --po-accent-on:       oklch(99% 0.003 275);
+  --po-accent-text:     var(--po-accent);
+
+  --po-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.06), 0 1px 3px 0 rgb(0 0 0 / 0.08);
+  --po-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.1), 0 2px 4px -1px rgb(0 0 0 / 0.08);
+  --po-shadow-lg: 0 16px 36px -8px rgb(0 0 0 / 0.14), 0 6px 12px -4px rgb(0 0 0 / 0.1);
 
   --po-success:   oklch(49% 0.16 145);  // AA as text on the light surfaces
   --po-warning:   oklch(50% 0.14 75);

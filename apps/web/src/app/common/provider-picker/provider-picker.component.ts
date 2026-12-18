@@ -133,11 +133,9 @@ interface ProviderGroup {
       min-width: 0;
     }
     .provider-group[data-tier="cloud"] {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.04), rgba(168, 85, 247, 0.03));
       border-color: rgba(99, 102, 241, 0.18);
     }
     .provider-group[data-tier="local"] {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.04), rgba(52, 211, 153, 0.03));
       border-color: rgba(16, 185, 129, 0.18);
     }
 
@@ -155,15 +153,17 @@ interface ProviderGroup {
       width: 22px;
       height: 22px;
       border-radius: 6px;
-      color: #fff;
       font-size: 13px;
       flex-shrink: 0;
     }
     .group-icon[data-tier="cloud"] {
-      background: linear-gradient(135deg, #6366f1, #a855f7);
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
     }
+    /* reason: green marks the free local tier */
     .group-icon[data-tier="local"] {
-      background: linear-gradient(135deg, #10b981, #34d399);
+      background: var(--po-success-bg);
+      color: var(--po-success);
     }
     .group-title {
       font-size: 12.5px;
@@ -188,14 +188,15 @@ interface ProviderGroup {
       text-transform: uppercase;
       padding: 2px 6px;
       border-radius: 999px;
-      color: #fff;
       flex-shrink: 0;
     }
     .badge-free {
-      background: linear-gradient(135deg, #10b981, #34d399);
+      background: var(--po-success-bg);
+      color: var(--po-success);
     }
     .badge-pro {
-      background: linear-gradient(135deg, #6366f1, #a855f7);
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
     }
 
     .provider-tiles {
@@ -227,16 +228,16 @@ interface ProviderGroup {
     }
 
     .provider-tile.is-selected {
-      border-color: #6366f1;
+      border-color: var(--po-accent);
       box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.18);
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(168, 85, 247, 0.08));
+      background: var(--po-accent-muted-bg);
     }
 
     .provider-tile.is-unavailable { opacity: .7; }
     .provider-tile[disabled] { cursor: not-allowed; opacity: .5; }
 
     .tile-check-inline {
-      color: #6366f1;
+      color: var(--po-accent-text);
       font-size: 14px;
       flex-shrink: 0;
       margin-inline-start: auto;
@@ -284,7 +285,7 @@ interface ProviderGroup {
       gap: 8px;
       padding: 8px 12px;
       border-radius: 10px;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(168, 85, 247, 0.08));
+      background: var(--po-accent-muted-bg);
       border: 1px solid rgba(99, 102, 241, 0.18);
       color: var(--bs-body-color, #1f2937);
       font-size: 12.5px;
@@ -295,11 +296,11 @@ interface ProviderGroup {
       border-color: rgba(16, 185, 129, 0.22);
     }
     .provider-microcopy i {
-      color: #6366f1;
+      color: var(--po-accent-text);
       font-size: 14px;
       flex-shrink: 0;
     }
-    .provider-microcopy[data-tier="local"] i { color: #10b981; }
+    .provider-microcopy[data-tier="local"] i { color: var(--po-success); }
   `],
 })
 export class ProviderPickerComponent implements OnInit {

@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, HostListener, NgZone, OnDestroy, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { Terminal } from '@xterm/xterm';
+import { FitAddon } from '@xterm/addon-fit';
 import { attachUnicode11 } from '../../../../core/helper/xterm-renderer';
 import { buildTerminalOptions, watchTerminalAppearance } from '@core/helper/terminal-appearance';
 import { AgentsDashboardService, AwayAgent, STATUS_LABEL } from './agents-dashboard.service';
@@ -21,8 +22,9 @@ const QUICK_KEYS: { label: string; title: string; seq: string }[] = [
 ];
 
 /**
- * Agents Dashboard → quick reply: a live mirror of the agent's terminal (same PTY, no resize)
- * with direct keyboard input, quick keys for dialogs and a message field. You stay in the dashboard.
+ * Agents Dashboard → quick reply: a live mirror of the agent's terminal (same PTY), with direct keyboard
+ * input, quick keys for dialogs and a message field. While the modal is open the PTY takes the modal's
+ * size; on close it goes back to the grid of the pane. You stay in the dashboard.
  */
 @Component({
   selector: 'app-agent-reply-modal',
@@ -88,7 +90,7 @@ const QUICK_KEYS: { label: string; title: string; seq: string }[] = [
     .arm-title strong { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .arm-title small { font-family: var(--arm-mono); font-size: 0.66rem; color: var(--arm-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: lowercase; }
     .arm-dot { width: 7px; height: 7px; border-radius: 1px; flex: none; }
-    .d-waiting { background: var(--po-warning, #d29922); box-shadow: 0 0 6px var(--po-warning, #d29922); } .d-error { background: var(--po-error, #f85149); }
+    .d-waiting { background: var(--po-warning, #d29922); } .d-error { background: var(--po-error, #f85149); }
     .d-idle { background: var(--arm-accent); } .d-working { background: var(--po-success, #3fb950); animation: arm-pulse 1.6s ease-in-out infinite; }
     @keyframes arm-pulse { 50% { opacity: .35; } }
     .arm-nav { display: flex; align-items: center; gap: 2px; }
@@ -99,8 +101,8 @@ const QUICK_KEYS: { label: string; title: string; seq: string }[] = [
     .arm-btn:hover:not(:disabled) { background: var(--arm-hover); color: var(--arm-text); }
     .arm-btn:disabled { opacity: .35; cursor: default; }
     /* the terminal always has fixed dark colors, in both themes */
-    .arm-term-wrap { position: relative; flex: 1; min-height: 0; overflow: auto; padding: 6px 8px; background: #0d1117; }
-    .arm-term { min-height: 100%; }
+    .arm-term-wrap { position: relative; flex: 1; min-height: 0; overflow: hidden; padding: 6px 8px; background: #0d1117; }
+    .arm-term { height: 100%; }
     .arm-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
       font-family: var(--arm-mono); font-size: 0.72rem; color: rgba(230,237,243,.7); }
     .arm-foot { display: flex; align-items: center; gap: 8px; padding: 6px 8px; flex-wrap: wrap;
@@ -169,6 +171,15 @@ export class AgentReplyModalComponent implements AfterViewInit, OnDestroy {
   /** Agent attached right now: in-flight chunks from another one are dropped. */
   private attached: { key: string; kind: 'session' | 'sub'; id: string } | null = null;
   private attachSeq = 0;
+  private fit: FitAddon | null = null;
+  private resizeObs: ResizeObserver | null = null;
+  private fitTimer: ReturnType<typeof setTimeout> | null = null;
+  /**
+   * PTY grid before opening (the one of the pane in the agents grid, often narrow).
+   * It is restored on close or on agent change: the pane redraws as it was left.
+   */
+  private ptyOrigin: { kind: 'session' | 'sub'; id: string; cols: number; rows: number } | null = null;
+  private ptySent: { cols: number; rows: number } | null = null;
 
   constructor() {
     // Agent change (open, arrows, Next waiting): re-attach the mirror to the new PTY.
@@ -252,6 +263,7 @@ export class AgentReplyModalComponent implements AfterViewInit, OnDestroy {
   send(seq: string): void {
     const t = this.attached;
     if (!t || !seq) return;
+    this.wa.markInteracted(t.key);
     if (t.kind === 'session') void this.sessions.writeSession(t.id, seq);
     else void this.subAgents.writeToSubAgent(t.id, seq);
   }
@@ -276,13 +288,16 @@ export class AgentReplyModalComponent implements AfterViewInit, OnDestroy {
     this.attached = { key: a.key, kind, id };
     this.unavailable.set(false);
 
-    // Same grid as the PTY: only then does a TUI replay draw correctly. No resize: the PTY stays owned by the pane.
+    // The replay is written at the PTY grid (only then does a TUI redraw correctly), then PTY and xterm switch to the modal's size.
     const known = this.dims.get(kind === 'session' ? `session:${id}` : `sa:${id}`);
     const term = new Terminal({ ...buildTerminalOptions(), cols: known?.cols ?? 120, rows: known?.rows ?? 36, scrollback: 3000, cursorBlink: false });
     attachUnicode11(term);
+    const fit = new FitAddon();
+    term.loadAddon(fit);
     this.xterm = term;
+    this.fit = fit;
     this.zone.runOutsideAngular(() => term.open(host));
-    this.unwatchAppearance = watchTerminalAppearance(term, () => { /* fixed grid: nothing to redo */ });
+    this.unwatchAppearance = watchTerminalAppearance(term, () => this.scheduleFit());
     term.onData((data) => {
       const clean = data.replace(FOCUS_REPORT, '');
       if (clean) this.send(clean);
@@ -322,11 +337,65 @@ export class AgentReplyModalComponent implements AfterViewInit, OnDestroy {
       for (const q of queued) if (!replayEnd || q.end === undefined || q.end > replayEnd) term.write(q.text);
       queued.length = 0;
       term.scrollToBottom();
+      if (!ok || seq !== this.attachSeq || this.xterm !== term) return;
+      // Starting grid of the PTY: the one from the replay (the truth), otherwise the last known. Without either, leave it alone.
+      const oc = cols ?? known?.cols;
+      const or = rows ?? known?.rows;
+      if (!oc || !or) return;
+      this.ptyOrigin = { kind, id, cols: oc, rows: or };
+      this.ptySent = { cols: oc, rows: or };
+      this.fitToModal();
+      this.zone.runOutsideAngular(() => {
+        this.resizeObs = new ResizeObserver(() => this.scheduleFit());
+        this.resizeObs.observe(host);
+      });
     });
     this.focusTerm();
   }
 
+  private scheduleFit(): void {
+    if (this.fitTimer !== null) clearTimeout(this.fitTimer);
+    this.fitTimer = setTimeout(() => { this.fitTimer = null; this.fitToModal(); }, 120);
+  }
+
+  /** xterm at the modal's size and the PTY aligned: the TUI gets SIGWINCH and redraws wide. */
+  private fitToModal(): void {
+    const term = this.xterm;
+    const fit = this.fit;
+    const origin = this.ptyOrigin;
+    if (!term || !fit || !origin) return;
+    const host = this.termRef()?.nativeElement;
+    if (!host || host.offsetWidth === 0 || host.offsetHeight === 0) return;
+    const d = fit.proposeDimensions();
+    if (!d || !Number.isFinite(d.cols) || !Number.isFinite(d.rows) || d.cols < 20 || d.rows < 5) return;
+    const cols = Math.floor(d.cols);
+    const rows = Math.floor(d.rows);
+    if (cols !== term.cols || rows !== term.rows) term.resize(cols, rows);
+    if (this.ptySent?.cols === cols && this.ptySent?.rows === rows) return;
+    this.ptySent = { cols, rows };
+    this.resizePty(origin.kind, origin.id, cols, rows);
+    term.scrollToBottom();
+  }
+
+  private resizePty(kind: 'session' | 'sub', id: string, cols: number, rows: number): void {
+    // The registry always holds the real PTY grid: whoever remounts the pane replays correctly.
+    this.dims.set(kind === 'session' ? `session:${id}` : `sa:${id}`, cols, rows);
+    const p = kind === 'session' ? this.sessions.resizeSession(id, cols, rows) : this.subAgents.resizeSubAgent(id, cols, rows);
+    void Promise.resolve(p).catch(() => { /* PTY closed or in standby: nothing to do */ });
+  }
+
   private detach(): void {
+    if (this.fitTimer !== null) { clearTimeout(this.fitTimer); this.fitTimer = null; }
+    this.resizeObs?.disconnect();
+    this.resizeObs = null;
+    const origin = this.ptyOrigin;
+    const sent = this.ptySent;
+    if (origin && sent && (sent.cols !== origin.cols || sent.rows !== origin.rows)) {
+      this.resizePty(origin.kind, origin.id, origin.cols, origin.rows);
+    }
+    this.ptyOrigin = null;
+    this.ptySent = null;
+    this.fit = null;
     this.unsubOutput?.();
     this.unsubOutput = null;
     this.unwatchAppearance?.();

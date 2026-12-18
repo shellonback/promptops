@@ -140,8 +140,8 @@ export function previewUrl(row: Pick<PortRow, 'protocol' | 'localPort'>): string
                            [ngModel]="row.localPort" (keydown.enter)="commitLocalPort(row, portInput.value)"
                            (keydown.escape)="editing.set(null)" (blur)="commitLocalPort(row, portInput.value)" />
                   } @else {
-                    <a class="fp-link" (click)="$event.stopPropagation(); ports.openInBrowser(row)"
-                       [appTooltip]="'FORWARD_PORTS.Follow link' | translate: { url: ports.url(row) }">{{ row.address }}</a>
+                    <button type="button" class="fp-link po-link-button" (click)="$event.stopPropagation(); ports.openInBrowser(row)"
+                       [appTooltip]="'FORWARD_PORTS.Follow link' | translate: { url: ports.url(row) }">{{ row.address }}</button>
                     <span class="fp-row-actions">
                       <button class="fp-act" (click)="$event.stopPropagation(); copy(row)" [appTooltip]="'FORWARD_PORTS.Copy address' | translate" [attr.aria-label]="'FORWARD_PORTS.Copy address' | translate">
                         <iconify-icon icon="codicon:copy" width="13"></iconify-icon>
@@ -245,7 +245,7 @@ export function previewUrl(row: Pick<PortRow, 'protocol' | 'localPort'>): string
           <button (click)="menu.set(null); startEdit(m.row, 'localPort')">{{ 'FORWARD_PORTS.Change local port' | translate }}</button>
           <div class="sep"></div>
           <div class="fp-sub">
-            <button>{{ 'FORWARD_PORTS.Visibility menu' | translate }} <iconify-icon icon="codicon:chevron-right" width="12"></iconify-icon></button>
+            <button type="button" aria-haspopup="menu">{{ 'FORWARD_PORTS.Visibility menu' | translate }} <iconify-icon icon="codicon:chevron-right" width="12"></iconify-icon></button>
             <div class="fp-submenu">
               @for (v of visibilities; track v.id) {
                 <button (click)="menu.set(null); setVisibility(m.row, v.id)">
@@ -255,7 +255,7 @@ export function previewUrl(row: Pick<PortRow, 'protocol' | 'localPort'>): string
             </div>
           </div>
           <div class="fp-sub">
-            <button>{{ 'FORWARD_PORTS.Protocol menu' | translate }} <iconify-icon icon="codicon:chevron-right" width="12"></iconify-icon></button>
+            <button type="button" aria-haspopup="menu">{{ 'FORWARD_PORTS.Protocol menu' | translate }} <iconify-icon icon="codicon:chevron-right" width="12"></iconify-icon></button>
             <div class="fp-submenu">
               @for (p of protocols; track p.id) {
                 <button (click)="menu.set(null); ports.setProtocol(m.row, p.id)">
@@ -275,6 +275,7 @@ export function previewUrl(row: Pick<PortRow, 'protocol' | 'localPort'>): string
     :host { display: flex; flex: 1; min-height: 0; }
     .fp-root { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; font-size: 0.75rem; color: var(--po-text-primary, #e6edf3); }
     .fp-table-wrap { flex: 1; min-width: 0; overflow: auto; outline: none; container-type: inline-size; }
+    .fp-table-wrap:focus-visible { outline: 2px solid var(--po-accent-text, #6366F1); outline-offset: -2px; }
     .with-preview .fp-table-wrap { flex: 0 0 55%; border-inline-end: 1px solid var(--po-border-subtle, rgba(128,128,128,.25)); }
 
     .fp-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
@@ -395,6 +396,8 @@ export function previewUrl(row: Pick<PortRow, 'protocol' | 'localPort'>): string
     .fp-sub { position: relative; }
     .fp-submenu { display: none; position: absolute; inset-inline-start: 100%; top: -4px; min-width: 140px; }
     .fp-sub:hover .fp-submenu { display: block; }
+    /* Keyboard: the submenu also opens while focus is on its trigger or inside it (focus-visible only, so mouse clicks behave as before). */
+    .fp-sub:has(:focus-visible) .fp-submenu { display: block; }
     .fp-submenu button { justify-content: flex-start; gap: 6px; }
     .chk { display: inline-block; width: 12px; }
   `,

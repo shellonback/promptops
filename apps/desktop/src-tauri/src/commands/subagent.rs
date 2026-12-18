@@ -1017,6 +1017,15 @@ fn free_title(taken: &std::collections::HashSet<&str>, title: &str) -> String {
 }
 
 impl SubAgentManager {
+    /// Agent that holds the conversation `sid` open: (parent session, title).
+    pub(crate) fn agent_for_conversation(&self, sid: &str) -> Option<(String, String)> {
+        self.agents
+            .lock()
+            .values()
+            .find(|e| e.view.claude_session_id.as_deref() == Some(sid))
+            .map(|e| (e.view.parent_session_id.clone(), e.view.title.clone()))
+    }
+
     pub fn new() -> Self {
         Self::default()
     }
@@ -1910,6 +1919,9 @@ fn update_status(
     // Releasing the boot overlay: once out of 'spawning' the prompt
     // is no longer pending.
     if status != SubAgentStatus::Spawning {
+        if entry.view.prompt_pending {
+            spawn_mark(sub_agent_id, "veil-off");
+        }
         entry.view.prompt_pending = false;
         // Startup done: the small size requested by the pane can now reach the PTY.
         if let Some(inter) = entry.interactive.as_mut() {
@@ -3722,6 +3734,7 @@ fn inject_prompt(
         let verify_paste = paste_verification_enabled(&provider);
         let mut landed = !verify_paste;
         let mut budget_ms = profile.max_wait_ms;
+        let fast = fast_spawn_waits();
         for attempt in 0..PASTE_MAX_ATTEMPTS {
             if !wait_for_tui_ready(&manager, &id, &provider, profile, budget_ms) {
                 return; // destroyed while waiting
@@ -3787,12 +3800,14 @@ fn inject_prompt(
                 }
             };
             let _ = writer.lock().write_all(payload.as_bytes());
+            spawn_mark(&id, "paste-sent");
 
             if !verify_paste {
                 break;
             }
             if wait_for_paste_evidence(&manager, &id, paste_mark, &prompt) {
                 landed = true;
+                spawn_mark(&id, "paste-evidence");
                 if attempt > 0 {
                     eprintln!(
                         "[SubAgentManager] prompt paste landed on attempt {} for {id}",
@@ -3831,19 +3846,23 @@ fn inject_prompt(
 
         // The Enter goes out only after enterDelayMs: the TUI must leave
         // bracketed-paste mode or the \r gets swallowed by the paste handler.
-        std::thread::sleep(std::time::Duration::from_millis(profile.enter_delay_ms));
+        // With the paste already seen on screen the TUI has left it: short wait.
+        let enter_delay_ms = enter_delay_for(verify_paste && landed, fast, profile.enter_delay_ms);
+        std::thread::sleep(std::time::Duration::from_millis(enter_delay_ms));
         if profile.submit_retry {
             submit_with_retry(&app, &manager, &id);
         } else {
-            let writer = {
+            let target = {
                 let agents = manager.agents.lock();
                 agents
                     .get(&id)
                     .and_then(|e| e.interactive.as_ref())
-                    .map(|i| i.writer.clone())
+                    .map(|i| (i.writer.clone(), i.buffer_total))
             };
-            if let Some(w) = writer {
+            if let Some((w, total_before)) = target {
                 let _ = w.lock().write_all(b"\r");
+                spawn_mark(&id, "enter-sent");
+                watch_enter_outcome(&manager, &id, total_before);
             }
             let mut agents = manager.agents.lock();
             update_status(&app, &mut agents, &id, SubAgentStatus::InProgress);
@@ -3862,6 +3881,38 @@ fn inject_prompt(
             inter.auto_submitted_at_ms = Some(epoch_ms());
         }
     });
+}
+
+/// Measurement only: a real submit makes the TUI redraw, so a buffer that barely
+/// moves after the Enter points to a lost Enter. It sends no keys: once the veil
+/// is down a second Enter could submit what the user is typing.
+fn watch_enter_outcome(manager: &Arc<SubAgentManager>, sub_agent_id: &str, total_before: usize) {
+    const WINDOW_MS: u64 = 1_500;
+    let manager = Arc::clone(manager);
+    let id = sub_agent_id.to_string();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(WINDOW_MS));
+        let total_after = {
+            let agents = manager.agents.lock();
+            match agents.get(&id).and_then(|e| e.interactive.as_ref()) {
+                Some(inter) => inter.buffer_total,
+                None => return,
+            }
+        };
+        if !enter_confirmed(total_before, total_after) {
+            eprintln!(
+                "[SubAgentManager] Enter not confirmed for {id}: only {} bytes of output in {WINDOW_MS}ms",
+                total_after.saturating_sub(total_before)
+            );
+            spawn_mark(&id, "enter-unconfirmed");
+        }
+    });
+}
+
+/// Minimum output growth that proves an accepted submit (same threshold
+/// as `submit_with_retry`).
+pub(crate) fn enter_confirmed(total_before: usize, total_after: usize) -> bool {
+    total_after.saturating_sub(total_before) >= 100
 }
 
 enum DialogGate {
@@ -4080,6 +4131,24 @@ const PASTE_MAX_ATTEMPTS: usize = 3;
 const PASTE_RETRY_BUDGET_MS: u128 = 15_000;
 /// Still screen required with the marker visible before pasting.
 const MARKER_QUIET_MS: u128 = 400;
+/// Wait before the Enter when the paste has already shown up in the TUI.
+const ENTER_AFTER_EVIDENCE_MS: u64 = 120;
+
+/// Shortened Enter wait. Unix only: there the tty raw-mode gate is
+/// deterministic. `PROMPTOPS_SPAWN_LEGACY_WAITS` brings back the previous
+/// values (to compare the `[spawn-timing]` measurements, and as a way back).
+fn fast_spawn_waits() -> bool {
+    cfg!(unix) && std::env::var_os("PROMPTOPS_SPAWN_LEGACY_WAITS").is_none()
+}
+
+pub(crate) fn enter_delay_for(paste_verified: bool, fast: bool, profile_ms: u64) -> u64 {
+    if paste_verified && fast {
+        ENTER_AFTER_EVIDENCE_MS.min(profile_ms)
+    } else {
+        profile_ms
+    }
+}
+
 /// Window within which the paste must show up in the TUI.
 const PASTE_EVIDENCE_WINDOW_MS: u128 = 2_500;
 
@@ -4664,6 +4733,10 @@ pub struct SwitchProviderRequest {
     /// launch. Absent in a plain provider switch.
     #[serde(default)]
     pub cwd: Option<String>,
+    /// Account switch (usage limit): the new launch starts with this
+    /// account, even when staying on the same provider.
+    #[serde(default)]
+    pub provider_account_id: Option<String>,
 }
 
 /// Worktree switch request from the Action Center card.
@@ -4839,8 +4912,13 @@ pub(crate) fn tail_has_marker(buf: &[u8], markers: &[&str]) -> bool {
         return false;
     }
     let tail_start = buf.len().saturating_sub(6_000);
-    let tail = crate::commands::session::strip_ansi(&String::from_utf8_lossy(&buf[tail_start..]));
-    markers.iter().any(|m| tail.contains(m))
+    // Comparison ignoring spaces and case, like `startup_dialog_visible`: the TUIs
+    // (Claude Code 2.1.x) draw spaces with cursor-forward, which
+    // strip_ansi removes ("auto mode on" arrives as "automodeon").
+    let tail = squash_for_match(&String::from_utf8_lossy(&buf[tail_start..])).to_lowercase();
+    markers
+        .iter()
+        .any(|m| tail.contains(&squash_for_match(m).to_lowercase()))
 }
 
 /// "Input box ready" marker per provider family.
@@ -5078,6 +5156,26 @@ pub async fn subagent_switch_provider(
             .filter(|sid| crate::commands::session::is_safe_session_id(sid))
     };
 
+    // Account switch: prefix computed BEFORE touching meta and PTY; headless
+    // workers take the account from turn_env, with no prefix.
+    let account_prefix = match request.provider_account_id.as_deref() {
+        Some(account) => match crate::commands::provider_account::switch_launch_prefix(
+            &provider,
+            account,
+            &default_shell(),
+        ) {
+            Ok(prefix) => prefix,
+            Err(_) if is_worker => None,
+            Err(err) => return Err(err),
+        },
+        None => None,
+    };
+    if let Some(account) = &request.provider_account_id {
+        if let Some(entry) = manager.agents.lock().get_mut(&request.sub_agent_id) {
+            entry.provider_account_id = Some(Some(account.clone()));
+        }
+    }
+    let resume_sid = resume_sid.filter(|_| request.provider_account_id.is_none());
     let account_id = manager
         .agents
         .lock()
@@ -5190,21 +5288,29 @@ pub async fn subagent_switch_provider(
         mcp_sid,
     )
     .ok_or_else(|| format!("No launch command for provider {provider}"))?;
-    let resume_launch = resume_sid.as_deref().and_then(|sid| {
-        build_subagent_launch(
-            &provider,
-            Some(sid),
-            &launch_flags,
-            model.as_deref(),
-            None,
-            parent_auto_approve,
-            None,
-            command_alias.as_deref(),
-            // Same MCP gate as the fresh launch: no Windows-path config
-            // inside a WSL distro.
-            mcp_sid,
-        )
-    });
+    let with_account = |launch: String| match &account_prefix {
+        Some(prefix) => format!("{prefix} && {launch}"),
+        None => launch,
+    };
+    let fresh_launch = with_account(fresh_launch);
+    let resume_launch = resume_sid
+        .as_deref()
+        .and_then(|sid| {
+            build_subagent_launch(
+                &provider,
+                Some(sid),
+                &launch_flags,
+                model.as_deref(),
+                None,
+                parent_auto_approve,
+                None,
+                command_alias.as_deref(),
+                // Same MCP gate as the fresh launch: no Windows-path config
+                // inside a WSL distro.
+                mcp_sid,
+            )
+        })
+        .map(with_account);
 
     let mgr = Arc::clone(manager.inner());
     let id = request.sub_agent_id.clone();
@@ -5432,6 +5538,7 @@ pub async fn subagent_switch_worktree(
                 prompt: request.prompt,
                 model,
                 cwd: Some(path),
+                provider_account_id: None,
             },
         )
         .await;
@@ -5700,6 +5807,8 @@ pub(crate) fn worker_send_internal(
         worker.transcript.remove(0);
     }
     let parent_session_id = entry.view.parent_session_id.clone();
+    // Every turn starts again from Running: without it, the turns after the first stayed "Completed".
+    update_status(app, &mut agents, sub_agent_id, SubAgentStatus::Running);
     drop(agents);
 
     // Read fresh on every turn: the user can turn auto-approve on or off
@@ -5802,19 +5911,60 @@ pub(crate) fn worker_send_internal(
     let mgr_ex = Arc::clone(manager);
     let id_ex = sub_agent_id.to_string();
 
+    // Outcome seen in the stream: Codex and Gemini emit no end-of-turn event, so
+    // a clean process exit counts as Done (status, squad summary, goal loop).
+    let saw_done = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let saw_error = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let (saw_done_ev, saw_error_ev) = (Arc::clone(&saw_done), Arc::clone(&saw_error));
+
     let spawned = runner.spawn(
         opts,
-        move |event| handle_turn_event(&app_ev, &mgr_ev, &id_ev, event),
+        move |event| {
+            use crate::commands::turn_runner::TurnEvent as E;
+            match &event {
+                E::Done { .. } => saw_done_ev.store(true, std::sync::atomic::Ordering::Relaxed),
+                E::Error { .. } => saw_error_ev.store(true, std::sync::atomic::Ordering::Relaxed),
+                _ => {}
+            }
+            handle_turn_event(&app_ev, &mgr_ev, &id_ev, event)
+        },
         move |result| {
+            let done = saw_done.load(std::sync::atomic::Ordering::Relaxed);
+            let errored = saw_error.load(std::sync::atomic::Ordering::Relaxed);
             if let Some(err) = turn_exit_message(&result) {
                 finish_worker_turn(&app_ex, &mgr_ex, &id_ex, "error", &err);
+                set_worker_idle(&app_ex, &mgr_ex, &id_ex);
             } else {
                 clear_turn_in_flight(&mgr_ex, &id_ex);
+                if result.canceled {
+                    set_worker_idle(&app_ex, &mgr_ex, &id_ex);
+                } else if errored && !done {
+                    // Error reported in the stream with exit 0: the worker stays alive and idle.
+                    set_worker_idle(&app_ex, &mgr_ex, &id_ex);
+                    if crate::commands::goal_loop::has(&mgr_ex, &id_ex) {
+                        crate::commands::goal_loop::on_worker_error(
+                            &app_ex,
+                            &mgr_ex,
+                            &id_ex,
+                            "Turn failed",
+                        );
+                    }
+                } else if !done {
+                    handle_turn_event(
+                        &app_ex,
+                        &mgr_ex,
+                        &id_ex,
+                        crate::commands::turn_runner::TurnEvent::Done {
+                            run_id: run_id.clone(),
+                        },
+                    );
+                }
             }
         },
     );
     if let Err(err) = spawned {
         finish_worker_turn(app, manager, sub_agent_id, "error", &err);
+        set_worker_idle(app, manager, sub_agent_id);
     }
     Ok(true)
 }
@@ -5840,6 +5990,29 @@ fn turn_exit_message(result: &crate::commands::turn_runner::TurnExitResult) -> O
         } else {
             result.stderr.clone()
         }),
+    }
+}
+
+/// Provider and account variables a worker runs with (for the goal loop evaluator).
+pub(crate) fn worker_runtime_of(
+    manager: &Arc<SubAgentManager>,
+    sub_agent_id: &str,
+) -> Option<(String, std::collections::HashMap<String, String>)> {
+    let agents = manager.agents.lock();
+    agents
+        .get(sub_agent_id)
+        .and_then(|e| e.worker.as_ref())
+        .map(|w| (w.provider.clone(), w.turn_env.clone()))
+}
+
+/// Turn closed without a Done (error or stop): the worker is alive and idle, no longer "Running".
+fn set_worker_idle(app: &tauri::AppHandle, manager: &Arc<SubAgentManager>, sub_agent_id: &str) {
+    let mut agents = manager.agents.lock();
+    let running = agents
+        .get(sub_agent_id)
+        .is_some_and(|e| e.worker.is_some() && matches!(e.view.status, SubAgentStatus::Running));
+    if running {
+        update_status(app, &mut agents, sub_agent_id, SubAgentStatus::Idle);
     }
 }
 
@@ -6519,6 +6692,45 @@ mod restore_prompt_tests {
         assert!(!should_inject_initial_prompt(true, false));
         assert!(!should_inject_initial_prompt(false, true));
         assert!(should_inject_initial_prompt(false, false));
+    }
+
+    #[test]
+    fn input_marker_survives_cursor_forward_spacing() {
+        // Real Claude Code 2.1.346 footer: spaces rendered with CSI n C.
+        let footer =
+            "\x1b[2C\u{23f5}\u{23f5}\x1b[1Cauto\x1b[1Cmode\x1b[1Con\x1b[1C\u{25d0}\x1b[1Cmedium";
+        assert!(tail_has_marker(
+            footer.as_bytes(),
+            input_ready_markers("claude-code-cli")
+        ));
+        assert!(tail_has_marker(
+            b"? for shortcuts",
+            input_ready_markers("claude-code-cli")
+        ));
+        assert!(tail_has_marker(
+            b"\x1b[1CAsk\x1b[1CCodex",
+            input_ready_markers("codex")
+        ));
+        assert!(!tail_has_marker(
+            b"Welcome to Claude Code",
+            input_ready_markers("claude-code-cli")
+        ));
+        assert!(!tail_has_marker(b"auto mode on", &[]));
+    }
+
+    #[test]
+    fn spawn_waits_shorten_only_with_verified_paste() {
+        assert_eq!(enter_delay_for(true, true, 500), 120);
+        assert_eq!(enter_delay_for(true, true, 80), 80);
+        assert_eq!(enter_delay_for(false, true, 500), 500);
+        assert_eq!(enter_delay_for(true, false, 500), 500);
+    }
+
+    #[test]
+    fn enter_needs_real_output_to_count_as_confirmed() {
+        assert!(enter_confirmed(1_000, 1_100));
+        assert!(!enter_confirmed(1_000, 1_099));
+        assert!(!enter_confirmed(1_000, 900));
     }
 
     #[test]

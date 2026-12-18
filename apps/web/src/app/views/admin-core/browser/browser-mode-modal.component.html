@@ -1,5 +1,5 @@
 <div class="bm-modal">
-  <!-- ── Header ──────────────────────────────────────────────────── -->
+  <!-- Header -->
   <div class="bm-header">
     <div class="bm-title">
       <iconify-icon icon="logos:chrome" width="20"></iconify-icon>
@@ -9,11 +9,11 @@
     </div>
     <span class="bm-hint-top" [innerHTML]="'BROWSER_PAGE.Mode hint' | translate"></span>
     <button type="button" class="bm-close" (click)="close()" [attr.aria-label]="'COMMON.Close' | translate" [title]="'BROWSER_PAGE.Close esc' | translate">
-      <iconify-icon icon="solar:close-circle-bold" width="22"></iconify-icon>
+      <iconify-icon icon="lucide:circle-x" width="22"></iconify-icon>
     </button>
   </div>
 
-  <!-- ── Split: agent terminal | Chrome mirror ──────────────────── -->
+  <!-- Split: agent terminal | Chrome mirror -->
   <div class="bm-split">
     <section class="bm-pane bm-terminal">
       <div class="bm-pane-head">
@@ -29,7 +29,7 @@
       </div>
     </section>
     <section class="bm-pane bm-mirror">
-      <app-chrome-mirror [providerLabel]="providerLabel" [providerId]="providerId"></app-chrome-mirror>
+      <app-chrome-mirror [providerLabel]="providerLabel" [providerId]="providerId" [grabEnabled]="true" (elementGrabbed)="onGrab($event)"></app-chrome-mirror>
     </section>
   </div>
 </div>

@@ -99,7 +99,7 @@ export class DevLinksService {
   /** Default browser name + iconify icon for the launcher button (memoized). */
   defaultBrowser(): Promise<{ name: string; icon: string }> {
     if (this.browserPromise) return this.browserPromise;
-    const fallback = { name: 'Browser', icon: 'solar:global-linear' };
+    const fallback = { name: 'Browser', icon: 'lucide:globe' };
     if (!this.isDesktop || typeof this.api.devLinksDefaultBrowser !== 'function') {
       return Promise.resolve(fallback);
     }
@@ -180,7 +180,7 @@ export class DevLinksService {
     return [...byUrl.values()];
   }
 
-  // ── Per-project cache (combined list) ──────────────────────────────
+  // Per-project cache (combined list)
 
   getCached(cwd: string): CachedDevLinks | null {
     return readCache()[cwd] ?? null;

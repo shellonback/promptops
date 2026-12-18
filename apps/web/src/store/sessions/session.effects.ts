@@ -332,6 +332,12 @@ export class SessionEffects {
   constructor() {
     // Live sessions left on the previous account after an AI Accounts switch.
     this.accountGuard.init();
+    // [Tauri] Rust redid the restore with the new token (boot had read the
+    // token of another account): without a reload the list would keep rows
+    // that Rust does not know about (Reopen lead does nothing).
+    if (this.sessionService.isTauri) {
+      (window as any).promptops?.onSessionsRestored?.(() => this.store.dispatch(loadSessions()));
+    }
   }
 
   /**

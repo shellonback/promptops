@@ -24,13 +24,36 @@ export class AgentWorktreeService {
   /** Real git error (not "folder without a repo"): a single line in the sidebar. */
   loadError = signal<string | null>(null);
 
+  /** Last folder inside a repository, per terminal. */
+  private lastRepoCwd = new Map<string, string>();
+
   cwdOf(agent: SubAgent): string | undefined {
-    if (agent.id === '__main__') return this.leadCwdOf(agent.sessionId) ?? agent.cwd;
-    return agent.liveCwd ?? agent.cwd;
+    if (agent.id === '__main__') return this.leadCwdOf(agent.sessionId, agent.cwd);
+    return this.settle(agent.id, agent.liveCwd ?? undefined, agent.cwd);
   }
 
-  private leadCwdOf(sessionId: string): string | undefined {
-    return this.liveLeadCwds()[sessionId] ?? this.leadCwds()[sessionId];
+  private leadCwdOf(sessionId: string, home: string | undefined): string | undefined {
+    return this.settle(`lead:${sessionId}`, this.liveLeadCwds()[sessionId], this.leadCwds()[sessionId] ?? home);
+  }
+
+  /**
+   * During a turn the agent runs `cd` into subfolders or out of the repo
+   * (temporary folders): until the actual folder turns out to be in a
+   * repository, the last one that was still counts, so the worktree does
+   * not disappear.
+   */
+  private settle(key: string, live: string | undefined, home: string | undefined): string | undefined {
+    if (!live || live === home) {
+      this.lastRepoCwd.delete(key);
+      return home;
+    }
+    if (/^(ssh|cmd):\/\//.test(live)) return live;
+    if (!(live in this.lists())) void this.load(live);
+    if (this.lists()[live]?.length) {
+      this.lastRepoCwd.set(key, live);
+      return live;
+    }
+    return this.lastRepoCwd.get(key) ?? home ?? live;
   }
 
   /** A hook from the main terminal reports the folder it is really in. */
@@ -92,7 +115,7 @@ export class AgentWorktreeService {
    */
   locate(sessionId: string, agent: SubAgent | null | undefined, root: string | undefined): { wt: GitWorktree; specific: boolean } | null {
     const main = !agent || agent.id === '__main__';
-    const cwd = main ? this.leadCwdOf(sessionId) ?? agent?.cwd ?? root : agent.liveCwd ?? agent.cwd;
+    const cwd = main ? this.leadCwdOf(sessionId, agent?.cwd ?? root) : this.cwdOf(agent);
     if (!cwd || /^(ssh|cmd):\/\//.test(cwd) || (agent && !this.hasProvider(agent))) return null;
     // Only for on-screen terminals, at most one read per minute per
     // folder: this picks up worktrees created later and branch changes.

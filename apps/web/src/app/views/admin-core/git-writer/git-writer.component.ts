@@ -18,6 +18,7 @@ import { loadSessions } from '@/store/sessions/session.actions';
 import { loadWorkspaces } from '@/store/workspaces/workspace.actions';
 import { SessionSummary } from '@/store/sessions/session.state';
 import { WorkspaceSummary } from '@/store/workspaces/workspace.state';
+import { A11yClickDirective } from '@common/a11y-click.directive';
 import {
   ARTIFACT_TYPES,
   ArtifactType,
@@ -29,7 +30,7 @@ import {
 @Component({
   selector: 'app-git-writer',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslateModule, A11yClickDirective],
   templateUrl: './git-writer.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './git-writer.component.scss',

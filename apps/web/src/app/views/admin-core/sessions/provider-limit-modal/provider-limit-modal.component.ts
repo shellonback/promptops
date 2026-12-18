@@ -10,6 +10,7 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateModule } from '@ngx-translate/core';
 import { ProviderType } from '../../../../../store/sessions/session.state';
 import { ProviderLimitContext, ProviderLimitDecision } from '../services/provider-limit.service';
+import { A11yClickDirective } from '@common/a11y-click.directive';
 
 /**
  * Wide "provider hit its limit" modal.
@@ -23,13 +24,13 @@ import { ProviderLimitContext, ProviderLimitDecision } from '../services/provide
   selector: 'app-provider-limit-modal',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule],
+  imports: [TranslateModule, A11yClickDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <div class="modal-header">
       <div class="head">
         <span class="head-icon" [class.manual]="!!ctx.manual">
-          <iconify-icon [icon]="ctx.manual ? 'solar:refresh-circle-bold-duotone' : 'solar:danger-triangle-bold-duotone'" width="22"></iconify-icon>
+          <iconify-icon [icon]="ctx.manual ? 'lucide:refresh-cw' : 'lucide:triangle-alert'" width="22"></iconify-icon>
         </span>
         <div>
           @if (ctx.manual; as manual) {
@@ -52,8 +53,24 @@ import { ProviderLimitContext, ProviderLimitDecision } from '../services/provide
 
     <div class="modal-body">
       <div class="cols">
-        <!-- ── Left: provider picker + scope ── -->
+        <!-- Left: provider picker + scope -->
         <section class="main">
+          @if (ctx.accountOption; as acc) {
+            <div class="account-opt">
+              <iconify-icon class="account-icon" icon="lucide:users" width="22"></iconify-icon>
+              <div class="account-body">
+                <span class="account-title">{{ 'SUBAGENTS.LIMIT.Account title' | translate: { provider: ctx.exhaustedLabel, account: acc.name } }}</span>
+                <span class="account-hint">{{ 'SUBAGENTS.LIMIT.Account hint' | translate }}</span>
+                <label class="account-auto">
+                  <input type="checkbox" [checked]="autoAccount()" (change)="autoAccount.set($any($event.target).checked)" />
+                  <span>{{ 'SUBAGENTS.LIMIT.Account auto' | translate }}</span>
+                </label>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm account-cta" (click)="useAccount()">
+                {{ 'SUBAGENTS.LIMIT.Account cta' | translate: { account: acc.name } }}
+              </button>
+            </div>
+          }
           <h6 class="sec-title">{{ 'SUBAGENTS.LIMIT.Pick provider' | translate }}</h6>
           <p class="sec-hint">{{ 'SUBAGENTS.LIMIT.Pick hint' | translate }}</p>
 
@@ -84,7 +101,7 @@ import { ProviderLimitContext, ProviderLimitDecision } from '../services/provide
                   }
                 </span>
                 @if (selected() === c.id) {
-                  <iconify-icon class="check" icon="solar:check-circle-bold" width="16"></iconify-icon>
+                  <iconify-icon class="check" icon="lucide:circle-check" width="16"></iconify-icon>
                 }
               </button>
             }
@@ -92,7 +109,7 @@ import { ProviderLimitContext, ProviderLimitDecision } from '../services/provide
 
           @if (ctx.manual) {
             <div class="manual-note">
-              <iconify-icon icon="solar:refresh-circle-bold-duotone" width="14"></iconify-icon>
+              <iconify-icon icon="lucide:refresh-cw" width="14"></iconify-icon>
               <span>{{ 'SUBAGENTS.LIMIT.Manual note' | translate: { target: ctx.manual.targetLabel, provider: selectedLabel() } }}</span>
             </div>
           } @else {
@@ -113,7 +130,7 @@ import { ProviderLimitContext, ProviderLimitDecision } from '../services/provide
                 @if (affectedCount() > 0) {
                   <span class="affected">
                     @if (ctx.affectedMain) {
-                      <span class="chip main"><iconify-icon icon="solar:star-bold" width="12"></iconify-icon>{{ ctx.affectedMain.name }} · {{ 'SUBAGENTS.LIMIT.Main' | translate }}</span>
+                      <span class="chip main"><iconify-icon icon="lucide:star" width="12"></iconify-icon>{{ ctx.affectedMain.name }} · {{ 'SUBAGENTS.LIMIT.Main' | translate }}</span>
                     }
                     @for (a of ctx.affected; track a.id) {
                       <span class="chip"><iconify-icon [icon]="a.icon" width="12"></iconify-icon>{{ a.title }}</span>
@@ -135,7 +152,7 @@ import { ProviderLimitContext, ProviderLimitDecision } from '../services/provide
           @if (ctx.handoffDraft !== undefined && (ctx.manual || scope() === 'restart')) {
             <details class="handoff">
               <summary>
-                <iconify-icon icon="solar:document-text-bold-duotone" width="14"></iconify-icon>
+                <iconify-icon icon="lucide:file-text" width="14"></iconify-icon>
                 {{ 'SUBAGENTS.LIMIT.Handoff title' | translate }}
                 <span class="handoff-hint">{{ 'SUBAGENTS.LIMIT.Handoff hint' | translate: { provider: selectedLabel() } }}</span>
               </summary>
@@ -146,16 +163,16 @@ import { ProviderLimitContext, ProviderLimitDecision } from '../services/provide
           }
         </section>
 
-        <!-- ── Right: free alternatives (compact) ── -->
+        <!-- Right: free alternatives (compact) -->
         <aside class="free">
           <h6 class="sec-title small">
-            <iconify-icon icon="solar:gift-bold-duotone" width="14"></iconify-icon>
+            <iconify-icon icon="lucide:gift" width="14"></iconify-icon>
             {{ 'SUBAGENTS.LIMIT.Free title' | translate }}
           </h6>
           <p class="sec-hint small">{{ 'SUBAGENTS.LIMIT.Free hint' | translate }}</p>
 
           @for (f of ctx.free; track f.id) {
-            <div class="free-row" [class.rec]="f.recommended" [class.limited]="f.limited" (click)="!f.limited && select(f.id)">
+            <div appA11yClick [a11yDisabled]="f.limited" class="free-row" [class.rec]="f.recommended" [class.limited]="f.limited" (click)="!f.limited && select(f.id)">
               <img class="p-logo sm" width="22" height="22" [src]="f.logo" [alt]="f.label" />
               <div class="free-body">
                 <div class="free-head">
@@ -170,7 +187,7 @@ import { ProviderLimitContext, ProviderLimitDecision } from '../services/provide
                 @if (f.recommended) {
                   <p class="free-why"><b>{{ 'SUBAGENTS.LIMIT.Why' | translate }}:</b> {{ f.whyKey | translate }}</p>
                   <button type="button" class="btn btn-sm btn-primary open-now" (click)="openNow(f.id); $event.stopPropagation()">
-                    <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+                    <iconify-icon icon="lucide:play" width="12"></iconify-icon>
                     {{ 'SUBAGENTS.LIMIT.Open now' | translate: { provider: f.label } }}
                   </button>
                 }
@@ -243,7 +260,7 @@ import { ProviderLimitContext, ProviderLimitDecision } from '../services/provide
       background: var(--po-bg-2); border: 1px solid var(--po-border-subtle); color: var(--po-text-primary);
       transition: border-color .12s, background .12s, transform .12s;
     }
-    .tile:hover:not(:disabled) { border-color: var(--po-border-strong); transform: translateY(-1px); }
+    .tile:hover:not(:disabled) { border-color: var(--po-border-strong); }
     .tile.selected { border-color: var(--po-primary, #6366f1); background: var(--po-primary-bg, rgba(99, 102, 241, .12)); }
     .tile.missing { opacity: .7; }
     .tile.limited { opacity: .45; cursor: not-allowed; }
@@ -300,6 +317,17 @@ import { ProviderLimitContext, ProviderLimitDecision } from '../services/provide
     .free-why { margin: 4px 0 0; font-size: 0.68rem; line-height: 1.3; color: var(--po-text-primary); }
     .open-now { margin-top: 6px; display: inline-flex; align-items: center; gap: 5px; font-size: 0.7rem; padding: 3px 9px; }
 
+    .account-opt {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; margin-bottom: 14px;
+      border-radius: 10px; background: var(--po-bg-2); border: 1px solid var(--po-primary, #6366f1);
+    }
+    .account-icon { color: var(--po-primary, #6366f1); flex: none; }
+    .account-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 240px; }
+    .account-title { font-size: 0.82rem; font-weight: 600; color: var(--po-text-primary); }
+    .account-hint { font-size: 0.7rem; line-height: 1.3; color: var(--po-text-secondary); }
+    .account-auto { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 0.7rem; color: var(--po-text-secondary); cursor: pointer; }
+    .account-cta { flex: none; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
     .modal-footer { border-top: 1px solid var(--po-border-subtle); gap: 8px; }
     .btn-ghost { background: transparent; color: var(--po-text-secondary); border: 1px solid var(--po-border-subtle); }
     .btn-ghost:hover { color: var(--po-text-primary); border-color: var(--po-border-strong); }
@@ -315,6 +343,8 @@ export class ProviderLimitModalComponent {
   readonly scope = signal<'restart' | 'new'>('new');
   /** Editable handoff for the main session (seeded from ctx.handoffDraft). */
   readonly handoff = signal('');
+  /** "Do this automatically next time" next to the account option. */
+  readonly autoAccount = signal(false);
 
   /** Sub-agents + the main session when it runs on the exhausted provider. */
   affectedCount(): number {
@@ -338,6 +368,21 @@ export class ProviderLimitModalComponent {
     this.selected.set(first?.id ?? rec?.id ?? null);
     this.scope.set(this.affectedCount() > 0 ? 'restart' : 'new');
     this.handoff.set(this.ctx.handoffDraft ?? '');
+    this.autoAccount.set(!!this.ctx.autoAccount);
+  }
+
+  /** Stay on the same provider, move the affected agents to the other account. */
+  useAccount(): void {
+    const acc = this.ctx.accountOption;
+    if (!acc) return;
+    const decision: ProviderLimitDecision = {
+      provider: this.ctx.exhausted,
+      scope: this.affectedCount() > 0 ? 'restart' : 'new',
+      accountId: acc.id,
+      autoAccount: this.autoAccount(),
+    };
+    if (this.ctx.handoffDraft !== undefined) decision.handoff = this.handoff();
+    this.activeModal.close(decision);
   }
 
   select(id: ProviderType): void {

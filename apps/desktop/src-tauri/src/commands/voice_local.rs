@@ -285,6 +285,8 @@ pub fn transcribe_local(
     app: &AppHandle,
     wav_file: &std::path::Path,
     lang: Option<&str>,
+    candidates: &[String],
+    dictation: bool,
 ) -> Option<(String, Option<String>)> {
     let path = best_ready_model_path(app)?;
     // If the preferred one is missing (we are serving with the fallback), the download starts
@@ -322,13 +324,21 @@ pub fn transcribe_local(
         .unwrap_or(4)
         .min(8) as std::os::raw::c_int;
     params.set_n_threads(threads);
-    // "auto" enables whisper.cpp language detection; an explicit hint
-    // ("it"/"en"/...) skips it and speeds things up.
+    // Explicit hint ("it"/"en"/...) → decode in that language. With "auto"
+    // the language is chosen ONLY among the user's candidates (recently
+    // spoken language, UI, system): free detection over 99 languages on
+    // 2-3 s clips is often wrong (Italian taken for English or Welsh).
     let hint = lang
-        .filter(|l| *l != "auto")
+        .filter(|l| *l != "auto" && !l.is_empty())
         .map(|l| l.split('-').next().unwrap_or(l).to_lowercase());
-    params.set_language(Some(hint.as_deref().unwrap_or("auto")));
-    params.set_initial_prompt(INITIAL_PROMPT);
+    let chosen = match hint {
+        Some(h) => Some(h),
+        None => pick_language(&mut state, &samples, candidates, threads as usize),
+    };
+    params.set_language(Some(chosen.as_deref().unwrap_or("auto")));
+    if let Some(p) = initial_prompt_for(chosen.as_deref(), dictation) {
+        params.set_initial_prompt(p);
+    }
     params.set_translate(false);
     params.set_no_context(true);
     params.set_suppress_blank(true);
@@ -358,11 +368,89 @@ pub fn transcribe_local(
         return None;
     }
 
-    let detected = whisper_rs::get_lang_str(state.full_lang_id_from_state())
-        .and_then(super::voice::map_whisper_language)
-        .map(|s| s.to_string());
+    let detected = match chosen.as_deref() {
+        Some(c) => super::voice::map_whisper_language(c),
+        None => whisper_rs::get_lang_str(state.full_lang_id_from_state())
+            .and_then(super::voice::map_whisper_language),
+    }
+    .map(|s| s.to_string());
 
     Some((text, detected))
+}
+
+/// Picks the language among the candidates with whisper.cpp detection.
+/// The first candidate is the preferred one (last spoken language / UI):
+/// another one replaces it only if it is clearly more likely, with a higher
+/// threshold on short clips, where detection is unreliable. Without valid
+/// candidates it returns None (whisper's free detection).
+fn pick_language(
+    state: &mut whisper_rs::WhisperState,
+    samples: &[f32],
+    candidates: &[String],
+    threads: usize,
+) -> Option<String> {
+    let mut cands: Vec<(String, usize)> = Vec::new();
+    for c in candidates {
+        let code = c.split('-').next().unwrap_or(c).to_lowercase();
+        if cands.iter().any(|(k, _)| *k == code) {
+            continue;
+        }
+        if let Some(id) = whisper_rs::get_lang_id(&code) {
+            cands.push((code, id as usize));
+        }
+    }
+    match cands.len() {
+        0 => return None,
+        1 => return Some(cands.remove(0).0),
+        _ => {}
+    }
+    let preferred = cands[0].0.clone();
+    if state.pcm_to_mel(samples, threads.max(1)).is_err() {
+        return Some(preferred);
+    }
+    let probs = match state.lang_detect(0, threads.max(1)) {
+        Ok((_, p)) => p,
+        Err(e) => {
+            eprintln!("[voice-local] lang detect failed: {e}");
+            return Some(preferred);
+        }
+    };
+    let scored: Vec<(String, f32)> = cands
+        .into_iter()
+        .map(|(code, id)| (code, probs.get(id).copied().unwrap_or(0.0)))
+        .collect();
+    let total: f32 = scored.iter().map(|(_, p)| *p).sum();
+    if total <= f32::EPSILON {
+        return Some(preferred);
+    }
+    let (best, best_p) =
+        scored.iter().cloned().fold(
+            (String::new(), -1.0f32),
+            |acc, x| if x.1 > acc.1 { x } else { acc },
+        );
+    let secs = samples.len() as f32 / 16000.0;
+    let needed = if secs < 3.0 { 0.80 } else { 0.60 };
+    let pick = if best != preferred && best_p / total >= needed {
+        best
+    } else {
+        preferred
+    };
+    eprintln!("[voice-local] lang pick: {pick} (sec {secs:.1}, scores {scored:?})");
+    Some(pick)
+}
+
+/// Initial prompt by language and use. Commands: the command vocabulary in
+/// the chosen language. Dictation: technical lexicon, without command phrases
+/// that would push whisper to "hear" commands in free speech.
+fn initial_prompt_for(lang: Option<&str>, dictation: bool) -> Option<&'static str> {
+    match (lang, dictation) {
+        (Some("it"), true) => Some("Messaggio per l'agente: commit, branch, deploy, pull request, worktree, bug, fix, refactor, test, backend, frontend, Claude Code, Codex."),
+        (Some("en"), true) => Some("Message for the agent: commit, branch, deploy, pull request, worktree, bug, fix, refactor, test, backend, frontend, Claude Code, Codex."),
+        (_, true) => None,
+        (Some("it"), false) => Some("Comandi vocali PromptOps: apri le sessioni, apri sessione, sessione successiva, sessione precedente, nuova sessione, chiudi sessione, focus sub agent, agente due, vai al terminale, prossimo agente, elenco agenti, nuovo sub agent, workspace, invia, scrivi, esegui, impostazioni."),
+        (Some("en"), false) => Some("PromptOps voice commands: open sessions, open session, next session, previous session, new session, close session, focus sub agent, agent two, go to terminal, next agent, list agents, new sub agent, workspace, send, write, run, settings."),
+        (_, false) => Some(INITIAL_PROMPT),
+    }
 }
 
 /// Minimal WAV parser: accepts only PCM 16-bit mono 16kHz (what the

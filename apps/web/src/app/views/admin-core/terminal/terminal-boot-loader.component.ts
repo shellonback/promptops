@@ -22,14 +22,15 @@ import { Component, OnDestroy, input, signal, ChangeDetectionStrategy } from '@a
     :host { position: absolute; inset: 0; z-index: 50; }
     .spawn-overlay {
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      background: radial-gradient(120% 90% at 50% 45%, rgba(168, 85, 247, 0.10) 0%, transparent 60%), rgba(6, 7, 12, 0.94);
-      backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); cursor: wait;
+      background: rgba(6, 7, 12, 0.94);
+      cursor: wait;
     }
     .spawn-overlay.soft { background: rgba(6, 7, 12, 0.55); }
     .spawn-box { display: flex; flex-direction: column; align-items: center; gap: 6px; user-select: none; }
     .spawn-spinner {
       font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace; font-size: 26px; line-height: 1;
-      color: #c084fc; text-shadow: 0 0 12px rgba(168, 85, 247, 0.55);
+      /* reason: the veil always sits on the dark terminal surface, so it keeps the terminal's fixed violet tones instead of theme tokens. */
+      color: #c084fc;
     }
     .spawn-brand {
       margin: 0; font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace; font-size: 13px;

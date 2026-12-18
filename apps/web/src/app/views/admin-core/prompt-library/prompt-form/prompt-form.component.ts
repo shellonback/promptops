@@ -119,7 +119,7 @@ export class PromptFormComponent implements OnInit, OnDestroy {
     this.form?.get('body')?.markAsTouched();
   }
 
-  // ===== TAG HANDLERS =====
+  // TAG HANDLERS
 
   protected onTagSelect(event: Event): void {
     const selectEl = event.target as HTMLSelectElement;
@@ -157,7 +157,7 @@ export class PromptFormComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ===== SUB-AGENT HANDLERS =====
+  // SUB-AGENT HANDLERS
 
   protected addSubAgent(): void {
     const agents = this.subAgents();
@@ -206,7 +206,7 @@ export class PromptFormComponent implements OnInit, OnDestroy {
     this.subAgents.set(agents);
   }
 
-  // ===== SAVE =====
+  // SAVE
 
   protected deletePrompt(): void {
     const prompt = this.queryService.promptSelected;
@@ -295,7 +295,7 @@ export class PromptFormComponent implements OnInit, OnDestroy {
     return this.translateService.instant(`PROMPTS.${field}`);
   }
 
-  // ===== DATA LOADING =====
+  // DATA LOADING
 
   private async loadData(): Promise<void> {
     const id = this.route.snapshot.paramMap.get("id");

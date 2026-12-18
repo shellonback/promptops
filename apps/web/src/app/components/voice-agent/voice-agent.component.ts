@@ -6,11 +6,12 @@ import { FeatureFlagService } from '@core/services/feature-flag.service';
 import { VoiceCommandsGuideModalComponent } from './voice-commands-guide-modal.component';
 import { VoiceOnboardingModalComponent } from './voice-onboarding-modal.component';
 import { EscCloseDirective } from '@/app/common/esc-close.directive';
+import { A11yClickDirective } from '@common/a11y-click.directive';
 
 @Component({
   selector: 'app-voice-agent',
   standalone: true,
-  imports: [TranslateModule, EscCloseDirective],
+  imports: [TranslateModule, EscCloseDirective, A11yClickDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     @if (ff.canAccess('voice_agent') && variant() === 'fab') {
@@ -29,20 +30,20 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
               [title]="voice.state() === 'listening' ? ('VOICE.Stop' | translate) : ('VOICE.Speak' | translate)"
             >
               @if (voice.state() === 'processing') {
-                <iconify-icon icon="solar:refresh-bold" width="15" class="spin"></iconify-icon>
+                <iconify-icon icon="lucide:refresh-cw" width="15" class="spin"></iconify-icon>
               } @else {
-                <iconify-icon icon="solar:microphone-bold" width="15"></iconify-icon>
+                <iconify-icon icon="lucide:mic" width="15"></iconify-icon>
               }
             </button>
           </div>
-          <kbd class="dock-kbd" [class.off]="!shortcutEnabled()" (click)="onShortcutChipClick($event)"
+          <kbd class="dock-kbd" [class.off]="!shortcutEnabled()" appA11yClick (click)="onShortcutChipClick($event)"
                [title]="(shortcutEnabled() ? 'voice.guide.shortcut_hint' : 'voice.guide.banner_title') | translate">
             {{ shortcutLabel() }}
           </kbd>
           <button class="dock-help" (click)="openGuide($event)" [title]="'voice.guide.open_button' | translate">?</button>
           @if (minimizable()) {
             <button class="dock-min" (click)="onMinimize($event)" [title]="'voice.dock.minimize' | translate">
-              <iconify-icon icon="solar:alt-arrow-down-bold" width="11"></iconify-icon>
+              <iconify-icon icon="lucide:chevron-down" width="11"></iconify-icon>
             </button>
           }
         </div>
@@ -58,7 +59,7 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
           <div class="voice-feedback fab-bubble" [class.error]="voice.lastResult()?.intent === 'unknown'" [class.success]="voice.lastResult()?.intent && voice.lastResult()?.intent !== 'unknown'">
             <span class="voice-transcript">{{ voice.feedback() }}</span>
             @if (voice.lastHeard() && voice.lastHeard() !== voice.feedback()) {
-              <span class="voice-heard">🎙 "{{ voice.lastHeard() }}"</span>
+              <span class="voice-heard"><iconify-icon icon="lucide:mic" width="11" style="vertical-align: -1px;" aria-hidden="true"></iconify-icon> "{{ voice.lastHeard() }}"</span>
             }
             @if (voice.showConfirm()) {
               <div class="voice-confirm">
@@ -74,6 +75,7 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
     @if (ff.canAccess('voice_agent') && variant() === 'inline') {
       <div
         class="voice-fab"
+        [class.in-bar]="showGuideButton()"
         [class.listening]="voice.state() === 'listening'"
         [class.processing]="voice.state() === 'processing'"
       >
@@ -85,11 +87,11 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
             [title]="voice.state() === 'listening' ? ('VOICE.Stop' | translate) : ('VOICE.Speak' | translate)"
           >
             @if (voice.state() === 'processing') {
-              <iconify-icon icon="solar:refresh-bold" width="14" class="spin"></iconify-icon>
+              <iconify-icon icon="lucide:refresh-cw" width="14" class="spin"></iconify-icon>
             } @else if (voice.state() === 'listening') {
-              <iconify-icon icon="solar:microphone-bold" width="14"></iconify-icon>
+              <iconify-icon icon="lucide:mic" width="14"></iconify-icon>
             } @else {
-              <iconify-icon icon="solar:microphone-bold-duotone" width="14"></iconify-icon>
+              <iconify-icon icon="lucide:mic" width="14"></iconify-icon>
             }
           </button>
 
@@ -102,17 +104,12 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
         </div>
 
         @if (showGuideButton()) {
-          <!-- Bottom-bar variant: shortcut chip + "?" beside the mic -->
-          <kbd class="dock-kbd" [class.off]="!shortcutEnabled()" (click)="onShortcutChipClick($event)"
-               [title]="(shortcutEnabled() ? 'voice.guide.shortcut_hint' : 'voice.guide.banner_title') | translate">
+          <!-- Bottom-bar variant: the shortcut as plain text beside the mic.
+               Click: enable it (onboarding) or open the commands guide. -->
+          <button type="button" class="bar-kbd" [class.off]="!shortcutEnabled()" (click)="onShortcutChipClick($event)"
+                  [title]="(shortcutEnabled() ? 'voice.guide.shortcut_hint' : 'voice.guide.banner_title') | translate">
             {{ shortcutLabel() }}
-          </kbd>
-          <button class="dock-help" (click)="openGuide($event)" [title]="'voice.guide.open_button' | translate">?</button>
-          @if (expandable()) {
-            <button class="dock-min" (click)="onExpand($event)" [title]="'voice.dock.expand' | translate">
-              <iconify-icon icon="solar:alt-arrow-up-bold" width="11"></iconify-icon>
-            </button>
-          }
+          </button>
         } @else {
           <!-- Topbar variant: compact chip overlapping the mic's bottom edge -->
           <button type="button"
@@ -126,18 +123,21 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
 
         <!-- Transcription + Feedback -->
         @if (voice.state() === 'listening') {
-          <div class="voice-feedback listening-hint" [class.above]="bubbleAbove()">
+          <div class="voice-feedback listening-hint" [class.above]="bubbleAbove()" [class.end]="bubbleEnd()">
             <div class="listening-dots">
               <span></span><span></span><span></span>
             </div>
             {{ 'VOICE.Listening' | translate }}
+            @if (showGuideButton()) {
+              <button type="button" class="hint-guide" (click)="openGuide($event)">{{ 'voice.guide.open_button' | translate }}</button>
+            }
           </div>
         }
         @if (voice.feedback()) {
-          <div class="voice-feedback" [class.above]="bubbleAbove()" [class.error]="voice.lastResult()?.intent === 'unknown'" [class.success]="voice.lastResult()?.intent && voice.lastResult()?.intent !== 'unknown'">
+          <div class="voice-feedback" [class.above]="bubbleAbove()" [class.end]="bubbleEnd()" [class.error]="voice.lastResult()?.intent === 'unknown'" [class.success]="voice.lastResult()?.intent && voice.lastResult()?.intent !== 'unknown'">
             <span class="voice-transcript">{{ voice.feedback() }}</span>
             @if (voice.lastHeard() && voice.lastHeard() !== voice.feedback()) {
-              <span class="voice-heard">🎙 "{{ voice.lastHeard() }}"</span>
+              <span class="voice-heard"><iconify-icon icon="lucide:mic" width="11" style="vertical-align: -1px;" aria-hidden="true"></iconify-icon> "{{ voice.lastHeard() }}"</span>
             }
             @if (voice.lastResult()?.intent && voice.lastResult()?.intent !== 'unknown') {
               <span class="voice-intent-badge">{{ voice.lastResult()?.intent === 'navigate_sessions' ? ('VOICE.Navigate' | translate) : voice.lastResult()?.intent === 'open_session' ? ('VOICE.Session intent' | translate) : ('VOICE.Terminal intent' | translate) }}</span>
@@ -169,7 +169,7 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
           <div class="mic-modal-actions">
             @if (voice.micGuide()?.action === 'open-settings') {
               <button class="mic-btn-primary" (click)="voice.openMicSettings()">
-                <iconify-icon icon="solar:settings-bold" width="16"></iconify-icon>
+                <iconify-icon icon="lucide:settings" width="16"></iconify-icon>
                 {{ 'VOICE.OpenSettings' | translate }}
               </button>
             }
@@ -189,7 +189,7 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
       overflow: visible;
     }
 
-    /* ══════ FAB variant — liquid Siri orb, fixed top center ══════ */
+    /* FAB variant — liquid Siri orb, fixed top center */
     .voice-dock {
       position: fixed;
       top: 2px;
@@ -215,14 +215,13 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
       flex: 0 0 34px;
     }
 
-    /* The orb — conic gradient sphere with breathing aura and glassy
-       highlight; liquid-blob morph + ripples while listening. */
+    /* The orb — solid accent circle; liquid-blob morph + ripples while listening. */
     .voice-orb {
       width: 34px;
       height: 34px;
       border-radius: 50%;
       border: none;
-      color: #fff;
+      color: var(--po-accent-on);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -232,62 +231,24 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
       overflow: visible;
       isolation: isolate;
       transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
-      background:
-        conic-gradient(from 220deg,
-          #6366f1 0%,
-          #8b5cf6 25%,
-          #ec4899 50%,
-          #8b5cf6 75%,
-          #6366f1 100%);
-      box-shadow:
-        0 4px 14px rgba(139,92,246,0.35),
-        0 0 0 1px rgba(255,255,255,0.06) inset;
-    }
-    /* Outer aura that softly breathes — always on */
-    .voice-orb::before {
-      content: '';
-      position: absolute;
-      inset: -8px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(139,92,246,0.45) 0%, rgba(99,102,241,0.18) 45%, transparent 70%);
-      filter: blur(8px);
-      z-index: -1;
-      animation: idle-aura 3.2s ease-in-out infinite;
-      pointer-events: none;
-    }
-    /* Inner highlight — glassy depth */
-    .voice-orb::after {
-      content: '';
-      position: absolute;
-      inset: 3px;
-      border-radius: 50%;
-      background: radial-gradient(ellipse at 30% 25%, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 55%);
-      pointer-events: none;
+      background: var(--po-accent);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.06) inset;
     }
     .voice-orb:hover {
       transform: scale(1.1);
-      box-shadow:
-        0 8px 24px rgba(139,92,246,0.55),
-        0 0 0 1px rgba(255,255,255,0.10) inset;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.10) inset;
     }
     .voice-orb:active { transform: scale(0.95); }
     .voice-orb iconify-icon { position: relative; z-index: 1; }
 
     /* Listening: liquid blob morph + slow spin + ripple waves */
+    /* reason: pink is the voice feature's color (mic button, listening hint) */
     .voice-dock.listening .voice-orb {
       animation: liquid-morph 1.6s ease-in-out infinite, orb-rotate 6s linear infinite;
-      box-shadow:
-        0 0 18px rgba(236,72,153,0.55),
-        0 0 44px rgba(139,92,246,0.45);
+      background: #ec4899;
     }
     .voice-dock.listening .voice-orb iconify-icon {
       animation: counter-spin 6s linear infinite;
-    }
-    .voice-dock.listening .voice-orb::before {
-      inset: -12px;
-      background: radial-gradient(circle, rgba(236,72,153,0.55) 0%, rgba(139,92,246,0.30) 45%, transparent 75%);
-      filter: blur(11px);
-      animation: listen-aura 1.8s ease-in-out infinite;
     }
     /* Concentric ripple waves emitted while listening */
     .orb-wrap::before,
@@ -311,29 +272,13 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
       border-color: rgba(139,92,246,0.55);
     }
 
-    /* Processing: warm conic spin */
+    /* Processing: warning-coloured orb; the refresh icon spins via .spin */
     .voice-dock.processing .voice-orb {
-      background: conic-gradient(from 0deg, #6366f1, #ec4899, #f59e0b, #ec4899, #6366f1);
-      animation: orb-rotate 1.2s linear infinite;
-      box-shadow: 0 4px 16px rgba(245,158,11,0.45), 0 0 22px rgba(236,72,153,0.35);
-    }
-    .voice-dock.processing .voice-orb iconify-icon {
-      animation: counter-spin 1.2s linear infinite;
-    }
-    .voice-dock.processing .voice-orb::before {
-      background: radial-gradient(circle, rgba(245,158,11,0.5) 0%, rgba(236,72,153,0.25) 45%, transparent 75%);
+      background: var(--po-warning);
     }
 
     @keyframes orb-rotate { to { transform: rotate(360deg); } }
     @keyframes counter-spin { to { transform: rotate(-360deg); } }
-    @keyframes idle-aura {
-      0%, 100% { opacity: 0.65; transform: scale(1); }
-      50% { opacity: 0.95; transform: scale(1.08); }
-    }
-    @keyframes listen-aura {
-      0%, 100% { opacity: 0.7; transform: scale(1); }
-      50% { opacity: 1; transform: scale(1.18); }
-    }
     @keyframes liquid-morph {
       0%, 100% { border-radius: 50%; }
       20% { border-radius: 42% 58% 56% 44% / 48% 52% 48% 52%; }
@@ -355,7 +300,7 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
       border-radius: 999px;
       background: var(--po-bg-3, rgba(27,33,41,0.92));
       border: 1px solid rgba(99,102,241,0.35);
-      color: rgba(139,156,246,0.95);
+      color: var(--po-accent-text);
       line-height: 1.4;
       cursor: pointer;
       white-space: nowrap;
@@ -369,8 +314,8 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
       height: 17px;
       border-radius: 50%;
       border: none;
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
       font-size: 10px;
       font-weight: 700;
       cursor: pointer;
@@ -379,10 +324,42 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
       justify-content: center;
       padding: 0;
       line-height: 1;
-      box-shadow: 0 1px 4px rgba(99,102,241,0.45);
       transition: transform 0.15s;
     }
     .dock-help:hover { transform: scale(1.15); }
+
+    /* Bottom-bar variant: quiet, same weight as the other bar cells. Pink
+       only while listening. */
+    .voice-fab.in-bar { gap: 6px; }
+    .voice-fab.in-bar .voice-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      color: var(--po-text-secondary);
+    }
+    .voice-fab.in-bar .voice-btn:hover:not(:disabled) {
+      background: var(--po-bg-3);
+      color: var(--po-text-primary);
+    }
+    .voice-fab.in-bar.listening .voice-btn { color: #ec4899; background: rgba(236, 72, 153, 0.16); }
+    .bar-kbd {
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      border: 1px solid var(--po-border-subtle);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: var(--po-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+      font-size: var(--po-text-xs, 0.68rem);
+      font-weight: var(--po-weight-semibold, 600);
+      line-height: 1.4;
+      color: var(--po-text-secondary);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .bar-kbd:hover { color: var(--po-text-primary); border-color: var(--po-border-strong, var(--po-text-tertiary)); }
+    .bar-kbd.off { color: var(--po-text-tertiary); border-style: dashed; }
 
     /* Inline (bottom-bar) variant reuses the dock chips beside the flat mic */
     .voice-fab .dock-kbd { margin-left: 6px; }
@@ -405,7 +382,7 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
       transition: color 0.15s, border-color 0.15s, transform 0.15s;
     }
     .dock-min:hover {
-      color: #8b9cf6;
+      color: var(--po-accent-text);
       border-color: rgba(99,102,241,0.5);
       transform: scale(1.1);
     }
@@ -445,6 +422,7 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
       border: none;
       border-radius: 8px;
       background: transparent;
+      /* reason: pink is the voice feature's color */
       color: #ec4899;
       display: inline-flex;
       align-items: center;
@@ -462,17 +440,12 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
     .voice-fab.listening .voice-btn {
       background: rgba(236, 72, 153, 0.22);
       color: #ec4899;
-      animation: voice-pulse 1.2s ease-in-out infinite;
     }
     .voice-fab.processing .voice-btn {
       background: var(--po-warning-bg);
       color: var(--po-warning);
     }
 
-    @keyframes voice-pulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.4); }
-      50% { box-shadow: 0 0 0 5px rgba(236, 72, 153, 0); }
-    }
 
     .voice-btn iconify-icon {
       position: relative;
@@ -488,15 +461,14 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
       height: 13px;
       border-radius: 50%;
       border: 1.5px solid var(--bs-body-bg, #161b22);
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
       font-size: 9px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 1px 3px rgba(99,102,241,0.45);
       transition: transform 0.15s;
       padding: 0;
       line-height: 1;
@@ -512,7 +484,7 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
       border: 1px solid rgba(99,102,241,0.28);
       border-radius: 7px;
       background: rgba(99,102,241,0.12);
-      color: rgba(99,102,241,0.95);
+      color: var(--po-accent-text);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -539,7 +511,7 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
       font-size: 0.5rem;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-weight: 600;
-      color: rgba(99,102,241,0.95);
+      color: var(--po-accent-text);
       background: rgba(99,102,241,0.12);
       border: 1px solid rgba(99,102,241,0.28);
       border-radius: 4px;
@@ -560,7 +532,7 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
       opacity: 0.85;
     }
     .shortcut-chip.disabled:hover {
-      color: rgba(99,102,241,0.95);
+      color: var(--po-accent-text);
       background: rgba(99,102,241,0.12);
       border-color: rgba(99,102,241,0.4);
       opacity: 1;
@@ -590,6 +562,8 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
       left: 0;
       right: auto;
     }
+    /* Mic on the right side of the bar: grow the bubble leftwards. */
+    .voice-feedback.above.end { left: auto; right: 0; }
     .voice-feedback.error { border-color: rgba(248,81,73,0.3); }
     .voice-feedback.success { border-color: rgba(236,72,153,0.3); }
 
@@ -626,6 +600,21 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
       border-color: rgba(236,72,153,0.2);
     }
 
+    .hint-guide {
+      appearance: none;
+      -webkit-appearance: none;
+      margin-left: auto;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--po-text-secondary);
+      font-size: 0.7rem;
+      text-decoration: underline;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .hint-guide:hover { color: var(--po-text-primary); }
+
     .listening-dots {
       display: flex;
       gap: 3px;
@@ -659,8 +648,8 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
       font-weight: 600;
       cursor: pointer;
     }
-    .vc-yes { background: rgba(248,81,73,0.15); color: #f85149; }
-    .vc-no { background: rgba(139,148,158,0.15); color: #8b949e; }
+    .vc-yes { background: var(--po-error-bg); color: var(--po-error); }
+    .vc-no { background: rgba(139,148,158,0.15); color: var(--po-text-secondary); }
 
     .spin { animation: spin 1s linear infinite; }
     @keyframes spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
@@ -672,7 +661,6 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
       inset: 0;
       z-index: 999999;
       background: rgba(0,0,0,0.6);
-      backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -700,8 +688,8 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
       width: 72px;
       height: 72px;
       border-radius: 50%;
-      background: rgba(248,81,73,0.1);
-      color: #f85149;
+      background: var(--po-error-bg);
+      color: var(--po-error);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -740,16 +728,15 @@ import { EscCloseDirective } from '@/app/common/esc-close.directive';
       padding: 0.55rem 1.2rem;
       border: none;
       border-radius: 8px;
-      background: linear-gradient(135deg, #ec4899, #8b5cf6);
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
       font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.15s;
+      transition: background 0.15s;
     }
     .mic-btn-primary:hover {
-      transform: scale(1.03);
-      box-shadow: 0 4px 16px rgba(236,72,153,0.3);
+      background: var(--po-accent-hover);
     }
 
     .mic-btn-secondary {
@@ -782,6 +769,8 @@ export class VoiceAgentComponent {
   showGuideButton = input(false);
   /** When true, render the transcription/feedback bubble above the mic. */
   bubbleAbove = input(false);
+  /** With bubbleAbove: anchor the bubble to the mic's right edge. */
+  bubbleEnd = input(false);
   /** FAB variant: show the minimize toggle (orb → bottom-bar icon). */
   minimizable = input(false);
   /** Inline bottom-bar variant: show the expand toggle (icon → orb). */

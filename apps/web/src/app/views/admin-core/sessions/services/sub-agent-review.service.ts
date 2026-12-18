@@ -115,7 +115,7 @@ export class SubAgentReviewService {
     );
   }
 
-  // ── Read API ──────────────────────────────────────────────────
+  // Read API
 
   /** Signal-driven list for a task. Cheap to consume in templates. */
   runsForTask(subAgentId: string): Signal<ReviewRun[]> {
@@ -138,7 +138,7 @@ export class SubAgentReviewService {
     return computed(() => (this.runs().get(subAgentId) ?? []).some((r) => r.status === 'running'));
   }
 
-  // ── Hydration ─────────────────────────────────────────────────
+  // Hydration
 
   /** Ask the main process for the full history of a task. */
   async hydrateTask(subAgentId: string, refresh = false): Promise<void> {
@@ -168,7 +168,7 @@ export class SubAgentReviewService {
     }
   }
 
-  // ── Mutations (issued by the modal) ───────────────────────────
+  // Mutations (issued by the modal)
 
   async start(
     subAgentId: string,
@@ -211,7 +211,7 @@ export class SubAgentReviewService {
     });
   }
 
-  // ── Internal state updates ────────────────────────────────────
+  // Internal state updates
 
   private appendChunk(runId: string, chunk: string): void {
     this.runs.update((m) => {

@@ -26,7 +26,7 @@ import { WorktreeCreateFormComponent } from './worktree-create-form.component';
             (click)="toggle()"
             [appTooltip]="service.cwdOf(agent()) || ''"
           >
-            <iconify-icon icon="mdi:pine-tree" width="12"></iconify-icon>
+            <iconify-icon icon="lucide:tree-pine" width="12"></iconify-icon>
             <span class="wt-chip-name">{{ current() ? service.title(current()!) : '' }}</span>
             @if (current(); as wt) {
               @if (wt.ahead) { <span class="wt-sync">↑{{ wt.ahead }}</span> }
@@ -55,7 +55,7 @@ import { WorktreeCreateFormComponent } from './worktree-create-form.component';
               </app-worktree-create-form>
             } @else {
               <div class="wt-row">
-                <select
+                <select [attr.aria-label]="'SESSIONS.AGENT_WORKTREE.Select' | translate"
                   class="wt-input"
                   [ngModel]="selectedPath()"
                   (ngModelChange)="onSelect($event)"
@@ -70,7 +70,7 @@ import { WorktreeCreateFormComponent } from './worktree-create-form.component';
                   }
                 </select>
                 <button class="wt-add" (click)="creating.set(true)" [appTooltip]="'SESSIONS.WORKTREES.New' | translate">
-                  <iconify-icon icon="mdi:plus" width="14"></iconify-icon>
+                  <iconify-icon icon="lucide:plus" width="14"></iconify-icon>
                 </button>
               </div>
               @if (confirming(); as wt) {
@@ -107,7 +107,7 @@ import { WorktreeCreateFormComponent } from './worktree-create-form.component';
     .wt-row { display: flex; align-items: center; gap: 0.25rem; min-width: 0; }
     .wt-add {
       flex: none; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px;
-      color: var(--po-accent, #6366F1); background: transparent;
+      color: var(--po-accent-text, #6366F1); background: transparent;
       border: 1px solid var(--po-border, #30363d); border-radius: 4px; cursor: pointer;
     }
     .wt-add:hover { border-color: var(--po-accent, #6366F1); }

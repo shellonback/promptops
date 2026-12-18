@@ -71,6 +71,12 @@ export class VoiceCommandRouterService {
     const matched = this.registry.match(text, lang);
     if (!matched) {
       console.info('[voice] no match', { text, lang });
+      // Not a command but a full sentence: treat it as dictation for the
+      // focused agent. Written without Enter — the user reviews and sends.
+      if (text.trim().split(/\s+/).length >= 4) {
+        const composed = await this.sendToFocused(text, { autoSubmit: false });
+        if (composed.ok) return { ...composed, intentId: 'prompt.compose' };
+      }
       return { ok: false, feedback: `"${text}" — not recognized`, error: 'no-match' };
     }
     console.info('[voice] matched', {
@@ -159,7 +165,7 @@ export class VoiceCommandRouterService {
     const id = intent.command.id;
     try {
       switch (id) {
-        // ── Navigation ─────────────────────────────────────────
+        // Navigation
         case 'nav.sessions':
         case 'nav.workspaces':
           await this.router.navigate(['/admin/sessions']);
@@ -177,7 +183,7 @@ export class VoiceCommandRouterService {
           this.location.forward();
           return { ok: true, intentId: id, feedback: this.t('forward') };
 
-        // ── Session ────────────────────────────────────────────
+        // Session
         case 'session.open':
           return this.openSessionByName(intent.param ?? '');
         case 'session.openByNumber':
@@ -202,7 +208,7 @@ export class VoiceCommandRouterService {
           // Workspace is a sub-concept of sessions in this app — same UX as session.open
           return this.openSessionByName(intent.param ?? '');
 
-        // ── Focus ──────────────────────────────────────────────
+        // Focus
         case 'focus.subagent':
           return this.focusSubAgentSlot(intent.n ?? 0);
         case 'focus.terminal':
@@ -216,7 +222,7 @@ export class VoiceCommandRouterService {
         case 'subagent.spawn':
           return this.spawnSubAgentWithPrompt(intent.param ?? '');
 
-        // ── Prompt ─────────────────────────────────────────────
+        // Prompt
         case 'prompt.send':
           return this.sendToFocused(intent.param ?? '', { autoSubmit: true });
         case 'prompt.compose':
@@ -230,7 +236,7 @@ export class VoiceCommandRouterService {
         case 'prompt.clear':
           return this.sendToFocused('clear', { autoSubmit: true });
 
-        // ── Control ────────────────────────────────────────────
+        // Control
         case 'control.cancel':
           return { ok: true, intentId: id, feedback: this.t('canceled') };
         case 'control.help':
@@ -249,7 +255,7 @@ export class VoiceCommandRouterService {
     }
   }
 
-  // ── helpers ────────────────────────────────────────────────────────────
+  // helpers
 
   private async getActiveSessionIdValue(): Promise<string | null> {
     return firstValueFrom(this.store.select(getActiveSessionId).pipe(take(1)));
@@ -563,7 +569,7 @@ export class VoiceCommandRouterService {
     return { ok: true, feedback: this.t('interrupted') };
   }
 
-  // ── target resolution ──────────────────────────────────────────────────
+  // target resolution
 
   /**
    * Renderer-side write resolution: prefer the in-UI voice focus (set by

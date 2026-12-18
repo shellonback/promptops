@@ -3,6 +3,7 @@ import { PromptAuthorFollowComponent } from '../prompt-author-follow/prompt-auth
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from "@angular/core";
 import { RouterModule } from "@angular/router";
 import { TranslateModule } from "@ngx-translate/core";
+import { A11yClickDirective } from "@common/a11y-click.directive";
 import { Prompt } from "@core/models/prompt";
 import { CategoryNamePipe } from "@core/category-name.pipe";
 import { initialsAvatar } from "@core/helper/initials-avatar";
@@ -20,7 +21,7 @@ const LABEL_KEYS: Record<string, string> = {
 @Component({
   selector: "app-prompt-card",
   standalone: true,
-  imports: [PromptProviderBadgesComponent, PromptAuthorFollowComponent, RouterModule, TranslateModule, CategoryNamePipe],
+  imports: [PromptProviderBadgesComponent, PromptAuthorFollowComponent, RouterModule, TranslateModule, CategoryNamePipe, A11yClickDirective],
   template: `
     <div class="prompt-card" [class.is-owner]="isOwner" role="button" tabindex="0" [attr.aria-label]="prompt.title" (click)="cardClicked.emit(prompt)" (keydown.enter)="$event.target === $event.currentTarget && cardClicked.emit(prompt)">
       <!-- Accent bar -->
@@ -84,7 +85,7 @@ const LABEL_KEYS: Record<string, string> = {
         <div class="card-footer">
           <div class="footer-left">
             @if (showAuthor && prompt.user) {
-            <div class="author" (click)="onAuthorClick($event)">
+            <div class="author" appA11yClick (click)="onAuthorClick($event)">
               <img
                 class="avatar"
                 [src]="prompt.user.avatar_url || getDefaultAvatar()"
@@ -133,7 +134,7 @@ const LABEL_KEYS: Record<string, string> = {
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
-    /* ─── Card shell ─── */
+    /* Card shell */
     .prompt-card {
       position: relative;
       background: var(--bs-secondary-bg);
@@ -149,10 +150,6 @@ const LABEL_KEYS: Record<string, string> = {
     }
     .prompt-card:hover {
       border-color: rgba(var(--bs-primary-rgb), 0.2);
-      box-shadow:
-        0 4px 24px rgba(0, 0, 0, 0.06),
-        0 1px 4px rgba(var(--bs-primary-rgb), 0.08);
-      transform: translateY(-3px);
     }
     .prompt-card:hover .card-actions,
     .prompt-card:focus-within .card-actions {
@@ -160,7 +157,7 @@ const LABEL_KEYS: Record<string, string> = {
       transform: translateY(0);
     }
 
-    /* ─── Top accent ─── */
+    /* Top accent */
     .accent-bar {
       height: 3px;
       width: 100%;
@@ -168,7 +165,7 @@ const LABEL_KEYS: Record<string, string> = {
       flex-shrink: 0;
     }
 
-    /* ─── Content area ─── */
+    /* Content area */
     .card-content {
       padding: 1rem 1.15rem;
       padding-bottom: 3.2rem;
@@ -180,7 +177,7 @@ const LABEL_KEYS: Record<string, string> = {
       padding-bottom: 5rem;
     }
 
-    /* ─── Header ─── */
+    /* Header */
     .card-header {
       display: flex;
       justify-content: space-between;
@@ -206,14 +203,14 @@ const LABEL_KEYS: Record<string, string> = {
       font-weight: 700;
       padding: 0.1rem 0.4rem;
       border-radius: 10px;
-      background: rgba(168, 85, 247, 0.1);
-      color: #7c3aed;
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
     }
     .workflow-pill .ti { font-size: 0.72rem; }
 
     .header-right { display: flex; align-items: center; gap: .6rem; flex-shrink: 0; }
 
-    /* ─── Star ─── */
+    /* Star */
     .star-action {
       background: none;
       border: none;
@@ -227,15 +224,15 @@ const LABEL_KEYS: Record<string, string> = {
     }
     .star-action:hover {
       opacity: 1;
-      color: #eab308;
+      color: var(--po-warning);
       transform: scale(1.15);
     }
     .star-action.starred {
       opacity: 1;
-      color: #eab308;
+      color: var(--po-warning);
     }
 
-    /* ─── Title ─── */
+    /* Title */
     .card-title {
       font-size: 0.95rem;
       font-weight: 700;
@@ -248,12 +245,12 @@ const LABEL_KEYS: Record<string, string> = {
       overflow: hidden;
     }
     .fork-icon {
-      color: #8b5cf6;
+      color: var(--po-accent-text);
       font-size: 0.82rem;
       margin-inline-end: 0.15rem;
     }
 
-    /* ─── Body ─── */
+    /* Body */
     .card-body {
       font-size: 0.78rem;
       color: var(--bs-secondary-color);
@@ -266,7 +263,7 @@ const LABEL_KEYS: Record<string, string> = {
       opacity: 0.75;
     }
 
-    /* ─── Tags ─── */
+    /* Tags */
     .card-tags {
       display: flex;
       flex-wrap: wrap;
@@ -286,7 +283,7 @@ const LABEL_KEYS: Record<string, string> = {
       opacity: 0.6;
     }
 
-    /* ─── Footer ─── */
+    /* Footer */
     .card-footer {
       display: flex;
       justify-content: space-between;
@@ -350,7 +347,7 @@ const LABEL_KEYS: Record<string, string> = {
       font-size: 0.72rem;
     }
 
-    /* ─── Actions overlay ─── */
+    /* Actions overlay */
     .card-actions {
       position: absolute;
       bottom: 0;
@@ -378,8 +375,8 @@ const LABEL_KEYS: Record<string, string> = {
       font-weight: 700;
       border-radius: 10px;
       border: none;
-      background: var(--bs-primary, #6366f1);
-      color: #fff;
+      background: var(--po-accent, #6366f1);
+      color: var(--po-accent-on, #fff);
       cursor: pointer;
       transition: all 0.2s;
     }
@@ -389,7 +386,7 @@ const LABEL_KEYS: Record<string, string> = {
     }
     .action-primary .ti { font-size: 0.85rem; }
 
-    /* ─── Owner row ─── */
+    /* Owner row */
     .owner-row {
       display: flex;
       align-items: center;
@@ -412,8 +409,8 @@ const LABEL_KEYS: Record<string, string> = {
     }
     .action-icon.danger { margin-inline-start: auto; }
     .action-icon.danger:hover {
-      background: rgba(220, 38, 38, 0.1);
-      color: #dc2626;
+      background: var(--po-error-bg);
+      color: var(--po-error);
     }
 
     .vis-pill {
@@ -430,8 +427,8 @@ const LABEL_KEYS: Record<string, string> = {
       letter-spacing: 0.03em;
     }
     .vis-pill.public {
-      background: rgba(99, 102, 241, 0.08);
-      color: #6366f1;
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
     }
     .vis-pill .ti { font-size: 0.65rem; }
 
@@ -444,12 +441,12 @@ const LABEL_KEYS: Record<string, string> = {
       letter-spacing: 0.03em;
     }
     .st-draft {
-      background: rgba(234, 179, 8, 0.1);
-      color: #b45309;
+      background: var(--po-warning-bg);
+      color: var(--po-warning);
     }
     .st-published {
-      background: rgba(34, 197, 94, 0.1);
-      color: #15803d;
+      background: var(--po-success-bg);
+      color: var(--po-success);
     }
     .st-archived {
       background: rgba(var(--bs-secondary-rgb), 0.1);
@@ -473,6 +470,7 @@ export class PromptCardComponent {
 
   getCategoryGradient(): string {
     const color = this.prompt.category?.color || '#6366f1';
+    /* reason: the bar encodes the prompt's category color (data), not decoration */
     return `linear-gradient(90deg, ${color}, ${color}88)`;
   }
 

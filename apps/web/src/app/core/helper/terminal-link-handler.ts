@@ -9,16 +9,40 @@ import type { ILinkHandler } from '@xterm/xterm';
  * URI directly to `window.open` lets the desktop bridge route it to the system
  * browser (`shell_open_external`).
  */
-export function openTerminalLink(_event: MouseEvent, uri: string): void {
+export function openTerminalLink(event: MouseEvent, uri: string): void {
   // OSC 8 lets any program in the terminal choose the target: only web and
   // mail links leave the app, never javascript:, file: or app-relative URLs.
   if (!isOpenableTerminalLink(uri)) return;
+  if (linkRouter?.(uri, !!event?.shiftKey)) return;
   window.open(uri, '_blank', 'noopener,noreferrer');
 }
 
 /** True for absolute http(s) and mailto links. */
 export function isOpenableTerminalLink(uri: string): boolean {
   return /^(https?:\/\/|mailto:)/i.test(uri.trim());
+}
+
+/**
+ * Routes terminal links to the app's browser (the session's Browser panel).
+ * The router answers `true` when it took the link; `inverted` = Shift-click,
+ * which swaps the destination for that click.
+ */
+export type TerminalLinkRouter = (uri: string, inverted: boolean) => boolean;
+let linkRouter: TerminalLinkRouter | null = null;
+export function setTerminalLinkRouter(router: TerminalLinkRouter | null): void {
+  linkRouter = router;
+}
+
+/** URL of a local server (dev server, previews): `localhost`, loopback, `*.localhost`. */
+export function isLocalDevUrl(uri: string): boolean {
+  try {
+    const u = new URL(uri);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+    const h = u.hostname.toLowerCase();
+    return h === 'localhost' || h === '127.0.0.1' || h === '0.0.0.0' || h === '[::1]' || h.endsWith('.localhost');
+  } catch {
+    return false;
+  }
 }
 
 /**

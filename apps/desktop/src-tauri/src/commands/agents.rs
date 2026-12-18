@@ -69,11 +69,10 @@ fn persist(map: &HashMap<String, AgentsMeta>) {
     let Ok(json) = serde_json::to_string_pretty(map) else {
         return;
     };
-    // Atomic write: never a half-written file in case of a crash.
-    let tmp = path.with_extension("json.tmp");
-    if std::fs::write(&tmp, json).is_ok() {
-        let _ = std::fs::rename(&tmp, &path);
-    }
+    // Atomic and synced write: never a half-written file in case of a crash.
+    // The temporary file is unique per process (two app builds can share the
+    // folder).
+    let _ = crate::commands::atomic_file::write(&path, json.as_bytes(), false);
 }
 
 /// Meta keys of a session: (resolved local id, dbId if known). The canonical
@@ -239,16 +238,138 @@ pub async fn agents_reopen_lead(
     rows: Option<u16>,
 ) -> Result<Option<SessionSummary>, String> {
     let mgr = manager.inner().clone();
+    lifecycle_note(
+        "reopen_lead.start",
+        &format!(
+            "session={session_id} known={} standby={:?} pty={:?}",
+            mgr.resolve_local_id(&session_id).is_some(),
+            mgr.standby_of(&session_id),
+            mgr.session_pty_live(&session_id),
+        ),
+    );
     let meta = update(&mgr, &session_id, |m| m.lead_closed = false);
     emit_changed(&app, &session_id, &meta);
     let app2 = app.clone();
     let sid = session_id.clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        mgr.mark_for_respawn(&sid);
-        crate::commands::session::wake_session_impl(&app2, &mgr, &sid, on_output, cols, rows)
+    let mgr2 = mgr.clone();
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        mgr2.mark_for_respawn(&sid);
+        crate::commands::session::wake_session_impl(&app2, &mgr2, &sid, on_output, cols, rows)
     })
     .await
-    .map_err(|e| e.to_string())?
+    .map_err(|e| e.to_string())?;
+
+    // Check: the lead is "open" only if the session PTY really exists.
+    // Without it, a no-op wake (session not yet known to Rust, not parked)
+    // or a failed spawn left the flag open on a PTY that does not exist:
+    // black terminal until a session switch redid the wake.
+    let pty = mgr.session_pty_live(&session_id);
+    let failure = match (&result, pty) {
+        (_, Some(true)) => None,
+        (Err(e), _) => Some(format!("spawn_error: {e}")),
+        (Ok(None), _) => Some("session_not_found".to_string()),
+        (Ok(Some(_)), None) => Some("session_not_found".to_string()),
+        (Ok(Some(_)), Some(false)) => Some("no_pty_after_wake".to_string()),
+    };
+    match failure {
+        None => {
+            lifecycle_note("reopen_lead.ok", &format!("session={session_id}"));
+            result
+        }
+        Some(reason) => {
+            lifecycle_note(
+                "reopen_lead.failed",
+                &format!("session={session_id} reason={reason}"),
+            );
+            let meta = update(&mgr, &session_id, |m| m.lead_closed = true);
+            emit_changed(&app, &session_id, &meta);
+            Err(format!("lead_reopen_failed: {reason}"))
+        }
+    }
+}
+
+/// Self-repair of the OPEN session: awake, lead not closed, but without a
+/// PTY (e.g. after a machine restart with a failed Reopen). Landing and
+/// Cmd+R never wake anything, so a black terminal stayed until a session
+/// switch redid the wake. Here the same wake is redone (resume included)
+/// ONLY if `lead_respawn_check` allows it; otherwise no-op.
+/// Ok(true) = PTY born now.
+#[tauri::command]
+pub async fn agents_ensure_lead(
+    app: tauri::AppHandle,
+    manager: tauri::State<'_, Arc<SessionManager>>,
+    session_id: String,
+    on_output: Channel<InvokeResponseBody>,
+    cols: Option<u16>,
+    rows: Option<u16>,
+) -> Result<bool, String> {
+    let mgr = manager.inner().clone();
+    if is_lead_closed(&mgr, &session_id) {
+        return Ok(false);
+    }
+    if let Err(reason) = mgr.lead_respawn_check(&session_id) {
+        // The normal case (live PTY, paused session) is not logged.
+        if !matches!(reason, "pty_live" | "parked") {
+            lifecycle_note(
+                "ensure_lead.skip",
+                &format!("session={session_id} reason={reason}"),
+            );
+        }
+        return Ok(false);
+    }
+    lifecycle_note("ensure_lead.respawn", &format!("session={session_id}"));
+    let sid = session_id.clone();
+    let mgr2 = mgr.clone();
+    let app2 = app.clone();
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        // Re-check on the same thread: between the check and here a concurrent
+        // wake may already have respawned (mark_for_respawn is a no-op if the
+        // PTY exists, and so is wake_session_impl if standby_at was already taken).
+        if mgr2.lead_respawn_check(&sid).is_err() {
+            return Ok(None);
+        }
+        mgr2.mark_for_respawn(&sid);
+        crate::commands::session::wake_session_impl(&app2, &mgr2, &sid, on_output, cols, rows)
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+    let live = mgr.session_pty_live(&session_id) == Some(true);
+    match &result {
+        Ok(Some(s)) if live && s.respawned != Some(false) => {
+            lifecycle_note("ensure_lead.ok", &format!("session={session_id}"));
+            Ok(true)
+        }
+        Err(e) => {
+            lifecycle_note(
+                "ensure_lead.failed",
+                &format!("session={session_id} err={e}"),
+            );
+            Err(e.clone())
+        }
+        _ => Ok(false),
+    }
+}
+
+/// Local lifecycle log (codes and ids only, never content): the stderr
+/// logs of the installed app go nowhere, and boot/wake bugs do not
+/// reproduce in hot reload. 512 KB cap, one rotation.
+pub(crate) fn lifecycle_note(event: &str, detail: &str) {
+    use std::io::Write;
+    let path = crate::commands::hook::hook_data_dir().join("lifecycle.log");
+    if std::fs::metadata(&path)
+        .map(|m| m.len() > 512 * 1024)
+        .unwrap_or(false)
+    {
+        let _ = std::fs::rename(&path, path.with_extension("log.1"));
+    }
+    let ts = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&path)
+    {
+        let _ = writeln!(f, "{ts} {event} {detail}");
+    }
 }
 
 /// Self-healing kill-switch: if the webapp starts with the agents model OFF

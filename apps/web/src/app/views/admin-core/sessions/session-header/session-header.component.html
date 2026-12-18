@@ -4,7 +4,7 @@
     <!-- Device workspace banner -->
     @if (s.deviceWorkspace?.status === 'not_configured') {
       <div class="device-banner device-banner-warning">
-        <iconify-icon icon="solar:monitor-smartphone-bold-duotone" width="16"></iconify-icon>
+        <iconify-icon icon="lucide:monitor-smartphone" width="16"></iconify-icon>
         <span>{{ 'SESSIONS.DEVICE_WORKSPACE.Not configured banner' | translate }}</span>
         <button class="btn btn-sm btn-outline-warning" (click)="onSetupWorkspace.emit(s.id)">
           {{ 'SESSIONS.DEVICE_WORKSPACE.Setup' | translate }}
@@ -13,7 +13,7 @@
     }
     @if (s.deviceWorkspace?.status === 'invalid_path') {
       <div class="device-banner device-banner-error">
-        <iconify-icon icon="solar:danger-triangle-bold" width="16"></iconify-icon>
+        <iconify-icon icon="lucide:triangle-alert" width="16"></iconify-icon>
         <span>{{ 'SESSIONS.DEVICE_WORKSPACE.Invalid path banner' | translate }}</span>
         <button class="btn btn-sm btn-outline-danger" (click)="onSetupWorkspace.emit(s.id)">
           {{ 'SESSIONS.DEVICE_WORKSPACE.Relink' | translate }}
@@ -26,7 +26,7 @@
         <div class="workspace-info-col">
           @if (s.workspace) {
             <nav class="workspace-path" [appTooltip]="crumbNav() ? null : s.workspace.path" [attr.aria-label]="'SESSIONS.CRUMB_NAV.Workspace path' | translate">
-              <iconify-icon icon="solar:folder-bold" width="14" class="crumb-icon"></iconify-icon>
+              <iconify-icon icon="lucide:folder" width="14" class="crumb-icon"></iconify-icon>
               @for (crumb of pathCrumbItems(s.workspace.path); track $index; let last = $last) {
                 @if (crumb.depth > 0) {
                   <button
@@ -40,7 +40,7 @@
                   <span class="crumb" [class.crumb-current]="last">{{ crumb.label }}</span>
                 }
                 @if (!last) {
-                  <iconify-icon icon="solar:alt-arrow-right-linear" width="11" class="crumb-sep"></iconify-icon>
+                  <iconify-icon icon="lucide:chevron-right" width="11" class="crumb-sep"></iconify-icon>
                 }
               }
             </nav>
@@ -68,7 +68,7 @@
                         [class.selected]="f.name === crumbFolder()"
                         (click)="pickCrumbFolder(f.name)"
                         >
-                        <iconify-icon icon="solar:folder-bold-duotone" width="15"></iconify-icon>
+                        <iconify-icon icon="lucide:folder" width="15"></iconify-icon>
                         <span class="crumb-nav-name">{{ f.name }}</span>
                         @if (f.current) {
                           <span class="crumb-nav-here">{{ 'SESSIONS.CRUMB_NAV.Here' | translate }}</span>
@@ -108,7 +108,7 @@
                     (click)="goCrumbSession()"
                     >
                     {{ 'SESSIONS.CRUMB_NAV.Go' | translate }}
-                    <iconify-icon icon="solar:arrow-right-linear" width="14"></iconify-icon>
+                    <iconify-icon icon="lucide:arrow-right" width="14"></iconify-icon>
                   </button>
                 </div>
               </div>
@@ -126,7 +126,7 @@
         </div>
         @if (s.teamName) {
           <span class="meta-tag meta-tag-team">
-            <iconify-icon icon="solar:users-group-rounded-bold" width="12"></iconify-icon>
+            <iconify-icon icon="lucide:users" width="12"></iconify-icon>
             {{ s.teamName }}
           </span>
         }
@@ -139,10 +139,10 @@
                   : ('CONTEXT_SNAPSHOT.Status Failed' | translate)">
           <iconify-icon
             [icon]="snapshotStatus() === 'advanced_ready' || snapshotStatus() === 'basic_ready'
-              ? 'solar:map-arrow-square-bold'
+              ? 'lucide:navigation'
               : snapshotStatus() === 'scanning'
-                ? 'solar:refresh-bold'
-                : 'solar:danger-triangle-bold'"
+                ? 'lucide:refresh-cw'
+                : 'lucide:triangle-alert'"
             width="12"></iconify-icon>
           </span>
         }
@@ -152,14 +152,14 @@
         <div class="toolbar-settings">
           <button type="button" class="toolbar-settings-btn" (click)="toggleToolsMenu($event)" [appTooltip]="'SESSIONS.TOOLTIPS.Toolbar settings' | translate"
             [attr.aria-label]="'SESSIONS.TOOLTIPS.Toolbar settings' | translate" aria-haspopup="menu" [attr.aria-expanded]="toolsMenuOpen()">
-            <iconify-icon icon="solar:alt-arrow-down-bold" width="11"></iconify-icon>
+            <iconify-icon icon="lucide:chevron-down" width="11"></iconify-icon>
           </button>
           @if (toolsMenuOpen()) {
             <div class="tools-menu-backdrop" (click)="closeToolsMenu()"></div>
             <div class="tools-menu" appEscClose (escClose)="closeToolsMenu()">
               <div class="tools-menu-title">{{ 'SESSIONS.Toolbar view' | translate }}</div>
               <button class="tools-menu-item" (click)="toggleCompactTools()">
-                <iconify-icon [icon]="compactTools() ? 'solar:check-square-bold' : 'solar:stop-linear'" width="14"></iconify-icon>
+                <iconify-icon [icon]="compactTools() ? 'lucide:square-check' : 'lucide:square'" width="14"></iconify-icon>
                 <span>{{ 'SESSIONS.Compact mode icons only' | translate }}</span>
               </button>
             </div>
@@ -167,26 +167,26 @@
         </div>
         <!-- Git button -->
         @if (ff.canAccess('git_panel')) {
-          <button class="history-badge git-badge" style="border-color: rgba(63,185,80,0.25); color: #3fb950;" (click)="onOpenGitExplorer.emit()" [appTooltip]="'SESSIONS.TOOLTIPS.Git history' | translate">
-            <iconify-icon icon="mdi:git" width="17"></iconify-icon>
+          <button class="history-badge git-badge" style="border-color: rgba(63,185,80,0.25); color: var(--po-success);" (click)="onOpenGitExplorer.emit()" [appTooltip]="'SESSIONS.TOOLTIPS.Git history' | translate">
+            <iconify-icon icon="lucide:git-branch" width="17"></iconify-icon>
             {{ 'SESSIONS.Git label' | translate }}
             @if (gitCounts().total > 0) {
               <span class="git-counts-inline">
                 @if (gitCounts().modified > 0) {
                   <span class="gc gc-modified">
-                    <iconify-icon icon="solar:pen-bold" width="10"></iconify-icon>
+                    <iconify-icon icon="lucide:pencil" width="10"></iconify-icon>
                     {{ gitCounts().modified }}
                   </span>
                 }
                 @if (gitCounts().added > 0) {
                   <span class="gc gc-added">
-                    <iconify-icon icon="solar:add-circle-bold" width="10"></iconify-icon>
+                    <iconify-icon icon="lucide:circle-plus" width="10"></iconify-icon>
                     {{ gitCounts().added }}
                   </span>
                 }
                 @if (gitCounts().deleted > 0) {
                   <span class="gc gc-deleted">
-                    <iconify-icon icon="solar:minus-circle-bold" width="10"></iconify-icon>
+                    <iconify-icon icon="lucide:circle-minus" width="10"></iconify-icon>
                     {{ gitCounts().deleted }}
                   </span>
                 }
@@ -204,7 +204,7 @@
         <!-- SSH button (built-in plugin, can be turned off from Plugins) -->
         @if (builtins.isOn('ssh')) {
           <button class="history-badge" style="border-color: rgba(99,102,241,0.3); color: #818cf8;" (click)="onOpenSsh.emit()" [appTooltip]="'BUILTIN_PLUGINS.ssh.Name' | translate">
-            <iconify-icon icon="solar:server-square-bold-duotone" width="17"></iconify-icon>
+            <iconify-icon icon="lucide:server" width="17"></iconify-icon>
             SSH
           </button>
         }
@@ -239,9 +239,9 @@
               [attr.aria-expanded]="editorMenuOpen()"
               (click)="toggleEditorMenu($event)"
               [appTooltip]="'SESSIONS.TOOLTIPS.Open in code editor' | translate">
-              <iconify-icon icon="solar:code-square-bold" width="16"></iconify-icon>
+              <iconify-icon icon="lucide:square-code" width="16"></iconify-icon>
               {{ 'SESSIONS.Code Editor' | translate }}
-              <iconify-icon icon="solar:alt-arrow-down-linear" width="9" class="editor-caret"></iconify-icon>
+              <iconify-icon icon="lucide:chevron-down" width="9" class="editor-caret"></iconify-icon>
             </button>
             @if (editorMenuOpen()) {
               <div class="editor-menu-backdrop" (click)="closeEditorMenu()"></div>
@@ -261,7 +261,7 @@
             <button type="button" class="icon-btn" [class.ss-on]="sessionState().enabled" (click)="toggleSsMenu($event)"
               [appTooltip]="'SESSIONS.SESSION_STATE.Title' | translate"
               [attr.aria-label]="'SESSIONS.SESSION_STATE.Title' | translate" aria-haspopup="menu" [attr.aria-expanded]="ssMenuOpen()">
-              <iconify-icon icon="solar:notebook-bookmark-linear" width="17"></iconify-icon>
+              <iconify-icon icon="lucide:notebook-tabs" width="17"></iconify-icon>
             </button>
             @if (ssMenuOpen()) {
               <div class="tools-menu-backdrop" (click)="ssMenuOpen.set(false)"></div>
@@ -269,20 +269,20 @@
                 <div class="tools-menu-title">{{ 'SESSIONS.SESSION_STATE.Title' | translate }}</div>
                 <button type="button" class="tools-menu-item" (click)="toggleSessionState()" [disabled]="sessionStateBusy()"
                   [appTooltip]="'SESSIONS.SESSION_STATE.Keep state hint' | translate">
-                  <iconify-icon [icon]="sessionState().enabled ? 'solar:check-square-bold' : 'solar:stop-linear'" width="14"></iconify-icon>
+                  <iconify-icon [icon]="sessionState().enabled ? 'lucide:square-check' : 'lucide:square'" width="14"></iconify-icon>
                   <span>{{ 'SESSIONS.SESSION_STATE.Keep state' | translate }}</span>
                 </button>
                 @if (sessionState().enabled && sessionStateStatus().active && !sessionStateStatus().instructed) {
                   <button type="button" class="tools-menu-item" (click)="sendSessionStateInstructions()" [disabled]="session()?.status !== 'idle'"
                     [appTooltip]="'SESSIONS.SESSION_STATE.Send instructions hint' | translate">
-                    <iconify-icon icon="solar:letter-linear" width="14"></iconify-icon>
+                    <iconify-icon icon="lucide:mail" width="14"></iconify-icon>
                     <span>{{ 'SESSIONS.SESSION_STATE.Send instructions' | translate }}</span>
                   </button>
                 }
                 @if (sessionState().enabled) {
                   <button type="button" class="tools-menu-item" (click)="cleanRestart()" [disabled]="session()?.status !== 'idle'"
                     [appTooltip]="'SESSIONS.SESSION_STATE.Clean restart hint' | translate">
-                    <iconify-icon icon="solar:restart-linear" width="14"></iconify-icon>
+                    <iconify-icon icon="lucide:rotate-ccw" width="14"></iconify-icon>
                     <span>{{ 'SESSIONS.SESSION_STATE.Clean restart' | translate }}</span>
                   </button>
                 }
@@ -292,7 +292,7 @@
         }
         <button type="button" class="icon-btn" (click)="onAddNote.emit()" [appTooltip]="'DOCS.Quick note' | translate"
           [attr.aria-label]="'DOCS.Quick note' | translate">
-          <iconify-icon icon="solar:document-add-bold" width="17"></iconify-icon>
+          <iconify-icon icon="lucide:file-plus" width="17"></iconify-icon>
         </button>
         @if (providerAsAccountId(); as pa) {
           <po-provider-account-switcher
@@ -313,7 +313,7 @@
       @if (multiSession()) {
         <div class="header-tabs-scroll" #tabsScroll (wheel)="onTabsWheel($event)">
           @for (tab of tabSessions(); track tab.id; let i = $index) {
-            <div
+            <div appA11yClick a11yRole="tab"
               class="session-tab"
               [class.active]="tab.id === activeSessionId()"
               [class.dragging]="dragTabId() === tab.id"
@@ -329,9 +329,9 @@
               >
               <span class="tab-label">{{ tab.name }}</span>
               @if (tab.status === 'waiting_input') {
-                <span class="tab-attention-dot"></span>
+                <span class="tab-attention-dot" role="img" [attr.aria-label]="'SESSIONS.Status waiting_input' | translate"></span>
               } @else if (tab.status === 'running' || tab.status === 'in_progress') {
-                <span class="tab-status-dot dot-running"></span>
+                <span class="tab-status-dot dot-running" role="img" [attr.aria-label]="'SESSIONS.Status running' | translate"></span>
               }
               @if (tabSessions().length > 1) {
                 <button
@@ -341,7 +341,7 @@
                   [appTooltip]="'SESSIONS.TOOLTIPS.Close tab' | translate"
                   [attr.aria-label]="'SESSIONS.TOOLTIPS.Close tab' | translate"
                   >
-                  <iconify-icon icon="solar:close-circle-bold" width="12"></iconify-icon>
+                  <iconify-icon icon="lucide:circle-x" width="12"></iconify-icon>
                 </button>
               }
             </div>
@@ -350,7 +350,7 @@
         <!-- Outside the scroll container so it stays visible when tabs overflow -->
         <button type="button" class="tab-add-btn" (click)="onAddTab.emit()" [appTooltip]="'SESSIONS.TOOLTIPS.New tab' | translate"
           [attr.aria-label]="'SESSIONS.TOOLTIPS.New tab' | translate">
-          <iconify-icon icon="solar:add-circle-bold" width="16"></iconify-icon>
+          <iconify-icon icon="lucide:circle-plus" width="16"></iconify-icon>
         </button>
       } @else {
         <!-- Multisession plugin off: the sub-agent bar takes the place of the tabs, if the view passes it -->
@@ -360,7 +360,7 @@
       <div class="tabs-spacer"></div>
       <!-- Terminals button -->
       <button class="terminals-toggle-btn" (click)="onOpenTerminals.emit()" [appTooltip]="'SESSIONS.Open Terminal' | translate">
-        <iconify-icon icon="tabler:terminal-2" width="18"></iconify-icon>
+        <iconify-icon icon="lucide:square-terminal" width="18"></iconify-icon>
         <span class="terminals-label">{{ 'TERMINAL_PAGE.Terminal' | translate }}</span>
       </button>
       <!-- Desktop: the session in its own dedicated window (in the dedicated window: go back to the main one) -->
@@ -410,12 +410,12 @@
         [style.top.px]="contextMenuPos().y"
         >
         <button class="ctx-item" (click)="contextMenuRename()">
-          <iconify-icon icon="solar:pen-bold" width="14"></iconify-icon>
+          <iconify-icon icon="lucide:pencil" width="14"></iconify-icon>
           {{ 'SESSIONS.Rename' | translate }}
         </button>
         @if (tabSessions().length > 1) {
           <button class="ctx-item ctx-item-danger" (click)="contextMenuClose()">
-            <iconify-icon icon="solar:trash-bin-trash-bold" width="14"></iconify-icon>
+            <iconify-icon icon="lucide:trash-2" width="14"></iconify-icon>
             {{ 'SESSIONS.TOOLTIPS.Close tab ctx' | translate }}
           </button>
         }

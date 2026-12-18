@@ -16,11 +16,11 @@
     "Open list": "TODO सूची खोलें"
   },
   "OFFLINE": {
-    "Banner": "आप ऑफ़लाइन हैं — कनेक्शन वापस आने तक कुछ डेटा उपलब्ध नहीं हो सकता।"
+    "Banner": "आप ऑफ़लाइन हैं। कनेक्शन वापस आने तक कुछ डेटा उपलब्ध नहीं हो सकता।"
   },
   "ALERT": {
     "Field required": "{{field}} फ़ील्ड जरूरी है",
-    "Rate limit title": "ज़रा रुकें!",
+    "Rate limit title": "बहुत अधिक अनुरोध",
     "Rate limit message": "आपने थोड़े समय में बहुत अधिक अनुरोध किए हैं। जारी रखने के लिए कूलडाउन का इंतज़ार करें।",
     "Rate limit seconds": "सेकंड बचे हैं"
   },
@@ -106,7 +106,7 @@
   },
   "GIT_WRITER": {
     "Title": "AI Git Writer",
-    "Subtitle": "अपने git काम को साझा करने लायक नतीजों में बदलें — ईमेल, दस्तावेज़, changelog, रिपोर्ट और हैंडओवर — आपके AI प्रोवाइडर द्वारा लोकल रूप से जेनरेट।",
+    "Subtitle": "अपने git काम को साझा करने लायक नतीजों में बदलें: ईमेल, दस्तावेज़, changelog, रिपोर्ट और हैंडओवर, आपके AI प्रोवाइडर द्वारा लोकल रूप से जेनरेट।",
     "Desktop required": "जेनरेशन आपके लोकल AI प्रोवाइडर के ज़रिए चलता है और इसके लिए PromptOps डेस्कटॉप ऐप ज़रूरी है।",
     "Artifact question": "आप क्या बनाना चाहते हैं?",
     "Type mail": "ईमेल",
@@ -123,12 +123,12 @@
     "Type estimate desc": "कोडबेस के अध्ययन पर आधारित प्रयास का अनुमान",
     "Your notes": "इसमें क्या लिखा जाए?",
     "Notes optional": "लिंक किए गए कॉन्टेक्स्ट के साथ वैकल्पिक",
-    "Draft placeholder mail": "मुख्य बिंदु, कच्चे नोट्स या पूरा ड्राफ़्ट — जैसे: पेमेंट-फ़्लो रीफ़ैक्टर पर क्लाइंट के लिए स्टेटस अपडेट...",
-    "Draft placeholder documentation": "क्या और किसके लिए दस्तावेज़ बनाना है — जैसे: नया सेशन-प्रोफ़ाइल फ़ीचर कैसे काम करता है और उसे कैसे चालू करें...",
-    "Draft placeholder changelog": "कुछ हाइलाइट करना या छोड़ना हो तो लिखें — या खाली छोड़ दें और अपने commits को बोलने दें...",
-    "Draft placeholder report": "फोकस और पाठक — जैसे: प्रोडक्ट ओनर के लिए साप्ताहिक प्रगति सारांश...",
-    "Draft placeholder handover": "अगला व्यक्ति क्या संभालेगा — जैसे: मेरी छुट्टियों से पहले प्रोवाइडर-स्विच काम की स्थिति...",
-    "Draft placeholder estimate": "जिस काम का अनुमान लगाना है उसका वर्णन करें — फ़ीचर, आवश्यकताएँ, सीमाएँ और चाहें तो अपनी दैनिक दर...",
+    "Draft placeholder mail": "मुख्य बिंदु, कच्चे नोट्स या पूरा ड्राफ़्ट, जैसे: पेमेंट-फ़्लो रीफ़ैक्टर पर क्लाइंट के लिए स्टेटस अपडेट...",
+    "Draft placeholder documentation": "क्या और किसके लिए दस्तावेज़ बनाना है, जैसे: नया सेशन-प्रोफ़ाइल फ़ीचर कैसे काम करता है और उसे कैसे चालू करें...",
+    "Draft placeholder changelog": "कुछ हाइलाइट करना या छोड़ना हो तो लिखें, या खाली छोड़ दें और अपने commits को बोलने दें...",
+    "Draft placeholder report": "फोकस और पाठक, जैसे: प्रोडक्ट ओनर के लिए साप्ताहिक प्रगति सारांश...",
+    "Draft placeholder handover": "अगला व्यक्ति क्या संभालेगा, जैसे: मेरी छुट्टियों से पहले प्रोवाइडर-स्विच काम की स्थिति...",
+    "Draft placeholder estimate": "जिस काम का अनुमान लगाना है उसका वर्णन करें: फ़ीचर, आवश्यकताएँ, सीमाएँ और चाहें तो अपनी दैनिक दर...",
     "Tone": "टोन",
     "Tone professional": "प्रोफ़ेशनल",
     "Tone formal": "औपचारिक",
@@ -147,7 +147,7 @@
     "Model": "मॉडल",
     "Model auto": "ऑटो (प्रोवाइडर डिफ़ॉल्ट)",
     "Link context": "सेशन या वर्कस्पेस लिंक करें",
-    "Link context hint": "वर्कस्पेस या सेशन लिंक करें ताकि AI आपके असली git काम (बदलाव, हाल के commits) पर काम कर सके — इससे वह रिपॉज़िटरी भी तय होती है जिसके docs/ फ़ोल्डर में नतीजे सेव होते हैं। कुछ भी स्टोर नहीं होता, और आपका कोड कभी आपकी मशीन से बाहर नहीं जाता।",
+    "Link context hint": "वर्कस्पेस या सेशन लिंक करें ताकि AI आपके असली git काम (बदलाव, हाल के commits) पर काम कर सके। इससे वह रिपॉज़िटरी भी तय होती है जिसके docs/ फ़ोल्डर में नतीजे सेव होते हैं। कुछ भी स्टोर नहीं होता, और आपका कोड कभी आपकी मशीन से बाहर नहीं जाता।",
     "No context": "कोई लिंक किया गया कॉन्टेक्स्ट नहीं",
     "Workspaces": "वर्कस्पेस",
     "Sessions": "सेशन",
@@ -155,8 +155,8 @@
     "Include diff": "कोड diff शामिल करें",
     "Include commits": "हाल के commits शामिल करें",
     "Include files": "बदली गई फ़ाइलों की सूची शामिल करें",
-    "Not a repo": "लिंक किया गया फ़ोल्डर git रिपॉज़िटरी नहीं है और उसमें कोई है भी नहीं — कॉन्टेक्स्ट छोड़ दिया जाएगा।",
-    "Repos found": "इस फ़ोल्डर की सभी git रिपॉज़िटरी शामिल हैं — जो न चाहिए उन्हें अनचेक करें:",
+    "Not a repo": "लिंक किया गया फ़ोल्डर git रिपॉज़िटरी नहीं है और उसमें कोई है भी नहीं। कॉन्टेक्स्ट छोड़ दिया जाएगा।",
+    "Repos found": "इस फ़ोल्डर की सभी git रिपॉज़िटरी शामिल हैं। जो न चाहिए उन्हें अनचेक करें:",
     "Unlink": "अनलिंक करें",
     "Loading context": "git कॉन्टेक्स्ट पढ़ा जा रहा है...",
     "Generate mail": "ईमेल जेनरेट करें",
@@ -166,7 +166,7 @@
     "Generate handover": "हैंडओवर जेनरेट करें",
     "Generate estimate": "कोटेशन बनाएं",
     "Generating": "जेनरेट हो रहा है...",
-    "Generate needs input": "कुछ नोट्स लिखें या वर्कस्पेस/सेशन लिंक करें — लिंक किए गए कॉन्टेक्स्ट के साथ यह नतीजा सीधे आपके git काम से बन सकता है।",
+    "Generate needs input": "कुछ नोट्स लिखें या वर्कस्पेस/सेशन लिंक करें। लिंक किए गए कॉन्टेक्स्ट के साथ यह नतीजा सीधे आपके git काम से बन सकता है।",
     "Estimate needs context": "उस वर्कस्पेस या सेशन को लिंक करें जिसके कोडबेस का अध्ययन करना है: कोटेशन वास्तविक कोड पर आधारित होता है।",
     "Regenerate": "फिर से जेनरेट करें",
     "Result mail": "आपका ईमेल",
@@ -178,7 +178,7 @@
     "Email subject": "विषय",
     "Email body": "संदेश",
     "Document": "दस्तावेज़ (Markdown)",
-    "Empty state": "जो नतीजा चाहिए उसे चुनें, नोट्स जोड़ें और जेनरेट दबाएँ। वह यहाँ दिखेगा — संपादित करने, कॉपी करने या रिपॉज़िटरी के docs/ फ़ोल्डर में सेव करने के लिए तैयार।",
+    "Empty state": "जो नतीजा चाहिए उसे चुनें, नोट्स जोड़ें और जेनरेट दबाएँ। वह यहाँ दिखेगा, संपादित करने, कॉपी करने या रिपॉज़िटरी के docs/ फ़ोल्डर में सेव करने के लिए तैयार।",
     "Copy": "कॉपी करें",
     "Copied": "कॉपी हो गया!",
     "Bold": "बोल्ड",
@@ -309,7 +309,9 @@
     "More actions": "और कार्रवाइयाँ",
     "Search icons": "आइकन खोजें…",
     "Opening in main window": "मुख्य विंडो में खुल रहा है…",
-    "Beta": "बीटा"
+    "Beta": "बीटा",
+    "Delete": "हटाएं",
+    "Save": "सेव करें"
   },
   "MESSAGE": {
     "Are you sure you want to close PromptOps?": "क्या आप वाकई PromptOps बंद करना चाहते हैं?",
@@ -345,7 +347,10 @@
     "NoResults": "कोई परिणाम नहीं मिला",
     "SearchWorkspaces": "वर्कस्पेस",
     "SearchSessions": "सेशन",
-    "SearchPrompts": "प्रॉम्प्ट"
+    "SearchPrompts": "प्रॉम्प्ट",
+    "SearchConversations": "बातचीत",
+    "SearchConversationCopiedTitle": "फिर से शुरू करने का कमांड कॉपी हुआ",
+    "SearchConversationCopied": "कोई खुला सत्र इस बातचीत को नहीं रखता। इसे फिर से शुरू करने के लिए टर्मिनल में यह पेस्ट करें: {{command}}"
   },
   "QUICK_ACCESS": {
     "Title": "क्विक एक्सेस",
@@ -571,8 +576,8 @@
   "PROFILE": {
     "Share": "साझा करें",
     "Image copied to clipboard": "छवि क्लिपबोर्ड पर कॉपी की गई",
-    "Save then attach hint": "छवि सहेजी गई — इसे अपनी पोस्ट में संलग्न करें",
-    "Paste image hint": "छवि कॉपी की गई — इसे अपनी पोस्ट में पेस्ट करें (Cmd/Ctrl+V)",
+    "Save then attach hint": "छवि सहेजी गई। इसे अपनी पोस्ट में संलग्न करें।",
+    "Paste image hint": "छवि कॉपी की गई। इसे अपनी पोस्ट में पेस्ट करें (Cmd/Ctrl+V)।",
     "Share on Facebook": "फेसबुक पर साझा करें",
     "FB step paste image": "छवि को पोस्ट बॉक्स में पेस्ट करें (Cmd/Ctrl+V)",
     "FB step attach image": "सहेजी गई छवि को पोस्ट बॉक्स में संलग्न करें",
@@ -591,8 +596,9 @@
     "AGENT": {
       "Finished": "एजेंट ने काम पूरा कर लिया",
       "Errored": "एजेंट एक त्रुटि के साथ रुक गया",
-      "Exited": "एजेंट बंद हो गया — टर्मिनल में कुछ भी नहीं चल रहा है"
-    }
+      "Exited": "एजेंट बंद हो गया: टर्मिनल में कुछ भी नहीं चल रहा है"
+    },
+    "FilterUnread": "अपठित"
   },
   "DOCS": {
     "Quick note": "क्विक नोट",
@@ -646,7 +652,7 @@
     "Select or create": "कोई सेशन चुनें या नया बनाएं",
     "Welcome_Title": "स्वागत है। अपना पहला सेशन शुरू करें।",
     "Welcome_Title_Named": "स्वागत है {{name}}। अपना पहला सेशन शुरू करें।",
-    "Welcome_Subtitle": "सेशन एक ऐसी जगह है जहाँ AI एजेंट आपके साथ एक वर्कस्पेस पर काम करता है — टर्मिनल, नॉलेज और सब-एजेंट के साथ। नीचे से शुरुआत चुनें।",
+    "Welcome_Subtitle": "सेशन एक ऐसी जगह है जहाँ AI एजेंट आपके साथ एक वर्कस्पेस पर काम करता है, टर्मिनल, नॉलेज और सब-एजेंट के साथ। नीचे से शुरुआत चुनें।",
     "Welcome_StartBlank": "या स्क्रैच से सेशन बनाएं",
     "Load_Failed_Title": "सत्र लोड नहीं हो सके",
     "Load_Failed_Desc": "अपना कनेक्शन जाँचें। हम स्वचालित रूप से फिर से प्रयास करते रहेंगे।",
@@ -712,7 +718,7 @@
     "No action slots": "कोई क्विक एक्शन कॉन्फ़िगर नहीं",
     "Drag actions here to queue them": "एक्शन यहाँ खींचें और कतार में लगाएं",
     "Add Prompt": "प्रॉम्प्ट जोड़ें",
-    "No active session": "कोई सक्रिय सेशन नहीं — पहले चुनें या बनाएं",
+    "No active session": "कोई सक्रिय सेशन नहीं: पहले चुनें या बनाएं",
     "Provider not installed": "{{provider}} CLI इस डिवाइस पर इंस्टॉल नहीं है — सेशन अपना मौजूदा प्रोवाइडर रखता है।",
     "Provider switch failed": "प्रोवाइडर का बदलाव सेव नहीं हो सका — {{provider}} पर वापस किया गया।",
     "Sub-agent spawn failed": "{{provider}} एजेंट शुरू नहीं हो सका — जाँचें कि उसकी CLI इंस्टॉल है और फिर से कोशिश करें।",
@@ -862,8 +868,8 @@
     "Session History": "सेशन हिस्ट्री",
     "History subtitle": "वर्कस्पेस और सेशन की पूरी टाइमलाइन",
     "No sessions history": "कोई सेशन नहीं",
-    "No events workspace": "इस वर्कस्पेस में कोई इवेंट नहीं — सेशन शुरू करें और प्रॉम्प्ट भेजें",
-    "No events session": "इस सेशन में कोई हिस्ट्री नहीं — शुरू करने के लिए प्रॉम्प्ट भेजें",
+    "No events workspace": "इस वर्कस्पेस में कोई इवेंट नहीं: सेशन शुरू करें और प्रॉम्प्ट भेजें",
+    "No events session": "इस सेशन में कोई हिस्ट्री नहीं: शुरू करने के लिए प्रॉम्प्ट भेजें",
     "No events": "कोई इवेंट रिकॉर्ड नहीं",
     "Select workspace or session": "वर्कस्पेस या सेशन चुनें",
     "sessions count": "{{count}} सेशन",
@@ -896,7 +902,7 @@
       "Expand sub-agent": "सब-एजेंट फैलाएं",
       "Collapse sub-agent": "सब-एजेंट सिकोड़ें",
       "Terminate sub-agent": "सब-एजेंट बंद करें",
-      "Bench sub-agent": "बेंच पर भेजें — सक्रिय रहता है",
+      "Bench sub-agent": "बेंच पर भेजें (सक्रिय रहता है)",
       "Bring back sub-agent": "सक्रिय में वापस लाएँ",
       "Bench full": "बेंच भरी है (अधिकतम 5)",
       "Quick create prompt": "प्रॉम्प्ट जल्दी बनाएं",
@@ -979,7 +985,7 @@
       "Lock": "सब-एजेंट लॉक करें",
       "Unlock": "सब-एजेंट अनलॉक करें",
       "Exit focus": "फोकस मोड बंद करें",
-      "Focus mode": "साइडबार और पैनल छुपाएं — केवल टर्मिनल"
+      "Focus mode": "साइडबार और पैनल छुपाएं (केवल टर्मिनल)"
     },
     "INSTALL_GUIDE": {
       "Title": "\"{{provider}}\" CLI नहीं मिला",
@@ -993,7 +999,7 @@
       "Install Cursor": "Cursor IDE इंस्टॉल करें",
       "Cursor download": "cursor.com से Cursor डाउनलोड और इंस्टॉल करें।",
       "Install CLI": "CLI कमांड एनेबल करें",
-      "Retry": "इंस्टॉल हो गया — दोबारा चेक करें",
+      "Retry": "इंस्टॉल हो गया, दोबारा चेक करें",
       "Hint": "इंस्टॉल करने के बाद, PATH बदलाव लागू होने के लिए PromptOps Desktop रीस्टार्ट करना पड़ सकता है।",
       "Switch title": "दूसरा प्रोवाइडर इस्तेमाल करें",
       "Switch subtitle": "यह प्रोवाइडर इस डिवाइस पर इंस्टॉल नहीं है। इस सेशन को किसी इंस्टॉल किए गए प्रोवाइडर पर बदलें — आप कभी भी वापस बदल सकते हैं।",
@@ -1019,16 +1025,16 @@
       "Win path title": "\"claude\" पहचाना नहीं जा रहा?",
       "Win path desc": "अपने यूज़र PATH में %APPDATA%\\npm जोड़ें, फिर PowerShell फिर से खोलें:",
       "Win shell title": "PromptOps, Claude को PowerShell में चलाता है",
-      "Win shell desc": "Git Bash की जरूरत नहीं। PromptOps सीधे Windows PowerShell में \"claude\" लॉन्च करता है — बस नीचे npm से इंस्टॉल करें और तैयार।",
+      "Win shell desc": "Git Bash की जरूरत नहीं। PromptOps सीधे Windows PowerShell में \"claude\" लॉन्च करता है। बस नीचे npm से इंस्टॉल करें और तैयार।",
       "Win gitbash title": "\"Git Bash required\" एरर आ रहा है?",
       "Win gitbash desc": "आपका claude-code पुराना है। उस लेटेस्ट बिल्ड पर अपडेट करें जो native PowerShell सपोर्ट करता है:",
       "Win policy title": "\"running scripts is disabled\" एरर (execution policy)?",
-      "Win policy desc": "कुछ सिस्टम पर PowerShell npm की स्क्रिप्ट shim को ब्लॉक कर देता है। अपने यूज़र के लिए स्क्रिप्ट की अनुमति दें — admin की ज़रूरत नहीं, बस टर्मिनल में यह कमांड चलाएँ और फिर से कोशिश करें:",
+      "Win policy desc": "कुछ सिस्टम पर PowerShell npm की स्क्रिप्ट shim को ब्लॉक कर देता है। अपने यूज़र के लिए स्क्रिप्ट की अनुमति दें। Admin की ज़रूरत नहीं, बस टर्मिनल में यह कमांड चलाएँ और फिर से कोशिश करें:",
       "Win policy admin desc": "अब भी ब्लॉक है? अगर पॉलिसी मशीन-स्तर पर या आपके संगठन द्वारा सेट है, तो PowerShell को एडमिनिस्ट्रेटर के रूप में खोलें और यह चलाएँ:",
       "Copy": "कॉपी करें",
       "Copied": "कॉपी हो गया!",
       "Cursor download mac": "macOS के लिए .dmg डाउनलोड करें और Cursor को Applications में खींचें।",
-      "Cursor download win": "exe इंस्टॉलर डाउनलोड करें — यह CLI को PATH में खुद रजिस्टर करता है।",
+      "Cursor download win": "exe इंस्टॉलर डाउनलोड करें। यह CLI को PATH में खुद रजिस्टर करता है।",
       "Cursor download linux": "Linux के लिए AppImage या .deb पैकेज डाउनलोड करें।",
       "Cursor CLI win": "अगर कमांड नहीं मिल रहा, Cursor खोलें → Ctrl+Shift+P → \"Install 'cursor' command in PATH\", फिर टर्मिनल फिर से खोलें।",
       "Run in terminal": "टर्मिनल में चलाएं",
@@ -1134,7 +1140,7 @@
         "Efficiency": "दक्षता",
         "Cost": "अनुमानित लागत",
         "Prompts": "प्रॉम्प्ट",
-        "Token estimate hint": "यह प्रोवाइडर लाइव कोटा प्रकट नहीं करता — मान सेशन गतिविधि से अनुमानित हैं।"
+        "Token estimate hint": "यह प्रोवाइडर लाइव कोटा प्रकट नहीं करता: मान सेशन गतिविधि से अनुमानित हैं।"
       }
     },
     "COMPOSER": {
@@ -1182,7 +1188,7 @@
     "Slot edit hint": "सेव करने के लिए Ctrl+Enter",
     "HELP": {
       "Tooltip": "हर कंट्रोल क्या करता है?",
-      "Title": "स्पॉन कंपोज़र — क्विक गाइड",
+      "Title": "स्पॉन कंपोज़र: क्विक गाइड",
       "Provider": "Provider",
       "Provider desc": "कौन सा एजेंट CLI सब-एजेंट चलाता है (Claude Code, Codex, Gemini…)। इसके बजाय Generic Shell एक सादा टर्मिनल खोलता है।",
       "Type": "टाइप (feature / fix / bug)",
@@ -1200,7 +1206,7 @@
       "Prompt": "प्रॉम्प्ट",
       "Prompt desc": "चलाने का टास्क। वर्कस्पेस फाइलों को मेंशन करने के लिए @ टाइप करें, कमांड के लिए /। Enter स्पॉन करता है, Shift+Enter नई लाइन जोड़ता है।",
       "Enhance": "Enhance",
-      "Enhance desc": "स्पॉन से पहले AI से आपका प्रॉम्प्ट दोबारा लिखता है — चुनें कि रीराइट कितना गहरा हो।",
+      "Enhance desc": "स्पॉन से पहले AI से आपका प्रॉम्प्ट दोबारा लिखता है। चुनें कि रीराइट कितना गहरा हो।",
       "Voice": "Voice",
       "Voice desc": "अपनी आवाज़ से प्रॉम्प्ट बोलें।",
       "Resume": "Resume",
@@ -1212,7 +1218,7 @@
     },
     "INTENT": {
       "Title": "AI Squad",
-      "Tagline": "एक लक्ष्य का वर्णन करें — AI एक विशेष एजेंट टीम बनाता है जो आपके वर्कस्पेस में समानांतर काम करते हैं।",
+      "Tagline": "एक लक्ष्य का वर्णन करें: AI एक विशेष एजेंट टीम बनाता है जो आपके वर्कस्पेस में समानांतर काम करते हैं।",
       "Cta title": "AI Squad",
       "Cta tooltip": "उच्च-स्तरीय लक्ष्य से AI एजेंटों की टीम को समानांतर में लॉन्च करें",
       "How it works": "यह कैसे काम करता है?",
@@ -1239,7 +1245,7 @@
       "Executing wave": "wave {{ current }}/{{ total }} निष्पादित हो रही है",
       "Waiting": "प्रतीक्षारत",
       "Spawning": "एजेंट लॉन्च हो रहे हैं...",
-      "Background hint": "निष्पादन जारी है — इस विंडो को बंद करने पर wave बैकग्राउंड में चलती रहेंगी।",
+      "Background hint": "निष्पादन जारी है: इस विंडो को बंद करने पर wave बैकग्राउंड में चलती रहेंगी।",
       "Background running": "आप बंद कर सकते हैं: wave बैकग्राउंड में चलती रहती हैं। प्रगति देखने के लिए AI Squad को फिर से खोलें।",
       "Stop": "रोकें",
       "Stop tooltip": "अभी तक लॉन्च नहीं हुई wave को रोकें। पहले से लॉन्च हुए एजेंट agent पैनल में बने रहेंगे।",
@@ -1285,7 +1291,8 @@
       "Remove agent": "इस एजेंट को हटाएँ",
       "Tasks": "कार्य",
       "Scope": "दायरा",
-      "Boundaries": "सीमाएँ"
+      "Boundaries": "सीमाएँ",
+      "Local plan": "AI प्लानर ने जवाब नहीं दिया: यह इस डिवाइस पर बना एक बुनियादी प्लान है। चलाने से पहले एजेंट जाँच लें।"
     },
     "Create workspace hint": "चालू होने पर चुने गए फ़ोल्डर के लिए एक वर्कस्पेस बनाया (या दोबारा इस्तेमाल) किया जाता है और सेशन उससे जुड़ जाता है। बंद होने पर सेशन स्टैंडअलोन रहता है।",
     "Create as workspace toggle": "इस सेशन के लिए वर्कस्पेस बनाएँ (या दोबारा इस्तेमाल करें)",
@@ -1318,7 +1325,7 @@
       "New": "नई प्रोफ़ाइल",
       "NamePlaceholder": "प्रोफ़ाइल नाम",
       "Delete": "प्रोफ़ाइल हटाएं",
-      "ConfirmDelete": "पुष्टि करें — सत्र मानक पर लौट आएंगे",
+      "ConfirmDelete": "पुष्टि करें (सत्र मानक पर लौट आएंगे)",
       "Create": "बनाएं",
       "ActiveTooltip": "प्रोफ़ाइल: {{name}}",
       "CreateFailed": "प्रोफ़ाइल नहीं बन सकी। फिर से कोशिश करें।",
@@ -1332,7 +1339,7 @@
       "Default name": "नया फ़ोल्डर",
       "Rename folder": "फ़ोल्डर का नाम बदलें",
       "Delete folder": "फ़ोल्डर हटाएँ",
-      "Confirm delete": "पुष्टि करें — प्रोजेक्ट बने रहेंगे",
+      "Confirm delete": "पुष्टि करें (प्रोजेक्ट बने रहेंगे)",
       "Empty hint": "प्रोजेक्ट यहाँ खींचें",
       "Remove drop zone": "फ़ोल्डर से हटाने के लिए यहाँ छोड़ें"
     },
@@ -1358,7 +1365,8 @@
         "unsupported-provider": "यह प्रोवाइडर इस्तेमाल में मॉडल नहीं बताता",
         "detecting": "पहचाना जा रहा है"
       },
-      "Saves default": "Claude Code चुने गए मॉडल को सभी नए सेशन के लिए डिफ़ॉल्ट के रूप में सेव करता है, PromptOps के बाहर भी।"
+      "Saves default": "Claude Code चुने गए मॉडल को सभी नए सेशन के लिए डिफ़ॉल्ट के रूप में सेव करता है, PromptOps के बाहर भी।",
+      "Context tooltip": "उपयोग किया गया संदर्भ: {{total}} में से {{used}} टोकन ({{pct}}%)"
     },
     "CRUMB_NAV": {
       "Folders": "फ़ोल्डर",
@@ -1754,7 +1762,7 @@
       "Hint": "इस फ़ोल्डर में {{count}} प्रोजेक्ट हैं। क्या इसे हर प्रोजेक्ट के लिए एक वर्कस्पेस वाले फ़ोल्डर के रूप में इम्पोर्ट करें?",
       "Hint action": "फ़ोल्डर के रूप में इम्पोर्ट करें",
       "Partial failure": "{{count}} वर्कस्पेस नहीं बनाए जा सके: {{names}}",
-      "Empty workspace tooltip": "अभी कोई सेशन नहीं — शुरू करने के लिए क्लिक करें"
+      "Empty workspace tooltip": "अभी कोई सेशन नहीं: शुरू करने के लिए क्लिक करें"
     },
     "HOST": {
       "Step title": "चुनें कि यह कहाँ चलेगा",
@@ -1781,7 +1789,15 @@
       "Placeholder": "प्रोजेक्ट खोजें",
       "Clear": "खोज साफ़ करें",
       "No results": "कोई प्रोजेक्ट नहीं मिला"
-    }
+    },
+    "Restore_Notice_Title": "सब कुछ पुनर्स्थापित नहीं हो सका",
+    "Restore_Notice_Dismiss": "बंद करें",
+    "Restore_Notice_list_failed": "सत्रों की सूची लोड नहीं हो सकी। इस कंप्यूटर पर सहेजी गई आख़िरी सूची दिखाई जा रही है।",
+    "Restore_Notice_partial_list": "{{detail}} सत्र पढ़े नहीं जा सके और छोड़ दिए गए।",
+    "Restore_Notice_active_missing": "जो सत्र खुला था, \"{{detail}}\", नहीं मिला।",
+    "Restore_Notice_point_corrupt": "इस कंप्यूटर पर सहेजा गया लेआउट पढ़ा नहीं जा सका। उसकी एक प्रति रखी गई है और डिफ़ॉल्ट लेआउट दिखाया जा रहा है।",
+    "Restore_Notice_point_newer": "सहेजा गया लेआउट PromptOps के नए संस्करण ने लिखा था। उसे बदला नहीं गया।",
+    "Restore_Notice_missing_folders": "{{detail}} सत्र ऐसे फ़ोल्डर की ओर इशारा करते हैं जो अब इस कंप्यूटर पर नहीं है।"
   },
   "SUBAGENTS": {
     "Close lead confirm title": "मुख्य सत्र बंद करें?",
@@ -1865,7 +1881,13 @@
       "Switch failed no target": "इस पैन के लिए {{provider}} के साथ रीस्टार्ट करने लायक कोई चालू टर्मिनल नहीं मिला।",
       "Switch handoff not delivered": "{{provider}} चल रहा है, लेकिन हैंडऑफ़ संदेश डिलीवर नहीं हुआ। अपने निर्देश टर्मिनल में पेस्ट करें।",
       "Handoff title": "हैंडऑफ़ संदेश (संपादन योग्य)",
-      "Handoff hint": "— {{provider}} को पहले संदेश के रूप में भेजा जाता है: कार्य, आपके निर्देश, बदली गई फ़ाइलें, अंतिम आउटपुट"
+      "Handoff hint": "({{provider}} को पहले संदेश के रूप में भेजा जाता है: कार्य, आपके निर्देश, बदली गई फ़ाइलें, अंतिम आउटपुट)",
+      "Account title": "{{provider}} पर बने रहें, खाते “{{account}}” पर जाएँ",
+      "Account hint": "इस खाते की सीमा पूरी नहीं हुई है। एजेंट उन्हीं टर्मिनलों में इस खाते पर, अब तक के काम के सार के साथ, फिर से शुरू होते हैं; पिछली बातचीत पुराने खाते में रहती है।",
+      "Account auto": "अगली बार यह अपने-आप करें",
+      "Account cta": "{{account}} पर जाएँ",
+      "Account switched title": "{{provider}} की सीमा पूरी हो गई",
+      "Account switched": "खाते “{{account}}” पर स्विच किया गया। स्थानांतरित एजेंट: {{count}}।"
     },
     "REVIEW": {
       "Check with another provider": "किसी अन्य प्रदाता से जाँच करें",
@@ -2008,15 +2030,15 @@
     },
     "mainSession": {
       "title": "आपका कंट्रोल रूम",
-      "desc": "यह मेन सेशन है: वह AI जिससे आप बात करते हैं, पूछते हैं और निर्णय लेते हैं। बढ़िया — पर अकेले यह बस शुरुआत है। असली ताकत एक कदम दूर है… 👇"
+      "desc": "यह मेन सेशन है: वह AI जिससे आप बात करते हैं, पूछते हैं और निर्णय लेते हैं। बढ़िया, पर अकेले यह बस शुरुआत है। असली ताकत एक कदम दूर है…"
     },
     "spawn": {
       "title": "एक सब-एजेंट स्पॉन करें",
-      "desc": "इस इनपुट में एक टास्क बताएं — जैसे 'Refactor the auth module and add tests' — और Spawn दबाएं। हर टास्क एक डेडिकेटेड AI बन जाता है।"
+      "desc": "इस इनपुट में एक टास्क बताएं (जैसे 'Refactor the auth module and add tests') और Spawn दबाएं। हर टास्क एक डेडिकेटेड AI बन जाता है।"
     },
     "subAgents": {
       "title": "अपनी स्क्वाड को छोड़ें",
-      "desc": "आपके सब-एजेंट समानांतर में चलते हैं, हर एक अपने टर्मिनल में — एक फाइलें खोजता है, एक कोड रिव्यू करता है, एक टेस्ट लिखता है — जबकि आप कंट्रोल रूम से कोऑर्डिनेट करते हैं। यहीं जादू होता है।",
+      "desc": "आपके सब-एजेंट समानांतर में चलते हैं, हर एक अपने टर्मिनल में (एक फाइलें खोजता है, एक कोड रिव्यू करता है, एक टेस्ट लिखता है) जबकि आप कंट्रोल रूम से कोऑर्डिनेट करते हैं। यहीं से आप हर एजेंट पर नज़र रखते हैं और उसे निर्देश देते हैं।",
       "action": "अपना पहला सेशन बनाएं →"
     },
     "mock": {
@@ -2049,7 +2071,7 @@
       },
       "sidebar": {
         "title": "साइडबार",
-        "description": "ऐप के सेक्शन — सेशन, वर्कस्पेस, सेटिंग्स और और — के बीच नेविगेट करने का मुख्य मेनू।"
+        "description": "PromptOps के सभी सेक्शन। प्लगइन द्वारा जोड़े गए आइटम पज़ल आइकन से चिह्नित होते हैं।"
       },
       "quickAccess": {
         "title": "क्विक एक्सेस",
@@ -2146,7 +2168,13 @@
     "Open folder failed": "एसेट फ़ोल्डर नहीं खुल सका: {{error}}",
     "Desktop only": "केवल डेस्कटॉप ऐप में उपलब्ध",
     "Unknown error": "अज्ञात त्रुटि",
-    "N files": "{{count}} फ़ाइलें"
+    "N files": "{{count}} फ़ाइलें",
+    "Search": "खोजें",
+    "Search placeholder": "नाम से एसेट खोजें…",
+    "Clear search": "खोज साफ़ करें",
+    "No matching assets": "खोज से मेल खाता कोई एसेट नहीं",
+    "List view": "सूची दृश्य",
+    "Grid view": "आइकन दृश्य"
   },
   "BOARD": {
     "New Session": "नया सेशन",
@@ -2167,7 +2195,7 @@
     "Run Cleanup": "अभी साफ करें",
     "Cleanup Confirm Title": "सिस्टम क्लीनअप चलाएं?",
     "Cleanup Confirm Message": "यह वेब व्यू कैश, और 7 दिन से पुराने सर्च इंडेक्स, संदर्भ स्नैपशॉट और उपयोग निर्यात हटाता है, और आपके टूल्स की कॉन्फ़िगरेशन फ़ाइलों से PromptOps हुक निकालता है। आपके सत्र, सेटिंग्स और इतिहास नहीं छुए जाते।",
-    "Cleanup Success": "क्लीनअप पूरा — {{freed}} खाली हुआ।",
+    "Cleanup Success": "क्लीनअप पूरा: {{freed}} खाली हुआ।",
     "Cleanup Integrations Removed": "आपके टूल्स की {{count}} कॉन्फ़िगरेशन फ़ाइलों से PromptOps हुक हटा दिए गए।",
     "Area semantic-index": "सिमैंटिक खोज इंडेक्स",
     "Area context-snapshots": "प्रोजेक्ट संदर्भ स्नैपशॉट",
@@ -2355,7 +2383,10 @@
     "Terminal Host Screen": "तेज़ सेशन स्विच",
     "Terminal Host Screen Hint": "ऐप हर टर्मिनल की स्क्रीन रखता है और सेशन या वर्कस्पेस बदलते ही उसे तुरंत फिर से दिखाता है। केवल तभी बंद करें जब स्विच के बाद कोई टर्मिनल गलत दिखे।",
     "Agent Chat View": "एजेंटों के लिए चैट व्यू",
-    "Agent Chat View Hint": "Claude Code एजेंटों में चैट/टर्मिनल स्विच जोड़ता है: वही बातचीत संदेशों के रूप में, स्ट्रीमिंग जवाबों के साथ, टूल कॉल और अनुमति अनुरोध कार्ड के रूप में। आप कभी भी टर्मिनल पर लौट सकते हैं।"
+    "Agent Chat View Hint": "Claude Code एजेंटों में चैट/टर्मिनल स्विच जोड़ता है: वही बातचीत संदेशों के रूप में, स्ट्रीमिंग जवाबों के साथ, टूल कॉल और अनुमति अनुरोध कार्ड के रूप में। आप कभी भी टर्मिनल पर लौट सकते हैं।",
+    "Voice Language Label": "बोली जाने वाली भाषा",
+    "Voice Language Hint": "वह भाषा जो आप माइक्रोफ़ोन में बोलते हैं। स्वचालित मोड हाल की, ऐप की और सिस्टम की भाषाओं में से चुनता है।",
+    "Voice Language Auto": "स्वचालित"
   },
   "SSH": {
     "Security note": "सभी SSH कनेक्शन आपकी मशीन पर लोकली, एन्क्रिप्टेड (AES-256-GCM), PromptOps एप्लिकेशन फ़ोल्डर में स्टोर होते हैं। कोई डेटा बाहर नहीं जाता।",
@@ -2400,7 +2431,7 @@
     "Hero_CTA": "सेशन खोलें",
     "Secondary_Label": "पहले चारों तरफ देखना चाहते हैं?",
     "Card_Sessions_Title": "सेशन में AI के साथ काम करें",
-    "Card_Sessions_Desc": "Claude, Codex या Gemini के साथ सेशन शुरू करें: टर्मिनल, सब-एजेंट और नॉलेज — सब एक जगह।",
+    "Card_Sessions_Desc": "Claude, Codex या Gemini के साथ सेशन शुरू करें: टर्मिनल, सब-एजेंट और नॉलेज, सब एक जगह।",
     "Card_Prompts_Title": "अपने प्रॉम्प्ट व्यवस्थित करें",
     "Card_Prompts_Desc": "अपनी पर्सनल प्रॉम्प्ट लाइब्रेरी बनाएं और असली कोड की तरह वर्शन करें।",
     "Card_Teams_Title": "टीम के साथ काम करें",
@@ -2421,7 +2452,7 @@
       "RECOMMENDED": "अनुशंसित",
       "NEW": "नया",
       "CLOUD": "Cloud",
-      "CLOUD_TOOLTIP": "Requires an account or API key. More advanced AI capabilities.",
+      "CLOUD_TOOLTIP": "खाता या API कुंजी ज़रूरी है। ज़्यादा उन्नत AI क्षमताएँ।",
       "FREE_TOOLTIP": "किसी पेड प्लान या API key की ज़रूरत नहीं। लोकल मॉडल आपका कोड इसी मशीन पर रखते हैं; मुफ़्त क्लाउड मॉडल उसे अपने प्रोवाइडर को भेजते हैं।"
     },
     "STATUS": {
@@ -2450,13 +2481,13 @@
       "BEST_FOR": "एजेंटिक मल्टी-स्टेप टास्क और ऑर्केस्ट्रेशन के लिए सर्वश्रेष्ठ।",
       "LIMITATIONS": "Google प्रमाणीकरण या API key ज़रूरी है।",
       "MICROCOPY": "Google का एजेंटिक प्लेटफॉर्म। मल्टी-एजेंट ऑर्केस्ट्रेशन, reasoning और कोड एक्ज़िक्यूशन।",
-      "INSTALL_HINT": "डिटेक्ट नहीं हुआ। इंस्टॉल करें: curl -fsSL https://antigravity.google/cli/install.sh | bash — फिर साइन इन करने के लिए `agy` चलाएं।"
+      "INSTALL_HINT": "डिटेक्ट नहीं हुआ। इंस्टॉल करें: curl -fsSL https://antigravity.google/cli/install.sh | bash, फिर साइन इन करने के लिए `agy` चलाएं।"
     },
     "COPILOT": {
       "BEST_FOR": "GitHub-आधारित कोड सुझावों के लिए सबसे अच्छा।",
       "LIMITATIONS": "Copilot CLI और GitHub Copilot सब्सक्रिप्शन चाहिए।",
       "MICROCOPY": "GitHub Copilot CLI चलाता है। GitHub वर्कफ़्लो के अंदर बढ़िया।",
-      "INSTALL_HINT": "पता नहीं चला। GitHub Copilot CLI इंस्टॉल करें: npm install -g @github/copilot — फिर `copilot` चलाएँ और साइन इन करें।"
+      "INSTALL_HINT": "पता नहीं चला। GitHub Copilot CLI इंस्टॉल करें: npm install -g @github/copilot, फिर `copilot` चलाएँ और साइन इन करें।"
     },
     "CURSOR": {
       "BEST_FOR": "Cursor-स्टाइल इनलाइन एडिटिंग के लिए सबसे अच्छा।",
@@ -2465,34 +2496,34 @@
       "INSTALL_HINT": "नहीं मिला। cursor.com से Cursor CLI इंस्टॉल करें।"
     },
     "ZAI": {
-      "BEST_FOR": "Ideal for cost-effective agentic coding on GLM models via the Z.AI GLM Coding Plan.",
-      "LIMITATIONS": "Requires the Claude Code CLI and a Z.AI GLM Coding Plan API key (ZAI_API_KEY).",
-      "MICROCOPY": "Runs Claude Code against Z.AI's GLM endpoint. Plans from $18/month.",
-      "INSTALL_HINT": "Not detected. Install Claude Code: npm install -g @anthropic-ai/claude-code — then set ZAI_API_KEY."
+      "BEST_FOR": "Z.AI GLM Coding Plan के ज़रिए GLM मॉडल पर किफ़ायती एजेंटिक कोडिंग के लिए आदर्श।",
+      "LIMITATIONS": "Claude Code CLI और Z.AI GLM Coding Plan की API कुंजी (ZAI_API_KEY) ज़रूरी है।",
+      "MICROCOPY": "आपकी Z.AI API कुंजी से Z.AI के GLM एंडपॉइंट पर Claude Code चलाता है।",
+      "INSTALL_HINT": "पता नहीं चला। Claude Code इंस्टॉल करें: npm install -g @anthropic-ai/claude-code, फिर ZAI_API_KEY सेट करें।"
     },
     "KIMI": {
-      "BEST_FOR": "Ideal for long-context agentic coding on Kimi K2 models via Moonshot AI's coding plans.",
-      "LIMITATIONS": "Requires the Claude Code CLI and a Moonshot AI API key (KIMI_API_KEY).",
-      "MICROCOPY": "Runs Claude Code against Moonshot's Kimi endpoint. Pay-as-you-go or coding plans.",
-      "INSTALL_HINT": "Not detected. Install Claude Code: npm install -g @anthropic-ai/claude-code — then set KIMI_API_KEY."
+      "BEST_FOR": "Moonshot AI के कोडिंग प्लान के ज़रिए Kimi K2 मॉडल पर लंबे कॉन्टेक्स्ट वाली एजेंटिक कोडिंग के लिए आदर्श।",
+      "LIMITATIONS": "Claude Code CLI और Moonshot AI की API कुंजी (KIMI_API_KEY) ज़रूरी है।",
+      "MICROCOPY": "Moonshot के Kimi एंडपॉइंट पर Claude Code चलाता है। उपयोग के अनुसार भुगतान या कोडिंग प्लान।",
+      "INSTALL_HINT": "पता नहीं चला। Claude Code इंस्टॉल करें: npm install -g @anthropic-ai/claude-code, फिर KIMI_API_KEY सेट करें।"
     },
     "HERMES": {
-      "BEST_FOR": "Ideal for autonomous coding with open model choice (Nous, OpenRouter, OpenAI, Anthropic).",
-      "LIMITATIONS": "Requires the Hermes CLI and a configured backend (run `hermes setup`).",
-      "MICROCOPY": "Uses your Hermes setup. Bring your own model — no lock-in.",
-      "INSTALL_HINT": "Not detected. Install: curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash"
+      "BEST_FOR": "मॉडल की खुली पसंद के साथ ऑटोनॉमस कोडिंग के लिए आदर्श (Nous, OpenRouter, OpenAI, Anthropic)।",
+      "LIMITATIONS": "Hermes CLI और कॉन्फ़िगर किया गया बैकएंड ज़रूरी है (`hermes setup` चलाएँ)।",
+      "MICROCOPY": "आपके Hermes सेटअप का इस्तेमाल करता है। अपना मॉडल लाएँ: कोई लॉक-इन नहीं।",
+      "INSTALL_HINT": "पता नहीं चला। इंस्टॉल करें: curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash"
     },
     "MUSE": {
-      "BEST_FOR": "Best for agentic coding on Meta's Muse Spark models, with per-task reasoning effort.",
-      "LIMITATIONS": "Requires the Muse Code CLI and a Meta sign-in or META_API_KEY.",
-      "MICROCOPY": "Uses your Muse Code setup (subscription or API key). Reads AGENTS.md.",
-      "INSTALL_HINT": "Not detected. Install: curl -fsSL https://dev.meta.ai/install.sh | sh — then run `muse` to sign in."
+      "BEST_FOR": "Meta के Muse Spark मॉडल पर एजेंटिक कोडिंग के लिए आदर्श, हर टास्क के लिए रीज़निंग स्तर के साथ।",
+      "LIMITATIONS": "Muse Code CLI और Meta साइन-इन या META_API_KEY ज़रूरी है।",
+      "MICROCOPY": "आपके Muse Code सेटअप का इस्तेमाल करता है (सब्सक्रिप्शन या API कुंजी)। AGENTS.md पढ़ता है।",
+      "INSTALL_HINT": "पता नहीं चला। इंस्टॉल करें: curl -fsSL https://dev.meta.ai/install.sh | sh, फिर साइन इन के लिए `muse` चलाएँ।"
     },
     "GROK": {
-      "BEST_FOR": "Best for real-time reasoning and code generation.",
-      "LIMITATIONS": "Requires an xAI account / Grok CLI login.",
-      "MICROCOPY": "Uses your Grok CLI authentication. xAI's Grok models for reasoning and code.",
-      "INSTALL_HINT": "Not detected. Install the Grok CLI from x.ai and sign in."
+      "BEST_FOR": "रियल-टाइम रीज़निंग और कोड जेनरेशन के लिए आदर्श।",
+      "LIMITATIONS": "xAI खाता / Grok CLI लॉगिन ज़रूरी है।",
+      "MICROCOPY": "आपके Grok CLI ऑथेंटिकेशन का इस्तेमाल करता है। रीज़निंग और कोड के लिए xAI के Grok मॉडल।",
+      "INSTALL_HINT": "पता नहीं चला। x.ai से Grok CLI इंस्टॉल करें और साइन इन करें।"
     },
     "OPENCODE": {
       "BEST_FOR": "डिटर्मिनिस्टिक कोड execution, रिफैक्टर और लोकल वर्कफ़्लो।",
@@ -2513,13 +2544,13 @@
       "INSTALL_HINT": "नहीं मिला। इंस्टॉल करें: npm install -g kodinncli"
     },
     "GENERIC_SHELL": {
-      "BEST_FOR": "सादा टर्मिनल — कोई AI नहीं।",
+      "BEST_FOR": "सादा टर्मिनल, कोई AI नहीं।",
       "LIMITATIONS": "केवल मैन्युअल काम: कोई AI सहायता नहीं।",
       "MICROCOPY": "एक सादा shell सेशन। AI के बिना कमांड चलाने के लिए उपयोगी।",
       "INSTALL_HINT": ""
     },
     "PROMPTOPS_CLI": {
-      "BEST_FOR": "Full coding CLI powered by local or free LLMs. No Anthropic key needed.",
+      "BEST_FOR": "लोकल या मुफ़्त LLM पर चलने वाला पूरा कोडिंग CLI। Anthropic कुंजी की ज़रूरत नहीं।",
       "LIMITATIONS": "गुणवत्ता चुने गए मॉडल पर निर्भर करती है। Node.js चाहिए।",
       "MICROCOPY": "किसी भी OpenAI-संगत मॉडल के लिए बिल्ट-इन कोडिंग CLI, लोकल (Ollama, LM Studio, llama.cpp) या क्लाउड। इसे AI अकाउंट में सेट करें।",
       "INSTALL_HINT": "PromptOps में बिल्ट-इन। Node.js चाहिए; AI अकाउंट → PromptOps CLI में मॉडल चुनें।"
@@ -2533,7 +2564,7 @@
     "Local_Micro": "सेकंड में PromptOps आज़माने के लिए परफेक्ट।",
     "Cloud_Title": "Provider कनेक्ट करें",
     "Cloud_Desc": "Claude Code, Codex, Gemini और अधिक।",
-    "Cloud_Micro": "रीजनिंग और एडवांस्ड वर्कफ़्लो अनलॉक करता है।",
+    "Cloud_Micro": "रीजनिंग और एडवांस्ड वर्कफ़्लो संभव बनाता है।",
     "Badge_Free": "मुफ्त",
     "Badge_Recommended": "अनुशंसित",
     "Later": "बाद में तय करूँगा"
@@ -2571,9 +2602,9 @@
       "Saved": "टोकन बचाए",
       "SavedHint": "बिना ऑप्टिमाइज़ेशन के बेसलाइन से",
       "Efficiency": "एफिशिएंसी",
-      "EfficiencyHigh": "उत्कृष्ट — ऑप्टिमाइज़ेशन काम कर रहे हैं",
-      "EfficiencyMedium": "अच्छा — सुधार की गुंजाइश है",
-      "EfficiencyLow": "बेसलाइन — और ऑप्टिमाइज़ेशन चालू करें"
+      "EfficiencyHigh": "उत्कृष्ट: ऑप्टिमाइज़ेशन काम कर रहे हैं",
+      "EfficiencyMedium": "अच्छा: सुधार की गुंजाइश है",
+      "EfficiencyLow": "बेसलाइन: और ऑप्टिमाइज़ेशन चालू करें"
     },
     "Panels": {
       "ByProvider": "Provider के अनुसार",
@@ -2945,7 +2976,7 @@
     "heroFlag": "डिज़ाइन से सुरक्षित",
     "intro": {
       "title": "प्लगइन में आपका स्वागत है",
-      "desc": "प्लगइन PromptOps में नए पेज, सेशन बटन और इंटीग्रेशन जोड़ते हैं — ClickUp, Git Writer, एजेंट evals और बहुत कुछ। यह पेज कैसे काम करता है, एक मिनट में।"
+      "desc": "प्लगइन PromptOps में नए पेज, सेशन बटन और इंटीग्रेशन जोड़ते हैं: ClickUp, Git Writer, एजेंट evals और बहुत कुछ। यह पेज कैसे काम करता है, एक मिनट में।"
     },
     "tabs": {
       "title": "कैटलॉग, इंस्टॉल किए गए, मेरे प्लगइन",
@@ -3518,7 +3549,8 @@
     "ai:generate": "आपके अपने Claude पर बिना टूल और बिना फ़ाइल एक्सेस के प्रॉम्प्ट चलाना। हर प्रॉम्प्ट आप देखते और पुष्टि करते हैं",
     "ai:benchmark": "मापना कि आपके AI मॉडल कितनी तेज़ी से जवाब देते हैं। प्रॉम्प्ट PromptOps लिखता है और प्लगइन को केवल संख्याएँ मिलती हैं। हर रन की पुष्टि आप करते हैं",
     "session:buttons": "हर एजेंट टर्मिनल की टूलबार में अधिकतम दो बटन जोड़ना। यह किसी एजेंट को जो भी भेजता है वह आपकी पुष्टि सेटिंग का पालन करता है",
-    "composer:read": "सेशन कंपोज़र का बटन दबाने पर आप जो टेक्स्ट लिख रहे हैं उसे पढ़ना"
+    "composer:read": "सेशन कंपोज़र का बटन दबाने पर आप जो टेक्स्ट लिख रहे हैं उसे पढ़ना",
+    "sessions:questions": "See the questions your agents are asking you and their options, not the rest of the conversation"
   },
   "BUILTIN_PLUGINS": {
     "Category": {
@@ -3792,6 +3824,22 @@
         "Name": "एजेंट स्कोपिंग",
         "Desc": "एजेंट प्रॉम्प्ट हाल के बदलावों और ज़रूरी फ़ाइलों तक सीमित: पूरे प्रोजेक्ट की खोज छोड़कर ज़रूरी चीज़ों पर ध्यान"
       }
+    },
+    "USAGE": {
+      "Title": "उपयोग",
+      "All providers": "सभी प्रदाता",
+      "Used": "उपयोग किया",
+      "Left": "शेष",
+      "Refresh": "उपयोग रीफ़्रेश करें",
+      "Updated": "{{time}} पहले अपडेट हुआ",
+      "Session": "सत्र",
+      "Week": "सप्ताह",
+      "This session": "यह सत्र",
+      "Efficiency report": "दक्षता रिपोर्ट",
+      "Empty": "अभी कोई उपयोग डेटा नहीं है। एक सत्र खोलें, यह यहाँ दिखेगा।",
+      "Detailed": "विस्तृत",
+      "Compact": "संक्षिप्त",
+      "Manage accounts": "खाते प्रबंधित करें…"
     }
   },
   "PROVIDER_ACCOUNTS": {
@@ -4146,7 +4194,7 @@
     "Replace next": "अगला बदलें",
     "Replace all": "सब बदलें",
     "Results count": "{{files}} फ़ाइलों में {{total}} में से {{current}} परिणाम",
-    "Too many results": "बहुत ज़्यादा परिणाम — खोज को सीमित करें",
+    "Too many results": "बहुत ज़्यादा परिणाम: खोज को सीमित करें",
     "Previous result": "पिछला परिणाम",
     "Next result": "अगला परिणाम",
     "Searching": "खोज जारी है…",
@@ -4156,7 +4204,7 @@
     "Compare head": "HEAD से तुलना करें (⌥⌘D)",
     "Hide terminal": "टर्मिनल छिपाएँ",
     "Show terminal": "टर्मिनल दिखाएँ (⌃`)",
-    "Preview not supported": "{{name}} — प्रीव्यू समर्थित नहीं ({{error}})",
+    "Preview not supported": "{{name}}: प्रीव्यू समर्थित नहीं ({{error}})",
     "Empty before": "एक्सप्लोरर से कोई फ़ाइल खोलें या दबाएँ",
     "Empty after": "खोजने के लिए",
     "Terminal": "टर्मिनल",
@@ -4776,6 +4824,74 @@
     "Spawn in chat tip": "नए एजेंट को टर्मिनल की जगह चैट में खोलता है। बातचीत वही रहती है: आप कभी भी टर्मिनल पर लौट सकते हैं।",
     "Copy code": "कॉपी करें",
     "Copied": "कॉपी हो गया",
-    "Copy message": "संदेश कॉपी करें"
+    "Copy message": "संदेश कॉपी करें",
+    "Decision auto": "Auto Approve द्वारा अनुमति"
+  },
+  "VERSION_INFO": {
+    "Update mode": "ऐप अपडेट",
+    "Update mode auto": "स्वचालित",
+    "Update mode notify": "केवल सूचना",
+    "Update mode off": "बंद",
+    "Update mode hint auto": "नए संस्करण पृष्ठभूमि में डाउनलोड होते हैं। तैयार होने पर ही आपको “अपडेट के लिए पुनः आरंभ करें” दिखता है। PromptOps कभी अपने-आप पुनः आरंभ नहीं होता।",
+    "Update mode hint notify": "नया संस्करण आने पर PromptOps आपको बताता है। जब तक आप क्लिक नहीं करते, कुछ डाउनलोड नहीं होता।",
+    "Update mode hint off": "PromptOps नए संस्करणों की सूचना नहीं देता और उन्हें डाउनलोड नहीं करता। खुद जाँचने के लिए निचली पट्टी में “Updates” का उपयोग करें। अनिवार्य अपडेट फिर भी लागू होते हैं।"
+  },
+  "A11Y_ADMIN_A": {
+    "Document type": "दस्तावेज़ का प्रकार",
+    "File name": "फ़ाइल का नाम",
+    "Filter field": "फ़िल्टर फ़ील्ड",
+    "Filter operator": "फ़िल्टर ऑपरेटर",
+    "Filter value": "फ़िल्टर मान"
+  },
+  "A11Y_ADMIN_B": {
+    "Cancel invitation": "आमंत्रण रद्द करें",
+    "Sort by": "इसके अनुसार क्रमबद्ध करें",
+    "Document type": "दस्तावेज़ का प्रकार",
+    "Column name": "कॉलम का नाम",
+    "Column category": "कॉलम की श्रेणी",
+    "Voice API key": "वॉइस API कुंजी"
+  },
+  "A11Y_SESSIONS": {
+    "Folder color": "फ़ोल्डर का रंग",
+    "No color": "कोई रंग नहीं",
+    "Go to step": "चरण {{n}} पर जाएँ",
+    "Expand or collapse": "फैलाएँ या समेटें",
+    "Host": "होस्ट",
+    "Port": "पोर्ट",
+    "Authentication method": "प्रमाणीकरण का तरीका",
+    "Docker none found": "कोई Docker कंटेनर नहीं मिला",
+    "Docker none for project": "इस प्रोजेक्ट के लिए कोई कंटेनर नहीं",
+    "Docker show all": "सभी दिखाएँ",
+    "Docker other containers": "प्रोजेक्ट से असंबंधित {{count}} अन्य कंटेनर"
+  },
+  "A11Y_SHARED": {
+    "Go to step": "चरण {{n}} पर जाएं",
+    "Verification code": "सत्यापन कोड",
+    "Code digit": "{{total}} में से अंक {{n}}",
+    "Restart and install": "पुनः आरंभ करें और इंस्टॉल करें",
+    "Update not available yet": "अपडेट अभी उपलब्ध नहीं है। कुछ मिनट बाद फिर से कोशिश करें।",
+    "Update check failed": "अपडेट की जांच पूरी नहीं हो सकी। फिर से कोशिश करें।",
+    "Retry": "फिर से कोशिश करें",
+    "New version available": "नया संस्करण उपलब्ध है",
+    "Downloading": "डाउनलोड हो रहा है...",
+    "Hide update hint": "छिपाएं: अपडेट जारी रहेगा, आप इसे बाद में इंस्टॉल कर सकते हैं",
+    "Update ready": "अपडेट तैयार है",
+    "Update later": "बाद में",
+    "Update error": "अपडेट त्रुटि",
+    "Download installer": "इंस्टॉलर डाउनलोड करें",
+    "Unsigned build apology": "असुविधा के लिए खेद है। हम ऐप पर हस्ताक्षर करने की सभी प्रक्रियाएं पूरी कर रहे हैं, अभी हम बीटा में हैं। धैर्य रखने के लिए धन्यवाद।",
+    "Copy link": "लिंक कॉपी करें",
+    "Copied": "कॉपी किया गया",
+    "Folder access denied": "macOS ने फ़ोल्डर एक्सेस अस्वीकार कर दिया",
+    "Folder access blocked roots": "macOS इन तक पहुंच रोक रहा है",
+    "Open System Settings": "सिस्टम सेटिंग्स खोलें",
+    "Folder access parked one": "टर्मिनल खराब होने से बचाने के लिए {{count}} सत्र को स्टैंडबाय में रखा गया।",
+    "Folder access parked many": "टर्मिनल खराब होने से बचाने के लिए {{count}} सत्रों को स्टैंडबाय में रखा गया।",
+    "Folder access how to": "<strong>सिस्टम सेटिंग्स → गोपनीयता और सुरक्षा → फ़ाइलें और फ़ोल्डर → PromptOps</strong> पर जाएं और फ़ोल्डर सक्षम करें, फिर यहां लौटें: सत्र अपने आप फिर शुरू हो जाएंगे (या फिर से कोशिश करें दबाएं)।",
+    "Folder access translocated": "PromptOps <strong>macOS के अस्थायी स्थान</strong> से चल रहा है (App Translocation): वहां से चलने तक सेटिंग्स में दी गई अनुमतियां लागू नहीं हो सकतीं। <strong>PromptOps Desktop</strong> को <strong>Applications</strong> फ़ोल्डर में ले जाएं और फिर से खोलें।",
+    "Folder access posix": "रिपोर्ट की गई त्रुटि <code>EACCES</code> है: यह macOS गोपनीयता नहीं, बल्कि <strong>फ़ोल्डर की अपनी अनुमतियों</strong> की समस्या लगती है। टर्मिनल में <code>ls -led &lt;फ़ोल्डर&gt;</code> से जांचें कि फ़ोल्डर आपके उपयोगकर्ता का है और पढ़ा जा सकता है।",
+    "Folder access full disk hint": "सेटिंग्स में एक्सेस पहले से दिया हुआ दिखता है (जैसे <strong>Full Disk Access</strong>) लेकिन ब्लॉक बना हुआ है? Full Disk Access ऐप को फिर से शुरू करने के बाद ही लागू होता है; अगर फ़ोल्डर के लिए कोई स्विच नहीं मिलता, तो macOS से फिर से अनुमति मांगें।",
+    "Relaunch PromptOps": "PromptOps फिर से शुरू करें",
+    "Reset permissions": "अनुमतियां रीसेट करें…"
   }
 }

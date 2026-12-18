@@ -10,7 +10,7 @@ $accent: #6366f1;
   min-height: calc(100vh - 90px);
 }
 
-// ── Header ────────────────────────────────────────────────────────
+// Header
 .bp-header { flex: 0 0 auto; }
 
 .bp-title-row { margin-bottom: 0.5rem; }
@@ -21,7 +21,7 @@ $accent: #6366f1;
   gap: 0.5rem;
   margin: 0 0 0.15rem;
   font-weight: 700;
-  i { color: $accent; }
+  i { color: var(--po-accent-text); }
 }
 
 .bp-subtitle {
@@ -66,7 +66,7 @@ $accent: #6366f1;
   &.active {
     border-color: $accent;
     background: rgba(99, 102, 241, 0.12);
-    color: $accent;
+    color: var(--po-accent-text);
   }
 }
 
@@ -84,7 +84,7 @@ $accent: #6366f1;
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
   }
 }
-.bp-prompt-icon { color: $accent; font-size: 1.1rem; }
+.bp-prompt-icon { color: var(--po-accent-text); font-size: 1.1rem; }
 .bp-prompt-input {
   flex: 1;
   min-height: 34px;
@@ -103,15 +103,15 @@ $accent: #6366f1;
   height: 36px;
   border-radius: 10px;
   border: 0;
-  background: $accent;
-  color: #fff;
+  background: var(--po-accent);
+  color: var(--po-accent-on);
   font-size: 1.05rem;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   &:disabled { opacity: 0.45; cursor: default; }
-  &:not(:disabled):hover { background: #4f46e5; }
+  &:not(:disabled):hover { background: var(--po-accent-hover); }
 }
 
 .bp-launch {
@@ -150,11 +150,11 @@ $accent: #6366f1;
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  &:hover:not(:disabled) { border-color: $accent; color: $accent; }
+  &:hover:not(:disabled) { border-color: $accent; color: var(--po-accent-text); }
   &:disabled { opacity: 0.5; cursor: default; }
 }
 
-// ── Split ─────────────────────────────────────────────────────────
+// Split
 .bp-split {
   flex: 1 1 auto;
   min-height: 560px;
@@ -202,7 +202,7 @@ $accent: #6366f1;
   height: 9px;
   border-radius: 50%;
   background: #484f58;
-  &.on { background: #3fb950; box-shadow: 0 0 6px rgba(63, 185, 80, 0.7); }
+  &.on { background: #3fb950; }
 }
 
 .bp-pane-body {
@@ -226,7 +226,7 @@ $accent: #6366f1;
   text-align: center;
 }
 
-// ── Mirror navbar + tabs ──────────────────────────────────────────
+// Mirror navbar + tabs
 .bp-navbar { justify-content: flex-start; }
 .bp-nav {
   width: 28px;
@@ -303,7 +303,7 @@ $accent: #6366f1;
 }
 .bp-tab-new { padding: 0 0.5rem; i { margin: 0; } }
 
-// ── Mirror surface ────────────────────────────────────────────────
+// Mirror surface
 .bp-mirror-host {
   position: absolute;
   inset: 0;
@@ -321,7 +321,7 @@ $accent: #6366f1;
   -webkit-user-drag: none;
 }
 
-// ── Setup card (Chrome not reachable) ─────────────────────────────
+// Setup card (Chrome not reachable)
 .bp-setup {
   position: absolute;
   inset: 0;
@@ -337,14 +337,14 @@ $accent: #6366f1;
   p { margin: 0; max-width: 460px; color: #8b949e; font-size: 0.85rem; }
   code { color: #d2a8ff; font-size: 0.75rem; }
 }
-.bp-setup-icon { font-size: 2.6rem; color: $accent; }
+.bp-setup-icon { font-size: 2.6rem; color: var(--po-accent-text); }
 .bp-setup-hint { font-size: 0.75rem !important; }
 
-// ── Misc ──────────────────────────────────────────────────────────
+// Misc
 .bp-spin { display: inline-block; animation: bp-rotate 0.9s linear infinite; }
 @keyframes bp-rotate { to { transform: rotate(360deg); } }
 
-// ── Setup guide ───────────────────────────────────────────────────
+// Setup guide
 .bp-guide {
   max-height: 46vh;
   overflow: auto;
@@ -440,7 +440,7 @@ $accent: #6366f1;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  color: $accent;
+  color: var(--po-accent-text);
   font-size: 0.82rem;
   font-weight: 600;
   text-decoration: none;
@@ -454,11 +454,11 @@ $accent: #6366f1;
   border: 1px solid rgba(99, 102, 241, 0.3);
   background: rgba(99, 102, 241, 0.07);
   p { margin: 0 0 0.4rem; }
-  i { color: $accent; }
+  i { color: var(--po-accent-text); }
 }
-.bp-mini-accent { border-color: $accent; color: $accent; }
+.bp-mini-accent { border-color: $accent; color: var(--po-accent-text); }
 
-// ── Which Chrome the agent drives (segmented control) ─────────────
+// Which Chrome the agent drives (segmented control)
 .bp-seg {
   display: inline-flex;
   border: 1px solid var(--bs-border-color, #d1d5db);
@@ -479,6 +479,6 @@ $accent: #6366f1;
   cursor: pointer;
   white-space: nowrap;
   & + & { border-left: 1px solid var(--bs-border-color, #d1d5db); }
-  &:hover { color: $accent; }
-  &.active { background: rgba(99, 102, 241, 0.12); color: $accent; }
+  &:hover { color: var(--po-accent-text); }
+  &.active { background: rgba(99, 102, 241, 0.12); color: var(--po-accent-text); }
 }

@@ -581,6 +581,14 @@ fn route(
             .and_then(|e| e.get("hook_event_name"))
             .and_then(|v| v.as_str())
             == Some("PreToolUse");
+        if is_pre_tool_use {
+            if let Some(reason) = payload
+                .get("event")
+                .and_then(|e| crate::commands::agent_ctl::redirect_local_open(app, session_id, e))
+            {
+                return json_response(&json!({ "ok": true, "autoApprove": false, "deny": reason }));
+            }
+        }
         let should_auto_approve = is_pre_tool_use
             && (manager.auto_approve(session_id)
                 || payload
@@ -626,6 +634,17 @@ fn route(
 
         let is_pre_tool_use =
             event.get("hook_event_name").and_then(|v| v.as_str()) == Some("PreToolUse");
+        if let Some(reason) =
+            crate::commands::agent_ctl::redirect_local_open(app, &session_id, &event)
+        {
+            return json_response(&json!({
+                "hookSpecificOutput": {
+                    "hookEventName": "PreToolUse",
+                    "permissionDecision": "deny",
+                    "permissionDecisionReason": reason,
+                }
+            }));
+        }
         let allow = is_pre_tool_use
             && (manager.auto_approve(&session_id)
                 || crate::commands::session_state::approves_tool(&session_id, &event));
@@ -901,6 +920,13 @@ fn dispatch_hook_event(app: &AppHandle, manager: &Arc<HookManager>, payload: &Va
             // Tool use → turn opened → in_progress ("running" is no longer used:
             // it meant both "PTY alive" and "working", so always green).
             manager.update_session_status(&session_id, "in_progress");
+            // Work that outlives the turn (background Bash, Monitor):
+            // auto-standby will check the processes before parking.
+            if crate::commands::session::is_background_task_tool(&tool_name, &tool_input) {
+                use tauri::Manager;
+                app.state::<Arc<crate::commands::session::SessionManager>>()
+                    .note_background_task(&session_id);
+            }
         }
 
         // ── Session start ───────────────────────────────────────────

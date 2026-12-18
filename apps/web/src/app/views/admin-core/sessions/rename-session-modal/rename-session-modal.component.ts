@@ -29,7 +29,7 @@ import { TranslateModule } from '@ngx-translate/core';
     <div class="modal-footer">
       <button class="btn btn-sm btn-secondary" (click)="modal.dismiss()">{{ "BUTTONS.Cancel" | translate }}</button>
       <button class="btn btn-sm btn-primary" (click)="submit()" [disabled]="!name.trim()">
-        <iconify-icon icon="solar:check-circle-bold" width="14"></iconify-icon>
+        <iconify-icon icon="lucide:circle-check" width="14"></iconify-icon>
         {{ "BUTTONS.Save" | translate }}
       </button>
     </div>

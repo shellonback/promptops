@@ -192,13 +192,13 @@ const PREVIEW_SESSION = 'plugin-studio-preview';
     .psb-btn.psb-more { width: auto; padding: 0 6px; }
     /* Terminal bar: same bare buttons as review, echo and Chrome (24px, 14px icon). */
     :host(.psb-toolbar) .psb-btn { width: 24px; height: 24px; border-radius: 5px; font-size: 14px; opacity: .7; }
-    :host(.psb-toolbar) .psb-btn:hover:not(:disabled) { opacity: 1; background: var(--po-bg-2); color: var(--po-accent, #a5b4fc); }
+    :host(.psb-toolbar) .psb-btn:hover:not(:disabled) { opacity: 1; background: var(--po-bg-2); color: var(--po-accent-text); }
     :host(.psb-toolbar) .psb-btn.psb-more { width: auto; }
     :host(.psb-toolbar) .psb-menu { right: 0; bottom: calc(100% + 4px); }
     /* Session header: same badges as SSH, Database and Docker (icon + title). */
     :host(.psb-header) .psb-btn { width: auto; height: auto; gap: .3rem; padding: .2rem .5rem; border-radius: 6px; border: 1px solid rgba(129, 140, 248, .3);
-      color: #818cf8; font-size: .72rem; font-weight: 600; }
-    :host(.psb-header) .psb-btn:hover:not(:disabled) { background: rgba(129, 140, 248, .1); border-color: rgba(129, 140, 248, .45); color: #818cf8; }
+      color: var(--po-accent-text); font-size: .72rem; font-weight: 600; }
+    :host(.psb-header) .psb-btn:hover:not(:disabled) { background: rgba(129, 140, 248, .1); border-color: rgba(129, 140, 248, .45); color: var(--po-accent-text); }
     :host(.psb-header) .psb-btn i:first-child { font-size: 16px; }
     :host(.psb-header) .psb-menu { top: calc(100% + 6px); bottom: auto; }
     /* AI Squad / Goal / Worker row: same pill as the meta-chips. */

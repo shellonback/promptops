@@ -1,11 +1,11 @@
 //! Commands for the `main` webview (the only one the ACL grants them to).
 
 use super::{
-    contract_permission, err, host, manifest_pages, manifest_permissions, manifest_providers,
-    manifest_repository, manifest_session_buttons, native, now_secs, raw_base, sha256_hex,
-    valid_plugin_id, valid_rel_path, valid_version, validate_category_permissions,
-    validate_permissions, write_atomic, InstallSpec, InstalledPlugin, PluginRuntime, MANIFEST_FILE,
-    MAX_FILE_BYTES, RAW_HOST,
+    check_page_result, contract_permission, err, host, manifest_pages, manifest_permissions,
+    manifest_providers, manifest_repository, manifest_session_buttons, native, now_secs,
+    page_method_allowed, raw_base, sha256_hex, strip_page_context, valid_plugin_id, valid_rel_path,
+    valid_version, validate_category_permissions, validate_permissions, write_atomic, InstallSpec,
+    InstalledPlugin, PluginRuntime, MANIFEST_FILE, MAX_FILE_BYTES, RAW_HOST,
 };
 use serde_json::{json, Map, Value};
 use std::{collections::BTreeMap, fs, path::PathBuf, sync::Arc, time::Duration};
@@ -448,21 +448,30 @@ pub async fn plugin_runtime_invoke(
             ));
         }
     }
+    let mut page = None;
     if kind == "pages" {
         // A page opens only if it is in the approved manifest: the first argument is its id.
+        // `panel` exists only for `ui: "html"` pages.
         let page_id = args
             .as_ref()
             .and_then(|a| a.get(0))
             .and_then(Value::as_str)
             .unwrap_or("");
-        if !matches!(method.as_str(), "open" | "event")
-            || !plugin.pages.iter().any(|p| p.id == page_id)
-        {
+        let decl = plugin
+            .pages
+            .iter()
+            .find(|p| p.id == page_id)
+            .filter(|p| page_method_allowed(p, &method));
+        let Some(decl) = decl else {
             return Err("page or method not declared by this plugin".into());
+        };
+        page = Some(decl.clone());
+        if let Some(a) = args.as_mut() {
+            strip_page_context(&plugin.permissions, a);
         }
     }
     let started = std::time::Instant::now();
-    let result = host::invoke(
+    let mut result = host::invoke(
         &app,
         &rt,
         &plugin_id,
@@ -471,6 +480,9 @@ pub async fn plugin_runtime_invoke(
         &args.unwrap_or(Value::Array(vec![])),
     )
     .await;
+    if let (Some(page), Ok(value)) = (page.as_ref(), result.as_ref()) {
+        result = check_page_result(page, &method, value.clone());
+    }
     rt.audit(json!({
         "ts": now_secs(), "plugin": plugin_id, "method": "invoke", "target": format!("{kind}.{method}"),
         "ok": result.is_ok(), "error": result.as_ref().err(), "ms": started.elapsed().as_millis() as u64,

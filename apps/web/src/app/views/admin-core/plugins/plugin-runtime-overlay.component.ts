@@ -91,8 +91,8 @@ import { PluginConfirmRequest, PluginRuntimeService } from './plugin-runtime.ser
   changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .pro-toasts { position: fixed; right: 16px; bottom: 16px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; max-width: 340px; pointer-events: none; }
-    .pro-toast { background: var(--promptops-body-bg); color: var(--promptops-body-color); border: 1px solid var(--promptops-border-color);
-      border-left: 3px solid var(--po-accent, #4f46e5); border-radius: 8px; padding: 8px 12px; font-size: .82rem; box-shadow: 0 6px 20px rgba(0,0,0,.18);
+    .pro-toast { background: var(--promptops-body-bg); color: var(--promptops-body-color); border: 1px solid var(--po-accent, #4f46e5);
+      border-radius: 8px; padding: 8px 12px; font-size: .82rem; box-shadow: 0 6px 20px rgba(0,0,0,.18);
       overflow-wrap: anywhere; }
     .pro-from { font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; opacity: .65; }
     .pro-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 2001; }

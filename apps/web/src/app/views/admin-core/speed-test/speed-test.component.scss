@@ -20,7 +20,7 @@
   margin: 0 0 0.25rem;
   font-weight: 700;
 
-  i { color: #6366f1; }
+  i { color: var(--po-accent-text, #6366f1); }
 }
 
 .st-subtitle {
@@ -30,7 +30,8 @@
 }
 
 .st-run-btn {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: var(--po-accent, #6366f1);
+  color: var(--po-accent-on, #fff);
   border: none;
 
   &:disabled { opacity: 0.5; }
@@ -56,10 +57,10 @@
   text-transform: none;
   letter-spacing: 0;
   margin-left: 0.5rem;
-  color: #8b5cf6;
+  color: var(--po-accent-text, #6366f1);
 }
 
-// ── Model picker — 3 comparison slots (hdblog-compara style) ──────────
+// Model picker — 3 comparison slots (hdblog-compara style)
 .st-slots {
   display: flex;
   align-items: stretch;
@@ -77,9 +78,8 @@
   border-radius: 50%;
   font-size: 0.72rem;
   font-weight: 800;
-  color: #fff;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
+  color: var(--po-accent-on, #fff);
+  background: var(--po-accent, #6366f1);
 }
 
 .st-slot {
@@ -101,12 +101,10 @@
     border-style: solid;
     border-color: rgba(99, 102, 241, 0.55);
     background: rgba(99, 102, 241, 0.04);
-    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.1);
   }
 
   &.testing {
-    border-color: #f59e0b;
-    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.18);
+    border-color: var(--po-warning, #f59e0b);
   }
 }
 
@@ -119,14 +117,15 @@
   border-radius: 50%;
   font-size: 1.7rem;
   color: #fff;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  /* fallback only: the template paints the provider's brand color inline */
+  background: var(--po-accent, #6366f1);
   margin-bottom: 0.35rem;
 
-  &.codex { background: linear-gradient(135deg, #0f766e, #10b981); }
+  &.codex { background: #10b981; }
 
   &.empty {
     background: rgba(99, 102, 241, 0.1);
-    color: #8b5cf6;
+    color: var(--po-accent-text, #6366f1);
   }
 }
 
@@ -161,14 +160,14 @@
   padding: 0.15rem;
   line-height: 1;
 
-  &:hover:not(:disabled) { color: #ef4444; }
+  &:hover:not(:disabled) { color: var(--po-error, #ef4444); }
   &:disabled { opacity: 0.4; cursor: not-allowed; }
 }
 
 .st-badge-testing {
   font-size: 0.7rem;
   font-weight: 700;
-  color: #f59e0b;
+  color: var(--po-warning, #f59e0b);
 }
 
 @media (max-width: 640px) {
@@ -176,7 +175,7 @@
   .st-slot { min-height: 0; }
 }
 
-// ── Task presets ──────────────────────────────────────────────────────
+// Task presets
 .st-task-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -192,13 +191,12 @@
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
 
-  &:hover:not(:disabled) { border-color: #8b5cf6; }
+  &:hover:not(:disabled) { border-color: var(--po-accent, #6366f1); }
   &:disabled { opacity: 0.55; cursor: not-allowed; }
 
   &.active {
-    border-color: #6366f1;
+    border-color: var(--po-accent, #6366f1);
     background: rgba(99, 102, 241, 0.06);
-    box-shadow: 0 2px 10px rgba(99, 102, 241, 0.12);
   }
 }
 
@@ -208,7 +206,7 @@
   gap: 0.5rem;
   margin-bottom: 0.3rem;
 
-  i { color: #6366f1; font-size: 1.1rem; }
+  i { color: var(--po-accent-text, #6366f1); font-size: 1.1rem; }
 }
 
 .st-task-name { font-weight: 700; }
@@ -219,8 +217,8 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #10b981;
-  background: rgba(16, 185, 129, 0.12);
+  color: var(--po-success, #10b981);
+  background: var(--po-success-bg, rgba(16, 185, 129, 0.12));
   padding: 0.1rem 0.4rem;
   border-radius: 999px;
 }
@@ -231,7 +229,7 @@
   color: var(--bs-secondary-color, #6b7280);
 }
 
-// ── Codebase target ───────────────────────────────────────────────────
+// Codebase target
 .st-target-row {
   display: flex;
   align-items: flex-start;
@@ -251,20 +249,20 @@
   flex: 1 1 320px;
   padding: 0.6rem 0.85rem;
   border-radius: 0.6rem;
-  background: rgba(16, 185, 129, 0.08);
+  background: var(--po-success-bg, rgba(16, 185, 129, 0.12));
   border: 1px solid rgba(16, 185, 129, 0.25);
   font-size: 0.78rem;
   line-height: 1.45;
   color: var(--bs-body-color);
 
   i {
-    color: #10b981;
+    color: var(--po-success, #10b981);
     font-size: 1rem;
     margin-top: 0.1rem;
   }
 }
 
-// ── Running panel: compact strip + spinner + stop ─────────────────────
+// Running panel: compact strip + spinner + stop
 .st-run-panel {
   display: flex;
   flex-direction: column;
@@ -291,8 +289,8 @@
   gap: 0.35rem;
   min-width: 170px;
 
-  &.done .st-spinner-ring { background: #10b981; }
-  &.failed .st-spinner-ring { background: #ef4444; }
+  &.done .st-spinner-ring { background: var(--po-success, #10b981); }
+  &.failed .st-spinner-ring { background: var(--po-error, #ef4444); }
 }
 
 .st-spinner-ring {
@@ -307,6 +305,7 @@
   align-items: center;
   justify-content: center;
   margin-bottom: 0.35rem;
+  /* reason: the conic gradient is the progress itself (filled share = --pct). */
 
   // Latency round has no known duration → spin the whole ring instead.
   &.indeterminate {
@@ -323,7 +322,7 @@
   align-items: center;
   justify-content: center;
   color: #fff;
-  background: #6366f1;
+  background: var(--po-accent, #6366f1);
 
   .st-spinner-ring.indeterminate & { animation: st-spin-rev 1s linear infinite; }
 }
@@ -337,11 +336,11 @@
   font-size: 1.6rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: #6366f1;
+  color: var(--po-accent-text, #6366f1);
   margin-top: 0.15rem;
 
-  &.done { color: #10b981; }
-  &.failed { color: #ef4444; }
+  &.done { color: var(--po-success, #10b981); }
+  &.failed { color: var(--po-error, #ef4444); }
 }
 
 // Big centered Run button below the model slots.
@@ -359,21 +358,19 @@
   padding: 0.85rem 2.6rem;
   font-size: 1.05rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--po-accent-on, #fff);
   border: none;
   border-radius: 999px;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
-  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
-  transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+  background: var(--po-accent, #6366f1);
+  transition: background 0.15s, opacity 0.15s;
 
   i { margin-right: 0.35rem; }
 
   &:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 22px rgba(99, 102, 241, 0.45);
-    color: #fff;
+    background: var(--po-accent-hover, #4f46e5);
+    color: var(--po-accent-on, #fff);
   }
-  &:disabled { opacity: 0.45; color: #fff; }
+  &:disabled { opacity: 0.45; color: var(--po-accent-on, #fff); }
 }
 
 .st-run-sub {
@@ -393,20 +390,18 @@
   color: #fff;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(135deg, #ef4444, #dc2626);
-  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
-  transition: transform 0.15s, box-shadow 0.15s;
+  background: var(--po-error, #ef4444);
+  transition: opacity 0.15s;
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.45);
+    opacity: 0.9;
   }
 }
 
 @keyframes st-spin { to { transform: rotate(360deg); } }
 @keyframes st-spin-rev { to { transform: rotate(-360deg); } }
 
-// ── Terminal ──────────────────────────────────────────────────────────
+// Terminal
 .st-log-toggle-row { margin-top: 1.5rem; }
 .st-log-toggle {
   display: inline-flex;
@@ -420,12 +415,13 @@
   cursor: pointer;
   padding: 0;
 
-  &:hover { color: #6366f1; }
-  .st-count { color: #8b5cf6; }
+  &:hover { color: var(--po-accent-text, #6366f1); }
+  .st-count { color: var(--po-accent-text, #6366f1); }
 }
 .st-muted { color: rgba(148, 163, 184, 0.7); }
 
 .st-terminal {
+  /* reason: terminal output pane, dark in both themes like every terminal in the app. */
   background: #0f1117;
   color: #c9d1d9;
   border-radius: 0.75rem;
@@ -441,8 +437,8 @@
   .st-line { min-height: 1.15em; }
 }
 
-// ── Winner banner ─────────────────────────────────────────────────────
-// ── Per-axis leaders (no single winner) ───────────────────────────────
+// Winner banner
+// Per-axis leaders (no single winner)
 .st-leaders {
   display: flex;
   flex-wrap: wrap;
@@ -456,7 +452,7 @@
   gap: 0.15rem;
   padding: 0.7rem 0.9rem;
   border-radius: 0.75rem;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+  background: var(--po-accent-muted-bg, rgba(99, 102, 241, 0.1));
   border: 1px solid rgba(99, 102, 241, 0.28);
 }
 .st-leader-label {
@@ -482,7 +478,7 @@
   color: var(--bs-secondary-color, #6b7280);
 }
 
-// ── Accuracy audit (auditability: why a point was lost) ────────────────
+// Accuracy audit (auditability: why a point was lost)
 .st-audit {
   margin-top: 1rem;
   border: 1px solid var(--bs-border-color, #e5e7eb);
@@ -508,13 +504,13 @@
     vertical-align: top;
   }
   th { font-weight: 700; background: rgba(99, 102, 241, 0.06); }
-  td.ok { color: #16a34a; }
-  td.no { color: #dc2626; }
+  td.ok { color: var(--po-success, #10b981); }
+  td.no { color: var(--po-error, #ef4444); }
 }
 .st-audit-q { max-width: 320px; }
 .st-audit-exp { font-family: var(--bs-font-monospace, monospace); }
 
-// ── Comparison table (hdblog-compara style) ───────────────────────────
+// Comparison table (hdblog-compara style)
 .st-compare-wrap { overflow-x: auto; }
 
 .st-compare {
@@ -560,7 +556,7 @@
   flex: 0 0 auto;
 }
 .st-th-name { font-weight: 700; }
-.st-th-trophy { color: #f59e0b; }
+.st-th-trophy { color: var(--po-warning, #f59e0b); }
 
 .st-metric-col { min-width: 190px; }
 .st-metric-name { font-weight: 700; }
@@ -579,7 +575,7 @@
   }
 }
 
-.st-fail { color: #ef4444; font-weight: 600; font-size: 0.8rem; }
+.st-fail { color: var(--po-error, #ef4444); font-weight: 600; font-size: 0.8rem; }
 
 .st-bar {
   margin-top: 0.35rem;
@@ -595,7 +591,7 @@
   background: #a5b4fc;
   transition: width 0.4s ease;
 
-  &.st-bar-best { background: linear-gradient(90deg, #6366f1, #8b5cf6); }
+  &.st-bar-best { background: var(--po-accent, #6366f1); }
 }
 
 .st-rounds {
@@ -606,7 +602,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-// ── Share (same UX as the profile contribution heatmap) ──────────────
+// Share (same UX as the profile contribution heatmap)
 .st-results-header {
   display: flex;
   align-items: center;
@@ -633,10 +629,10 @@
   padding: 0.4rem 0.7rem;
   border-radius: 9px;
   border: 1px solid rgba(99, 102, 241, 0.2);
-  background: rgba(255, 255, 255, 0.6);
-  color: #4f46e5;
+  background: var(--po-bg-2, #fff);
+  color: var(--po-accent-text, #6366f1);
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
 
   i { font-size: 1rem; }
 
@@ -651,24 +647,19 @@
     border: none;
     padding: 0.45rem 0.85rem;
 
-    &:hover:not(:disabled) { transform: translateY(-2px); }
-
+    /* reason: Facebook and LinkedIn brand colors identify the share target. */
     &.fb {
       background: #1877f2;
-      box-shadow: 0 2px 6px rgba(24, 119, 242, 0.35);
 
       &:hover:not(:disabled) {
         background: #0c63d4;
-        box-shadow: 0 6px 16px rgba(24, 119, 242, 0.45);
       }
     }
     &.li {
       background: #0a66c2;
-      box-shadow: 0 2px 6px rgba(10, 102, 194, 0.35);
 
       &:hover:not(:disabled) {
         background: #08529b;
-        box-shadow: 0 6px 16px rgba(10, 102, 194, 0.45);
       }
     }
   }
@@ -704,7 +695,7 @@
   font-weight: 700;
   margin: 0.5rem 0 0.85rem;
 
-  i { color: #6366f1; }
+  i { color: var(--po-accent-text, #6366f1); }
 }
 .st-share-surface.exporting .st-export-title { display: flex; }
 
@@ -732,7 +723,7 @@
   .st-share-btn.brand .st-share-btn-label { display: inline; }
 }
 
-// ── Baselines, queue states & test modes (sequential-run upgrade) ──────
+// Baselines, queue states & test modes (sequential-run upgrade)
 
 // Mode cards reuse the task-card look; iconify icons need explicit sizing.
 .st-task-head iconify-icon {
@@ -754,7 +745,7 @@
   gap: 0.3rem;
   font-size: 0.72rem;
   font-weight: 700;
-  color: #f59e0b;
+  color: var(--po-warning, #f59e0b);
 }
 
 .st-slot-baseline {
@@ -777,6 +768,7 @@
   padding: 0.1rem 0.4rem;
   border-radius: 999px;
 
+  /* reason: one hue per model class (fast / balanced / reasoning) is a category legend. */
   &[data-tier='fast'] { color: #10b981; background: rgba(16, 185, 129, 0.12); }
   &[data-tier='balanced'] { color: #6366f1; background: rgba(99, 102, 241, 0.12); }
   &[data-tier='reasoning'] { color: #8b5cf6; background: rgba(139, 92, 246, 0.12); }
@@ -796,9 +788,9 @@
   padding: 0.12rem 0.5rem;
   border-radius: 999px;
 
-  &[data-class='within'] { color: #10b981; background: rgba(16, 185, 129, 0.12); }
-  &[data-class='below'] { color: #f59e0b; background: rgba(245, 158, 11, 0.14); }
-  &[data-class='above'] { color: #3b82f6; background: rgba(59, 130, 246, 0.12); }
+  &[data-class='within'] { color: var(--po-success, #10b981); background: var(--po-success-bg, rgba(16, 185, 129, 0.12)); }
+  &[data-class='below'] { color: var(--po-warning, #f59e0b); background: var(--po-warning-bg, rgba(245, 158, 11, 0.14)); }
+  &[data-class='above'] { color: var(--po-info, #3b82f6); background: var(--po-info-bg, rgba(59, 130, 246, 0.12)); }
   &[data-class='unknown'] { color: var(--bs-secondary-color, #9ca3af); background: rgba(148, 163, 184, 0.14); }
 }
 
@@ -813,7 +805,7 @@
   margin-top: 0.35rem;
   font-size: 0.7rem;
   font-weight: 700;
-  color: #6366f1;
+  color: var(--po-accent-text, #6366f1);
 
   i { font-size: 0.8rem; margin-right: 0.2rem; }
 }
@@ -830,7 +822,7 @@
   font-size: 0.75rem;
 }
 
-// ── Run entertainment: ONE global clock, breathing ring, quips, confetti ──
+// Run entertainment: ONE global clock, breathing ring, quips, confetti
 
 .st-global-clock {
   text-align: center;
@@ -842,10 +834,7 @@
   font-weight: 800;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--po-accent-text, #6366f1);
 }
 
 .st-clock-sub {
@@ -866,7 +855,7 @@
 .st-queue-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #6366f1, #8b5cf6);
+  background: var(--po-accent, #6366f1);
   transition: width 0.6s ease;
 }
 
@@ -947,6 +936,7 @@
   }
 }
 
+// reason: confetti is a deliberate multicolor celebration burst, shown for 2.4s when a model finishes.
 $st-confetti-colors: #6366f1, #8b5cf6, #10b981, #f59e0b, #ef4444,
   #3b82f6, #ec4899, #14b8a6, #eab308, #a855f7;
 $st-confetti-x: -86px, -60px, -32px, -12px, 10px, 30px, 56px, 84px, -98px, 98px;
@@ -978,7 +968,7 @@ $st-confetti-y: -70px, -96px, -58px, -102px, -64px, -94px, -72px, -88px, -38px, 
   to { opacity: 1; transform: translateY(0); }
 }
 
-// ── Mode selector: 6 modes on ONE row, taller cards with the exercise story ──
+// Mode selector: 6 modes on ONE row, taller cards with the exercise story
 
 .st-task-grid.st-mode-row {
   grid-template-columns: repeat(6, minmax(0, 1fr));

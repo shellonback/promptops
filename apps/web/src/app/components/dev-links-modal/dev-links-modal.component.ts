@@ -29,13 +29,13 @@ import { SwalService } from '@core/services/swal.service';
                 <span class="dl-project">· {{ projectName }}</span>
               }
             </span>
-            <button class="dl-close po-modal-close" (click)="close()" [attr.aria-label]="'BUTTONS.Close' | translate"><iconify-icon icon="solar:close-circle-linear" width="18"></iconify-icon></button>
+            <button class="dl-close po-modal-close" (click)="close()" [attr.aria-label]="'BUTTONS.Close' | translate"><iconify-icon icon="lucide:circle-x" width="18"></iconify-icon></button>
           </div>
 
           <div class="dl-body po-modal-body">
             @if (!workspacePath) {
               <div class="dl-empty">
-                <iconify-icon icon="solar:folder-error-linear" width="22"></iconify-icon>
+                <iconify-icon icon="lucide:folder-x" width="22"></iconify-icon>
                 <span>{{ 'DEVLINKS.No workspace' | translate }}</span>
               </div>
             } @else if (loading()) {
@@ -46,7 +46,7 @@ import { SwalService } from '@core/services/swal.service';
             } @else {
               @if (links().length === 0 && !aiLoading()) {
                 <div class="dl-empty">
-                  <iconify-icon icon="solar:link-broken-linear" width="22"></iconify-icon>
+                  <iconify-icon icon="lucide:unlink" width="22"></iconify-icon>
                   <span>{{ 'DEVLINKS.Empty' | translate }}</span>
                 </div>
               }
@@ -58,7 +58,7 @@ import { SwalService } from '@core/services/swal.service';
                       <span class="dl-item-label">
                         {{ link.label }}
                         @if (link.source === 'ai') {
-                          <iconify-icon class="dl-ai-badge" icon="solar:magic-wand-bold" width="12"></iconify-icon>
+                          <iconify-icon class="dl-ai-badge" icon="lucide:wand" width="12"></iconify-icon>
                         }
                       </span>
                       @if (link.description) {
@@ -66,7 +66,7 @@ import { SwalService } from '@core/services/swal.service';
                       }
                       <span class="dl-item-url">{{ link.url }}</span>
                     </span>
-                    <iconify-icon class="dl-item-go" icon="solar:arrow-right-up-linear" width="16"></iconify-icon>
+                    <iconify-icon class="dl-item-go" icon="lucide:arrow-up-right" width="16"></iconify-icon>
                   </button>
                 }
               </div>
@@ -79,7 +79,7 @@ import { SwalService } from '@core/services/swal.service';
               }
               @if (aiError()) {
                 <div class="dl-error slim">
-                  <iconify-icon icon="solar:danger-triangle-linear" width="14"></iconify-icon>
+                  <iconify-icon icon="lucide:triangle-alert" width="14"></iconify-icon>
                   <span>{{ aiError() }}</span>
                 </div>
               }
@@ -97,7 +97,7 @@ import { SwalService } from '@core/services/swal.service';
             <div class="dl-actions">
               @if (canGenerateAi()) {
                 <button class="dl-btn-ai" (click)="generateAi()" [disabled]="aiLoading()">
-                  <iconify-icon icon="solar:magic-wand-bold" width="14"></iconify-icon>
+                  <iconify-icon icon="lucide:wand" width="14"></iconify-icon>
                   {{ (aiGeneratedAt() ? 'DEVLINKS.Refresh AI' : 'DEVLINKS.Find with AI') | translate }}
                 </button>
               }
@@ -112,7 +112,7 @@ import { SwalService } from '@core/services/swal.service';
   styles: `
     .dl-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.4);
-      backdrop-filter: blur(4px); z-index: 1050;
+      z-index: 1050;
       display: flex; align-items: center; justify-content: center;
     }
     .dl-modal {
@@ -138,7 +138,7 @@ import { SwalService } from '@core/services/swal.service';
       background: none; border: none; cursor: pointer;
       color: rgba(100,116,139,0.5); padding: 0.1rem; display: flex;
     }
-    .dl-close:hover { color: #ef4444; }
+    .dl-close:hover { color: var(--po-error); }
     .dl-body {
       padding: 0.85rem 1rem; display: flex; flex-direction: column;
       gap: 0.6rem; overflow-y: auto;
@@ -148,7 +148,7 @@ import { SwalService } from '@core/services/swal.service';
       padding: 1.5rem 0.5rem; font-size: 0.82rem; color: rgba(100,116,139,0.7);
     }
     .dl-loading.slim, .dl-error.slim { padding: 0.5rem; justify-content: flex-start; font-size: 0.75rem; }
-    .dl-error { color: #ef4444; }
+    .dl-error { color: var(--po-error); }
     .dl-list { display: flex; flex-direction: column; gap: 0.4rem; }
     .dl-item {
       display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
@@ -166,14 +166,14 @@ import { SwalService } from '@core/services/swal.service';
       display: flex; align-items: center; gap: 0.3rem;
       font-size: 0.82rem; font-weight: 600;
     }
-    .dl-ai-badge { color: #8b5cf6; }
+    .dl-ai-badge { color: var(--po-accent-text); }
     .dl-item-desc { font-size: 0.72rem; color: rgba(100,116,139,0.75); }
     .dl-item-url {
-      font-size: 0.7rem; color: #6366f1; font-family: ui-monospace, monospace;
+      font-size: 0.7rem; color: var(--po-accent-text); font-family: ui-monospace, monospace;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .dl-item-go { color: rgba(100,116,139,0.5); flex-shrink: 0; }
-    .dl-item:hover .dl-item-go { color: #6366f1; }
+    .dl-item:hover .dl-item-go { color: var(--po-accent-text); }
     .dl-footer {
       display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
       padding: 0.7rem 1rem; border-top: 1px solid rgba(100,116,139,0.08);
@@ -182,10 +182,10 @@ import { SwalService } from '@core/services/swal.service';
     .dl-actions { display: flex; gap: 0.4rem; flex-shrink: 0; }
     .dl-btn-ai {
       display: flex; align-items: center; gap: 0.3rem;
-      padding: 0.4rem 0.7rem; background: #8b5cf6; color: #fff; border: none;
+      padding: 0.4rem 0.7rem; background: var(--po-accent); color: var(--po-accent-on); border: none;
       border-radius: 8px; font-size: 0.75rem; font-weight: 600; cursor: pointer;
     }
-    .dl-btn-ai:hover { background: #7c3aed; }
+    .dl-btn-ai:hover { background: var(--po-accent-hover); }
     .dl-btn-ai:disabled { opacity: 0.6; cursor: not-allowed; }
     .dl-btn-close {
       padding: 0.4rem 0.8rem; border: 1px solid rgba(100,116,139,0.15);
@@ -206,7 +206,7 @@ export class DevLinksModalComponent {
   aiLoading = signal(false);
   aiError = signal<string | null>(null);
   aiGeneratedAt = signal<number | null>(null);
-  browserIcon = signal('solar:global-linear');
+  browserIcon = signal('lucide:globe');
 
   private aiSource = '';
 

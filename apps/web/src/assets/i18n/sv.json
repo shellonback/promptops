@@ -20,7 +20,7 @@
   },
   "ALERT": {
     "Field required": "Fältet {{field}} är obligatoriskt",
-    "Rate limit title": "Lugna ner dig!",
+    "Rate limit title": "För många förfrågningar",
     "Rate limit message": "Du har gjort för många förfrågningar på kort tid. Vänta tills nedkylningen är klar.",
     "Rate limit seconds": "sekunder kvar tills återhämtning"
   },
@@ -106,7 +106,7 @@
   },
   "GIT_WRITER": {
     "Title": "AI Git Writer",
-    "Subtitle": "Förvandla ditt git-arbete till färdiga artefakter — e-postmeddelanden, dokumentation, changelogs, rapporter och överlämningar — genererade lokalt av dina AI-leverantörer.",
+    "Subtitle": "Förvandla ditt git-arbete till färdiga artefakter (e-postmeddelanden, dokumentation, changelogs, rapporter och överlämningar) genererade lokalt av dina AI-leverantörer.",
     "Desktop required": "Genereringen körs via dina lokala AI-leverantörer och kräver PromptOps desktop-app.",
     "Artifact question": "Vad vill du skapa?",
     "Type mail": "E-post",
@@ -123,12 +123,12 @@
     "Type estimate desc": "Uppskattning av arbetsinsats baserad på en analys av kodbasen",
     "Your notes": "Vad ska det innehålla?",
     "Notes optional": "valfritt med länkad kontext",
-    "Draft placeholder mail": "Nyckelpunkter, grova anteckningar eller ett färdigt utkast — t.ex. statusuppdatering till kunden om payment-flow-refaktoreringen...",
-    "Draft placeholder documentation": "Vad som ska dokumenteras och för vem — t.ex. hur den nya sessionsprofil-funktionen fungerar och hur man aktiverar den...",
-    "Draft placeholder changelog": "Något att lyfta fram eller utelämna — eller lämna tomt och låt dina commits tala...",
-    "Draft placeholder report": "Fokus och målgrupp — t.ex. veckovis lägesrapport till produktägaren...",
-    "Draft placeholder handover": "Vad nästa person tar över — t.ex. läget i provider-switch-arbetet inför min semester...",
-    "Draft placeholder estimate": "Beskriv arbetet som ska uppskattas — funktioner, krav, begränsningar och eventuellt ditt dagspris...",
+    "Draft placeholder mail": "Nyckelpunkter, grova anteckningar eller ett färdigt utkast, t.ex. statusuppdatering till kunden om payment-flow-refaktoreringen...",
+    "Draft placeholder documentation": "Vad som ska dokumenteras och för vem, t.ex. hur den nya sessionsprofil-funktionen fungerar och hur man aktiverar den...",
+    "Draft placeholder changelog": "Något att lyfta fram eller utelämna, eller lämna tomt och låt dina commits tala...",
+    "Draft placeholder report": "Fokus och målgrupp, t.ex. veckovis lägesrapport till produktägaren...",
+    "Draft placeholder handover": "Vad nästa person tar över, t.ex. läget i provider-switch-arbetet inför min semester...",
+    "Draft placeholder estimate": "Beskriv arbetet som ska uppskattas: funktioner, krav, begränsningar och eventuellt ditt dagspris...",
     "Tone": "Ton",
     "Tone professional": "Professionell",
     "Tone formal": "Formell",
@@ -147,7 +147,7 @@
     "Model": "Modell",
     "Model auto": "Auto (leverantörens standard)",
     "Link context": "Länka en session eller workspace",
-    "Link context hint": "Länka en workspace eller session så att AI:n kan bygga vidare på ditt faktiska git-arbete (ändringar, senaste commits) — det avgör också i vilket repos docs/-mapp artefakter sparas. Inget lagras och din kod lämnar aldrig din dator.",
+    "Link context hint": "Länka en workspace eller session så att AI:n kan bygga vidare på ditt faktiska git-arbete (ändringar, senaste commits). Det avgör också i vilket repos docs/-mapp artefakter sparas. Inget lagras och din kod lämnar aldrig din dator.",
     "No context": "Ingen länkad kontext",
     "Workspaces": "Workspaces",
     "Sessions": "Sessioner",
@@ -155,8 +155,8 @@
     "Include diff": "Inkludera kod-diff",
     "Include commits": "Inkludera senaste commits",
     "Include files": "Inkludera lista över ändrade filer",
-    "Not a repo": "Den länkade mappen är inte ett git-repository och innehåller inte heller något — kontexten hoppas över.",
-    "Repos found": "Alla git-repositories i den här mappen inkluderas — avmarkera de du inte behöver:",
+    "Not a repo": "Den länkade mappen är inte ett git-repository och innehåller inte heller något. Kontexten hoppas över.",
+    "Repos found": "Alla git-repositories i den här mappen inkluderas. Avmarkera de du inte behöver:",
     "Unlink": "Ta bort länk",
     "Loading context": "Läser git-kontext...",
     "Generate mail": "Generera e-post",
@@ -166,7 +166,7 @@
     "Generate handover": "Generera överlämning",
     "Generate estimate": "Generera offert",
     "Generating": "Genererar...",
-    "Generate needs input": "Skriv några anteckningar eller länka en workspace/session — med länkad kontext kan artefakten genereras direkt från ditt git-arbete.",
+    "Generate needs input": "Skriv några anteckningar eller länka en workspace/session. Med länkad kontext kan artefakten genereras direkt från ditt git-arbete.",
     "Estimate needs context": "Koppla arbetsytan eller sessionen vars kodbas ska analyseras: offerten bygger på den faktiska koden.",
     "Regenerate": "Generera om",
     "Result mail": "Ditt mejl",
@@ -309,7 +309,9 @@
     "More actions": "Fler åtgärder",
     "Search icons": "Sök ikoner…",
     "Opening in main window": "Öppnas i huvudfönstret…",
-    "Beta": "beta"
+    "Beta": "beta",
+    "Delete": "Ta bort",
+    "Save": "Spara"
   },
   "MESSAGE": {
     "Are you sure you want to close PromptOps?": "Är du säker på att du vill stänga PromptOps?",
@@ -345,7 +347,10 @@
     "NoResults": "Inga resultat hittades",
     "SearchWorkspaces": "Workspaces",
     "SearchSessions": "Sessioner",
-    "SearchPrompts": "Prompts"
+    "SearchPrompts": "Prompts",
+    "SearchConversations": "Konversationer",
+    "SearchConversationCopiedTitle": "Kommandot för att återuppta har kopierats",
+    "SearchConversationCopied": "Ingen öppen session innehåller den här konversationen. Klistra in detta i en terminal för att återuppta den: {{command}}"
   },
   "QUICK_ACCESS": {
     "Title": "Snabbåtkomst",
@@ -571,8 +576,8 @@
   "PROFILE": {
     "Share": "Dela",
     "Image copied to clipboard": "Bilden kopierad till urklipp",
-    "Save then attach hint": "Bilden sparad — bifoga den till ditt inlägg",
-    "Paste image hint": "Bilden kopierad — klistra in den i ditt inlägg (Cmd/Ctrl+V)",
+    "Save then attach hint": "Bilden sparad. Bifoga den till ditt inlägg.",
+    "Paste image hint": "Bilden kopierad. Klistra in den i ditt inlägg (Cmd/Ctrl+V).",
     "Share on Facebook": "Dela på Facebook",
     "FB step paste image": "Klistra in bilden i inläggsrutan (Cmd/Ctrl+V)",
     "FB step attach image": "Bifoga den sparade bilden till inläggsrutan",
@@ -591,8 +596,9 @@
     "AGENT": {
       "Finished": "Agenten är klar",
       "Errored": "Agenten stoppade med ett fel",
-      "Exited": "Agenten avslutades — inget körs i terminalen"
-    }
+      "Exited": "Agenten avslutades: inget körs i terminalen"
+    },
+    "FilterUnread": "Olästa"
   },
   "DOCS": {
     "Quick note": "Snabbanteckning",
@@ -712,10 +718,10 @@
     "No action slots": "Inga snabbåtgärder konfigurerade",
     "Drag actions here to queue them": "Dra åtgärder hit för att köa dem",
     "Add Prompt": "Lägg till prompt",
-    "No active session": "Ingen aktiv session — välj eller skapa en först",
-    "Provider not installed": "{{provider}} CLI är inte installerat på den här enheten — sessionen behåller sin nuvarande leverantör.",
+    "No active session": "Ingen aktiv session: välj eller skapa en först",
+    "Provider not installed": "{{provider}} CLI är inte installerat på den här enheten. Sessionen behåller sin nuvarande leverantör.",
     "Provider switch failed": "Kunde inte spara leverantörsbytet — återställt till {{provider}}.",
-    "Sub-agent spawn failed": "Kunde inte starta {{provider}}-agenten — kontrollera att dess CLI är installerat och försök igen.",
+    "Sub-agent spawn failed": "Kunde inte starta {{provider}}-agenten. Kontrollera att dess CLI är installerat och försök igen.",
     "Quick Create Prompt": "Skapa snabbprompt",
     "Rename workspace": "Byt namn på workspace",
     "Workspace path locked hint": "Projektmappen för en arbetsyta kan inte ändras här.",
@@ -730,7 +736,7 @@
     "Wake": "Väck",
     "Park all sessions": "Parkera alla sessioner",
     "Wake all sessions": "Väck alla sessioner",
-    "Standby tooltip": "I viloläge — klicka för att väcka",
+    "Standby tooltip": "I viloläge, klicka för att väcka",
     "ATTENTION": {
       "Waiting tooltip": "Väntar på din inmatning i {{time}}",
       "Group tooltip": "{{count}} väntar på inmatning i {{time}}"
@@ -745,8 +751,8 @@
       "Download failed": "Kunde inte ladda ner filen: {{error}}",
       "Remote folder": "Fjärrmapp",
       "Type": "Anslutningstyp",
-      "Type command": "Kommando (rekommenderas) — ssh, AWS SSM, …",
-      "Type ssh": "SSH — sparad anslutning",
+      "Type command": "Kommando (rekommenderas): ssh, AWS SSM, …",
+      "Type ssh": "SSH (sparad anslutning)",
       "Connect command": "Anslutningskommando",
       "Command hint": "Kommandot öppnar anslutningen och håller den vid liv i sessionens terminal. Exempel: ssh ubuntu@203.0.113.10 · ssh -i ~/.ssh/mykey.pem ec2-user@203.0.113.10 · aws ssm start-session --target i-0123456789abcdef0 (kräver AWS CLI + Session Manager-plugin). Föredra nyckel-/agentautentisering: ingen lösenordsfråga vid anslutning.",
       "Remote path": "Fjärrmapp",
@@ -862,8 +868,8 @@
     "Session History": "Sessionshistorik",
     "History subtitle": "Fullständig tidslinje över workspaces och sessioner",
     "No sessions history": "Inga sessioner",
-    "No events workspace": "Inga händelser i den här workspace — starta en session och skicka en prompt",
-    "No events session": "Session utan historik — skicka en prompt för att börja",
+    "No events workspace": "Inga händelser i den här workspace: starta en session och skicka en prompt",
+    "No events session": "Session utan historik: skicka en prompt för att börja",
     "No events": "Inga händelser registrerade",
     "Select workspace or session": "Välj en workspace eller en session",
     "sessions count": "{{count}} session(er)",
@@ -896,7 +902,7 @@
       "Expand sub-agent": "Expandera agent",
       "Collapse sub-agent": "Minimera agent",
       "Terminate sub-agent": "Avsluta agent",
-      "Bench sub-agent": "Skicka till bänken — förblir aktiv",
+      "Bench sub-agent": "Skicka till bänken (förblir aktiv)",
       "Bring back sub-agent": "Ta tillbaka till aktiva",
       "Bench full": "Bänken är full (max 5)",
       "Quick create prompt": "Skapa snabbprompt",
@@ -979,7 +985,7 @@
       "Lock": "Lås agent",
       "Unlock": "Lås upp agent",
       "Exit focus": "Avsluta fokusläge",
-      "Focus mode": "Dölj sidofält och paneler — bara terminalen"
+      "Focus mode": "Dölj sidofält och paneler (bara terminalen)"
     },
     "INSTALL_GUIDE": {
       "Title": "\"{{provider}}\" CLI hittades inte",
@@ -993,10 +999,10 @@
       "Install Cursor": "Installera Cursor IDE",
       "Cursor download": "Ladda ned och installera Cursor från cursor.com.",
       "Install CLI": "Aktivera CLI-kommando",
-      "Retry": "Jag har installerat det — kontrollera igen",
+      "Retry": "Jag har installerat det, kontrollera igen",
       "Hint": "Efter installationen kan du behöva starta om PromptOps Desktop för att PATH-ändringar ska träda i kraft.",
       "Switch title": "Använd en annan leverantör",
-      "Switch subtitle": "Den här leverantören är inte installerad på den här enheten. Byt den här sessionen till en som är det — du kan byta tillbaka när som helst.",
+      "Switch subtitle": "Den här leverantören är inte installerad på den här enheten. Byt den här sessionen till en som är det. Du kan byta tillbaka när som helst.",
       "Switch not installed": "Inte installerad",
       "Switch failed": "Kunde inte byta leverantör. Kontrollera din anslutning och försök igen.",
       "Auto install": "Automatisk installation",
@@ -1019,16 +1025,16 @@
       "Win path title": "Känns inte \"claude\" igen?",
       "Win path desc": "Lägg till %APPDATA%\\npm i din användar-PATH och öppna sedan PowerShell igen:",
       "Win shell title": "PromptOps kör Claude i PowerShell",
-      "Win shell desc": "Du behöver INTE Git Bash. PromptOps startar \"claude\" direkt i Windows PowerShell — installera bara via npm nedan så är du igång.",
+      "Win shell desc": "Du behöver inte Git Bash. PromptOps startar \"claude\" direkt i Windows PowerShell. Installera bara via npm nedan så är du igång.",
       "Win gitbash title": "Ser du felet \"Git Bash required\"?",
       "Win gitbash desc": "Din claude-code-version är gammal. Uppdatera till den senaste builden som stöder native PowerShell:",
       "Win policy title": "Felet \"running scripts is disabled\" (execution policy)?",
-      "Win policy desc": "På vissa system blockerar PowerShell npm:s skript-shim. Tillåt skript för din användare — inga adminrättigheter behövs, kör bara det här kommandot i terminalen och försök igen:",
+      "Win policy desc": "På vissa system blockerar PowerShell npm:s skript-shim. Tillåt skript för din användare. Inga adminrättigheter behövs, kör bara det här kommandot i terminalen och försök igen:",
       "Win policy admin desc": "Fortfarande blockerad? Om policyn är inställd på datornivå eller av din organisation, öppna PowerShell som administratör och kör:",
       "Copy": "Kopiera",
       "Copied": "Kopierat!",
       "Cursor download mac": "Ladda ned .dmg för macOS och dra Cursor till Applications.",
-      "Cursor download win": "Ladda ned .exe-installationsprogrammet — det registrerar CLI i PATH automatiskt.",
+      "Cursor download win": "Ladda ned .exe-installationsprogrammet. Det registrerar CLI i PATH automatiskt.",
       "Cursor download linux": "Ladda ned AppImage- eller .deb-paketet för Linux.",
       "Cursor CLI win": "Om kommandot inte hittas, öppna Cursor → Ctrl+Shift+P → \"Install 'cursor' command in PATH\", öppna sedan terminalen igen.",
       "Run in terminal": "Kör i terminal",
@@ -1085,7 +1091,7 @@
       "Error save": "Fel vid sparande. Försök igen."
     },
     "AUTO_APPROVE": {
-      "Active indicator": "Auto Approve AKTIV",
+      "Active indicator": "Auto Approve aktiv",
       "On": "PÅ",
       "Off": "AV",
       "New": "ny",
@@ -1134,7 +1140,7 @@
         "Efficiency": "Effektivitet",
         "Cost": "Uppskattad kostnad",
         "Prompts": "Promptar",
-        "Token estimate hint": "Denna leverantör exponerar ingen live-kvot — värden uppskattas från sessionsaktivitet."
+        "Token estimate hint": "Denna leverantör exponerar ingen live-kvot: värden uppskattas från sessionsaktivitet."
       }
     },
     "COMPOSER": {
@@ -1182,7 +1188,7 @@
     "Slot edit hint": "Ctrl+Enter för att spara",
     "HELP": {
       "Tooltip": "Vad gör varje kontroll?",
-      "Title": "Spawn-composer — snabbguide",
+      "Title": "Spawn-composer: snabbguide",
       "Provider": "Leverantör",
       "Provider desc": "Vilken agent-CLI som kör agenten (Claude Code, Codex, Gemini…). Generiskt Shell öppnar i stället en vanlig terminal.",
       "Type": "Typ (feature / fix / bug)",
@@ -1200,7 +1206,7 @@
       "Prompt": "Prompt",
       "Prompt desc": "Uppgiften som ska köras. Skriv @ för att nämna workspace-filer, / för kommandon. Enter spawnar, Shift+Enter lägger till en ny rad.",
       "Enhance": "Förbättra",
-      "Enhance desc": "Skriver om din prompt med AI innan spawn — välj hur djupgående omskrivningen ska vara.",
+      "Enhance desc": "Skriver om din prompt med AI innan spawn. Välj hur djupgående omskrivningen ska vara.",
       "Voice": "Röst",
       "Voice desc": "Diktera prompten med din röst.",
       "Resume": "Återuppta",
@@ -1212,7 +1218,7 @@
     },
     "INTENT": {
       "Title": "AI Squad",
-      "Tagline": "Beskriv ett mål — AI:n genererar ett team av specialiserade agenter som arbetar parallellt i din workspace.",
+      "Tagline": "Beskriv ett mål: AI:n genererar ett team av specialiserade agenter som arbetar parallellt i din workspace.",
       "Cta title": "AI Squad",
       "Cta tooltip": "Starta ett team av AI-agenter parallellt utifrån ett övergripande mål",
       "How it works": "Hur fungerar det?",
@@ -1231,7 +1237,7 @@
       "Provider label": "Leverantör",
       "Provider hint": "AI-assistenten som används av varje startad agent.",
       "Auto approve label": "Auto-godkänn agenter",
-      "Auto approve hint": "När PÅ kör agenter kommandon utan att be om bekräftelse. Låt det vara AV om du är osäker på vad de kommer att göra.",
+      "Auto approve hint": "När det är på kör agenter kommandon utan att be om bekräftelse. Låt det vara av om du är osäker på vad de kommer att göra.",
       "Generate plan": "Generera plan",
       "Generating": "Analyserar ditt mål och genererar planen...",
       "Cancel": "Avbryt",
@@ -1239,7 +1245,7 @@
       "Executing wave": "Kör wave {{ current }}/{{ total }}",
       "Waiting": "väntar",
       "Spawning": "Startar agenter...",
-      "Background hint": "Körning pågår — om du stänger detta fönster fortsätter waves i bakgrunden.",
+      "Background hint": "Körning pågår: om du stänger detta fönster fortsätter waves i bakgrunden.",
       "Background running": "Du kan stänga: waves fortsätter i bakgrunden. Öppna AI Squad igen för att se framsteg.",
       "Stop": "Stoppa",
       "Stop tooltip": "Stoppa waves som ännu inte startats. Redan startade agenter stannar i agent-panelen.",
@@ -1285,7 +1291,8 @@
       "Remove agent": "Ta bort den här agenten",
       "Tasks": "Uppgifter",
       "Scope": "Omfattning",
-      "Boundaries": "Gränser"
+      "Boundaries": "Gränser",
+      "Local plan": "AI-planeraren svarade inte: det här är en grundplan som skapats på den här enheten. Kontrollera agenterna innan du kör den."
     },
     "Create workspace hint": "När det är på skapas (eller återanvänds) en workspace för den valda mappen och sessionen kopplas till den. När det är av förblir sessionen fristående.",
     "Create as workspace toggle": "Skapa (eller återanvänd) en workspace för den här sessionen",
@@ -1318,7 +1325,7 @@
       "New": "Ny profil",
       "NamePlaceholder": "Profilnamn",
       "Delete": "Ta bort profil",
-      "ConfirmDelete": "Bekräfta — sessioner flyttas till Standard",
+      "ConfirmDelete": "Bekräfta (sessioner flyttas till Standard)",
       "Create": "Skapa",
       "ActiveTooltip": "Profil: {{name}}",
       "CreateFailed": "Det gick inte att skapa profilen. Försök igen.",
@@ -1332,7 +1339,7 @@
       "Default name": "Ny mapp",
       "Rename folder": "Byt namn på mappen",
       "Delete folder": "Ta bort mappen",
-      "Confirm delete": "Bekräfta — projekten behålls",
+      "Confirm delete": "Bekräfta (projekten behålls)",
       "Empty hint": "Dra projekt hit",
       "Remove drop zone": "Släpp här för att ta bort från mappen"
     },
@@ -1358,7 +1365,8 @@
         "unsupported-provider": "den här leverantören visar inte vilken modell som används",
         "detecting": "identifierar"
       },
-      "Saves default": "Claude Code sparar den valda modellen som standard för alla nya sessioner, även utanför PromptOps."
+      "Saves default": "Claude Code sparar den valda modellen som standard för alla nya sessioner, även utanför PromptOps.",
+      "Context tooltip": "Använd kontext: {{used}} av {{total}} tokens ({{pct}} %)"
     },
     "CRUMB_NAV": {
       "Folders": "Mappar",
@@ -1754,7 +1762,7 @@
       "Hint": "Den här mappen innehåller {{count}} projekt. Importera den som en mapp med en workspace per projekt?",
       "Hint action": "Importera som mapp",
       "Partial failure": "{{count}} workspaces kunde inte skapas: {{names}}",
-      "Empty workspace tooltip": "Inga sessioner än — klicka för att starta en"
+      "Empty workspace tooltip": "Inga sessioner än: klicka för att starta en"
     },
     "HOST": {
       "Step title": "Välj var den körs",
@@ -1781,7 +1789,15 @@
       "Placeholder": "Sök projekt",
       "Clear": "Rensa sökning",
       "No results": "Inga projekt hittades"
-    }
+    },
+    "Restore_Notice_Title": "Allt kunde inte återställas",
+    "Restore_Notice_Dismiss": "Stäng",
+    "Restore_Notice_list_failed": "Sessionslistan kunde inte läsas in. Du ser den senaste listan som sparats på den här datorn.",
+    "Restore_Notice_partial_list": "{{detail}} sessioner gick inte att läsa och hoppades över.",
+    "Restore_Notice_active_missing": "Sessionen som var öppen, \"{{detail}}\", hittades inte.",
+    "Restore_Notice_point_corrupt": "Layouten som sparats på den här datorn gick inte att läsa. En kopia har behållits och standardlayouten visas.",
+    "Restore_Notice_point_newer": "Den sparade layouten skrevs av en nyare version av PromptOps. Den har inte ändrats.",
+    "Restore_Notice_missing_folders": "{{detail}} sessioner pekar på en mapp som inte längre finns på den här datorn."
   },
   "SUBAGENTS": {
     "Close lead confirm title": "Stänga huvudsessionen?",
@@ -1817,7 +1833,7 @@
     "Prompt": "Prompt",
     "LIMIT": {
       "Title": "{{provider}} har nått sin gräns",
-      "Subtitle": "Återställs {{resets}} — fortsätt med en annan leverantör under tiden.",
+      "Subtitle": "Återställs {{resets}}. Fortsätt med en annan leverantör under tiden.",
       "Subtitle no reset": "Fortsätt med en annan leverantör under tiden.",
       "Pick provider": "Byt till",
       "Pick hint": "Leverantörer som redan är installerade här eller använts tidigare i PromptOps.",
@@ -1846,7 +1862,7 @@
       "FREE": {
         "opencode": "Öppen källkod, inget konto: gratismodeller (OpenCode Zen) eller lokala.",
         "zai": "Z.AI GLM: gratisnivå för GLM-4.5-Flash, kodplan från ~$3/månad.",
-        "kimi": "Kimi K2: startkrediter, billigt API — ingen prenumeration.",
+        "kimi": "Kimi K2: startkrediter, billigt API, ingen prenumeration.",
         "copilot": "Copilot Free: 50 premiumförfrågningar/månad, 2 000 kompletteringar.",
         "grok": "Grok: begränsad daglig gratiskvot, inget kort behövs.",
         "promptops-cli": "PromptOps CLI: lokalt, gratis, ingen extern kvot."
@@ -1865,7 +1881,13 @@
       "Switch failed no target": "Ingen aktiv terminal att starta om med {{provider}} hittades för den här panelen.",
       "Switch handoff not delivered": "{{provider}} körs, men överlämningsmeddelandet levererades inte. Klistra in dina instruktioner i terminalen.",
       "Handoff title": "Överlämningsmeddelande (redigerbart)",
-      "Handoff hint": "— skickas till {{provider}} som första meddelande: uppgift, dina instruktioner, ändrade filer, senaste utdata"
+      "Handoff hint": "(skickas till {{provider}} som första meddelande: uppgift, dina instruktioner, ändrade filer, senaste utdata)",
+      "Account title": "Stanna kvar på {{provider}}, byt till kontot ”{{account}}”",
+      "Account hint": "Det här kontot har inte nått sin gräns. Agenterna startar om på det i samma terminaler med en sammanfattning av arbetet hittills; den tidigare konversationen stannar på det gamla kontot.",
+      "Account auto": "Gör detta automatiskt nästa gång",
+      "Account cta": "Byt till {{account}}",
+      "Account switched title": "{{provider}} har nått sin gräns",
+      "Account switched": "Bytte till kontot ”{{account}}”. Flyttade agenter: {{count}}."
     },
     "REVIEW": {
       "Check with another provider": "Kontrollera med annan leverantör",
@@ -2008,15 +2030,15 @@
     },
     "mainSession": {
       "title": "Ditt kontrollrum",
-      "desc": "Det här är huvudsessionen: AI:n du pratar med, frågar och fattar beslut med. Bra — men på egen hand är det bara början. Den verkliga kraften är ett steg bort… 👇"
+      "desc": "Det här är huvudsessionen: AI:n du pratar med, frågar och fattar beslut med. Bra, men på egen hand är det bara början. Den verkliga kraften är ett steg bort…"
     },
     "spawn": {
       "title": "Spawna en agent",
-      "desc": "Beskriv en uppgift i den här inmatningen — som 'Refaktorera auth-modulen och lägg till tester' — och tryck på Spawn. Varje uppgift blir en dedikerad AI."
+      "desc": "Beskriv en uppgift i den här inmatningen (som 'Refaktorera auth-modulen och lägg till tester') och tryck på Spawn. Varje uppgift blir en dedikerad AI."
     },
     "subAgents": {
       "title": "Släpp loss din squad",
-      "desc": "Dina agents kör parallellt, var och en i sin egen terminal — en söker i filer, en granskar kod, en skriver tester — medan du koordinerar från kontrollrummet. Det är här magin händer.",
+      "desc": "Dina agents kör parallellt, var och en i sin egen terminal (en söker i filer, en granskar kod, en skriver tester) medan du koordinerar från kontrollrummet. Härifrån följer och styr du varje agent.",
       "action": "Skapa din första session →"
     },
     "mock": {
@@ -2146,7 +2168,13 @@
     "Open folder failed": "Det gick inte att öppna mappen: {{error}}",
     "Desktop only": "endast tillgängligt i skrivbordsappen",
     "Unknown error": "okänt fel",
-    "N files": "{{count}} filer"
+    "N files": "{{count}} filer",
+    "Search": "Sök",
+    "Search placeholder": "Sök filer efter namn…",
+    "Clear search": "Rensa sökning",
+    "No matching assets": "Inga filer matchar sökningen",
+    "List view": "Listvy",
+    "Grid view": "Ikonvy"
   },
   "BOARD": {
     "New Session": "Ny session",
@@ -2167,7 +2195,7 @@
     "Run Cleanup": "Rensa nu",
     "Cleanup Confirm Title": "Kör systemrensning?",
     "Cleanup Confirm Message": "Tar bort webbvyns cache samt sökindex, kontextögonblicksbilder och användningsexporter äldre än 7 dagar, och tar bort PromptOps-krokarna ur dina verktygs konfigurationsfiler. Dina sessioner, inställningar och historik rörs inte.",
-    "Cleanup Success": "Rensning klar — frigjorde {{freed}}.",
+    "Cleanup Success": "Rensning klar: frigjorde {{freed}}.",
     "Cleanup Integrations Removed": "PromptOps-hooks borttagna från {{count}} konfigurationsfiler i dina verktyg.",
     "Area semantic-index": "Index för semantisk sökning",
     "Area context-snapshots": "Ögonblicksbilder av projektkontext",
@@ -2355,7 +2383,10 @@
     "Terminal Host Screen": "Snabbt sessionsbyte",
     "Terminal Host Screen Hint": "Appen sparar varje terminals skärm och ritar om den direkt när du byter session eller arbetsyta. Stäng av bara om en terminal ser fel ut efter ett byte.",
     "Agent Chat View": "Chattvy för agenter",
-    "Agent Chat View Hint": "Lägger till en chatt/terminal-växel för Claude Code-agenter: samma samtal visat som meddelanden, med strömmande svar, verktygsanrop och behörighetsförfrågningar som kort. Du kan när som helst gå tillbaka till terminalen."
+    "Agent Chat View Hint": "Lägger till en chatt/terminal-växel för Claude Code-agenter: samma samtal visat som meddelanden, med strömmande svar, verktygsanrop och behörighetsförfrågningar som kort. Du kan när som helst gå tillbaka till terminalen.",
+    "Voice Language Label": "Talat språk",
+    "Voice Language Hint": "Språket du talar i mikrofonen. Automatiskt väljer mellan det senast använda, appens och systemets språk.",
+    "Voice Language Auto": "Automatiskt"
   },
   "SSH": {
     "Security note": "Alla SSH-anslutningar lagras lokalt på din dator, krypterade (AES-256-GCM), i PromptOps-programmappen. Ingen data skickas externt.",
@@ -2400,7 +2431,7 @@
     "Hero_CTA": "Öppna sessioner",
     "Secondary_Label": "Vill du titta runt lite först?",
     "Card_Sessions_Title": "Arbeta med AI i sessioner",
-    "Card_Sessions_Desc": "Starta en session med Claude, Codex eller Gemini: terminal, agents och knowledge — allt på ett ställe.",
+    "Card_Sessions_Desc": "Starta en session med Claude, Codex eller Gemini: terminal, agents och knowledge, allt på ett ställe.",
     "Card_Prompts_Title": "Organisera dina prompts",
     "Card_Prompts_Desc": "Bygg ditt personliga promptbibliotek och versionera det som riktig kod.",
     "Card_Teams_Title": "Samarbeta med ett team",
@@ -2421,7 +2452,7 @@
       "RECOMMENDED": "Rekommenderad",
       "NEW": "Ny",
       "CLOUD": "Cloud",
-      "CLOUD_TOOLTIP": "Requires an account or API key. More advanced AI capabilities.",
+      "CLOUD_TOOLTIP": "Kräver ett konto eller en API-nyckel. Mer avancerade AI-funktioner.",
       "FREE_TOOLTIP": "Ingen betalplan eller API-nyckel behövs. Lokala modeller håller din kod på den här datorn; gratis molnmodeller skickar den till sin leverantör."
     },
     "STATUS": {
@@ -2450,13 +2481,13 @@
       "BEST_FOR": "Bäst för agentiska flerstegsuppgifter och orkestrering.",
       "LIMITATIONS": "Kräver Google-autentisering eller API-nyckel.",
       "MICROCOPY": "Googles agentiska plattform. Multi-agent-orkestrering, resonemang och kodkörning.",
-      "INSTALL_HINT": "Inte upptäckt. Installera: curl -fsSL https://antigravity.google/cli/install.sh | bash — kör sedan `agy` för att logga in."
+      "INSTALL_HINT": "Inte upptäckt. Installera: curl -fsSL https://antigravity.google/cli/install.sh | bash, kör sedan `agy` för att logga in."
     },
     "COPILOT": {
       "BEST_FOR": "Bäst för GitHub-medvetna kodförslag.",
       "LIMITATIONS": "Kräver Copilot CLI och en GitHub Copilot-prenumeration.",
       "MICROCOPY": "Kör GitHub Copilot CLI. Utmärkt i GitHub-workflows.",
-      "INSTALL_HINT": "Hittades inte. Installera GitHub Copilot CLI: npm install -g @github/copilot — kör sedan `copilot` och logga in."
+      "INSTALL_HINT": "Hittades inte. Installera GitHub Copilot CLI: npm install -g @github/copilot, kör sedan `copilot` och logga in."
     },
     "CURSOR": {
       "BEST_FOR": "Bäst för Cursor-stil inline-redigering.",
@@ -2465,34 +2496,34 @@
       "INSTALL_HINT": "Hittades inte. Installera Cursor CLI från cursor.com."
     },
     "ZAI": {
-      "BEST_FOR": "Ideal for cost-effective agentic coding on GLM models via the Z.AI GLM Coding Plan.",
-      "LIMITATIONS": "Requires the Claude Code CLI and a Z.AI GLM Coding Plan API key (ZAI_API_KEY).",
-      "MICROCOPY": "Runs Claude Code against Z.AI's GLM endpoint. Plans from $18/month.",
-      "INSTALL_HINT": "Not detected. Install Claude Code: npm install -g @anthropic-ai/claude-code — then set ZAI_API_KEY."
+      "BEST_FOR": "Perfekt för kostnadseffektiv agentisk kodning på GLM-modeller via Z.AI GLM Coding Plan.",
+      "LIMITATIONS": "Kräver Claude Code CLI och en API-nyckel för Z.AI GLM Coding Plan (ZAI_API_KEY).",
+      "MICROCOPY": "Kör Claude Code mot Z.AI:s GLM-endpoint med din Z.AI API-nyckel.",
+      "INSTALL_HINT": "Hittades inte. Installera Claude Code: npm install -g @anthropic-ai/claude-code, ange sedan ZAI_API_KEY."
     },
     "KIMI": {
-      "BEST_FOR": "Ideal for long-context agentic coding on Kimi K2 models via Moonshot AI's coding plans.",
-      "LIMITATIONS": "Requires the Claude Code CLI and a Moonshot AI API key (KIMI_API_KEY).",
-      "MICROCOPY": "Runs Claude Code against Moonshot's Kimi endpoint. Pay-as-you-go or coding plans.",
-      "INSTALL_HINT": "Not detected. Install Claude Code: npm install -g @anthropic-ai/claude-code — then set KIMI_API_KEY."
+      "BEST_FOR": "Perfekt för agentisk kodning med lång kontext på Kimi K2-modeller via Moonshot AI:s kodningsabonnemang.",
+      "LIMITATIONS": "Kräver Claude Code CLI och en API-nyckel från Moonshot AI (KIMI_API_KEY).",
+      "MICROCOPY": "Kör Claude Code mot Moonshots Kimi-endpoint. Betala per användning eller kodningsabonnemang.",
+      "INSTALL_HINT": "Hittades inte. Installera Claude Code: npm install -g @anthropic-ai/claude-code, ange sedan KIMI_API_KEY."
     },
     "HERMES": {
-      "BEST_FOR": "Ideal for autonomous coding with open model choice (Nous, OpenRouter, OpenAI, Anthropic).",
-      "LIMITATIONS": "Requires the Hermes CLI and a configured backend (run `hermes setup`).",
-      "MICROCOPY": "Uses your Hermes setup. Bring your own model — no lock-in.",
-      "INSTALL_HINT": "Not detected. Install: curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash"
+      "BEST_FOR": "Perfekt för autonom kodning med fritt modellval (Nous, OpenRouter, OpenAI, Anthropic).",
+      "LIMITATIONS": "Kräver Hermes CLI och en konfigurerad backend (kör `hermes setup`).",
+      "MICROCOPY": "Använder din Hermes-konfiguration. Ta med din egen modell: ingen inlåsning.",
+      "INSTALL_HINT": "Hittades inte. Installera: curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash"
     },
     "MUSE": {
-      "BEST_FOR": "Best for agentic coding on Meta's Muse Spark models, with per-task reasoning effort.",
-      "LIMITATIONS": "Requires the Muse Code CLI and a Meta sign-in or META_API_KEY.",
-      "MICROCOPY": "Uses your Muse Code setup (subscription or API key). Reads AGENTS.md.",
-      "INSTALL_HINT": "Not detected. Install: curl -fsSL https://dev.meta.ai/install.sh | sh — then run `muse` to sign in."
+      "BEST_FOR": "Perfekt för agentisk kodning på Metas Muse Spark-modeller, med resonemangsnivå per uppgift.",
+      "LIMITATIONS": "Kräver Muse Code CLI och en Meta-inloggning eller META_API_KEY.",
+      "MICROCOPY": "Använder din Muse Code-konfiguration (abonnemang eller API-nyckel). Läser AGENTS.md.",
+      "INSTALL_HINT": "Hittades inte. Installera: curl -fsSL https://dev.meta.ai/install.sh | sh, kör sedan `muse` för att logga in."
     },
     "GROK": {
-      "BEST_FOR": "Best for real-time reasoning and code generation.",
-      "LIMITATIONS": "Requires an xAI account / Grok CLI login.",
-      "MICROCOPY": "Uses your Grok CLI authentication. xAI's Grok models for reasoning and code.",
-      "INSTALL_HINT": "Not detected. Install the Grok CLI from x.ai and sign in."
+      "BEST_FOR": "Perfekt för resonemang i realtid och kodgenerering.",
+      "LIMITATIONS": "Kräver ett xAI-konto / inloggning i Grok CLI.",
+      "MICROCOPY": "Använder autentiseringen i din Grok CLI. xAI:s Grok-modeller för resonemang och kod.",
+      "INSTALL_HINT": "Hittades inte. Installera Grok CLI från x.ai och logga in."
     },
     "OPENCODE": {
       "BEST_FOR": "Deterministisk kodkörning, refaktorering och lokala workflows.",
@@ -2513,13 +2544,13 @@
       "INSTALL_HINT": "Hittades inte. Installera: npm install -g kodinncli"
     },
     "GENERIC_SHELL": {
-      "BEST_FOR": "Vanlig terminal — ingen AI.",
+      "BEST_FOR": "Vanlig terminal, ingen AI.",
       "LIMITATIONS": "Enbart manuellt arbete: ingen AI-assistans.",
       "MICROCOPY": "En vanlig shell-session. Användbar för att köra kommandon utan AI.",
       "INSTALL_HINT": ""
     },
     "PROMPTOPS_CLI": {
-      "BEST_FOR": "Full coding CLI powered by local or free LLMs. No Anthropic key needed.",
+      "BEST_FOR": "Komplett kodnings-CLI med lokala eller gratis LLM:er. Ingen Anthropic-nyckel behövs.",
       "LIMITATIONS": "Kvaliteten beror på vald modell. Kräver Node.js.",
       "MICROCOPY": "Inbyggd kod-CLI för valfri OpenAI-kompatibel modell, lokal (Ollama, LM Studio, llama.cpp) eller i molnet. Ställ in den under AI-konton.",
       "INSTALL_HINT": "Inbyggd i PromptOps. Kräver Node.js; välj en modell under AI-konton → PromptOps CLI."
@@ -2533,7 +2564,7 @@
     "Local_Micro": "Perfekt för att prova PromptOps på sekunder.",
     "Cloud_Title": "Anslut en leverantör",
     "Cloud_Desc": "Claude Code, Codex, Gemini och fler.",
-    "Cloud_Micro": "Låser upp resonemang och avancerade workflows.",
+    "Cloud_Micro": "Möjliggör resonemang och avancerade workflows.",
     "Badge_Free": "Gratis",
     "Badge_Recommended": "Rekommenderad",
     "Later": "Jag bestämmer senare"
@@ -2571,9 +2602,9 @@
       "Saved": "Tokens sparade",
       "SavedHint": "jämfört med ooptimerad baslinjer",
       "Efficiency": "Effektivitet",
-      "EfficiencyHigh": "Utmärkt — optimeringarna lönar sig",
-      "EfficiencyMedium": "Bra — det finns utrymme för förbättring",
-      "EfficiencyLow": "Baslinje — aktivera fler optimeringar"
+      "EfficiencyHigh": "Utmärkt: optimeringarna lönar sig",
+      "EfficiencyMedium": "Bra: det finns utrymme för förbättring",
+      "EfficiencyLow": "Baslinje: aktivera fler optimeringar"
     },
     "Panels": {
       "ByProvider": "Per leverantör",
@@ -3518,7 +3549,8 @@
     "ai:generate": "Köra en prompt på din egen Claude, utan verktyg och utan filåtkomst. Du ser och bekräftar varje prompt",
     "ai:benchmark": "Mäta hur snabbt dina AI-modeller svarar. PromptOps skriver prompten och tillägget får bara siffror. Du bekräftar varje körning",
     "session:buttons": "Lägga till upp till två knappar i verktygsfältet för varje agentterminal. Allt det skickar till en agent följer din bekräftelseinställning",
-    "composer:read": "Läsa texten du skriver i sessionens composer när du trycker på dess knapp"
+    "composer:read": "Läsa texten du skriver i sessionens composer när du trycker på dess knapp",
+    "sessions:questions": "See the questions your agents are asking you and their options, not the rest of the conversation"
   },
   "BUILTIN_PLUGINS": {
     "Category": {
@@ -3792,6 +3824,22 @@
         "Name": "Agentavgränsning",
         "Desc": "Agentprompter begränsas till senaste ändringar och relevanta filer: ingen bred projektutforskning, bara det som spelar roll"
       }
+    },
+    "USAGE": {
+      "Title": "Användning",
+      "All providers": "alla leverantörer",
+      "Used": "Använt",
+      "Left": "Kvar",
+      "Refresh": "Uppdatera användning",
+      "Updated": "uppdaterad för {{time}} sedan",
+      "Session": "Session",
+      "Week": "Vecka",
+      "This session": "Den här sessionen",
+      "Efficiency report": "Effektivitetsrapport",
+      "Empty": "Ingen användningsdata ännu. Öppna en session så visas den här.",
+      "Detailed": "Detaljerad",
+      "Compact": "Kompakt",
+      "Manage accounts": "Hantera konton…"
     }
   },
   "PROVIDER_ACCOUNTS": {
@@ -4146,7 +4194,7 @@
     "Replace next": "Ersätt nästa",
     "Replace all": "Ersätt alla",
     "Results count": "{{current}} av {{total}} träffar i {{files}} filer",
-    "Too many results": "För många träffar — förfina sökningen",
+    "Too many results": "För många träffar: förfina sökningen",
     "Previous result": "Föregående träff",
     "Next result": "Nästa träff",
     "Searching": "Söker…",
@@ -4156,7 +4204,7 @@
     "Compare head": "Jämför med HEAD (⌥⌘D)",
     "Hide terminal": "Dölj terminal",
     "Show terminal": "Visa terminal (⌃`)",
-    "Preview not supported": "{{name}} — förhandsvisning stöds inte ({{error}})",
+    "Preview not supported": "{{name}}: förhandsvisning stöds inte ({{error}})",
     "Empty before": "Öppna en fil från utforskaren eller tryck på",
     "Empty after": "för att söka",
     "Terminal": "Terminal",
@@ -4776,6 +4824,74 @@
     "Spawn in chat tip": "Öppnar den nya agenten som chatt i stället för terminal. Samma konversation: du kan när som helst växla tillbaka till terminalen.",
     "Copy code": "Kopiera",
     "Copied": "Kopierat",
-    "Copy message": "Kopiera meddelande"
+    "Copy message": "Kopiera meddelande",
+    "Decision auto": "Tillåtet av Auto Approve"
+  },
+  "VERSION_INFO": {
+    "Update mode": "Appuppdateringar",
+    "Update mode auto": "Automatiska",
+    "Update mode notify": "Endast avisering",
+    "Update mode off": "Av",
+    "Update mode hint auto": "Nya versioner laddas ner i bakgrunden. Du ser bara ”Starta om för att uppdatera” när en är klar. PromptOps startar aldrig om av sig självt.",
+    "Update mode hint notify": "PromptOps meddelar när en ny version finns. Inget laddas ner förrän du klickar.",
+    "Update mode hint off": "PromptOps aviserar eller laddar inte ner nya versioner. Använd ”Updates” i nedre fältet för att kontrollera själv. Obligatoriska uppdateringar gäller fortfarande."
+  },
+  "A11Y_ADMIN_A": {
+    "Document type": "Dokumenttyp",
+    "File name": "Filnamn",
+    "Filter field": "Filterfält",
+    "Filter operator": "Filteroperator",
+    "Filter value": "Filtervärde"
+  },
+  "A11Y_ADMIN_B": {
+    "Cancel invitation": "Avbryt inbjudan",
+    "Sort by": "Sortera efter",
+    "Document type": "Dokumenttyp",
+    "Column name": "Kolumnnamn",
+    "Column category": "Kolumnkategori",
+    "Voice API key": "API-nyckel för röst"
+  },
+  "A11Y_SESSIONS": {
+    "Folder color": "Mappfärg",
+    "No color": "Ingen färg",
+    "Go to step": "Gå till steg {{n}}",
+    "Expand or collapse": "Expandera eller fäll ihop",
+    "Host": "Värd",
+    "Port": "Port",
+    "Authentication method": "Autentiseringsmetod",
+    "Docker none found": "Inga Docker-containrar hittades",
+    "Docker none for project": "Inga containrar för det här projektet",
+    "Docker show all": "Visa alla",
+    "Docker other containers": "{{count}} andra containrar som inte hör till projektet"
+  },
+  "A11Y_SHARED": {
+    "Go to step": "Gå till steg {{n}}",
+    "Verification code": "Verifieringskod",
+    "Code digit": "Siffra {{n}} av {{total}}",
+    "Restart and install": "Starta om och installera",
+    "Update not available yet": "Uppdateringen är inte tillgänglig än. Försök igen om några minuter.",
+    "Update check failed": "Det gick inte att slutföra sökningen efter uppdateringar. Försök igen.",
+    "Retry": "Försök igen",
+    "New version available": "Ny version tillgänglig",
+    "Downloading": "Laddar ned...",
+    "Hide update hint": "Dölj: uppdateringen fortsätter, du kan installera den senare",
+    "Update ready": "Uppdateringen är klar",
+    "Update later": "Senare",
+    "Update error": "Uppdateringsfel",
+    "Download installer": "Ladda ned installationsprogrammet",
+    "Unsigned build apology": "Ursäkta besväret. Vi går igenom alla steg för att signera appen, vi är fortfarande i beta. Tack för ditt tålamod.",
+    "Copy link": "Kopiera länk",
+    "Copied": "Kopierad",
+    "Folder access denied": "macOS nekade åtkomst till mappar",
+    "Folder access blocked roots": "macOS blockerar åtkomst till",
+    "Open System Settings": "Öppna Systeminställningar",
+    "Folder access parked one": "{{count}} session sattes i vänteläge för att undvika trasiga terminaler.",
+    "Folder access parked many": "{{count}} sessioner sattes i vänteläge för att undvika trasiga terminaler.",
+    "Folder access how to": "Gå till <strong>Systeminställningar → Integritet och säkerhet → Filer och mappar → PromptOps</strong>, aktivera mappen och kom sedan tillbaka hit: sessionerna vaknar av sig själva (eller tryck på Försök igen).",
+    "Folder access translocated": "PromptOps körs från en <strong>tillfällig macOS-plats</strong> (App Translocation): behörigheter som ges i Inställningar kanske inte gäller medan appen körs därifrån. Flytta <strong>PromptOps Desktop</strong> till mappen <strong>Program</strong> och öppna den igen.",
+    "Folder access posix": "Felet som rapporterades är <code>EACCES</code>: det verkar gälla <strong>behörigheterna för själva mappen</strong>, inte macOS integritetsinställningar. Kontrollera i Terminal med <code>ls -led &lt;mapp&gt;</code> att mappen tillhör din användare och går att läsa.",
+    "Folder access full disk hint": "Inställningarna säger att åtkomsten redan finns (till exempel <strong>Full skivåtkomst</strong>) men blockeringen kvarstår? Full skivåtkomst gäller först efter att appen startats om; hittar du i stället ingen reglage för mappen, be macOS om behörighet igen.",
+    "Relaunch PromptOps": "Starta om PromptOps",
+    "Reset permissions": "Återställ behörigheter…"
   }
 }

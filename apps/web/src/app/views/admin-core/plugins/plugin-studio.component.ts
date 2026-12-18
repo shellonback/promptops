@@ -342,7 +342,7 @@ const RESUME_FAILED_RE = /No\s*conversation\s*found|No\s*(recent\s*)?sessions?\s
                     @case ('composer-buttons') {
                       <p class="ps-lead">{{ 'PLUGIN_STUDIO.Preview.Composer lead' | translate }}</p>
                       <div class="ps-mock-composer">
-                        <textarea class="pm-prompt" [value]="previewPrompt()" (input)="previewPrompt.set($any($event.target).value)" [placeholder]="'PLUGIN_STUDIO.Preview.Prompt placeholder' | translate" rows="3"></textarea>
+                        <textarea [attr.aria-label]="'PLUGIN_STUDIO.Preview.Prompt placeholder' | translate" class="pm-prompt" [value]="previewPrompt()" (input)="previewPrompt.set($any($event.target).value)" [placeholder]="'PLUGIN_STUDIO.Preview.Prompt placeholder' | translate" rows="3"></textarea>
                         <div class="pm-tools">
                           <span class="pm-tool pm-provider" [class.pm-set]="previewSpawn()?.provider">✳ <span>{{ previewProviderLabel() }}</span></span>
                           @if (previewSpawn()?.mode; as m) { <span class="pm-tool pm-provider pm-set" [title]="'PLUGIN_STUDIO.Preview.Mode set' | translate"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i> {{ m }}</span> }
@@ -431,7 +431,7 @@ const RESUME_FAILED_RE = /No\s*conversation\s*found|No\s*(recent\s*)?sessions?\s
                   <div class="ps-calls"><button type="button" class="ps-primary sm" [disabled]="checking()" (click)="runChecks()">{{ (checking() ? 'PLUGIN_STUDIO.Checks.Running' : 'PLUGIN_STUDIO.Checks.Run') | translate }}</button></div>
                   @for (c of checks(); track c.id) {
                     <div class="ps-check" [attr.data-state]="c.state">
-                      <div class="ps-check-head"><span class="ps-dot"></span><strong>{{ c.label | translate }}</strong>
+                      <div class="ps-check-head"><span class="ps-dot" role="img" [attr.aria-label]="c.state" [title]="c.state"></span><strong>{{ c.label | translate }}</strong>
                         @if (c.state === 'fail') { <button type="button" class="ps-link" (click)="sendToAgent(checkName(c) + ' failed in the PromptOps Plugin Studio:\\n' + c.detail + '\\nFix it.')">{{ 'PLUGIN_STUDIO.Send to agent' | translate }}</button> }
                       </div>
                       @if (c.detail) { <pre class="ps-pre">{{ c.detail }}</pre> }
@@ -601,16 +601,17 @@ const RESUME_FAILED_RE = /No\s*conversation\s*found|No\s*(recent\s*)?sessions?\s
     .pm-folder { font-size: 12px; opacity: .8; }
     .pm-grow { flex: 1 1 auto; }
     .pm-badge { display: flex; align-items: center; gap: .3rem; padding: .2rem .5rem; border-radius: 6px; background: transparent; font-size: .72rem; font-weight: 600; }
-    .pm-ssh { border: 1px solid rgba(99,102,241,.3); color: #818cf8; }
+    .pm-ssh { border: 1px solid rgba(99,102,241,.3); color: var(--po-accent-text); }
     .pm-db { border: 1px solid rgba(240,136,62,.25); color: #f0883e; }
     .pm-docker { border: 1px solid rgba(36,150,237,.25); color: #2496ed; }
     .ps-mock-composer { border: 1px solid var(--po-border-subtle, #30363d); border-radius: 12px; padding: 8px; background: var(--po-bg-1, #161b22); }
     .pm-prompt { width: 100%; border: 0; background: transparent; color: var(--po-text-primary, #c9d1d9); resize: none; outline: none; font-size: 13px; }
+    .pm-prompt:focus-visible { outline: 2px solid var(--po-accent-text); outline-offset: 2px; }
     .pm-tools { display: flex; align-items: center; gap: 4px; }
     .pm-tool { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; color: var(--po-text-secondary, #8b949e); font-size: 15px; }
     .pm-provider { width: auto; padding: 0 6px; gap: 4px; font-size: 12px; }
     .pm-set { color: inherit; background: var(--po-page-soft, rgba(127,127,127,.14)); box-shadow: inset 0 0 0 1px var(--po-success, #1a7f37); }
-    .pm-spawn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 10px; background: #6366f1; color: #fff; font-size: 12px; font-weight: 600; }
+    .pm-spawn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 10px; background: var(--po-accent); color: var(--po-accent-on); font-size: 12px; font-weight: 600; }
     .ps-mock-runtime { display: flex; gap: 6px; padding: 8px; border: 1px solid var(--po-border-subtle, #30363d); border-radius: 10px; background: var(--po-bg-1, #161b22); }
     .pm-chip { flex: 1 1 0; min-width: 0; height: 28px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
       background: var(--po-bg-2, #21262d); border: 1px solid var(--po-border-subtle, #30363d); color: var(--po-text-secondary, #8b949e); font-size: .68rem; font-weight: 600; white-space: nowrap; }

@@ -1,4 +1,5 @@
 import { Component, EventEmitter, HostListener, Input, Output, signal, ChangeDetectionStrategy } from '@angular/core';
+import { A11yClickDirective } from '@common/a11y-click.directive';
 import { ProviderType } from '@/store/sessions/session.state';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -7,7 +8,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 @Component({
   selector: 'app-generate-ai-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [A11yClickDirective, CommonModule, FormsModule, TranslateModule],
   template: `
     @if (isOpen()) {
     <div class="modal-backdrop" (click)="close()"></div>
@@ -23,7 +24,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
               <p class="mb-0 text-muted" style="font-size: 0.78rem;">{{ 'AI_GENERATE.Subtitle' | translate }}</p>
             </div>
           </div>
-          <button type="button" class="btn-close-custom" (click)="close()">
+          <button [attr.aria-label]="'COMMON.Close' | translate" type="button" class="btn-close-custom" (click)="close()">
             <i class="ti ti-x"></i>
           </button>
         </div>
@@ -35,7 +36,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
               {{ 'AI_GENERATE.Prompt title' | translate }}
               <span class="text-muted fw-normal">({{ 'AI_GENERATE.Optional' | translate }})</span>
             </label>
-            <input
+            <input [attr.aria-label]="'AI_GENERATE.Title placeholder' | translate"
               type="text"
               class="form-control"
               [(ngModel)]="title"
@@ -49,7 +50,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
               {{ 'AI_GENERATE.Description' | translate }}
               <span class="text-danger">*</span>
             </label>
-            <textarea
+            <textarea [attr.aria-label]="'AI_GENERATE.Description placeholder' | translate"
               class="form-control"
               rows="4"
               [(ngModel)]="description"
@@ -73,6 +74,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
               <div
                 class="provider-card"
                 [class.selected]="selectedProvider() === p.value"
+                appA11yClick
                 (click)="selectedProvider.set(p.value)"
               >
                 <i class="ti" [ngClass]="p.icon"></i>
@@ -124,7 +126,6 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
       height: 100%;
       background: rgba(0, 0, 0, 0.5);
       z-index: 1050;
-      backdrop-filter: blur(4px);
     }
 
     .modal-container {
@@ -168,11 +169,11 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
       width: 40px;
       height: 40px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      background: var(--po-accent-muted-bg);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #fff;
+      color: var(--po-accent-text);
       font-size: 1.2rem;
     }
 
@@ -230,9 +231,9 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
     }
 
     .provider-card.selected {
-      border-color: #6366f1;
+      border-color: var(--po-accent);
       background: rgba(99, 102, 241, 0.06);
-      color: #6366f1;
+      color: var(--po-accent-text);
     }
 
     .provider-card i {

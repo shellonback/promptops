@@ -26,9 +26,9 @@ import { TooltipDirective } from '../../../../common/tooltip.directive';
           <span class="docker-status" [class]="'status-' + docker.status()">
             @switch (docker.status()) {
               @case ('idle') { <iconify-icon icon="mdi:circle-outline" width="10"></iconify-icon> {{ 'SESSIONS.Status idle' | translate }} }
-              @case ('loading') { <iconify-icon icon="mdi:refresh" width="10" class="spinning"></iconify-icon> {{ 'SUBAGENTS.Loading' | translate }} }
+              @case ('loading') { <iconify-icon icon="lucide:refresh-cw" width="10" class="spinning"></iconify-icon> {{ 'SUBAGENTS.Loading' | translate }} }
               @case ('loaded') {
-                <iconify-icon icon="mdi:check-circle" width="10"></iconify-icon>
+                <iconify-icon icon="lucide:circle-check" width="10"></iconify-icon>
                 {{ (docker.containers().length === 1 ? 'SESSIONS.DOCKER.One container' : 'SESSIONS.DOCKER.N containers') | translate: { count: docker.containers().length } }}
               }
               @case ('error') { <iconify-icon icon="mdi:alert-circle" width="10"></iconify-icon> {{ 'SESSIONS.Status error' | translate }} }
@@ -41,19 +41,19 @@ import { TooltipDirective } from '../../../../common/tooltip.directive';
         </div>
         <div class="docker-topbar-right">
           <button class="btn-docker-icon" (click)="refresh()" [appTooltip]="'SESSIONS.TOOLTIPS.Refresh' | translate" [attr.aria-label]="'SESSIONS.TOOLTIPS.Refresh' | translate">
-            <iconify-icon icon="mdi:refresh" width="16" [class.spinning]="docker.status() === 'loading'"></iconify-icon>
+            <iconify-icon icon="lucide:refresh-cw" width="16" [class.spinning]="docker.status() === 'loading'"></iconify-icon>
           </button>
           @if (showAll) {
             <button class="btn-docker-action" (click)="showAll = false" [appTooltip]="'SESSIONS.TOOLTIPS.Show project only' | translate">
-              <iconify-icon icon="solar:filter-bold" width="13"></iconify-icon> {{ 'SESSIONS.DOCKER.Project only' | translate }}
+              <iconify-icon icon="lucide:funnel" width="13"></iconify-icon> {{ 'SESSIONS.DOCKER.Project only' | translate }}
             </button>
           } @else {
             <button class="btn-docker-action" (click)="showAll = true" [appTooltip]="'SESSIONS.TOOLTIPS.Show all containers' | translate">
-              <iconify-icon icon="solar:list-bold" width="13"></iconify-icon> {{ 'COMMON.All' | translate }}
+              <iconify-icon icon="lucide:list" width="13"></iconify-icon> {{ 'COMMON.All' | translate }}
             </button>
           }
           <button class="btn-docker-close" (click)="close()" [appTooltip]="'SESSIONS.TOOLTIPS.Close' | translate" [attr.aria-label]="'SESSIONS.TOOLTIPS.Close' | translate">
-            <iconify-icon icon="solar:close-circle-bold" width="18"></iconify-icon>
+            <iconify-icon icon="lucide:circle-x" width="18"></iconify-icon>
           </button>
         </div>
       </div>
@@ -128,7 +128,7 @@ import { TooltipDirective } from '../../../../common/tooltip.directive';
       <!-- Loading state -->
       @if (docker.status() === 'loading') {
         <div class="docker-empty">
-          <iconify-icon icon="mdi:refresh" width="32" class="spinning text-muted"></iconify-icon>
+          <iconify-icon icon="lucide:refresh-cw" width="32" class="spinning text-muted"></iconify-icon>
           <p class="text-muted mt-2 mb-0">{{ 'SESSIONS.DOCKER.Searching' | translate }}</p>
         </div>
       }
@@ -144,7 +144,7 @@ import { TooltipDirective } from '../../../../common/tooltip.directive';
       color: var(--po-text-primary);
     }
 
-    /* ── Topbar ── */
+    /* Topbar */
     .docker-topbar {
       display: flex;
       align-items: center;
@@ -229,7 +229,7 @@ import { TooltipDirective } from '../../../../common/tooltip.directive';
     }
     .btn-docker-close:hover { background: rgba(248, 81, 73, 0.12); color: var(--po-error); }
 
-    /* ── Error ── */
+    /* Error */
     .docker-error-banner {
       display: flex;
       align-items: center;
@@ -241,7 +241,7 @@ import { TooltipDirective } from '../../../../common/tooltip.directive';
       border-bottom: 1px solid rgba(248, 81, 73, 0.2);
     }
 
-    /* ── Content ── */
+    /* Content */
     .docker-content {
       flex: 1;
       overflow-y: auto;
@@ -258,7 +258,7 @@ import { TooltipDirective } from '../../../../common/tooltip.directive';
       padding: 3rem;
     }
 
-    /* ── Table ── */
+    /* Table */
     .docker-table-wrap {
       flex: 1;
       overflow: auto;
@@ -316,17 +316,17 @@ import { TooltipDirective } from '../../../../common/tooltip.directive';
       height: 8px;
       border-radius: 50%;
     }
-    .dot-running { background: var(--po-success); box-shadow: 0 0 6px rgba(63, 185, 80, 0.5); }
+    .dot-running { background: var(--po-success); }
     .dot-exited { background: var(--po-text-secondary); }
     .dot-paused { background: var(--po-warning); }
-    .dot-restarting { background: var(--po-warning); box-shadow: 0 0 6px rgba(210, 153, 34, 0.5); }
+    .dot-restarting { background: var(--po-warning); }
     .dot-created { background: var(--po-info); }
     .dot-dead { background: var(--po-error); }
 
     .row-state-running .col-name { color: var(--po-success); }
     .row-state-exited .col-name { color: var(--bs-secondary-color); }
 
-    /* ── Footer ── */
+    /* Footer */
     .docker-footer {
       display: flex;
       align-items: center;
@@ -337,7 +337,7 @@ import { TooltipDirective } from '../../../../common/tooltip.directive';
       font-size: 0.72rem;
     }
 
-    /* ── Animations ── */
+    /* Animations */
     .spinning {
       animation: spin 1s linear infinite;
     }

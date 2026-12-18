@@ -1,3 +1,4 @@
+import { A11yClickDirective } from '@common/a11y-click.directive';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, inject, input, output, signal, computed, effect, viewChild, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { SessionSummary } from '../../../../../store/sessions/session.state';
@@ -31,7 +32,7 @@ function pathSegments(path: string): string[] {
 @Component({
   selector: 'app-session-header',
   standalone: true,
-  imports: [PluginSessionButtonsComponent, TranslateModule, TooltipDirective, EscCloseDirective, ProviderAccountSwitcherComponent],
+  imports: [PluginSessionButtonsComponent, A11yClickDirective, TranslateModule, TooltipDirective, EscCloseDirective, ProviderAccountSwitcherComponent],
   templateUrl: './session-header.component.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -43,7 +44,7 @@ function pathSegments(path: string): string[] {
       border-bottom: 1px solid var(--po-border-subtle);
     }
 
-    /* ── Device workspace banners ── */
+    /* Device workspace banners */
     .device-banner {
       display: flex;
       align-items: center;
@@ -63,7 +64,7 @@ function pathSegments(path: string): string[] {
       border-bottom: 1px solid rgba(248, 81, 73, 0.15);
     }
 
-    /* ── Row 1: provider + path + status + actions ── */
+    /* Row 1: provider + path + status + actions */
     .header-top {
       display: flex;
       align-items: center;
@@ -129,7 +130,7 @@ function pathSegments(path: string): string[] {
       color: var(--po-text-primary);
     }
 
-    /* ── Breadcrumb navigator popover ── */
+    /* Breadcrumb navigator popover */
     .crumb-nav-backdrop { position: fixed; inset: 0; z-index: 1090; }
     .crumb-nav {
       position: fixed;
@@ -171,7 +172,7 @@ function pathSegments(path: string): string[] {
       text-align: start;
       cursor: pointer;
     }
-    .crumb-nav-item iconify-icon { flex-shrink: 0; color: var(--po-accent); }
+    .crumb-nav-item iconify-icon { flex-shrink: 0; color: var(--po-accent-text); }
     .crumb-nav-item:hover { background: color-mix(in oklab, var(--po-text-secondary) 10%, transparent); }
     .crumb-nav-item.selected {
       background: var(--po-accent-muted-bg);
@@ -226,7 +227,7 @@ function pathSegments(path: string): string[] {
       border: none;
       border-radius: 7px;
       background: var(--po-accent);
-      color: #fff;
+      color: var(--po-accent-on);
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
@@ -286,7 +287,7 @@ function pathSegments(path: string): string[] {
       padding: 1px 6px;
       border-radius: 999px;
       background: var(--po-accent-muted-bg);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       flex-shrink: 0;
     }
 
@@ -302,11 +303,11 @@ function pathSegments(path: string): string[] {
     }
     .csb-basic_ready, .csb-advanced_ready {
       background: var(--po-accent-muted-bg);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
     .csb-scanning {
       background: rgba(251, 191, 36, 0.1);
-      color: #fbbf24;
+      color: var(--po-warning);
       animation: csb-spin 1s linear infinite;
     }
     .csb-error {
@@ -317,7 +318,7 @@ function pathSegments(path: string): string[] {
       to { transform: rotate(360deg); }
     }
 
-    /* ── Layout Mode Toggle (lives in tabs row) ── */
+    /* Layout Mode Toggle (lives in tabs row) */
     .tabs-spacer {
       flex: 1;
       min-width: 8px;
@@ -344,27 +345,19 @@ function pathSegments(path: string): string[] {
     .focus-toggle-btn:hover {
       background: rgba(139, 92, 246, 0.12);
       border-color: rgba(139, 92, 246, 0.4);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
     .focus-toggle-btn.active {
       background: rgba(139, 92, 246, 0.2);
       border-color: rgba(139, 92, 246, 0.5);
-      color: var(--po-accent);
-      box-shadow: 0 0 8px rgba(139, 92, 246, 0.25);
+      color: var(--po-accent-text);
     }
     .focus-label {
       font-size: 0.7rem;
       font-weight: 600;
-      background: linear-gradient(135deg, #8391a2, #a78bfa);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
     }
     .focus-toggle-btn.active .focus-label {
-      background: linear-gradient(135deg, #c4b5fd, #818cf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+      color: var(--po-accent-text);
     }
     .focus-kbd {
       font-size: 0.58rem;
@@ -378,7 +371,7 @@ function pathSegments(path: string): string[] {
       line-height: 1.2;
     }
 
-    /* ── Intent Button ── */
+    /* Intent Button */
     .intent-toggle-btn {
       display: flex;
       align-items: center;
@@ -400,15 +393,12 @@ function pathSegments(path: string): string[] {
     .intent-toggle-btn:hover {
       background: rgba(251, 191, 36, 0.1);
       border-color: rgba(251, 191, 36, 0.4);
-      color: #fbbf24;
+      color: var(--po-warning);
     }
     .intent-label {
       font-size: 0.7rem;
       font-weight: 600;
-      background: linear-gradient(135deg, #fbbf24, #f59e0b);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+      color: var(--po-warning);
     }
     .intent-new {
       font-size: 0.5rem;
@@ -421,7 +411,7 @@ function pathSegments(path: string): string[] {
       line-height: 1.2;
     }
 
-    /* ── Terminals Button (takes Intent's slot) ── */
+    /* Terminals Button (takes Intent's slot) */
     .terminals-toggle-btn {
       display: flex;
       align-items: center;
@@ -456,7 +446,7 @@ function pathSegments(path: string): string[] {
     .dedicated-window-btn:hover {
       background: var(--po-accent-muted-bg);
       border-color: var(--po-accent);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
     .terminals-toggle-btn:hover {
       background: rgba(57, 197, 207, 0.12);
@@ -466,13 +456,9 @@ function pathSegments(path: string): string[] {
     .terminals-label {
       font-size: 0.7rem;
       font-weight: 600;
-      background: linear-gradient(135deg, #39c5cf, #4cc9d4);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
     }
 
-    /* ── Actions ── */
+    /* Actions */
     .header-actions {
       display: flex;
       align-items: center;
@@ -552,7 +538,7 @@ function pathSegments(path: string): string[] {
       transform: translateX(14px);
     }
 
-    /* ── Row 2: Session tabs ── */
+    /* Row 2: Session tabs */
     .header-tabs-row {
       display: flex;
       align-items: center;
@@ -678,10 +664,10 @@ function pathSegments(path: string): string[] {
     }
     .tab-add-btn:hover {
       background: var(--po-accent-muted-bg);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
 
-    /* ── Context menu ── */
+    /* Context menu */
     .tab-context-backdrop {
       position: fixed;
       inset: 0;
@@ -721,7 +707,7 @@ function pathSegments(path: string): string[] {
       color: var(--po-error);
     }
 
-    /* ── Git badge & panel ── */
+    /* Git badge & panel */
     .db-badge {
       display: flex;
       align-items: center;
@@ -876,7 +862,7 @@ function pathSegments(path: string): string[] {
       border-radius: 6px;
       border: 1px solid rgba(188, 140, 255, 0.25);
       background: transparent;
-      color: #bc8cff;
+      color: var(--po-accent-text);
       font-size: 0.72rem;
       font-weight: 600;
       cursor: pointer;
@@ -894,7 +880,7 @@ function pathSegments(path: string): string[] {
       margin-inline-start: 0.15rem;
     }
 
-    /* ── Toolbar settings (independent arrow) ── */
+    /* Toolbar settings (independent arrow) */
     .toolbar-settings {
       position: relative;
       display: inline-flex;
@@ -932,7 +918,7 @@ function pathSegments(path: string): string[] {
       max-width: min(320px, calc(100vw - 32px));
     }
     .icon-btn.ss-on {
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
     .tools-menu-backdrop {
       position: fixed;
@@ -978,7 +964,7 @@ function pathSegments(path: string): string[] {
       background: rgba(255, 255, 255, 0.06);
     }
 
-    /* ── Compact mode: icons only for all badges; git keeps its counts visible ── */
+    /* Compact mode: icons only for all badges; git keeps its counts visible */
     .header-actions.tools-compact .history-badge:not(.git-badge),
     .header-actions.tools-compact .db-badge,
     .header-actions.tools-compact .docker-badge,
@@ -999,7 +985,7 @@ function pathSegments(path: string): string[] {
     /* .git-counts-inline stays visible (its .gc children carry their own font-size) */
 
     .team-badge { border-color: rgba(79,65,250,0.3) !important; color: #8b83ff !important; position: relative; }
-    .team-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: #3fb950; flex: none; }
+    .team-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--po-success); flex: none; }
     .header-actions.tools-compact .team-badge-dot { position: absolute; top: 2px; inset-inline-end: 2px; }
 
     .gc {
@@ -1013,7 +999,7 @@ function pathSegments(path: string): string[] {
     .gc-added { color: var(--po-success); }
     .gc-deleted { color: var(--po-error); }
 
-    /* ── Responsive: compact header ── */
+    /* Responsive: compact header */
 
     /* Step 1: ≤1250px — hide text labels, keep icons only */
     @media (max-width: 1250px) {
@@ -1203,7 +1189,7 @@ export class SessionHeaderComponent implements OnDestroy {
 
   // Dev links launcher — icon reflects the user's default browser,
   // count is filled by a silent background scan (see effect below).
-  browserIcon = signal('solar:global-linear');
+  browserIcon = signal('lucide:globe');
   devLinksCount = signal(0);
 
   // Git state
@@ -1230,7 +1216,7 @@ export class SessionHeaderComponent implements OnDestroy {
     this.toolsMenuOpen.update(v => !v);
   }
 
-  // ── Session state (off by default per workspace) ───────────────────
+  // Session state (off by default per workspace)
   protected sessionStateApi = inject(SessionStateService);
   ssMenuOpen = signal(false);
 
@@ -1343,7 +1329,8 @@ export class SessionHeaderComponent implements OnDestroy {
       this.gitCounts.set({ modified: 0, added: 0, deleted: 0, total: 0 });
       if (wsPath && this.sessionService.isDesktop) {
         this.loadGitStatus(wsPath);
-        this.pollInterval = setInterval(() => this.loadGitStatus(wsPath), 10000);
+        // Hidden window: no pointless `git status` every 10 s.
+        this.pollInterval = setInterval(() => { if (!document.hidden) this.loadGitStatus(wsPath); }, 10000);
 
         // Load snapshot status
         this.sessionService.getContextSnapshotStatus(wsPath).then((result) => {
@@ -1411,7 +1398,7 @@ export class SessionHeaderComponent implements OnDestroy {
     return items.length ? items : [{ label: path, depth: 0 }];
   }
 
-  // ── Breadcrumb navigator ──
+  // Breadcrumb navigator
   // Click a crumb → the folders at that level that hold sessions, pick one →
   // its sessions (also nested ones), then Go switches to the chosen session.
 
@@ -1620,7 +1607,7 @@ export class SessionHeaderComponent implements OnDestroy {
     this.snapshotCompleteUnsub?.();
   }
 
-  // ── Tab strip scrolling ──
+  // Tab strip scrolling
 
   /** Vertical mouse wheel scrolls the tab strip horizontally. */
   onTabsWheel(event: WheelEvent): void {
@@ -1633,7 +1620,7 @@ export class SessionHeaderComponent implements OnDestroy {
     el.scrollLeft += event.deltaY;
   }
 
-  // ── Drag & drop ──
+  // Drag & drop
 
   onTabDragStart(event: DragEvent, tab: SessionSummary): void {
     this.dragTabId.set(tab.id);
@@ -1696,7 +1683,7 @@ export class SessionHeaderComponent implements OnDestroy {
     this.dragOverTabId.set(null);
   }
 
-  // ── Context menu ──
+  // Context menu
 
   onTabContextMenu(event: MouseEvent, tab: SessionSummary): void {
     event.preventDefault();
@@ -1730,7 +1717,7 @@ export class SessionHeaderComponent implements OnDestroy {
     this.onCloseTab.emit(sessionId);
   }
 
-  // ── Git ──
+  // Git
 
   private async loadGitStatus(cwd: string): Promise<void> {
     if (!this.sessionService.isDesktop) return;

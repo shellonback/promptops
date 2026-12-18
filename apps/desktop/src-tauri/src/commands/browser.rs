@@ -58,6 +58,97 @@ pub struct ChromeTarget {
     #[serde(rename = "type")]
     pub kind: String,
     pub web_socket_debugger_url: Option<String>,
+    /// PromptOps session that owns the tab (`None` = nobody's).
+    #[serde(default)]
+    pub session_id: Option<String>,
+}
+
+// ── Tabs per session ─────────────────────────────────────────────────
+// There is a single Chrome, but each session sees and drives only its own tabs: this
+// remembers who opened what (on disk: Chrome survives an app restart).
+
+fn tab_owners() -> &'static Mutex<HashMap<String, String>> {
+    static OWNERS: std::sync::OnceLock<Mutex<HashMap<String, String>>> = std::sync::OnceLock::new();
+    OWNERS.get_or_init(|| {
+        let saved = std::fs::read_to_string(tab_owners_file())
+            .ok()
+            .and_then(|raw| serde_json::from_str(&raw).ok());
+        Mutex::new(saved.unwrap_or_default())
+    })
+}
+
+fn tab_owners_file() -> PathBuf {
+    home_dir().join(".promptops").join("browser-tabs.json")
+}
+
+fn save_tab_owners(owners: &HashMap<String, String>) {
+    let file = tab_owners_file();
+    if let Some(dir) = file.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let _ = std::fs::write(file, serde_json::to_string(owners).unwrap_or_default());
+}
+
+/// Assigns the tab to the session (empty string = no assignment).
+pub fn claim_tab(target_id: &str, session_id: &str) {
+    if session_id.is_empty() || target_id.is_empty() {
+        return;
+    }
+    let mut owners = tab_owners().lock();
+    if owners
+        .insert(target_id.to_string(), session_id.to_string())
+        .as_deref()
+        != Some(session_id)
+    {
+        save_tab_owners(&owners);
+    }
+}
+
+/// Writes the owner on every tab; tabs opened by a page (popup,
+/// `target=_blank`) inherit that of the tab that opened them.
+async fn assign_owners(port: u16, targets: &mut [ChromeTarget]) {
+    let known = |targets: &mut [ChromeTarget]| {
+        let owners = tab_owners().lock();
+        for t in targets.iter_mut() {
+            t.session_id = owners.get(&t.id).cloned();
+        }
+    };
+    known(targets);
+    if targets.iter().any(|t| t.session_id.is_none())
+        && targets.iter().any(|t| t.session_id.is_some())
+    {
+        if let Some(mut cdp) = QuietCdp::browser(port).await {
+            if let Some(res) = cdp.call("Target.getTargets", json!({})).await {
+                let mut owners = tab_owners().lock();
+                let mut changed = false;
+                for info in res["targetInfos"].as_array().into_iter().flatten() {
+                    let (Some(id), Some(opener)) =
+                        (info["targetId"].as_str(), info["openerId"].as_str())
+                    else {
+                        continue;
+                    };
+                    if owners.contains_key(id) {
+                        continue;
+                    }
+                    if let Some(owner) = owners.get(opener).cloned() {
+                        owners.insert(id.to_string(), owner);
+                        changed = true;
+                    }
+                }
+                if changed {
+                    save_tab_owners(&owners);
+                }
+            }
+        }
+        known(targets);
+    }
+    // Closed tabs leave the registry.
+    let mut owners = tab_owners().lock();
+    let before = owners.len();
+    owners.retain(|id, _| targets.iter().any(|t| &t.id == id));
+    if owners.len() != before {
+        save_tab_owners(&owners);
+    }
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -77,7 +168,13 @@ pub struct ChromeStatus {
 }
 
 #[derive(Clone, Debug, Serialize)]
-#[serde(tag = "kind", rename_all = "lowercase")]
+// The fields go in camelCase as the web app reads them (`deviceWidth`…): without it, the pane
+// does not know the page size and discards every click.
+#[serde(
+    tag = "kind",
+    rename_all = "lowercase",
+    rename_all_fields = "camelCase"
+)]
 pub enum MirrorEvent {
     /// Base64 JPEG frame + CSS viewport geometry (Input.* coordinates).
     Frame {
@@ -142,7 +239,8 @@ pub async fn browser_chrome_status(port: Option<u16>) -> Result<ChromeStatus, St
         }
     };
     let targets: Vec<ChromeTarget> = list.json().await.map_err(|e| e.to_string())?;
-    let targets = targets.into_iter().filter(|t| t.kind == "page").collect();
+    let mut targets: Vec<ChromeTarget> = targets.into_iter().filter(|t| t.kind == "page").collect();
+    assign_owners(port, &mut targets).await;
     let browser = match client.get(format!("{base}/json/version")).send().await {
         Ok(r) => r.json::<Value>().await.ok().and_then(|v| {
             v.get("Browser")
@@ -223,12 +321,283 @@ fn which_on_path(name: &str) -> Option<PathBuf> {
 /// debugging on the default profile). The provider's extension must be installed
 /// ONCE in this profile.
 fn agent_profile_dir(app: &tauri::AppHandle) -> PathBuf {
+    profile_dir_for(app, &active_profile_id(app))
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Browser profiles: the agent's clean one + copies of the user's Chrome
+// profiles (cookies only). Each profile is its own user-data-dir: a single
+// agent Chrome at a time, switching profile restarts it.
+// ─────────────────────────────────────────────────────────────────────────
+
+const AGENT_PROFILE_ID: &str = "agent";
+const ACTIVE_PROFILE_FILE: &str = "browser-profile.json";
+const PROFILE_META_FILE: &str = "promptops-profile.json";
+
+fn browser_data_root(app: &tauri::AppHandle) -> PathBuf {
     use tauri::Manager;
-    let base = app
-        .path()
+    app.path()
         .app_data_dir()
-        .unwrap_or_else(|_| std::env::temp_dir().join(crate::APP_DIR_NAME));
-    base.join("chrome-agent-profile")
+        .unwrap_or_else(|_| std::env::temp_dir().join(crate::APP_DIR_NAME))
+}
+
+/// Id of an imported profile: `chrome-<source folder with dashes>`.
+fn safe_profile_id(id: &str) -> bool {
+    !id.is_empty() && id.len() <= 64 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+}
+
+fn profile_dir_for(app: &tauri::AppHandle, id: &str) -> PathBuf {
+    let base = browser_data_root(app);
+    if id == AGENT_PROFILE_ID || !safe_profile_id(id) {
+        base.join("chrome-agent-profile")
+    } else {
+        base.join("chrome-profiles").join(id)
+    }
+}
+
+fn active_profile_id(app: &tauri::AppHandle) -> String {
+    let id = std::fs::read_to_string(browser_data_root(app).join(ACTIVE_PROFILE_FILE))
+        .ok()
+        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+        .and_then(|v| v["active"].as_str().map(str::to_string))
+        .unwrap_or_default();
+    if safe_profile_id(&id) && id != AGENT_PROFILE_ID && profile_dir_for(app, &id).is_dir() {
+        id
+    } else {
+        AGENT_PROFILE_ID.to_string()
+    }
+}
+
+fn set_active_profile(app: &tauri::AppHandle, id: &str) -> Result<(), String> {
+    let root = browser_data_root(app);
+    std::fs::create_dir_all(&root).map_err(|e| e.to_string())?;
+    std::fs::write(
+        root.join(ACTIVE_PROFILE_FILE),
+        json!({ "active": id }).to_string(),
+    )
+    .map_err(|e| e.to_string())
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BrowserProfile {
+    pub id: String,
+    pub name: String,
+    pub imported: bool,
+    /// Folder of the Chrome profile the cookies come from.
+    pub source: Option<String>,
+    /// Last cookie copy (Unix seconds).
+    pub imported_at: Option<u64>,
+    /// Cookies accepted by the browser at the last copy.
+    pub cookies: Option<u64>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChromeSourceProfile {
+    pub dir: String,
+    pub name: String,
+    pub email: String,
+    pub last_used: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BrowserProfiles {
+    pub active: String,
+    pub profiles: Vec<BrowserProfile>,
+    pub chrome: Vec<ChromeSourceProfile>,
+}
+
+/// Profiles of the user's Chrome (name and email from `Local State`, no profile data).
+fn chrome_source_profiles() -> Vec<ChromeSourceProfile> {
+    let root = chrome_user_data_dir();
+    let local_state: Value = std::fs::read_to_string(root.join("Local State"))
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or(Value::Null);
+    let last_used = local_state["profile"]["last_used"]
+        .as_str()
+        .unwrap_or("Default")
+        .to_string();
+    let mut out = Vec::new();
+    let Ok(entries) = std::fs::read_dir(&root) else {
+        return out;
+    };
+    for e in entries.flatten() {
+        let dir = e.file_name().to_string_lossy().into_owned();
+        if !(dir == "Default" || dir.starts_with("Profile ")) || !e.path().is_dir() {
+            continue;
+        }
+        let info = &local_state["profile"]["info_cache"][&dir];
+        out.push(ChromeSourceProfile {
+            name: info["name"].as_str().unwrap_or(&dir).to_string(),
+            email: info["user_name"].as_str().unwrap_or("").to_string(),
+            last_used: dir == last_used,
+            dir,
+        });
+    }
+    out.sort_by(|a, b| b.last_used.cmp(&a.last_used).then(a.dir.cmp(&b.dir)));
+    out
+}
+
+fn list_profiles(app: &tauri::AppHandle) -> BrowserProfiles {
+    let mut profiles = vec![BrowserProfile {
+        id: AGENT_PROFILE_ID.into(),
+        name: "Agent".into(),
+        imported: false,
+        source: None,
+        imported_at: None,
+        cookies: None,
+    }];
+    if let Ok(entries) = std::fs::read_dir(browser_data_root(app).join("chrome-profiles")) {
+        for e in entries.flatten() {
+            let id = e.file_name().to_string_lossy().into_owned();
+            if !safe_profile_id(&id) || !e.path().is_dir() {
+                continue;
+            }
+            let meta: Value = std::fs::read_to_string(e.path().join(PROFILE_META_FILE))
+                .ok()
+                .and_then(|t| serde_json::from_str(&t).ok())
+                .unwrap_or(Value::Null);
+            profiles.push(BrowserProfile {
+                name: meta["name"].as_str().unwrap_or(&id).to_string(),
+                imported: true,
+                source: meta["source"].as_str().map(str::to_string),
+                imported_at: meta["importedAt"].as_u64(),
+                cookies: meta["cookies"].as_u64(),
+                id,
+            });
+        }
+    }
+    profiles[1..].sort_by(|a, b| a.name.cmp(&b.name));
+    BrowserProfiles {
+        active: active_profile_id(app),
+        profiles,
+        chrome: chrome_source_profiles(),
+    }
+}
+
+/// Stops the Chrome of the active profile and waits for the port to be free.
+async fn stop_agent_chrome(app: &tauri::AppHandle, port: u16) -> Result<(), String> {
+    if browser_chrome_status(Some(port)).await?.reachable {
+        kill_agent_chrome(&agent_profile_dir(app));
+        for _ in 0..25 {
+            tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+            if !browser_chrome_status(Some(port)).await?.reachable {
+                return Ok(());
+            }
+        }
+        return Err(format!(
+            "the browser on port {port} did not stop: close it and retry"
+        ));
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub fn browser_profiles_list(app: tauri::AppHandle) -> BrowserProfiles {
+    list_profiles(&app)
+}
+
+/// browser_profile_use — restarts the browser on another profile.
+#[tauri::command]
+pub async fn browser_profile_use(
+    app: tauri::AppHandle,
+    id: String,
+    port: Option<u16>,
+) -> Result<BrowserProfiles, String> {
+    let port = port.unwrap_or(DEFAULT_PORT);
+    if id != AGENT_PROFILE_ID && !(safe_profile_id(&id) && profile_dir_for(&app, &id).is_dir()) {
+        return Err("unknown browser profile".into());
+    }
+    stop_agent_chrome(&app, port).await?;
+    set_active_profile(&app, &id)?;
+    browser_chrome_launch(
+        app.clone(),
+        Some("https://www.google.com".into()),
+        Some(port),
+        None,
+    )
+    .await?;
+    Ok(list_profiles(&app))
+}
+
+/// browser_profile_import_cookies — creates (or updates) the PromptOps profile
+/// that mirrors one of the user's Chrome profiles, activates it and hands it the
+/// decrypted cookies and the site data (localStorage, IndexedDB). No passwords,
+/// history or extensions.
+#[tauri::command]
+pub async fn browser_profile_import_cookies(
+    app: tauri::AppHandle,
+    source_dir: String,
+    port: Option<u16>,
+) -> Result<BrowserProfiles, String> {
+    let port = port.unwrap_or(DEFAULT_PORT);
+    let source = chrome_source_profiles()
+        .into_iter()
+        .find(|p| p.dir == source_dir)
+        .ok_or_else(|| "Chrome profile not found".to_string())?;
+    let id = format!("chrome-{}", source.dir.replace(' ', "-"));
+    if !safe_profile_id(&id) {
+        return Err("invalid Chrome profile".into());
+    }
+    // Cookies are read first: if the user denies the Keychain nothing changes.
+    let keys = tokio::task::spawn_blocking(super::browser_cookies::system_keys)
+        .await
+        .map_err(|e| e.to_string())??;
+    let read =
+        super::browser_cookies::read_profile(&chrome_user_data_dir().join(&source.dir), &keys)
+            .await?;
+    if read.cookies.is_empty() {
+        return Err(format!(
+            "no cookie of this Chrome profile could be read ({} unreadable)",
+            read.skipped
+        ));
+    }
+    stop_agent_chrome(&app, port).await?;
+    let dst_root = profile_dir_for(&app, &id);
+    // The mirror profile may still be running if it was not the active one on the port.
+    kill_agent_chrome(&dst_root);
+    std::fs::create_dir_all(&dst_root).map_err(|e| e.to_string())?;
+    // Many sites keep the login outside cookies (token in localStorage, Firebase in IndexedDB):
+    // without this data the session does not carry over. It is not encrypted: copying it
+    // while Chrome is stopped is enough.
+    for store in ["Local Storage", "IndexedDB"] {
+        let from = chrome_user_data_dir().join(&source.dir).join(store);
+        if !from.is_dir() {
+            continue;
+        }
+        let to = dst_root.join("Default").join(store);
+        let _ = std::fs::remove_dir_all(&to);
+        if let Err(e) = copy_dir_all(&from, &to) {
+            eprintln!("[browser] {store} not copied: {e}");
+        }
+    }
+    set_active_profile(&app, &id)?;
+    browser_chrome_launch(
+        app.clone(),
+        Some("https://www.google.com".into()),
+        Some(port),
+        None,
+    )
+    .await?;
+    let accepted = super::browser_ctl::set_cookies(read.cookies).await?;
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let name = if source.email.is_empty() {
+        source.name.clone()
+    } else {
+        format!("{} ({})", source.name, source.email)
+    };
+    std::fs::write(
+        dst_root.join(PROFILE_META_FILE),
+        json!({ "name": name, "source": source.dir, "importedAt": now, "cookies": accepted, "skipped": read.skipped }).to_string(),
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(list_profiles(&app))
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -247,6 +616,7 @@ pub async fn browser_chrome_launch(
     app: tauri::AppHandle,
     url: Option<String>,
     port: Option<u16>,
+    session_id: Option<String>,
 ) -> Result<ChromeLaunchResult, String> {
     let port = port.unwrap_or(DEFAULT_PORT);
     let url = url.unwrap_or_else(|| "about:blank".to_string());
@@ -256,7 +626,7 @@ pub async fn browser_chrome_launch(
         return Err("Invalid URL".to_string());
     }
     if browser_chrome_status(Some(port)).await?.reachable {
-        browser_chrome_open_tab(Some(url), Some(port)).await?;
+        browser_chrome_open_tab(Some(url), Some(port), session_id).await?;
         return Ok(ChromeLaunchResult {
             binary: String::new(),
             profile_dir: agent_profile_dir(&app).to_string_lossy().into_owned(),
@@ -287,13 +657,32 @@ pub async fn browser_chrome_launch(
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
+    // Chrome comes to the front by itself at launch: if the user was on PromptOps
+    // we give the focus back as soon as the window is parked.
+    let main_window = tauri::Manager::get_webview_window(&app, "main");
+    let had_focus = main_window
+        .as_ref()
+        .and_then(|w| w.is_focused().ok())
+        .unwrap_or(false);
+    AGENT_LAUNCHED_AT.store(now_secs(), Ordering::Relaxed);
     cmd.spawn()
         .map_err(|e| format!("Cannot launch Chrome: {e}"))?;
     // Waits for the DevTools endpoint to respond (max ~8s).
     for _ in 0..40 {
         tokio::time::sleep(std::time::Duration::from_millis(200)).await;
-        if browser_chrome_status(Some(port)).await?.reachable {
+        let status = browser_chrome_status(Some(port)).await?;
+        if status.reachable {
+            // The tabs Chrome starts with belong to whoever launched it.
+            for t in &status.targets {
+                claim_tab(&t.id, session_id.as_deref().unwrap_or(""));
+            }
             break;
+        }
+    }
+    park_all_windows(port).await;
+    if had_focus {
+        if let Some(w) = main_window {
+            let _ = w.set_focus();
         }
     }
     Ok(ChromeLaunchResult {
@@ -303,16 +692,171 @@ pub async fn browser_chrome_launch(
     })
 }
 
+// ── Chrome out of sight ──────────────────────────────────────────────
+// The mirror lives in the Browser tab: the real window must neither show up
+// nor steal the focus. Hiding or minimizing it stops the screencast (page
+// `hidden`, zero frames), so it stays a normal window but parked beyond the
+// edge of the screen (Chrome leaves ~40 px of it visible) and never
+// activated. The viewport is set by the mirror (Emulation.setDeviceMetricsOverride),
+// so the window can be small.
+
+const PARK_BOUNDS: (i64, i64, i64, i64) = (-30000, 200, 500, 375);
+const QUIET_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(4);
+
+struct QuietCdp {
+    ws: tokio_tungstenite::WebSocketStream<
+        tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>,
+    >,
+    next: u64,
+}
+
+impl QuietCdp {
+    async fn connect(ws_url: &str) -> Option<Self> {
+        let (ws, _) = tokio::time::timeout(QUIET_TIMEOUT, tokio_tungstenite::connect_async(ws_url))
+            .await
+            .ok()?
+            .ok()?;
+        Some(Self { ws, next: 1 })
+    }
+
+    /// Socket of the browser (not of a tab): `webSocketDebuggerUrl` from `/json/version`.
+    async fn browser(port: u16) -> Option<Self> {
+        let v: Value = reqwest::get(format!("{}/json/version", devtools_base(port)))
+            .await
+            .ok()?
+            .json()
+            .await
+            .ok()?;
+        Self::connect(v.get("webSocketDebuggerUrl")?.as_str()?).await
+    }
+
+    async fn call(&mut self, method: &str, params: Value) -> Option<Value> {
+        let id = self.next;
+        self.next += 1;
+        self.ws
+            .send(Message::Text(cdp_msg(id, method, params).into()))
+            .await
+            .ok()?;
+        let deadline = tokio::time::Instant::now() + QUIET_TIMEOUT;
+        loop {
+            let msg = tokio::time::timeout_at(deadline, self.ws.next())
+                .await
+                .ok()??
+                .ok()?;
+            let Message::Text(text) = msg else { continue };
+            let Ok(v) = serde_json::from_str::<Value>(&text) else {
+                continue;
+            };
+            if v.get("id").and_then(Value::as_u64) != Some(id) {
+                continue;
+            }
+            if v.get("error").is_some() {
+                return None;
+            }
+            return Some(v.get("result").cloned().unwrap_or(Value::Null));
+        }
+    }
+
+    async fn park(&mut self, target_id: &str) {
+        let Some(win) = self
+            .call(
+                "Browser.getWindowForTarget",
+                json!({ "targetId": target_id }),
+            )
+            .await
+        else {
+            return;
+        };
+        let Some(window_id) = win.get("windowId").and_then(Value::as_i64) else {
+            return;
+        };
+        // A maximized or fullscreen window rejects position and size.
+        if win["bounds"]["windowState"]
+            .as_str()
+            .is_some_and(|s| s != "normal")
+        {
+            let _ = self
+                .call(
+                    "Browser.setWindowBounds",
+                    json!({ "windowId": window_id, "bounds": { "windowState": "normal" } }),
+                )
+                .await;
+        }
+        let (left, top, width, height) = PARK_BOUNDS;
+        let _ = self
+            .call("Browser.setWindowBounds", json!({ "windowId": window_id, "bounds": { "left": left, "top": top, "width": width, "height": height } }))
+            .await;
+    }
+}
+
+/// Moves every window of the agent Chrome off screen (after launch).
+async fn park_all_windows(port: u16) {
+    let Ok(status) = browser_chrome_status(Some(port)).await else {
+        return;
+    };
+    let Some(mut cdp) = QuietCdp::browser(port).await else {
+        return;
+    };
+    for t in status.targets.iter().filter(|t| t.kind == "page") {
+        cdp.park(&t.id).await;
+    }
+}
+
+/// New tab in its own window, created in the background and already parked:
+/// it stays the active tab of its window (the screencast runs) without ever
+/// bringing Chrome to the front. `None` = CDP not available, the fallback is used.
+async fn open_tab_quiet(port: u16, url: &str) -> Option<ChromeTarget> {
+    let mut cdp = QuietCdp::browser(port).await?;
+    let created = cdp
+        .call(
+            "Target.createTarget",
+            json!({ "url": url, "newWindow": true, "background": true }),
+        )
+        .await?;
+    let target_id = created.get("targetId")?.as_str()?.to_string();
+    cdp.park(&target_id).await;
+    let list: Vec<ChromeTarget> = reqwest::get(format!("{}/json/list", devtools_base(port)))
+        .await
+        .ok()?
+        .json()
+        .await
+        .ok()?;
+    list.into_iter().find(|t| t.id == target_id)
+}
+
+async fn tab_is_visible(port: u16, target_id: &str) -> bool {
+    let Some(mut cdp) =
+        QuietCdp::connect(&format!("ws://127.0.0.1:{port}/devtools/page/{target_id}")).await
+    else {
+        return false;
+    };
+    let state = cdp
+        .call(
+            "Runtime.evaluate",
+            json!({ "expression": "document.visibilityState", "returnByValue": true }),
+        )
+        .await;
+    state.is_some_and(|v| v["result"]["value"].as_str() == Some("visible"))
+}
+
 /// browser_chrome_open_tab — `PUT /json/new?url` (Chrome ≥ 100 requires PUT).
 #[tauri::command]
 pub async fn browser_chrome_open_tab(
     url: Option<String>,
     port: Option<u16>,
+    session_id: Option<String>,
 ) -> Result<ChromeTarget, String> {
     let port = port.unwrap_or(DEFAULT_PORT);
     let url = url.unwrap_or_else(|| "about:blank".to_string());
+    let session = session_id.unwrap_or_default();
+    if let Some(mut target) = open_tab_quiet(port, &url).await {
+        claim_tab(&target.id, &session);
+        target.session_id = Some(session).filter(|s| !s.is_empty());
+        return Ok(target);
+    }
+    // Fallback: classic HTTP endpoint (brings Chrome to the front).
     let client = reqwest::Client::new();
-    let target: ChromeTarget = client
+    let mut target: ChromeTarget = client
         .put(format!("{}/json/new?{}", devtools_base(port), url))
         .send()
         .await
@@ -320,7 +864,28 @@ pub async fn browser_chrome_open_tab(
         .json()
         .await
         .map_err(|e| e.to_string())?;
+    claim_tab(&target.id, &session);
+    target.session_id = Some(session).filter(|s| !s.is_empty());
     Ok(target)
+}
+
+/// browser_chrome_adopt_tabs — nobody's tabs (opened before the registry
+/// existed, or by a profile switch) go to the session that is watching them.
+#[tauri::command]
+pub async fn browser_chrome_adopt_tabs(
+    session_id: String,
+    port: Option<u16>,
+) -> Result<usize, String> {
+    let status = browser_chrome_status(Some(port.unwrap_or(DEFAULT_PORT))).await?;
+    let orphans: Vec<&ChromeTarget> = status
+        .targets
+        .iter()
+        .filter(|t| t.session_id.is_none())
+        .collect();
+    for t in &orphans {
+        claim_tab(&t.id, &session_id);
+    }
+    Ok(orphans.len())
 }
 
 /// browser_chrome_close_tab — `GET /json/close/<id>`.
@@ -333,6 +898,48 @@ pub async fn browser_chrome_close_tab(target_id: String, port: Option<u16>) -> R
     Ok(())
 }
 
+/// browser_chrome_release — the user closed the browser: Chrome must not
+/// stay among the open programs with nobody watching it.
+/// With `session_id` it closes the tabs of that session; Chrome stays alive only
+/// if other sessions with the pane open (`keep`) still have tabs. Without
+/// `session_id` it quits only if no tab is left. Returns `true` if it quit.
+#[tauri::command]
+pub async fn browser_chrome_release(
+    app: tauri::AppHandle,
+    session_id: Option<String>,
+    keep: Option<Vec<String>>,
+    port: Option<u16>,
+) -> Result<bool, String> {
+    let port = port.unwrap_or(DEFAULT_PORT);
+    let status = browser_chrome_status(Some(port)).await?;
+    if !status.reachable {
+        return Ok(false);
+    }
+    let keep = keep.unwrap_or_default();
+    let in_use = match &session_id {
+        Some(sid) => status.targets.iter().any(|t| {
+            t.session_id
+                .as_ref()
+                .is_some_and(|o| o != sid && keep.contains(o))
+        }),
+        None => !status.targets.is_empty(),
+    };
+    if in_use {
+        if let Some(sid) = &session_id {
+            for t in status
+                .targets
+                .iter()
+                .filter(|t| t.session_id.as_ref() == Some(sid))
+            {
+                let _ = browser_chrome_close_tab(t.id.clone(), Some(port)).await;
+            }
+        }
+        return Ok(false);
+    }
+    stop_agent_chrome(&app, port).await?;
+    Ok(true)
+}
+
 /// browser_chrome_activate_tab — brings the tab to the front in the real Chrome.
 #[tauri::command]
 pub async fn browser_chrome_activate_tab(
@@ -340,6 +947,11 @@ pub async fn browser_chrome_activate_tab(
     port: Option<u16>,
 ) -> Result<(), String> {
     let port = port.unwrap_or(DEFAULT_PORT);
+    // Activating brings Chrome in front of everything: needed only if the tab is covered by
+    // another one in the same window (the screencast of a hidden tab is stopped).
+    if tab_is_visible(port, &target_id).await {
+        return Ok(());
+    }
     reqwest::get(format!("{}/json/activate/{target_id}", devtools_base(port)))
         .await
         .map_err(|e| e.to_string())?;
@@ -927,9 +1539,10 @@ pub async fn browser_profile_import_extension(
     .map_err(|e| e.to_string())??;
 
     // 3) Relaunch the agent Chrome on the home page.
-    let relaunched = browser_chrome_launch(app, Some("https://www.google.com".into()), Some(port))
-        .await
-        .is_ok();
+    let relaunched =
+        browser_chrome_launch(app, Some("https://www.google.com".into()), Some(port), None)
+            .await
+            .is_ok();
     Ok(ExtensionImportResult {
         source_dir,
         extension_id,
@@ -1507,17 +2120,143 @@ pub fn browser_window_mirror_stop(
     Ok(())
 }
 
-/// browser_chrome_focus — brings the normal Chrome to the front (to
-/// interact by hand: the live view is view-only).
-#[tauri::command]
-pub fn browser_chrome_focus() -> Result<(), String> {
-    if cfg!(target_os = "macos") {
+// ── The user's Chrome stays reachable ────────────────────────────────
+// The agent Chrome is the same bundle as the normal Chrome: if it runs alone,
+// for macOS "Google Chrome" is already open and a click on the Dock icon (or
+// `open -a`) activates it, and it has no window in view: nothing opens for
+// the user. So: when the agent Chrome comes to the front without us having
+// just launched it, we bring the user's Chrome forward, starting it as a
+// separate instance if it is not running.
+
+static AGENT_LAUNCHED_AT: AtomicU64 = AtomicU64::new(0);
+/// At launch Chrome comes to the front by itself: within this window it is not a user click.
+const LAUNCH_GRACE_SECS: u64 = 15;
+
+fn now_secs() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+/// Prefix of the argument every agent Chrome starts with (any profile).
+fn agent_arg_prefix(app: &tauri::AppHandle) -> String {
+    format!("--user-data-dir={}", browser_data_root(app).display())
+}
+
+/// Brings the user's Chrome (default profile) to the front; if it is not
+/// running, starts it as an instance separate from the agent one.
+fn open_user_chrome(app: &tauri::AppHandle) -> Result<(), String> {
+    use sysinfo::System;
+    let prefix = agent_arg_prefix(app);
+    let Ok(sys) = System::new_all() else {
+        return Err("process list not available".to_string());
+    };
+    let is_browser = |cmd: &[std::ffi::OsString]| {
+        !cmd.iter()
+            .any(|a| a.to_string_lossy().starts_with("--type="))
+    };
+    let agent_exe = sys
+        .processes()
+        .values()
+        .find(|p| {
+            is_browser(p.cmd())
+                && p.cmd()
+                    .iter()
+                    .any(|a| a.to_string_lossy().starts_with(&prefix))
+        })
+        .and_then(|p| p.exe().map(PathBuf::from));
+    let Some(exe) = agent_exe.or_else(chrome_binary) else {
+        return Err("Google Chrome not found".to_string());
+    };
+    let user_pid = sys
+        .processes()
+        .iter()
+        .find(|(_, p)| {
+            p.exe() == Some(exe.as_path())
+                && is_browser(p.cmd())
+                && !p
+                    .cmd()
+                    .iter()
+                    .any(|a| a.to_string_lossy().starts_with("--user-data-dir="))
+        })
+        .map(|(pid, _)| pid.as_u32());
+    #[cfg(target_os = "macos")]
+    {
+        if let Some(pid) = user_pid {
+            use objc2_app_kit::{NSApplicationActivationOptions, NSRunningApplication};
+            let activated = objc2::rc::autoreleasepool(|_| {
+                NSRunningApplication::runningApplicationWithProcessIdentifier(pid as i32)
+                    .is_some_and(|a| {
+                        a.activateWithOptions(NSApplicationActivationOptions::ActivateAllWindows)
+                    })
+            });
+            if activated {
+                return Ok(());
+            }
+        }
+        // `…/Google Chrome.app/Contents/MacOS/Google Chrome` → the bundle.
+        let bundle = exe.ancestors().nth(3).map(PathBuf::from).unwrap_or(exe);
         std::process::Command::new("open")
-            .args(["-a", "Google Chrome"])
+            .arg("-na")
+            .arg(&bundle)
             .spawn()
             .map_err(|e| e.to_string())?;
     }
+    #[cfg(not(target_os = "macos"))]
+    let _ = (user_pid, exe);
     Ok(())
+}
+
+/// Watches the frontmost app: if it becomes the agent Chrome (Dock click,
+/// ⌘Tab) it hands over to the user's Chrome.
+#[cfg(target_os = "macos")]
+pub fn start_dock_guard(app: tauri::AppHandle) {
+    use objc2_app_kit::NSWorkspace;
+    use sysinfo::{Pid, System};
+    std::thread::spawn(move || {
+        let prefix = agent_arg_prefix(&app);
+        let mut prev: i32 = 0;
+        loop {
+            std::thread::sleep(std::time::Duration::from_millis(700));
+            let pid = objc2::rc::autoreleasepool(|_| {
+                NSWorkspace::sharedWorkspace()
+                    .frontmostApplication()
+                    .map(|a| a.processIdentifier())
+                    .unwrap_or(0)
+            });
+            // Only on change: one attempt per activation, never in a loop.
+            if pid == prev {
+                continue;
+            }
+            prev = pid;
+            if pid <= 0 {
+                continue;
+            }
+            let Ok(sys) = System::new_all() else {
+                continue;
+            };
+            let is_agent = sys.process(Pid::from_u32(pid as u32)).is_some_and(|p| {
+                p.cmd()
+                    .iter()
+                    .any(|a| a.to_string_lossy().starts_with(&prefix))
+            });
+            if !is_agent
+                || now_secs().saturating_sub(AGENT_LAUNCHED_AT.load(Ordering::Relaxed))
+                    < LAUNCH_GRACE_SECS
+            {
+                continue;
+            }
+            let _ = open_user_chrome(&app);
+        }
+    });
+}
+
+/// browser_chrome_focus — brings the normal Chrome to the front (to
+/// interact by hand: the live view is view-only).
+#[tauri::command]
+pub fn browser_chrome_focus(app: tauri::AppHandle) -> Result<(), String> {
+    open_user_chrome(&app)
 }
 
 #[cfg(test)]
@@ -1624,5 +2363,27 @@ mod trust_tests {
             v,
             json!({ "projects": { "/x": { "hasTrustDialogAccepted": true, "allowedTools": [] } } })
         );
+    }
+}
+
+#[cfg(test)]
+mod mirror_event_tests {
+    use super::MirrorEvent;
+
+    #[test]
+    fn a_frame_reaches_the_webapp_with_camel_case_fields() {
+        let v = serde_json::to_value(MirrorEvent::Frame {
+            data: String::new(),
+            device_width: 800.0,
+            device_height: 600.0,
+            page_scale: 1.0,
+            scroll_x: 0.0,
+            scroll_y: 12.0,
+        })
+        .unwrap();
+        assert_eq!(v["kind"], "frame");
+        assert_eq!(v["deviceWidth"], 800.0);
+        assert_eq!(v["deviceHeight"], 600.0);
+        assert_eq!(v["scrollY"], 12.0);
     }
 }

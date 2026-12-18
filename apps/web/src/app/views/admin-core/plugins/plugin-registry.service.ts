@@ -87,7 +87,8 @@ export interface InstalledPlugin {
   sessionButtons?: PluginSessionButtonDecl[];
 }
 
-export interface PluginPageDecl { id: string; title: string; icon: string; place?: 'menu' | 'sidebar' }
+/** `ui`: `blocks` (default, the app draws the blocks) or `html` (the plugin's HTML panel in a sandboxed iframe with no network). */
+export interface PluginPageDecl { id: string; title: string; icon: string; place?: 'menu' | 'sidebar'; ui?: 'blocks' | 'html' }
 export type SessionButtonPlace = 'terminal' | 'header' | 'composer' | 'runtime';
 export interface PluginSessionButtonDecl { id: string; title: string; icon: string; target: 'main' | 'subagent' | 'both'; place?: SessionButtonPlace }
 
@@ -105,7 +106,7 @@ export interface AuditEntry {
 /** Permissions with a translated description (PLUGINS_PERMS.<id>). */
 const KNOWN_PERMISSIONS = new Set([
   'secrets', 'storage', 'notify', 'sessions:read', 'tasks:read', 'tasks:write', 'prompt:propose',
-  'git:read', 'workspace:write', 'ai:generate', 'ai:benchmark', 'session:buttons', 'composer:read',
+  'git:read', 'workspace:write', 'ai:generate', 'ai:benchmark', 'session:buttons', 'composer:read', 'sessions:questions',
 ]);
 
 /**
@@ -178,14 +179,14 @@ export function pluginTargetsMissingHost(p: { category: string; manifest?: Plugi
 }
 
 const ALL_PLUGIN_CATEGORIES: { id: string; label: string; icon: string; hint: string }[] = [
-  { id: 'tasks', label: 'Tasks & projects', icon: 'solar:checklist-minimalistic-bold-duotone', hint: 'Teams board' },
-  { id: 'code', label: 'Code & repos', icon: 'solar:code-square-bold-duotone', hint: 'Git Explorer, AI Git Writer' },
-  { id: 'data', label: 'Data & infra', icon: 'solar:database-bold-duotone', hint: 'Session side panels' },
-  { id: 'providers', label: 'AI providers', icon: 'solar:key-bold-duotone', hint: 'AI Accounts, Usage, Evals' },
-  { id: 'agent', label: 'Agent extensions', icon: 'solar:magic-stick-3-bold-duotone', hint: 'Spawn composer' },
-  { id: 'context', label: 'Context', icon: 'solar:notebook-bold-duotone', hint: 'Prompts, Project Brief' },
-  { id: 'notify', label: 'Notifications', icon: 'solar:bell-bing-bold-duotone', hint: 'Session events' },
-  { id: 'pages', label: 'Pages & tools', icon: 'solar:widget-add-bold-duotone', hint: 'Its own entry in the menu' },
+  { id: 'tasks', label: 'Tasks & projects', icon: 'lucide:list-checks', hint: 'Teams board' },
+  { id: 'code', label: 'Code & repos', icon: 'lucide:square-code', hint: 'Git Explorer, AI Git Writer' },
+  { id: 'data', label: 'Data & infra', icon: 'lucide:database', hint: 'Session side panels' },
+  { id: 'providers', label: 'AI providers', icon: 'lucide:key-round', hint: 'AI Accounts, Usage, Evals' },
+  { id: 'agent', label: 'Agent extensions', icon: 'lucide:wand-sparkles', hint: 'Spawn composer' },
+  { id: 'context', label: 'Context', icon: 'lucide:notebook', hint: 'Prompts, Project Brief' },
+  { id: 'notify', label: 'Notifications', icon: 'lucide:bell-ring', hint: 'Session events' },
+  { id: 'pages', label: 'Pages & tools', icon: 'lucide:grid-2x2-plus', hint: 'Its own entry in the menu' },
 ];
 
 export const PLUGIN_CATEGORIES = ALL_PLUGIN_CATEGORIES.filter((c) => !HIDDEN_PLUGIN_CATEGORIES.includes(c.id));

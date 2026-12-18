@@ -37,7 +37,7 @@ export class TerminalManagerService {
   /** Global unsubscribe handle for IPC output stream. */
   private unsubOutput: (() => void) | null = null;
 
-  // ── Lifecycle ────────────────────────────────────────────────────
+  // Lifecycle
 
   /**
    * Subscribes to the global terminal output IPC stream. Safe to call many
@@ -59,7 +59,7 @@ export class TerminalManagerService {
     this.unsubOutput = null;
   }
 
-  // ── Per-session reads (call from signal contexts / computed) ─────
+  // Per-session reads (call from signal contexts / computed)
 
   tabsForSession(sessionId: string): TerminalTab[] {
     return this.state().get(sessionId)?.tabs ?? [];
@@ -69,7 +69,7 @@ export class TerminalManagerService {
     return this.state().get(sessionId)?.activeId ?? null;
   }
 
-  // ── Terminal CRUD (per-session) ──────────────────────────────────
+  // Terminal CRUD (per-session)
 
   async create(opts: {
     sessionId: string;
@@ -155,7 +155,7 @@ export class TerminalManagerService {
     this.state.set(next);
   }
 
-  // ── Per-terminal IO (sessionId not needed — terminalId is unique) ─
+  // Per-terminal IO (sessionId not needed: terminalId is unique)
 
   write(terminalId: string, data: string): void {
     this.bridge.writeTerminal(terminalId, data);

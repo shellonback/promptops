@@ -29,7 +29,7 @@ import { attachScrollFollow, ScrollFollowHandle } from '@core/helper/terminal-sc
     @if (searchOpen()) {
       <div class="ta-search" (keydown)="onSearchKey($event)">
         <i class="ti ti-search ta-search-icon"></i>
-        <input #searchInput class="ta-search-input" type="text" spellcheck="false" autocomplete="off"
+        <input [attr.aria-label]="'TERMINAL.Find in output' | translate" #searchInput class="ta-search-input" type="text" spellcheck="false" autocomplete="off"
                [placeholder]="'TERMINAL.Find in output' | translate"
                [value]="query()" (input)="onQuery($any($event.target).value)" />
         <span class="ta-search-count">
@@ -119,7 +119,7 @@ import { attachScrollFollow, ScrollFollowHandle } from '@core/helper/terminal-sc
       cursor: pointer;
     }
     .ta-btn:hover { background: rgba(99, 102, 241, 0.22); }
-    .ta-btn:focus-visible { outline: 1px solid var(--po-accent, #6366F1); }
+    .ta-btn:focus-visible { outline: 1px solid var(--po-accent-text, #6366F1); }
     .ta-follow {
       position: absolute;
       right: 18px;

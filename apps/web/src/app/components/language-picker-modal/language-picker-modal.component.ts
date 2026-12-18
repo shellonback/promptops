@@ -45,7 +45,7 @@ export const AVAILABLE_LANGUAGES: LanguageOption[] = [
   template: `
     <div class="modal-header py-2">
       <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
-        <iconify-icon icon="solar:globus-bold-duotone" width="22" class="text-primary"></iconify-icon>
+        <iconify-icon icon="lucide:globe" width="22" class="text-primary"></iconify-icon>
         <h5 class="modal-title mb-0 text-truncate">{{ "COMMON.Language" | translate }}</h5>
       </div>
       <button type="button" class="btn-close" [attr.aria-label]="'BUTTONS.Close' | translate" (click)="cancel()"></button>
@@ -66,7 +66,7 @@ export const AVAILABLE_LANGUAGES: LanguageOption[] = [
             <span class="po-lang-label">{{ lang.label }}</span>
             @if (lang.code === currentLang) {
               <iconify-icon
-                icon="solar:check-circle-bold"
+                icon="lucide:circle-check"
                 width="16"
                 class="po-lang-check"
               ></iconify-icon>

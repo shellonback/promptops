@@ -174,6 +174,7 @@ describe('IntentModalComponent', () => {
         'gemini-cli',
         undefined,
         undefined,
+        undefined,
       );
     });
 
@@ -189,6 +190,7 @@ describe('IntentModalComponent', () => {
         'claude-code-cli',
         'ctx',
         'proj',
+        undefined,
       );
     });
   });
@@ -306,13 +308,13 @@ describe('IntentModalComponent', () => {
   // ── getRoleIcon ────────────────────────────────────────────────
   describe('getRoleIcon', () => {
     it('should return correct icons for known roles', () => {
-      expect(component.getRoleIcon('backend')).toBe('solar:server-bold-duotone');
-      expect(component.getRoleIcon('frontend')).toBe('solar:monitor-bold-duotone');
-      expect(component.getRoleIcon('test')).toBe('solar:test-tube-bold-duotone');
+      expect(component.getRoleIcon('backend')).toBe('lucide:server');
+      expect(component.getRoleIcon('frontend')).toBe('lucide:monitor');
+      expect(component.getRoleIcon('test')).toBe('lucide:test-tube');
     });
 
     it('should return fallback icon for unknown role', () => {
-      expect(component.getRoleIcon('unknown')).toBe('solar:cpu-bolt-bold-duotone');
+      expect(component.getRoleIcon('unknown')).toBe('lucide:cpu');
     });
   });
 

@@ -20,7 +20,7 @@
   },
   "ALERT": {
     "Field required": "حقل {{field}} مطلوب",
-    "Rate limit title": "تمهَّل!",
+    "Rate limit title": "طلبات كثيرة جدًا",
     "Rate limit message": "لقد أجريت طلبات كثيرة في وقت قصير. يرجى الانتظار حتى تنتهي فترة التبريد.",
     "Rate limit seconds": "ثوانٍ حتى الاسترداد"
   },
@@ -106,7 +106,7 @@
   },
   "GIT_WRITER": {
     "Title": "AI Git Writer",
-    "Subtitle": "حوّل عملك في git إلى مخرجات جاهزة للمشاركة — رسائل بريد وتوثيق وسجلات تغييرات وتقارير وتسليمات — تُولَّد محليًا عبر مزودي الذكاء الاصطناعي لديك.",
+    "Subtitle": "حوّل عملك في git إلى مخرجات جاهزة للمشاركة (رسائل بريد وتوثيق وسجلات تغييرات وتقارير وتسليمات) تُولَّد محليًا عبر مزودي الذكاء الاصطناعي لديك.",
     "Desktop required": "يعمل التوليد عبر مزودي الذكاء الاصطناعي المحليين لديك ويتطلب تطبيق PromptOps لسطح المكتب.",
     "Artifact question": "ماذا تريد أن تنشئ؟",
     "Type mail": "بريد إلكتروني",
@@ -123,12 +123,12 @@
     "Type estimate desc": "تقدير الجهد بناءً على دراسة قاعدة الكود",
     "Your notes": "ماذا تريد أن يقول؟",
     "Notes optional": "اختياري عند وجود سياق مرتبط",
-    "Draft placeholder mail": "نقاط رئيسية أو ملاحظات سريعة أو مسودة كاملة — مثلًا: تحديث حالة للعميل حول إعادة هيكلة مسار الدفع...",
-    "Draft placeholder documentation": "ماذا توثّق ولمن — مثلًا: كيف تعمل ميزة ملفات الجلسات الجديدة وكيفية تفعيلها...",
-    "Draft placeholder changelog": "أي شيء تريد إبرازه أو استبعاده — أو اتركه فارغًا ودع الـ commits تتحدث...",
-    "Draft placeholder report": "المحور والجمهور — مثلًا: ملخص التقدم الأسبوعي لمالك المنتج...",
-    "Draft placeholder handover": "ما الذي سيتسلمه الشخص التالي — مثلًا: حالة عمل تبديل المزود قبل إجازتي...",
-    "Draft placeholder estimate": "صف العمل المطلوب تقديره — الميزات والمتطلبات والقيود، وسعرك اليومي إن أردت...",
+    "Draft placeholder mail": "نقاط رئيسية أو ملاحظات سريعة أو مسودة كاملة، مثلًا: تحديث حالة للعميل حول إعادة هيكلة مسار الدفع...",
+    "Draft placeholder documentation": "ماذا توثّق ولمن، مثلًا: كيف تعمل ميزة ملفات الجلسات الجديدة وكيفية تفعيلها...",
+    "Draft placeholder changelog": "أي شيء تريد إبرازه أو استبعاده، أو اتركه فارغًا ودع الـ commits تتحدث...",
+    "Draft placeholder report": "المحور والجمهور، مثلًا: ملخص التقدم الأسبوعي لمالك المنتج...",
+    "Draft placeholder handover": "ما الذي سيتسلمه الشخص التالي، مثلًا: حالة عمل تبديل المزود قبل إجازتي...",
+    "Draft placeholder estimate": "صف العمل المطلوب تقديره: الميزات والمتطلبات والقيود، وسعرك اليومي إن أردت...",
     "Tone": "النبرة",
     "Tone professional": "احترافية",
     "Tone formal": "رسمية",
@@ -147,7 +147,7 @@
     "Model": "النموذج",
     "Model auto": "تلقائي (الافتراضي للمزود)",
     "Link context": "اربط جلسة أو بيئة عمل",
-    "Link context hint": "اربط بيئة عمل أو جلسة ليتمكن الذكاء الاصطناعي من البناء على عملك الفعلي في git (التغييرات وآخر الـ commits) — كما يحدد المستودع الذي تُحفظ المخرجات في مجلد docs/ الخاص به. لا يُخزَّن أي شيء، ولا يغادر كودك جهازك أبدًا.",
+    "Link context hint": "اربط بيئة عمل أو جلسة ليتمكن الذكاء الاصطناعي من البناء على عملك الفعلي في git (التغييرات وآخر الـ commits). كما يحدد المستودع الذي تُحفظ المخرجات في مجلد docs/ الخاص به. لا يُخزَّن أي شيء، ولا يغادر كودك جهازك أبدًا.",
     "No context": "لا يوجد سياق مرتبط",
     "Workspaces": "بيئات العمل",
     "Sessions": "الجلسات",
@@ -155,8 +155,8 @@
     "Include diff": "تضمين diff الكود",
     "Include commits": "تضمين آخر الـ commits",
     "Include files": "تضمين قائمة الملفات المعدّلة",
-    "Not a repo": "المجلد المرتبط ليس مستودع git ولا يحتوي على أي مستودع — سيتم تخطي السياق.",
-    "Repos found": "جميع مستودعات git في هذا المجلد مضمّنة — ألغِ تحديد ما لا تحتاجه:",
+    "Not a repo": "المجلد المرتبط ليس مستودع git ولا يحتوي على أي مستودع. سيتم تخطي السياق.",
+    "Repos found": "جميع مستودعات git في هذا المجلد مضمّنة. ألغِ تحديد ما لا تحتاجه:",
     "Unlink": "إلغاء الربط",
     "Loading context": "جارٍ قراءة سياق git...",
     "Generate mail": "توليد البريد",
@@ -166,7 +166,7 @@
     "Generate handover": "توليد التسليم",
     "Generate estimate": "إنشاء عرض السعر",
     "Generating": "جارٍ التوليد...",
-    "Generate needs input": "اكتب بعض الملاحظات أو اربط بيئة عمل/جلسة — مع سياق مرتبط يمكن توليد هذا المخرج مباشرة من عملك في git.",
+    "Generate needs input": "اكتب بعض الملاحظات أو اربط بيئة عمل/جلسة. مع سياق مرتبط يمكن توليد هذا المخرج مباشرة من عملك في git.",
     "Estimate needs context": "اربط مساحة العمل أو الجلسة التي يجب دراسة قاعدة الكود الخاصة بها: يعتمد عرض السعر على الكود الفعلي.",
     "Regenerate": "إعادة التوليد",
     "Result mail": "بريدك الإلكتروني",
@@ -309,7 +309,9 @@
     "More actions": "إجراءات أخرى",
     "Search icons": "ابحث عن الأيقونات…",
     "Opening in main window": "جارٍ الفتح في النافذة الرئيسية…",
-    "Beta": "تجريبي"
+    "Beta": "تجريبي",
+    "Delete": "حذف",
+    "Save": "حفظ"
   },
   "MESSAGE": {
     "Are you sure you want to close PromptOps?": "هل أنت متأكد أنك تريد إغلاق PromptOps؟",
@@ -345,7 +347,10 @@
     "NoResults": "لم يُعثر على نتائج",
     "SearchWorkspaces": "بيئات العمل",
     "SearchSessions": "الجلسات",
-    "SearchPrompts": "المطالبات"
+    "SearchPrompts": "المطالبات",
+    "SearchConversations": "المحادثات",
+    "SearchConversationCopiedTitle": "تم نسخ أمر الاستئناف",
+    "SearchConversationCopied": "لا توجد جلسة مفتوحة تحتوي على هذه المحادثة. الصق هذا في طرفية لاستئنافها: {{command}}"
   },
   "QUICK_ACCESS": {
     "Title": "الوصول السريع",
@@ -571,8 +576,8 @@
   "PROFILE": {
     "Share": "مشاركة",
     "Image copied to clipboard": "تم نسخ الصورة إلى الحافظة",
-    "Save then attach hint": "تم حفظ الصورة — أرفقها بمنشورك",
-    "Paste image hint": "تم نسخ الصورة — الصقها في منشورك (Cmd/Ctrl+V)",
+    "Save then attach hint": "تم حفظ الصورة. أرفقها بمنشورك.",
+    "Paste image hint": "تم نسخ الصورة. الصقها في منشورك (Cmd/Ctrl+V).",
     "Share on Facebook": "المشاركة على فيسبوك",
     "FB step paste image": "الصق الصورة في مربع المنشور (Cmd/Ctrl+V)",
     "FB step attach image": "أرفق الصورة المحفوظة بمربع المنشور",
@@ -591,8 +596,9 @@
     "AGENT": {
       "Finished": "انتهى الوكيل",
       "Errored": "توقف الوكيل بسبب خطأ",
-      "Exited": "خرج الوكيل — لا شيء يعمل في الطرفية"
-    }
+      "Exited": "خرج الوكيل: لا شيء يعمل في الطرفية"
+    },
+    "FilterUnread": "غير مقروء"
   },
   "DOCS": {
     "Quick note": "ملاحظة سريعة",
@@ -712,7 +718,7 @@
     "No action slots": "لا توجد إجراءات سريعة مضبوطة",
     "Drag actions here to queue them": "اسحب الإجراءات هنا لوضعها في قائمة الانتظار",
     "Add Prompt": "إضافة مطالبة",
-    "No active session": "لا توجد جلسة نشطة — اختر جلسة أو أنشئ واحدة أولاً",
+    "No active session": "لا توجد جلسة نشطة: اختر جلسة أو أنشئ واحدة أولاً",
     "Provider not installed": "‏{{provider}} CLI غير مثبّت على هذا الجهاز — تحتفظ الجلسة بمزوّدها الحالي.",
     "Provider switch failed": "تعذّر حفظ تغيير المزوّد — تمت العودة إلى {{provider}}.",
     "Sub-agent spawn failed": "تعذّر تشغيل وكيل {{provider}} — تأكد من تثبيت CLI الخاص به وحاول مرة أخرى.",
@@ -730,7 +736,7 @@
     "Wake": "إيقاظ",
     "Park all sessions": "وضع كل الجلسات في الاستعداد",
     "Wake all sessions": "إيقاظ كل الجلسات",
-    "Standby tooltip": "في وضع الاستعداد — انقر للإيقاظ",
+    "Standby tooltip": "في وضع الاستعداد، انقر للإيقاظ",
     "ATTENTION": {
       "Waiting tooltip": "بانتظار إدخالك منذ {{time}}",
       "Group tooltip": "{{count}} بانتظار الإدخال منذ {{time}}"
@@ -745,8 +751,8 @@
       "Download failed": "تعذّر تنزيل الملف: {{error}}",
       "Remote folder": "مجلد بعيد",
       "Type": "نوع الاتصال",
-      "Type command": "أمر (موصى به) — ssh، AWS SSM، …",
-      "Type ssh": "SSH — اتصال محفوظ",
+      "Type command": "أمر (موصى به): ssh، AWS SSM، …",
+      "Type ssh": "SSH (اتصال محفوظ)",
       "Connect command": "أمر الاتصال",
       "Command hint": "يفتح الأمر الاتصال ويبقيه نشطًا في طرفية الجلسة. أمثلة: ssh ubuntu@203.0.113.10 · ssh -i ~/.ssh/mykey.pem ec2-user@203.0.113.10 · aws ssm start-session --target i-0123456789abcdef0 (يتطلب AWS CLI + إضافة Session Manager). فضّل المصادقة بالمفتاح/الوكيل: لا طلب لكلمة المرور عند الاتصال.",
       "Remote path": "المجلد البعيد",
@@ -862,8 +868,8 @@
     "Session History": "سجل الجلسة",
     "History subtitle": "الجدول الزمني الكامل لبيئات العمل والجلسات",
     "No sessions history": "لا توجد جلسات",
-    "No events workspace": "لا توجد أحداث في هذه البيئة — ابدأ جلسة وأرسل مطالبة",
-    "No events session": "جلسة بدون سجل — أرسل مطالبة للبدء",
+    "No events workspace": "لا توجد أحداث في هذه البيئة: ابدأ جلسة وأرسل مطالبة",
+    "No events session": "جلسة بدون سجل: أرسل مطالبة للبدء",
     "No events": "لا توجد أحداث مسجلة",
     "Select workspace or session": "اختر بيئة عمل أو جلسة",
     "sessions count": "{{count}} جلسة",
@@ -979,7 +985,7 @@
       "Lock": "قفل الوكيل الفرعي",
       "Unlock": "إلغاء قفل الوكيل الفرعي",
       "Exit focus": "الخروج من وضع التركيز",
-      "Focus mode": "إخفاء الشريط الجانبي واللوحات — الطرفية فقط"
+      "Focus mode": "إخفاء الشريط الجانبي واللوحات (الطرفية فقط)"
     },
     "INSTALL_GUIDE": {
       "Title": "\"{{provider}}\" CLI غير موجود",
@@ -993,7 +999,7 @@
       "Install Cursor": "تثبيت Cursor IDE",
       "Cursor download": "نزِّل ملف .dmg لـ macOS وانقل Cursor إلى التطبيقات.",
       "Install CLI": "تفعيل أمر CLI",
-      "Retry": "لقد قمت بالتثبيت — تحقق مجدداً",
+      "Retry": "لقد قمت بالتثبيت، تحقق مجدداً",
       "Hint": "بعد التثبيت، قد تحتاج إلى إعادة تشغيل PromptOps Desktop لتطبيق تغييرات PATH.",
       "Switch title": "استخدام مزوّد آخر",
       "Switch subtitle": "هذا المزوّد غير مثبّت على هذا الجهاز. بدّل هذه الجلسة إلى مزوّد مثبّت — يمكنك العودة في أي وقت.",
@@ -1019,16 +1025,16 @@
       "Win path title": "هل \"claude\" غير معروف؟",
       "Win path desc": "أضف %APPDATA%\\npm إلى PATH الخاص بك، ثم أعد فتح PowerShell:",
       "Win shell title": "PromptOps يشغِّل Claude في PowerShell",
-      "Win shell desc": "لا تحتاج إلى Git Bash. يشغِّل PromptOps \"claude\" مباشرة في Windows PowerShell — فقط ثبِّت عبر npm أدناه وستكون جاهزاً.",
+      "Win shell desc": "لا تحتاج إلى Git Bash. يشغِّل PromptOps \"claude\" مباشرة في Windows PowerShell. فقط ثبِّت عبر npm أدناه وستكون جاهزاً.",
       "Win gitbash title": "هل ترى خطأ \"Git Bash required\"؟",
       "Win gitbash desc": "إصدار claude-code لديك قديم. حدِّث إلى أحدث بناء يدعم PowerShell الأصلي:",
       "Win policy title": "خطأ \"تشغيل البرامج النصية معطّل\" (execution policy)؟",
-      "Win policy desc": "في بعض الأنظمة يحظر PowerShell وسيط سكربت npm. اسمح بالسكربتات لمستخدمك — لا حاجة لصلاحيات المسؤول، نفّذ هذا الأمر في الطرفية ثم أعد المحاولة:",
+      "Win policy desc": "في بعض الأنظمة يحظر PowerShell وسيط سكربت npm. اسمح بالسكربتات لمستخدمك. لا حاجة لصلاحيات المسؤول، نفّذ هذا الأمر في الطرفية ثم أعد المحاولة:",
       "Win policy admin desc": "لا يزال محظورًا؟ إذا كانت السياسة مضبوطة على مستوى الجهاز أو من قِبل مؤسستك، فافتح PowerShell كمسؤول ونفّذ:",
       "Copy": "نسخ",
       "Copied": "تم النسخ!",
       "Cursor download mac": "نزِّل ملف .dmg لـ macOS واسحب Cursor إلى التطبيقات.",
-      "Cursor download win": "نزِّل مثبت .exe — يسجِّل CLI في PATH تلقائياً.",
+      "Cursor download win": "نزِّل مثبت .exe. يسجِّل CLI في PATH تلقائياً.",
       "Cursor download linux": "نزِّل حزمة AppImage أو .deb لنظام Linux.",
       "Cursor CLI win": "إذا لم يُعثر على الأمر، افتح Cursor → Ctrl+Shift+P → \"تثبيت أمر 'cursor' في PATH\"، ثم أعد فتح الطرفية.",
       "Run in terminal": "تشغيل في الطرفية",
@@ -1134,7 +1140,7 @@
         "Efficiency": "الكفاءة",
         "Cost": "التكلفة المقدّرة",
         "Prompts": "المطالبات",
-        "Token estimate hint": "هذا المزود لا يكشف الحصة المباشرة — يتم تقدير القيم من نشاط الجلسة."
+        "Token estimate hint": "هذا المزود لا يكشف الحصة المباشرة: يتم تقدير القيم من نشاط الجلسة."
       }
     },
     "COMPOSER": {
@@ -1182,7 +1188,7 @@
     "Slot edit hint": "Ctrl+Enter للحفظ",
     "HELP": {
       "Tooltip": "ماذا يفعل كل عنصر تحكم؟",
-      "Title": "مُنشئ التفريخ — دليل سريع",
+      "Title": "مُنشئ التفريخ: دليل سريع",
       "Provider": "المزود",
       "Provider desc": "أي واجهة CLI للوكيل تشغّل الوكيل الفرعي (Claude Code، Codex، Gemini…). Generic Shell يفتح طرفية عادية بدلاً من ذلك.",
       "Type": "النوع (ميزة / إصلاح / خلل)",
@@ -1200,7 +1206,7 @@
       "Prompt": "المطالبة",
       "Prompt desc": "المهمة المراد تشغيلها. اكتب @ لذكر ملفات بيئة العمل، و/ للأوامر. Enter يُفرّخ، وShift+Enter يضيف سطراً جديداً.",
       "Enhance": "تحسين",
-      "Enhance desc": "يعيد الذكاء الاصطناعي صياغة مطالبتك قبل التفريخ — اختر مدى عمق إعادة الصياغة.",
+      "Enhance desc": "يعيد الذكاء الاصطناعي صياغة مطالبتك قبل التفريخ. اختر مدى عمق إعادة الصياغة.",
       "Voice": "الصوت",
       "Voice desc": "أملِ المطالبة بصوتك.",
       "Resume": "استئناف",
@@ -1212,7 +1218,7 @@
     },
     "INTENT": {
       "Title": "AI Squad",
-      "Tagline": "صف هدفًا — يولّد الذكاء الاصطناعي فريقًا من الوكلاء المتخصصين يعملون بالتوازي في بيئة عملك.",
+      "Tagline": "صف هدفًا: يولّد الذكاء الاصطناعي فريقًا من الوكلاء المتخصصين يعملون بالتوازي في بيئة عملك.",
       "Cta title": "AI Squad",
       "Cta tooltip": "أطلق فريقًا من وكلاء الذكاء الاصطناعي بالتوازي انطلاقًا من هدف عالي المستوى",
       "How it works": "كيف يعمل؟",
@@ -1239,7 +1245,7 @@
       "Executing wave": "تنفيذ الموجة {{ current }}/{{ total }}",
       "Waiting": "في الانتظار",
       "Spawning": "إطلاق الوكلاء...",
-      "Background hint": "التنفيذ جارٍ — إغلاق هذه النافذة يبقي الموجات تعمل في الخلفية.",
+      "Background hint": "التنفيذ جارٍ: إغلاق هذه النافذة يبقي الموجات تعمل في الخلفية.",
       "Background running": "يمكنك الإغلاق: الموجات تستمر في الخلفية. أعد فتح AI Squad لمتابعة التقدم.",
       "Stop": "إيقاف",
       "Stop tooltip": "أوقف الموجات التي لم تُطلق بعد. الوكلاء الذين أُطلقوا بالفعل يبقون في لوحة agent.",
@@ -1285,7 +1291,8 @@
       "Remove agent": "إزالة هذا الوكيل",
       "Tasks": "المهام",
       "Scope": "النطاق",
-      "Boundaries": "الحدود"
+      "Boundaries": "الحدود",
+      "Local plan": "لم يستجب مخطِّط الذكاء الاصطناعي: هذه خطة أساسية أُنشئت على هذا الجهاز. راجع الوكلاء قبل تشغيلها."
     },
     "Create workspace hint": "عند التفعيل، تُنشأ بيئة عمل (أو يُعاد استخدامها) للمجلد المختار وتُربط الجلسة بها. عند الإيقاف، تبقى الجلسة مستقلة.",
     "Create as workspace toggle": "إنشاء بيئة عمل (أو إعادة استخدامها) لهذه الجلسة",
@@ -1318,7 +1325,7 @@
       "New": "ملف جديد",
       "NamePlaceholder": "اسم الملف",
       "Delete": "حذف الملف",
-      "ConfirmDelete": "تأكيد — تعود الجلسات إلى القياسي",
+      "ConfirmDelete": "تأكيد (تعود الجلسات إلى القياسي)",
       "Create": "إنشاء",
       "ActiveTooltip": "الملف: {{name}}",
       "CreateFailed": "تعذّر إنشاء الملف الشخصي. حاول مرة أخرى.",
@@ -1332,7 +1339,7 @@
       "Default name": "مجلد جديد",
       "Rename folder": "إعادة تسمية المجلد",
       "Delete folder": "حذف المجلد",
-      "Confirm delete": "تأكيد — تبقى المشاريع",
+      "Confirm delete": "تأكيد (تبقى المشاريع)",
       "Empty hint": "اسحب المشاريع إلى هنا",
       "Remove drop zone": "أفلت هنا للإزالة من المجلد"
     },
@@ -1358,7 +1365,8 @@
         "unsupported-provider": "هذا المزوّد لا يكشف النموذج المستخدم",
         "detecting": "جارٍ الاكتشاف"
       },
-      "Saves default": "يحفظ Claude Code النموذج المختار كنموذج افتراضي لجميع الجلسات الجديدة، حتى خارج PromptOps."
+      "Saves default": "يحفظ Claude Code النموذج المختار كنموذج افتراضي لجميع الجلسات الجديدة، حتى خارج PromptOps.",
+      "Context tooltip": "السياق المستخدم: {{used}} من {{total}} رمز ({{pct}}%)"
     },
     "CRUMB_NAV": {
       "Folders": "المجلدات",
@@ -1754,7 +1762,7 @@
       "Hint": "يحتوي هذا المجلد على {{count}} مشاريع. هل تريد استيراده كمجلد بمساحة عمل لكل مشروع؟",
       "Hint action": "استيراد كمجلد",
       "Partial failure": "تعذّر إنشاء {{count}} مساحات عمل: {{names}}",
-      "Empty workspace tooltip": "لا توجد جلسات بعد — انقر لبدء جلسة"
+      "Empty workspace tooltip": "لا توجد جلسات بعد: انقر لبدء جلسة"
     },
     "HOST": {
       "Step title": "اختر مكان التشغيل",
@@ -1781,7 +1789,15 @@
       "Placeholder": "البحث في المشاريع",
       "Clear": "مسح البحث",
       "No results": "لم يتم العثور على مشاريع"
-    }
+    },
+    "Restore_Notice_Title": "تعذّرت استعادة بعض العناصر",
+    "Restore_Notice_Dismiss": "إغلاق",
+    "Restore_Notice_list_failed": "تعذّر تحميل قائمة الجلسات. تُعرض آخر قائمة محفوظة على هذا الحاسوب.",
+    "Restore_Notice_partial_list": "تعذّرت قراءة {{detail}} من الجلسات وتم تخطّيها.",
+    "Restore_Notice_active_missing": "لم يُعثر على الجلسة التي كانت مفتوحة «{{detail}}».",
+    "Restore_Notice_point_corrupt": "تعذّرت قراءة التخطيط المحفوظ على هذا الحاسوب. تم الاحتفاظ بنسخة منه ويُعرض التخطيط الافتراضي.",
+    "Restore_Notice_point_newer": "التخطيط المحفوظ كُتب بإصدار أحدث من PromptOps. لم يُعدَّل.",
+    "Restore_Notice_missing_folders": "{{detail}} من الجلسات تشير إلى مجلد لم يعد موجودًا على هذا الحاسوب."
   },
   "SUBAGENTS": {
     "Close lead confirm title": "إغلاق الجلسة الرئيسية؟",
@@ -1865,7 +1881,13 @@
       "Switch failed no target": "لم يتم العثور على طرفية قيد التشغيل لإعادة تشغيلها باستخدام {{provider}} في هذه اللوحة.",
       "Switch handoff not delivered": "{{provider}} يعمل، لكن رسالة التسليم لم تُرسَل. الصق تعليماتك في الطرفية.",
       "Handoff title": "رسالة التسليم (قابلة للتعديل)",
-      "Handoff hint": "— تُرسَل إلى {{provider}} كأول رسالة: المهمة، تعليماتك، الملفات المعدّلة، آخر مخرجات"
+      "Handoff hint": "(تُرسَل إلى {{provider}} كأول رسالة: المهمة، تعليماتك، الملفات المعدّلة، آخر مخرجات)",
+      "Account title": "البقاء على {{provider}} والانتقال إلى الحساب «{{account}}»",
+      "Account hint": "هذا الحساب لم يبلغ حدّه. يُعاد تشغيل الوكلاء عليه في الطرفيات نفسها مع ملخص للعمل المنجز؛ وتبقى المحادثة السابقة في الحساب القديم.",
+      "Account auto": "افعل ذلك تلقائيًا في المرة القادمة",
+      "Account cta": "الانتقال إلى {{account}}",
+      "Account switched title": "بلغ {{provider}} حدّه",
+      "Account switched": "تم الانتقال إلى الحساب «{{account}}». الوكلاء المنقولون: {{count}}."
     },
     "REVIEW": {
       "Check with another provider": "تحقّق باستخدام مزوّد آخر",
@@ -2008,15 +2030,15 @@
     },
     "mainSession": {
       "title": "غرفة قيادتك",
-      "desc": "هذه هي الجلسة الرئيسية: الذكاء الاصطناعي الذي تتحدث معه وتسأله وتتخذ القرارات معه. رائع — لكنه وحده مجرد البداية. القوة الحقيقية على بُعد خطوة واحدة… 👇"
+      "desc": "هذه هي الجلسة الرئيسية: الذكاء الاصطناعي الذي تتحدث معه وتسأله وتتخذ القرارات معه. رائع، لكنه وحده مجرد البداية. القوة الحقيقية على بُعد خطوة واحدة…"
     },
     "spawn": {
       "title": "فرّخ وكيلاً فرعياً",
-      "desc": "صِف مهمة في هذا الحقل — مثل «أعد هيكلة وحدة المصادقة وأضف اختبارات» — واضغط على «تفريخ». تصبح كل مهمة ذكاءً اصطناعياً مخصصاً."
+      "desc": "صِف مهمة في هذا الحقل (مثل «أعد هيكلة وحدة المصادقة وأضف اختبارات») واضغط على «تفريخ». تصبح كل مهمة ذكاءً اصطناعياً مخصصاً."
     },
     "subAgents": {
       "title": "أطلق العنان لفرقتك",
-      "desc": "يعمل وكلاؤك الفرعيون بالتوازي، كلٌّ في طرفيته الخاصة — أحدهم يبحث في الملفات، وآخر يراجع الكود، وآخر يكتب الاختبارات — بينما تنسّق أنت من غرفة القيادة. هنا يحدث السحر.",
+      "desc": "يعمل وكلاؤك الفرعيون بالتوازي، كلٌّ في طرفيته الخاصة (أحدهم يبحث في الملفات، وآخر يراجع الكود، وآخر يكتب الاختبارات) بينما تنسّق أنت من غرفة القيادة. من هنا تتابع كل وكيل وتوجّهه.",
       "action": "أنشئ جلستك الأولى →"
     },
     "mock": {
@@ -2146,7 +2168,13 @@
     "Open folder failed": "تعذّر فتح مجلد الملفات: {{error}}",
     "Desktop only": "متاح فقط في تطبيق سطح المكتب",
     "Unknown error": "خطأ غير معروف",
-    "N files": "{{count}} ملفات"
+    "N files": "{{count}} ملفات",
+    "Search": "بحث",
+    "Search placeholder": "ابحث عن الملفات بالاسم…",
+    "Clear search": "مسح البحث",
+    "No matching assets": "لا توجد ملفات مطابقة للبحث",
+    "List view": "عرض القائمة",
+    "Grid view": "عرض الأيقونات"
   },
   "BOARD": {
     "New Session": "جلسة جديدة",
@@ -2167,7 +2195,7 @@
     "Run Cleanup": "تنظيف الآن",
     "Cleanup Confirm Title": "تشغيل تنظيف النظام؟",
     "Cleanup Confirm Message": "يزيل ذاكرة التخزين المؤقت لعرض الويب وفهارس البحث ولقطات السياق وتصديرات الاستخدام الأقدم من 7 أيام، ويحذف خطافات PromptOps من ملفات إعدادات أدواتك. لا تُمس جلساتك وإعداداتك وسجلك.",
-    "Cleanup Success": "اكتمل التنظيف — تم تحرير {{freed}}.",
+    "Cleanup Success": "اكتمل التنظيف: تم تحرير {{freed}}.",
     "Cleanup Integrations Removed": "تمت إزالة خطافات PromptOps من {{count}} من ملفات إعدادات أدواتك.",
     "Area semantic-index": "فهرس البحث الدلالي",
     "Area context-snapshots": "لقطات سياق المشروع",
@@ -2355,7 +2383,10 @@
     "Terminal Host Screen": "تبديل سريع للجلسات",
     "Terminal Host Screen Hint": "يحتفظ التطبيق بشاشة كل طرفية ويعيد رسمها فورًا عند تبديل الجلسة أو مساحة العمل. أوقفه فقط إذا ظهرت طرفية بشكل خاطئ بعد التبديل.",
     "Agent Chat View": "عرض المحادثة للوكلاء",
-    "Agent Chat View Hint": "يضيف إلى وكلاء Claude Code مفتاح تبديل بين المحادثة والطرفية: المحادثة نفسها معروضة كرسائل، مع ردود متدفقة، واستدعاءات الأدوات وطلبات الإذن كبطاقات. يمكنك العودة إلى الطرفية في أي وقت."
+    "Agent Chat View Hint": "يضيف إلى وكلاء Claude Code مفتاح تبديل بين المحادثة والطرفية: المحادثة نفسها معروضة كرسائل، مع ردود متدفقة، واستدعاءات الأدوات وطلبات الإذن كبطاقات. يمكنك العودة إلى الطرفية في أي وقت.",
+    "Voice Language Label": "لغة التحدث",
+    "Voice Language Hint": "اللغة التي تتحدث بها في الميكروفون. الوضع التلقائي يختار بين آخر لغة مستخدمة ولغة التطبيق ولغات النظام.",
+    "Voice Language Auto": "تلقائي"
   },
   "SSH": {
     "Security note": "تُخزَّن جميع اتصالات SSH محلياً على جهازك، مشفَّرة (AES-256-GCM)، داخل مجلد تطبيق PromptOps. لا تُرسَل أي بيانات خارجياً.",
@@ -2421,7 +2452,7 @@
       "RECOMMENDED": "موصى به",
       "NEW": "جديد",
       "CLOUD": "Cloud",
-      "CLOUD_TOOLTIP": "Requires an account or API key. More advanced AI capabilities.",
+      "CLOUD_TOOLTIP": "يتطلب حسابًا أو مفتاح API. قدرات ذكاء اصطناعي أكثر تقدمًا.",
       "FREE_TOOLTIP": "لا حاجة إلى خطة مدفوعة أو مفتاح API. النماذج المحلية تُبقي شيفرتك على هذا الجهاز، أما النماذج السحابية المجانية فترسلها إلى مزوّدها."
     },
     "STATUS": {
@@ -2450,13 +2481,13 @@
       "BEST_FOR": "الأفضل للمهام الوكيلة متعددة الخطوات والتنسيق.",
       "LIMITATIONS": "يتطلب مصادقة Google أو مفتاح API.",
       "MICROCOPY": "منصة Google الوكيلة. تنسيق متعدد الوكلاء واستدلال وتنفيذ للكود.",
-      "INSTALL_HINT": "غير مكتشَف. للتثبيت: curl -fsSL https://antigravity.google/cli/install.sh | bash — ثم شغِّل `agy` لتسجيل الدخول."
+      "INSTALL_HINT": "غير مكتشَف. للتثبيت: curl -fsSL https://antigravity.google/cli/install.sh | bash، ثم شغِّل `agy` لتسجيل الدخول."
     },
     "COPILOT": {
       "BEST_FOR": "الأفضل لاقتراحات الكود المدركة لـ GitHub.",
       "LIMITATIONS": "يتطلب Copilot CLI واشتراك GitHub Copilot.",
       "MICROCOPY": "يشغّل GitHub Copilot CLI. رائع داخل سير عمل GitHub.",
-      "INSTALL_HINT": "لم يتم الاكتشاف. ثبّت GitHub Copilot CLI: npm install -g @github/copilot — ثم شغّل `copilot` وسجّل الدخول."
+      "INSTALL_HINT": "لم يتم الاكتشاف. ثبّت GitHub Copilot CLI: npm install -g @github/copilot، ثم شغّل `copilot` وسجّل الدخول."
     },
     "CURSOR": {
       "BEST_FOR": "الأفضل للتعديل المضمَّن بأسلوب Cursor.",
@@ -2465,34 +2496,34 @@
       "INSTALL_HINT": "لم يُكتشَف. ثبِّت Cursor CLI من cursor.com."
     },
     "ZAI": {
-      "BEST_FOR": "Ideal for cost-effective agentic coding on GLM models via the Z.AI GLM Coding Plan.",
-      "LIMITATIONS": "Requires the Claude Code CLI and a Z.AI GLM Coding Plan API key (ZAI_API_KEY).",
-      "MICROCOPY": "Runs Claude Code against Z.AI's GLM endpoint. Plans from $18/month.",
-      "INSTALL_HINT": "Not detected. Install Claude Code: npm install -g @anthropic-ai/claude-code — then set ZAI_API_KEY."
+      "BEST_FOR": "مثالي للبرمجة الوكيلية منخفضة التكلفة على نماذج GLM عبر Z.AI GLM Coding Plan.",
+      "LIMITATIONS": "يتطلب Claude Code CLI ومفتاح API من Z.AI GLM Coding Plan (ZAI_API_KEY).",
+      "MICROCOPY": "يشغّل Claude Code عبر نقطة GLM الطرفية من Z.AI باستخدام مفتاح Z.AI API الخاص بك.",
+      "INSTALL_HINT": "لم يتم الاكتشاف. ثبّت Claude Code: npm install -g @anthropic-ai/claude-code، ثم عيّن ZAI_API_KEY."
     },
     "KIMI": {
-      "BEST_FOR": "Ideal for long-context agentic coding on Kimi K2 models via Moonshot AI's coding plans.",
-      "LIMITATIONS": "Requires the Claude Code CLI and a Moonshot AI API key (KIMI_API_KEY).",
-      "MICROCOPY": "Runs Claude Code against Moonshot's Kimi endpoint. Pay-as-you-go or coding plans.",
-      "INSTALL_HINT": "Not detected. Install Claude Code: npm install -g @anthropic-ai/claude-code — then set KIMI_API_KEY."
+      "BEST_FOR": "مثالي للبرمجة الوكيلية ذات السياق الطويل على نماذج Kimi K2 عبر خطط البرمجة من Moonshot AI.",
+      "LIMITATIONS": "يتطلب Claude Code CLI ومفتاح API من Moonshot AI (KIMI_API_KEY).",
+      "MICROCOPY": "يشغّل Claude Code عبر نقطة Kimi الطرفية من Moonshot. الدفع حسب الاستخدام أو خطط البرمجة.",
+      "INSTALL_HINT": "لم يتم الاكتشاف. ثبّت Claude Code: npm install -g @anthropic-ai/claude-code، ثم عيّن KIMI_API_KEY."
     },
     "HERMES": {
-      "BEST_FOR": "Ideal for autonomous coding with open model choice (Nous, OpenRouter, OpenAI, Anthropic).",
-      "LIMITATIONS": "Requires the Hermes CLI and a configured backend (run `hermes setup`).",
-      "MICROCOPY": "Uses your Hermes setup. Bring your own model — no lock-in.",
-      "INSTALL_HINT": "Not detected. Install: curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash"
+      "BEST_FOR": "مثالي للبرمجة الذاتية مع حرية اختيار النموذج (Nous وOpenRouter وOpenAI وAnthropic).",
+      "LIMITATIONS": "يتطلب Hermes CLI وواجهة خلفية مُعدّة (شغّل `hermes setup`).",
+      "MICROCOPY": "يستخدم إعداد Hermes لديك. استخدم نموذجك الخاص: دون تقييد بمزود.",
+      "INSTALL_HINT": "لم يتم الاكتشاف. ثبّت: curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash"
     },
     "MUSE": {
-      "BEST_FOR": "Best for agentic coding on Meta's Muse Spark models, with per-task reasoning effort.",
-      "LIMITATIONS": "Requires the Muse Code CLI and a Meta sign-in or META_API_KEY.",
-      "MICROCOPY": "Uses your Muse Code setup (subscription or API key). Reads AGENTS.md.",
-      "INSTALL_HINT": "Not detected. Install: curl -fsSL https://dev.meta.ai/install.sh | sh — then run `muse` to sign in."
+      "BEST_FOR": "مثالي للبرمجة الوكيلية على نماذج Muse Spark من Meta، مع جهد استدلال لكل مهمة.",
+      "LIMITATIONS": "يتطلب Muse Code CLI وتسجيل دخول Meta أو META_API_KEY.",
+      "MICROCOPY": "يستخدم إعداد Muse Code لديك (اشتراك أو مفتاح API). يقرأ AGENTS.md.",
+      "INSTALL_HINT": "لم يتم الاكتشاف. ثبّت: curl -fsSL https://dev.meta.ai/install.sh | sh، ثم شغّل `muse` لتسجيل الدخول."
     },
     "GROK": {
-      "BEST_FOR": "Best for real-time reasoning and code generation.",
-      "LIMITATIONS": "Requires an xAI account / Grok CLI login.",
-      "MICROCOPY": "Uses your Grok CLI authentication. xAI's Grok models for reasoning and code.",
-      "INSTALL_HINT": "Not detected. Install the Grok CLI from x.ai and sign in."
+      "BEST_FOR": "مثالي للاستدلال الفوري وتوليد الكود.",
+      "LIMITATIONS": "يتطلب حساب xAI / تسجيل الدخول إلى Grok CLI.",
+      "MICROCOPY": "يستخدم مصادقة Grok CLI لديك. نماذج Grok من xAI للاستدلال والكود.",
+      "INSTALL_HINT": "لم يتم الاكتشاف. ثبّت Grok CLI من x.ai وسجّل الدخول."
     },
     "OPENCODE": {
       "BEST_FOR": "تنفيذ كود محدد، إعادة الهيكلة وسير العمل المحلي.",
@@ -2513,13 +2544,13 @@
       "INSTALL_HINT": "لم يُكتشَف. التثبيت: npm install -g kodinncli"
     },
     "GENERIC_SHELL": {
-      "BEST_FOR": "طرفية عادية — بدون ذكاء اصطناعي.",
+      "BEST_FOR": "طرفية عادية، بدون ذكاء اصطناعي.",
       "LIMITATIONS": "عمل يدوي فقط: بدون مساعدة الذكاء الاصطناعي.",
       "MICROCOPY": "جلسة شل عادية. مفيدة لتشغيل الأوامر بدون ذكاء اصطناعي.",
       "INSTALL_HINT": ""
     },
     "PROMPTOPS_CLI": {
-      "BEST_FOR": "Full coding CLI powered by local or free LLMs. No Anthropic key needed.",
+      "BEST_FOR": "واجهة CLI برمجية كاملة تعمل بنماذج LLM محلية أو مجانية. لا حاجة إلى مفتاح Anthropic.",
       "LIMITATIONS": "تعتمد الجودة على النموذج المختار. يتطلب Node.js.",
       "MICROCOPY": "واجهة سطر أوامر مدمجة للبرمجة تعمل مع أي نموذج متوافق مع OpenAI، محلي (Ollama وLM Studio وllama.cpp) أو سحابي. اضبطها من حسابات الذكاء الاصطناعي.",
       "INSTALL_HINT": "مدمجة في PromptOps. تتطلب Node.js؛ اختر نموذجاً من حسابات الذكاء الاصطناعي ← PromptOps CLI."
@@ -2533,7 +2564,7 @@
     "Local_Micro": "مثالي لتجربة PromptOps في ثوانٍ.",
     "Cloud_Title": "ربط مزود",
     "Cloud_Desc": "Claude Code، Codex، Gemini والمزيد.",
-    "Cloud_Micro": "يفتح الاستدلال وسير العمل المتقدمة.",
+    "Cloud_Micro": "يتيح الاستدلال وسير العمل المتقدمة.",
     "Badge_Free": "مجاني",
     "Badge_Recommended": "موصى به",
     "Later": "سأقرر لاحقاً"
@@ -2571,9 +2602,9 @@
       "Saved": "الرموز الموفَّرة",
       "SavedHint": "مقارنةً بالأساس غير المحسَّن",
       "Efficiency": "الكفاءة",
-      "EfficiencyHigh": "ممتاز — التحسينات تؤتي ثمارها",
-      "EfficiencyMedium": "جيد — هناك مجال للتحسين",
-      "EfficiencyLow": "أساسي — فعِّل مزيداً من التحسينات"
+      "EfficiencyHigh": "ممتاز: التحسينات تؤتي ثمارها",
+      "EfficiencyMedium": "جيد: هناك مجال للتحسين",
+      "EfficiencyLow": "أساسي: فعِّل مزيداً من التحسينات"
     },
     "Panels": {
       "ByProvider": "حسب المزود",
@@ -3518,7 +3549,8 @@
     "ai:generate": "تشغيل مطالبة على Claude الخاص بك، دون أدوات ودون وصول إلى الملفات. ترى كل مطالبة وتؤكدها",
     "ai:benchmark": "قياس سرعة استجابة نماذج الذكاء الاصطناعي لديك. يكتب PromptOps المطالبة ولا تتلقى الإضافة إلا أرقامًا. تؤكد كل تشغيل",
     "session:buttons": "إضافة ما يصل إلى زرين إلى شريط أدوات كل طرفية وكيل. كل ما ترسله إلى وكيل يتبع إعداد التأكيد لديك",
-    "composer:read": "قراءة النص الذي تكتبه في نافذة الجلسة عند الضغط على زرها"
+    "composer:read": "قراءة النص الذي تكتبه في نافذة الجلسة عند الضغط على زرها",
+    "sessions:questions": "See the questions your agents are asking you and their options, not the rest of the conversation"
   },
   "BUILTIN_PLUGINS": {
     "Category": {
@@ -3792,6 +3824,22 @@
         "Name": "تحديد نطاق الوكيل",
         "Desc": "تقتصر طلبات الوكلاء على التغييرات الأخيرة والملفات ذات الصلة: دون استكشاف واسع للمشروع، والتركيز على المهم"
       }
+    },
+    "USAGE": {
+      "Title": "الاستخدام",
+      "All providers": "جميع المزوّدين",
+      "Used": "المستخدم",
+      "Left": "المتبقي",
+      "Refresh": "تحديث الاستخدام",
+      "Updated": "حُدّث قبل {{time}}",
+      "Session": "الجلسة",
+      "Week": "الأسبوع",
+      "This session": "هذه الجلسة",
+      "Efficiency report": "تقرير الكفاءة",
+      "Empty": "لا توجد قراءة للاستخدام بعد. افتح جلسة وستظهر هنا.",
+      "Detailed": "مفصّل",
+      "Compact": "مضغوط",
+      "Manage accounts": "إدارة الحسابات…"
     }
   },
   "PROVIDER_ACCOUNTS": {
@@ -4146,7 +4194,7 @@
     "Replace next": "استبدال التالي",
     "Replace all": "استبدال الكل",
     "Results count": "{{current}} من {{total}} نتيجة في {{files}} ملفات",
-    "Too many results": "نتائج كثيرة جداً — حسِّن البحث",
+    "Too many results": "نتائج كثيرة جداً: حسِّن البحث",
     "Previous result": "النتيجة السابقة",
     "Next result": "النتيجة التالية",
     "Searching": "جارٍ البحث…",
@@ -4156,7 +4204,7 @@
     "Compare head": "مقارنة مع HEAD (⌥⌘D)",
     "Hide terminal": "إخفاء الطرفية",
     "Show terminal": "إظهار الطرفية (⌃`)",
-    "Preview not supported": "{{name}} — المعاينة غير مدعومة ({{error}})",
+    "Preview not supported": "{{name}}: المعاينة غير مدعومة ({{error}})",
     "Empty before": "افتح ملفاً من المستكشف أو اضغط",
     "Empty after": "للبحث",
     "Terminal": "الطرفية",
@@ -4776,6 +4824,74 @@
     "Spawn in chat tip": "يفتح الوكيل الجديد كمحادثة بدلاً من الطرفية. المحادثة نفسها: يمكنك العودة إلى الطرفية في أي وقت.",
     "Copy code": "نسخ",
     "Copied": "تم النسخ",
-    "Copy message": "نسخ الرسالة"
+    "Copy message": "نسخ الرسالة",
+    "Decision auto": "سمح به Auto Approve"
+  },
+  "VERSION_INFO": {
+    "Update mode": "تحديثات التطبيق",
+    "Update mode auto": "تلقائية",
+    "Update mode notify": "إشعار فقط",
+    "Update mode off": "متوقفة",
+    "Update mode hint auto": "تُنزَّل الإصدارات الجديدة في الخلفية. لا ترى سوى «أعد التشغيل للتحديث» عندما يصبح أحدها جاهزًا. لا يعيد PromptOps التشغيل من تلقاء نفسه أبدًا.",
+    "Update mode hint notify": "يخبرك PromptOps عند صدور إصدار جديد. لا يُنزَّل شيء حتى تنقر عليه.",
+    "Update mode hint off": "لا يعلن PromptOps عن الإصدارات الجديدة ولا ينزّلها. استخدم «Updates» في الشريط السفلي للتحقق بنفسك. التحديثات الإلزامية تبقى سارية."
+  },
+  "A11Y_ADMIN_A": {
+    "Document type": "نوع المستند",
+    "File name": "اسم الملف",
+    "Filter field": "حقل التصفية",
+    "Filter operator": "عامل التصفية",
+    "Filter value": "قيمة التصفية"
+  },
+  "A11Y_ADMIN_B": {
+    "Cancel invitation": "إلغاء الدعوة",
+    "Sort by": "ترتيب حسب",
+    "Document type": "نوع المستند",
+    "Column name": "اسم العمود",
+    "Column category": "فئة العمود",
+    "Voice API key": "مفتاح API للصوت"
+  },
+  "A11Y_SESSIONS": {
+    "Folder color": "لون المجلد",
+    "No color": "بدون لون",
+    "Go to step": "الانتقال إلى الخطوة {{n}}",
+    "Expand or collapse": "توسيع أو طي",
+    "Host": "المضيف",
+    "Port": "المنفذ",
+    "Authentication method": "طريقة المصادقة",
+    "Docker none found": "لم يتم العثور على حاويات Docker",
+    "Docker none for project": "لا توجد حاويات لهذا المشروع",
+    "Docker show all": "عرض الكل",
+    "Docker other containers": "{{count}} حاويات أخرى غير مرتبطة بالمشروع"
+  },
+  "A11Y_SHARED": {
+    "Go to step": "الانتقال إلى الخطوة {{n}}",
+    "Verification code": "رمز التحقق",
+    "Code digit": "الرقم {{n}} من {{total}}",
+    "Restart and install": "إعادة التشغيل والتثبيت",
+    "Update not available yet": "التحديث غير متاح بعد. حاول مرة أخرى بعد بضع دقائق.",
+    "Update check failed": "تعذر إكمال التحقق من التحديثات. حاول مرة أخرى.",
+    "Retry": "إعادة المحاولة",
+    "New version available": "يتوفر إصدار جديد",
+    "Downloading": "جارٍ التنزيل...",
+    "Hide update hint": "إخفاء: يستمر التحديث، ويمكنك تثبيته لاحقًا",
+    "Update ready": "التحديث جاهز",
+    "Update later": "لاحقًا",
+    "Update error": "خطأ في التحديث",
+    "Download installer": "تنزيل المثبّت",
+    "Unsigned build apology": "نعتذر عن الإزعاج. نحن نستكمل جميع خطوات توقيع التطبيق، وما زلنا في المرحلة التجريبية. شكرًا على صبرك.",
+    "Copy link": "نسخ الرابط",
+    "Copied": "تم النسخ",
+    "Folder access denied": "رفض macOS الوصول إلى المجلدات",
+    "Folder access blocked roots": "يحظر macOS الوصول إلى",
+    "Open System Settings": "فتح إعدادات النظام",
+    "Folder access parked one": "تم وضع {{count}} جلسة في وضع الاستعداد لتجنب تعطل الطرفيات.",
+    "Folder access parked many": "تم وضع {{count}} جلسات في وضع الاستعداد لتجنب تعطل الطرفيات.",
+    "Folder access how to": "انتقل إلى <strong>إعدادات النظام ← الخصوصية والأمن ← الملفات والمجلدات ← PromptOps</strong> وفعّل المجلد، ثم عد إلى هنا: ستُستأنف الجلسات تلقائيًا (أو اضغط إعادة المحاولة).",
+    "Folder access translocated": "يعمل PromptOps من <strong>موقع مؤقت في macOS</strong> (App Translocation): قد لا تسري الأذونات الممنوحة في الإعدادات أثناء تشغيله من هناك. انقل <strong>PromptOps Desktop</strong> إلى مجلد <strong>التطبيقات</strong> وافتحه مرة أخرى.",
+    "Folder access posix": "الخطأ المُبلغ عنه هو <code>EACCES</code>: يبدو أن المشكلة في <strong>أذونات المجلد نفسه</strong> وليست في خصوصية macOS. تحقق من الطرفية باستخدام <code>ls -led &lt;المجلد&gt;</code> أن المجلد يخص مستخدمك وقابل للقراءة.",
+    "Folder access full disk hint": "تشير الإعدادات إلى أن الوصول ممنوح بالفعل (مثل <strong>الوصول الكامل إلى القرص</strong>) لكن الحظر مستمر؟ لا يسري الوصول الكامل إلى القرص إلا بعد إعادة تشغيل التطبيق؛ وإذا لم تجد أي مفتاح للمجلد، فاطلب الإذن من macOS مرة أخرى.",
+    "Relaunch PromptOps": "إعادة تشغيل PromptOps",
+    "Reset permissions": "إعادة تعيين الأذونات…"
   }
 }

@@ -135,7 +135,7 @@ export class AgentRosterService {
       autoPrompt: '',
       provider: session.provider as SubAgent['provider'],
       cwd: session.workspace?.path ?? undefined,
-      icon: 'solar:monitor-bold',
+      icon: 'lucide:monitor',
       executionMode: 'interactive',
     };
     return [lead, ...subs];
@@ -207,15 +207,25 @@ export class AgentRosterService {
     }
   }
 
-  /** The only way back: respawn of the session PTY with resume (via wake). */
+  /**
+   * The only way back: respawn of the session PTY with resume (via wake).
+   * True only if the PTY really started: Rust verifies it and, if not, marks
+   * the lead closed again and rejects. A single retry after 2 s covers the
+   * first launch after a machine restart (terminal host still starting,
+   * session not yet restored by Rust).
+   */
   async reopenLead(sessionId: string, dims?: { cols: number; rows: number }): Promise<boolean> {
     if (!this.enabled) return false;
-    try {
-      await this.api?.agentsReopenLead?.(sessionId, dims);
-      this.put(sessionId, { leadClosed: false });
-      return true;
-    } catch {
-      return false; // stays closed: the caller says so, the user can retry
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (attempt > 0) await new Promise((r) => setTimeout(r, 2000));
+      try {
+        await this.api?.agentsReopenLead?.(sessionId, dims);
+        this.put(sessionId, { leadClosed: false });
+        return true;
+      } catch {
+        this.put(sessionId, { leadClosed: true }); // Rust already marked it closed again
+      }
     }
+    return false;
   }
 }

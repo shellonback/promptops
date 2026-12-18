@@ -1,8 +1,8 @@
 <header class="po-topbar">
   <div class="container-fluid po-topbar-bar">
     <div class="d-flex align-items-center gap-2">
-      <button class="po-sidebar-toggle px-2" (click)="toggleMobileMenu()">
-        <i class="ti ti-menu-deep fs-24"></i>
+      <button class="po-sidebar-toggle px-2" [attr.aria-label]="'MENU.Menu' | translate" (click)="toggleMobileMenu()">
+        <i class="ti ti-menu-deep fs-24" aria-hidden="true"></i>
       </button>
 
       <button
@@ -32,11 +32,12 @@
             (input)="onSearchInput()"
             (focus)="searchQuery.length >= 2 && (showSearchDropdown = true)"
             [placeholder]="'TOPBAR.SearchPlaceholder' | translate"
+            [attr.aria-label]="'TOPBAR.SearchPlaceholder' | translate"
             autocomplete="off"
           />
           @if (searchQuery) {
-            <button class="search-clear-btn" type="button" (mousedown)="clearSearch(); $event.preventDefault()">
-              <i class="ti ti-x fs-12"></i>
+            <button class="search-clear-btn" type="button" [attr.aria-label]="'SESSIONS.SEARCH.Clear' | translate" (mousedown)="clearSearch(); $event.preventDefault()">
+              <i class="ti ti-x fs-12" aria-hidden="true"></i>
             </button>
           }
         </div>
@@ -152,6 +153,7 @@
         class="form-control border-0"
         id="search-modal-input"
         [placeholder]="'COMMON.Search' | translate"
+        [attr.aria-label]="'COMMON.Search' | translate"
       />
       <button
         type="button"

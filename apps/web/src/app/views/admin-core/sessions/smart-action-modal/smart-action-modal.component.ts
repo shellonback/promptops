@@ -29,7 +29,7 @@ import { SmartActionAlternative } from '../services/smart-action.service';
   template: `
     <div class="modal-header">
       <h5 class="modal-title">
-        <iconify-icon icon="solar:bolt-circle-bold" width="20" class="title-icon"></iconify-icon>
+        <iconify-icon icon="lucide:bot" width="20" class="title-icon"></iconify-icon>
         {{ 'SMART_ACTION.Faster Execution Available' | translate }}
       </h5>
       <button type="button" class="btn-close" (click)="modal.dismiss()" [attr.aria-label]="'COMMON.Close' | translate"></button>
@@ -43,13 +43,13 @@ import { SmartActionAlternative } from '../services/smart-action.service';
       @if (alternatives.length === 0) {
         <div class="command-card">
           <div class="command-label">
-            <iconify-icon icon="solar:file-terminal-bold-duotone" width="16"></iconify-icon>
+            <iconify-icon icon="lucide:file-terminal" width="16"></iconify-icon>
             <span>{{ label }}</span>
           </div>
           <code class="command-text">{{ command }}</code>
           @if (source) {
             <div class="command-source text-muted">
-              <iconify-icon icon="solar:document-text-linear" width="11"></iconify-icon>
+              <iconify-icon icon="lucide:file-text" width="11"></iconify-icon>
               {{ source }}
             </div>
           }
@@ -60,7 +60,7 @@ import { SmartActionAlternative } from '../services/smart-action.service';
       @if (alternatives.length > 0) {
         <div class="folder-select">
           <div class="folder-select-label">
-            <iconify-icon icon="solar:folder-with-files-bold-duotone" width="16"></iconify-icon>
+            <iconify-icon icon="lucide:folders" width="16"></iconify-icon>
             {{ 'SMART_ACTION.Select folder' | translate }}
           </div>
           <div class="folder-list">
@@ -70,10 +70,10 @@ import { SmartActionAlternative } from '../services/smart-action.service';
                 [class.selected]="selectedAlternativeIndex === i"
                 (click)="selectedAlternativeIndex = i">
                 <div class="folder-option-header">
-                  <iconify-icon icon="solar:folder-bold" width="14" class="folder-icon"></iconify-icon>
+                  <iconify-icon icon="lucide:folder" width="14" class="folder-icon"></iconify-icon>
                   <span class="folder-name">{{ alt.folderName }}</span>
                   @if (selectedAlternativeIndex === i) {
-                    <iconify-icon icon="solar:check-circle-bold" width="14" class="check-icon"></iconify-icon>
+                    <iconify-icon icon="lucide:circle-check" width="14" class="check-icon"></iconify-icon>
                   }
                 </div>
                 <code class="folder-command">{{ alt.fullCommand }}</code>
@@ -84,7 +84,7 @@ import { SmartActionAlternative } from '../services/smart-action.service';
       }
 
       <div class="token-hint">
-        <iconify-icon icon="solar:wallet-money-bold-duotone" width="14"></iconify-icon>
+        <iconify-icon icon="lucide:wallet-cards" width="14"></iconify-icon>
         {{ 'SMART_ACTION.Saves tokens and runs faster' | translate }}
       </div>
     </div>
@@ -93,11 +93,11 @@ import { SmartActionAlternative } from '../services/smart-action.service';
         {{ 'COMMON.Cancel' | translate }}
       </button>
       <button class="btn btn-sm btn-outline-secondary" (click)="modal.close('agent')">
-        <iconify-icon icon="solar:cpu-bolt-bold-duotone" width="14"></iconify-icon>
+        <iconify-icon icon="lucide:cpu" width="14"></iconify-icon>
         {{ 'SMART_ACTION.Use AI Anyway' | translate }}
       </button>
       <button class="btn btn-sm btn-warning sa-primary" (click)="runInTerminal()">
-        <iconify-icon icon="solar:file-terminal-bold" width="14"></iconify-icon>
+        <iconify-icon icon="lucide:file-terminal" width="14"></iconify-icon>
         {{ 'SMART_ACTION.Run in Terminal' | translate }}
         <kbd class="enter-hint">⏎</kbd>
       </button>
@@ -158,7 +158,7 @@ import { SmartActionAlternative } from '../services/smart-action.service';
       margin-top: 0.25rem;
     }
 
-    /* ── Multi-folder selection ── */
+    /* Multi-folder selection */
     .folder-select-label {
       display: flex;
       align-items: center;

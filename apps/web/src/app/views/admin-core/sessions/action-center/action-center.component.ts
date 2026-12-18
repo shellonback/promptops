@@ -64,6 +64,8 @@ import { SpawnSelectionService } from '../services/spawn-selection.service';
 import { PluginRuntimeService } from '../../plugins/plugin-runtime.service';
 import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
 import { PluginSessionButtonsComponent } from '../../plugins/plugin-session-buttons.component';
+import { A11yClickDirective } from '@common/a11y-click.directive';
+
 /** An IME is turning keystrokes into text: Enter belongs to it (keyCode 229 covers older WebKit). */
 export function isImeComposing(event: KeyboardEvent): boolean {
   return event.isComposing || event.keyCode === 229;
@@ -89,6 +91,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     MentionAutocompleteComponent,
     CommandAutocompleteComponent,
     GitSettingsModalComponent,
+    A11yClickDirective,
   ],
   templateUrl: './action-center.component.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -235,7 +238,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       padding: 2rem;
     }
 
-    /* ── Bottom Accordions (matches assets/git panel style) ── */
+    /* Bottom Accordions (matches assets/git panel style) */
     .bottom-accordions {
       display: flex;
       flex-direction: column;
@@ -324,7 +327,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: #bc8cff;
+      color: var(--po-accent-text);
       margin: 0;
     }
     .acc-panel-actions .acc-title {
@@ -446,7 +449,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       color: var(--po-error, #f85149);
     }
 
-    /* ── Usage accordion body ── */
+    /* Usage accordion body */
     .usage-body {
       padding: 0.5rem 0.65rem !important;
       gap: 0.5rem !important;
@@ -458,16 +461,16 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       padding: 1px 6px;
       border-radius: 4px;
       background: rgba(63, 185, 80, 0.15);
-      color: #3fb950;
+      color: var(--po-success);
       line-height: 1.4;
     }
     .usage-badge-warn {
       background: rgba(210, 153, 34, 0.15);
-      color: #d29922;
+      color: var(--po-warning);
     }
     .usage-badge-crit {
       background: rgba(248, 81, 73, 0.15);
-      color: #f85149;
+      color: var(--po-error);
       animation: badge-pulse 2s ease-in-out infinite;
     }
     .usage-badge-loading {
@@ -512,10 +515,10 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     .usage-section-pct {
       font-size: 0.68rem;
       font-weight: 700;
-      color: #3fb950;
+      color: var(--po-success);
     }
-    .usage-section-pct.warn { color: #d29922; }
-    .usage-section-pct.crit { color: #f85149; }
+    .usage-section-pct.warn { color: var(--po-warning); }
+    .usage-section-pct.crit { color: var(--po-error); }
 
     .usage-bar-track {
       width: 100%;
@@ -528,6 +531,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     .usage-bar-fill {
       height: 100%;
       border-radius: 3px;
+      /* reason: usage meter, the fill color encodes the level (ok/warn/crit) */
       background: linear-gradient(90deg, #238636, #3fb950);
       transition: width 0.4s ease;
     }
@@ -544,7 +548,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       opacity: 0.7;
     }
 
-    /* ── Manual refresh button in the accordion header ── */
+    /* Manual refresh button in the accordion header */
     .usage-refresh-btn {
       display: inline-flex;
       align-items: center;
@@ -581,7 +585,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       letter-spacing: -0.02em;
     }
 
-    /* ── Activity metrics (Gemini /stats) ── */
+    /* Activity metrics (Gemini /stats) */
     .activity-metrics {
       display: flex;
       flex-direction: column;
@@ -619,8 +623,8 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       color: var(--po-text-tertiary);
       margin-left: 0.25rem;
     }
-    .activity-sub .ok { color: #3fb950; }
-    .activity-sub .err { color: #f85149; }
+    .activity-sub .ok { color: var(--po-success); }
+    .activity-sub .err { color: var(--po-error); }
 
     .usage-footer {
       display: flex;
@@ -645,10 +649,10 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       gap: 0.2rem;
       font-size: 0.6rem;
       font-weight: 600;
-      color: #d29922;
+      color: var(--po-warning);
     }
 
-    /* ── Usage loading skeleton ── */
+    /* Usage loading skeleton */
     .usage-loading-body {
       display: flex;
       flex-direction: column;
@@ -701,7 +705,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       opacity: 0.6;
     }
 
-    /* ── Usage error state ── */
+    /* Usage error state */
     .usage-error-body {
       display: flex;
       flex-direction: column;
@@ -812,7 +816,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       color: var(--po-info);
     }
 
-    /* ── Pencil edit button ── */
+    /* Pencil edit button */
     .slot-edit-btn {
       display: flex;
       align-items: center;
@@ -840,7 +844,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       color: var(--po-success);
     }
 
-    /* ── Inline edit panel ── */
+    /* Inline edit panel */
     .slot-edit-panel {
       padding: 0 0.625rem 0.5rem;
       display: flex;
@@ -1123,14 +1127,14 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     }
     .boost-chip.active iconify-icon { color: #d8b4fe; }
     .boost-chip.squad-chip {
-      border-color: rgba(99, 102, 241, 0.35);
-      background: linear-gradient(135deg, rgba(99,102,241,0.10), rgba(139,92,246,0.10));
-      color: #c7d2fe;
+      border-color: color-mix(in srgb, var(--po-accent) 35%, transparent);
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
     }
-    .boost-chip.squad-chip iconify-icon { color: #a5b4fc; }
+    .boost-chip.squad-chip iconify-icon { color: var(--po-accent-text); }
     .boost-chip.squad-chip:hover {
-      border-color: rgba(99, 102, 241, 0.65);
-      background: linear-gradient(135deg, rgba(99,102,241,0.18), rgba(139,92,246,0.18));
+      border-color: color-mix(in srgb, var(--po-accent) 65%, transparent);
+      background: color-mix(in srgb, var(--po-accent) 22%, transparent);
     }
     .boost-chip-badge {
       font-size: 0.5rem;
@@ -1138,8 +1142,8 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       letter-spacing: 0.05em;
       padding: 0 4px;
       border-radius: var(--po-radius-pill);
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
       flex-shrink: 0;
     }
     .boost-chip-count {
@@ -1147,8 +1151,8 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       height: 15px;
       padding: 0 4px;
       border-radius: 8px;
-      background: #6366f1;
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
       font-size: 0.55rem;
       font-weight: var(--po-weight-bold);
       line-height: 15px;
@@ -1186,12 +1190,15 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
                   border-color var(--po-duration-fast) var(--po-ease-out),
                   color var(--po-duration-fast) var(--po-ease-out);
     }
+    /* Goal / Worker on a provider without a headless mode: visible but cannot be turned on. */
+    .meta-chip.worker-chip.chip-unavailable,
+    .meta-chip.worker-chip.chip-unavailable:hover { opacity: 0.45; cursor: not-allowed; }
     .meta-chip.worker-chip:hover {
       color: var(--po-text-primary);
       border-color: var(--po-accent);
     }
     .meta-chip.worker-chip.active {
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       border-color: var(--po-accent);
       background: var(--po-accent-muted-bg);
     }
@@ -1258,6 +1265,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       font-size: 0.68rem;
       color: var(--mode-color);
     }
+    .meta-chip.mode-chip .mode-chip-trigger:focus-visible { outline: 2px solid var(--po-accent-text, #6366F1); outline-offset: 2px; }
     .meta-chip.mode-chip .mode-chip-label {
       flex: 1;
       min-width: 0;
@@ -1355,19 +1363,18 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       padding: 0 10px;
       border: 1px solid rgba(99, 102, 241, 0.35);
       border-radius: 8px;
-      background: linear-gradient(135deg, rgba(99,102,241,0.10), rgba(139,92,246,0.10));
-      color: #c7d2fe;
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
       cursor: pointer;
       text-align: left;
       transition: all 0.15s;
     }
     .intent-cta:hover {
       border-color: rgba(99, 102, 241, 0.65);
-      background: linear-gradient(135deg, rgba(99,102,241,0.18), rgba(139,92,246,0.18));
-      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.18);
+      background: color-mix(in srgb, var(--po-accent) 22%, transparent);
     }
     .intent-cta iconify-icon {
-      color: #a5b4fc;
+      color: var(--po-accent-text);
       flex-shrink: 0;
     }
     .intent-cta-title {
@@ -1375,7 +1382,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       font-size: 0.74rem;
       font-weight: 700;
       letter-spacing: 0.02em;
-      color: #e0e7ff;
+      color: var(--po-accent-text);
     }
     .intent-cta-badge {
       font-size: 0.52rem;
@@ -1383,8 +1390,8 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       letter-spacing: 0.06em;
       padding: 1px 5px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
       flex-shrink: 0;
     }
     @container action-center (max-width: 260px) {
@@ -1430,8 +1437,8 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       height: 14px;
       padding: 0 4px;
       border-radius: 8px;
-      background: #6366f1;
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
       font-size: 0.55rem;
       font-weight: 700;
       line-height: 14px;
@@ -1486,12 +1493,10 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     }
     .mode-btn:hover {
       border-color: rgba(188, 140, 255, 0.4);
-      transform: translateY(-1px);
     }
     .mode-btn.active {
       border-color: #bc8cff;
       background: rgba(188, 140, 255, 0.08);
-      box-shadow: 0 0 8px rgba(188, 140, 255, 0.15);
     }
 
     .mode-icon {
@@ -1512,7 +1517,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     }
 
     .mode-btn.active .mode-label {
-      color: #bc8cff;
+      color: var(--po-accent-text);
     }
     .mode-btn.active .mode-hint {
       color: rgba(188, 140, 255, 0.7);
@@ -1521,7 +1526,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       padding: 0.2rem 0.1rem;
     }
 
-    /* ── Custom Config Panel ── */
+    /* Custom Config Panel */
     .config-toggles-row {
       display: flex;
       gap: 0.35rem;
@@ -1557,11 +1562,11 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     }
     .custom-config-toggle:hover {
       border-color: rgba(188, 140, 255, 0.4);
-      color: #bc8cff;
+      color: var(--po-accent-text);
     }
     .custom-config-toggle.active {
       border-color: #bc8cff;
-      color: #bc8cff;
+      color: var(--po-accent-text);
       background: rgba(188, 140, 255, 0.05);
     }
 
@@ -1571,11 +1576,11 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     }
     .inject-toggle:hover {
       border-color: rgba(99, 102, 241, 0.4);
-      color: #6366f1;
+      color: var(--po-accent-text);
     }
     .inject-toggle.active {
-      border-color: #6366f1;
-      color: #6366f1;
+      border-color: var(--po-accent);
+      color: var(--po-accent-text);
       background: rgba(99, 102, 241, 0.05);
     }
     .inject-badge {
@@ -1583,8 +1588,8 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       font-weight: 700;
       padding: 0.05rem 0.3rem;
       border-radius: 10px;
-      background: #6366f1;
-      color: white;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
       min-width: 14px;
       text-align: center;
       line-height: 1.3;
@@ -1691,15 +1696,15 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       height: 14px;
       padding: 0 4px;
       border-radius: 8px;
-      background: #6366f1;
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
       font-size: 0.55rem;
       font-weight: var(--po-weight-bold);
       line-height: 14px;
       text-align: center;
     }
 
-    /* ── Spawn Composer (chat-style input) ── */
+    /* Spawn Composer (chat-style input) */
     .create-agent-section {
       padding: 0.5rem;
       border-top: 1px solid var(--po-border-subtle);
@@ -1763,8 +1768,8 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     .meta-chip iconify-icon {
       flex-shrink: 0;
     }
-    .meta-chip.provider-chip iconify-icon { color: #bc8cff; }
-    .meta-chip.type-chip iconify-icon { color: #818cf8; }
+    .meta-chip.provider-chip iconify-icon { color: var(--po-accent-text); }
+    .meta-chip.type-chip iconify-icon { color: var(--po-accent-text); }
     .meta-chip select {
       appearance: none;
       -webkit-appearance: none;
@@ -1822,7 +1827,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       width: 13px;
       height: 13px;
       border: 2px solid rgba(251, 191, 36, 0.25);
-      border-top-color: #fbbf24;
+      border-top-color: var(--po-warning);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
@@ -1875,7 +1880,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     }
     .enhance-depth-option iconify-icon {
       grid-row: 1 / span 2;
-      color: #fbbf24;
+      color: var(--po-warning);
     }
     .enhance-depth-option:hover {
       background: rgba(251, 191, 36, 0.1);
@@ -1997,7 +2002,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     .spawn-view-opt:hover:not(.active) { color: var(--po-text-primary); }
     .spawn-view-opt.active { background: var(--po-bg-2); color: var(--po-text-primary); }
     .spawn-view-opt.spawn-view-chat.active { background: var(--po-accent, #6366F1); color: var(--po-accent-on, #fff); }
-    .spawn-view-opt:focus-visible { outline: 2px solid var(--po-accent, #6366F1); outline-offset: 1px; }
+    .spawn-view-opt:focus-visible { outline: 2px solid var(--po-accent-text, #6366F1); outline-offset: 1px; }
     .provider-menu.effort-menu { min-width: 140px; right: 0; left: auto; }
     .provider-menu.worktree-menu { min-width: 220px; max-width: 280px; right: 0; left: auto; }
     .model-menu {
@@ -2027,7 +2032,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     }
     .tool-btn:hover:not(:disabled) {
       background: rgba(129, 140, 248, 0.12);
-      color: #a5b4fc;
+      color: var(--po-accent-text);
     }
     .tool-btn:active:not(:disabled) {
       transform: scale(0.94);
@@ -2095,6 +2100,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       cursor: pointer;
       outline: none;
     }
+    .provider-tool .provider-trigger:focus-visible { outline: 2px solid var(--po-accent-text, #6366F1); outline-offset: 2px; }
     .provider-menu {
       position: absolute;
       bottom: calc(100% + 6px);
@@ -2138,7 +2144,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       flex-shrink: 0;
     }
     .provider-menu-label { flex: 1; min-width: 0; }
-    .provider-menu-check { color: #818cf8; flex-shrink: 0; }
+    .provider-menu-check { color: var(--po-accent-text); flex-shrink: 0; }
 
     /* Plugins & Skills chip (row 1) — count badge on the top-right corner */
     .plugins-btn-badge {
@@ -2149,8 +2155,8 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       height: 14px;
       padding: 0 4px;
       border-radius: 8px;
-      background: #6366f1;
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
       font-size: 0.55rem;
       font-weight: var(--po-weight-bold);
       line-height: 14px;
@@ -2160,17 +2166,17 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     .tool-btn.attach-btn { color: var(--po-text-secondary); }
     .tool-btn.attach-btn:hover:not(:disabled) {
       background: rgba(16, 185, 129, 0.14);
-      color: #34d399;
+      color: var(--po-success);
     }
 
-    .tool-btn.enhance-btn { color: #fbbf24; }
+    .tool-btn.enhance-btn { color: var(--po-warning); }
     .tool-btn.enhance-btn:hover:not(:disabled) {
       background: rgba(251, 191, 36, 0.14);
-      color: #fbbf24;
+      color: var(--po-warning);
     }
     .tool-btn.enhance-btn.active {
       background: rgba(251, 191, 36, 0.18);
-      color: #fbbf24;
+      color: var(--po-warning);
     }
 
     .tool-btn.voice-btn { color: #ec4899; }
@@ -2202,28 +2208,28 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       50% { box-shadow: 0 0 0 5px rgba(236, 72, 153, 0); }
     }
 
-    .tool-btn.resume-btn { color: #818cf8; }
+    .tool-btn.resume-btn { color: var(--po-accent-text); }
     .tool-btn.resume-btn:hover:not(:disabled) {
       background: rgba(129, 140, 248, 0.14);
-      color: #a5b4fc;
+      color: var(--po-accent-text);
     }
 
     /* TODO list button — minimal UI only (classic stays untouched) */
-    .tool-btn.todo-btn { display: none; color: #34d399; }
+    .tool-btn.todo-btn { display: none; color: var(--po-success); }
     :host-context(html[data-po-ui="minimal"]) .tool-btn.todo-btn { display: inline-flex; }
     .tool-btn.todo-btn:hover:not(:disabled) {
       background: rgba(52, 211, 153, 0.14);
-      color: #6ee7b7;
+      color: var(--po-success);
     }
 
-    .tool-btn.account-btn { color: #a5b4fc; position: relative; }
+    .tool-btn.account-btn { color: var(--po-accent-text); position: relative; }
     .tool-btn.account-btn:hover:not(:disabled) {
       background: rgba(99, 102, 241, 0.14);
-      color: #c7d2fe;
+      color: var(--po-accent-text);
     }
     .tool-btn.account-btn.account-btn-active {
       background: rgba(99, 102, 241, 0.22);
-      color: #c7d2fe;
+      color: var(--po-accent-text);
       box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.55);
     }
     .tool-btn .account-dot {
@@ -2259,18 +2265,15 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       padding: 6px 12px;
       border: none;
       border-radius: 8px;
-      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
       font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(99, 102, 241, 0.35);
       transition: transform 0.1s, box-shadow 0.15s, opacity 0.15s, filter 0.15s;
       white-space: nowrap;
     }
     .btn-spawn-primary:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 10px rgba(99, 102, 241, 0.45);
       filter: brightness(1.06);
     }
     .btn-spawn-primary:active:not(:disabled) {
@@ -2326,7 +2329,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* ── Active Agents ── */
+    /* Active Agents */
     .active-agents-section,
     .bench-section {
       padding: 0.35rem 0.5rem;
@@ -2357,9 +2360,9 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     }
 
 
-    .worktree-picked .provider-trigger iconify-icon:first-child { color: var(--po-accent, #6366F1); }
+    .worktree-picked .provider-trigger iconify-icon:first-child { color: var(--po-accent-text, #6366F1); }
     .worktree-pick-label { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.68rem; }
-    .btn-agent-bench.wt-on { color: var(--po-accent, #6366F1); }
+    .btn-agent-bench.wt-on { color: var(--po-accent-text, #6366F1); }
 
     .worktree-load-error {
       padding: 0.2rem 0.45rem;
@@ -2386,7 +2389,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       border-color: var(--po-border);
     }
     .agent-card.active {
-      background: linear-gradient(90deg, rgba(99, 102, 241, 0.15), rgba(168, 85, 247, 0.1));
+      background: var(--po-accent-muted-bg);
       border-color: rgba(139, 92, 246, 0.6);
     }
 
@@ -2486,17 +2489,12 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     .btn-agent-aa.aa-on {
       background: rgba(248, 81, 73, 0.18);
       color: var(--po-error);
-      box-shadow: 0 0 6px rgba(248, 81, 73, 0.35);
-      animation: aa-glow 1.5s ease-in-out infinite;
+      box-shadow: 0 0 0 1px var(--po-error);
     }
     .btn-agent-aa.aa-on:hover {
       background: rgba(248, 81, 73, 0.3);
     }
 
-    @keyframes aa-glow {
-      0%, 100% { box-shadow: 0 0 4px rgba(248, 81, 73, 0.3); }
-      50% { box-shadow: 0 0 8px rgba(248, 81, 73, 0.6); }
-    }
 
     .btn-agent-eco {
       display: flex;
@@ -2582,7 +2580,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       color: var(--po-error);
     }
 
-    /* ── Interactions Section ── */
+    /* Interactions Section */
     .interactions-section {
       padding: 0.5rem;
       border-bottom: 1px solid var(--po-border-subtle);
@@ -2596,7 +2594,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       to { transform: rotate(360deg); }
     }
 
-    /* ── Auto-Approve ── */
+    /* Auto-Approve */
     .auto-approve-bar {
       padding: 0.4rem 0.5rem;
       border-bottom: 1px solid var(--po-border-subtle);
@@ -2639,7 +2637,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       letter-spacing: 0.05em;
     }
     .aa-select-inline-title {
-      color: #fff;
+      color: var(--po-text-primary);
       flex: 1;
       min-width: 0;
     }
@@ -2656,10 +2654,9 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       transition: all 0.2s ease;
     }
     .aa-select-inline-progress.complete {
-      color: #4ade80;
-      background: rgba(74, 222, 128, 0.14);
+      color: var(--po-success);
+      background: var(--po-success-bg);
       border-color: rgba(74, 222, 128, 0.4);
-      box-shadow: 0 0 8px rgba(74, 222, 128, 0.3);
     }
     .aa-select-inline-hint {
       margin: 0;
@@ -2672,7 +2669,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       line-height: 1.35;
     }
     .aa-select-inline-hint iconify-icon {
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       flex-shrink: 0;
     }
     .aa-select-inline-actions {
@@ -2710,11 +2707,9 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       border: 1px solid var(--po-error);
       background: rgba(248, 81, 73, 0.85);
       color: #fff;
-      box-shadow: 0 0 10px rgba(248, 81, 73, 0.35);
     }
     .btn-aa-apply:hover {
       background: var(--po-error);
-      box-shadow: 0 0 16px rgba(248, 81, 73, 0.55);
     }
 
     .btn-auto-approve {
@@ -2741,7 +2736,6 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       border-color: var(--po-error);
       color: #fff;
       background: rgba(248, 81, 73, 0.8);
-      box-shadow: 0 0 8px rgba(248, 81, 73, 0.25);
     }
     .btn-auto-approve.on:hover {
       background: rgba(248, 81, 73, 0.6);
@@ -2771,7 +2765,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       animation: aa-pulse 2s ease-in-out infinite;
     }
     .aa-status-bar.thinking {
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       background: rgba(168, 85, 247, 0.1);
     }
     .aa-status-bar.thinking .spin {
@@ -2800,8 +2794,8 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       letter-spacing: 0.5px;
       padding: 1px 5px;
       border-radius: 6px;
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
       line-height: 1.4;
       margin-left: 6px;
     }
@@ -2866,7 +2860,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     .delete-edit-action { color: var(--bs-danger) !important; margin-right: auto; background: none; border: 0; display: inline-flex; align-items: center; gap: 4px; }
     .quick-actions-mini-footer button { font-size: 10px; padding: 0 6px; }
 
-    /* ── Quick git commit bar — detached, above the whole spawn block (minimal UI only) ── */
+    /* Quick git commit bar — detached, above the whole spawn block (minimal UI only) */
     .quick-commit-bar { display: none; }
     :host-context(html[data-po-ui="minimal"]) .quick-commit-bar {
       display: flex;
@@ -2894,6 +2888,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       font-size: 0.66rem; font-weight: 500; font-family: inherit;
       cursor: pointer; outline: none;
     }
+    .quick-commit-repo-select:focus-visible { outline: 2px solid var(--po-accent-text, #6366F1); outline-offset: 2px; }
     .quick-commit-repo-select:hover, .quick-commit-repo-select:focus { color: var(--po-text-primary); }
     .quick-commit-row { display: flex; align-items: center; gap: 6px; }
     /* min-width:0 lets the primary CTA actually shrink so the trailing icons
@@ -2961,7 +2956,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     .quick-commit-input:disabled { cursor: progress; }
     .quick-commit-input.generating { color: var(--po-text-tertiary); }
     .quick-commit-input.generating::placeholder {
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       animation: quickCommitPulse 1.1s ease-in-out infinite;
     }
     @keyframes quickCommitPulse {
@@ -2980,15 +2975,15 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     .quick-commit-ai-resolver {
       display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0;
       margin-left: auto;
-      background: linear-gradient(90deg, rgba(110,86,207,0.22), rgba(166,114,255,0.22));
+      background: var(--po-accent-muted-bg);
       border: 1px solid rgba(166,114,255,0.45);
-      color: #cbb6ff; border-radius: var(--po-radius-sm, 6px);
+      color: var(--po-accent-text); border-radius: var(--po-radius-sm, 6px);
       padding: 1px 6px; height: 18px;
       font-size: 0.62rem; font-weight: 500; cursor: pointer; white-space: nowrap;
       transition: background var(--po-duration-fast, 100ms);
     }
     .quick-commit-ai-resolver:hover:not(:disabled) {
-      background: linear-gradient(90deg, rgba(110,86,207,0.34), rgba(166,114,255,0.34));
+      background: color-mix(in srgb, var(--po-accent) 22%, transparent);
     }
     .quick-commit-ai-resolver:disabled { opacity: 0.6; cursor: not-allowed; }
     .quick-commit-ai-log {
@@ -2996,7 +2991,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       display: flex; flex-direction: column; gap: 2px;
       padding: 2px 4px 0; font-size: 0.62rem; min-width: 0;
     }
-    .qc-ai-working { display: flex; align-items: center; gap: 5px; color: #cbb6ff; font-weight: 500; }
+    .qc-ai-working { display: flex; align-items: center; gap: 5px; color: var(--po-accent-text); font-weight: 500; }
     .qc-ai-working iconify-icon { color: #a672ff; flex-shrink: 0; }
     .qc-ai-step { display: flex; align-items: center; gap: 4px; color: var(--po-text-secondary); animation: aiStepIn 0.25s ease; }
     .qc-ai-step iconify-icon { color: var(--po-success); flex-shrink: 0; }
@@ -3055,24 +3050,75 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     /* ===== Light theme overrides — the dark theme's indigo/violet pastels do not hold up on a light background.
        Scoped to [data-bs-theme="light"]: dark is NOT touched. ===== */
     :host-context([data-bs-theme="light"]) .boost-chip.squad-chip,
-    :host-context([data-bs-theme="light"]) .intent-cta { color: #4338ca; }
+    :host-context([data-bs-theme="light"]) .intent-cta { color: var(--po-accent-text); }
     :host-context([data-bs-theme="light"]) .boost-chip.squad-chip iconify-icon,
-    :host-context([data-bs-theme="light"]) .intent-cta iconify-icon { color: #4f46e5; }
-    :host-context([data-bs-theme="light"]) .intent-cta-title { color: #3730a3; }
+    :host-context([data-bs-theme="light"]) .intent-cta iconify-icon { color: var(--po-accent-text); }
+    :host-context([data-bs-theme="light"]) .intent-cta-title { color: var(--po-accent-text); }
     :host-context([data-bs-theme="light"]) .boost-chip.active,
     :host-context([data-bs-theme="light"]) .boost-chip.active iconify-icon,
     :host-context([data-bs-theme="light"]) .icon-chip:hover,
     :host-context([data-bs-theme="light"]) .icon-chip.active,
     :host-context([data-bs-theme="light"]) .config-extensions-row.has-selection .config-label { color: #7c3aed; }
-    :host-context([data-bs-theme="light"]) .tool-btn:hover:not(:disabled) { color: #4f46e5; }
+    :host-context([data-bs-theme="light"]) .tool-btn:hover:not(:disabled) { color: var(--po-accent-text); }
     :host-context([data-bs-theme="light"]) .provider-menu-check,
     :host-context([data-bs-theme="light"]) .tool-btn.resume-btn,
-    :host-context([data-bs-theme="light"]) .tool-btn.account-btn { color: #4f46e5; }
+    :host-context([data-bs-theme="light"]) .tool-btn.account-btn { color: var(--po-accent-text); }
     :host-context([data-bs-theme="light"]) .tool-btn.resume-btn:hover:not(:disabled),
     :host-context([data-bs-theme="light"]) .tool-btn.account-btn:hover:not(:disabled),
-    :host-context([data-bs-theme="light"]) .tool-btn.account-btn.account-btn-active { color: #4338ca; }
+    :host-context([data-bs-theme="light"]) .tool-btn.account-btn.account-btn-active { color: var(--po-accent-text); }
     :host-context([data-bs-theme="light"]) .tool-btn.todo-btn { color: #059669; }
     :host-context([data-bs-theme="light"]) .tool-btn.todo-btn:hover:not(:disabled) { color: #047857; }
+
+    /* ── Agents list (minimal UI only): rows, not boxes ─────────────────── */
+    :host-context(html[data-po-ui="minimal"]) .agent-card {
+      background: transparent; border-color: transparent; border-radius: 6px;
+      padding: 5px 8px; margin-bottom: 1px;
+    }
+    :host-context(html[data-po-ui="minimal"]) .agent-card:hover { background: var(--po-bg-2); }
+    :host-context(html[data-po-ui="minimal"]) .agent-card.active { background: var(--po-bg-2); border-color: transparent; }
+    :host-context(html[data-po-ui="minimal"]) .agent-card-title { font-size: 12px; font-weight: 400; color: var(--po-text-secondary); }
+    :host-context(html[data-po-ui="minimal"]) .agent-card:hover .agent-card-title,
+    :host-context(html[data-po-ui="minimal"]) .agent-card.active .agent-card-title { color: var(--po-text-primary); }
+    :host-context(html[data-po-ui="minimal"]) .agent-card-status { font-weight: 500; letter-spacing: 0.02em; opacity: 0.7; }
+    :host-context(html[data-po-ui="minimal"]) .agent-card .provider-logo { opacity: 0.75; }
+    /* Row actions: almost invisible until the row is hovered (or the keyboard is used). */
+    :host-context(html[data-po-ui="minimal"]) .agent-card .agent-card-actions { opacity: 0.35; transition: opacity 0.15s; }
+    :host-context(html[data-po-ui="minimal"]) .agent-card:hover .agent-card-actions,
+    :host-context(html[data-po-ui="minimal"]) .agent-card:focus-within .agent-card-actions,
+    :host-context(html[data-po-ui="minimal"]) .agent-card.active .agent-card-actions { opacity: 1; }
+    :host-context(html[data-po-ui="minimal"]) .action-title { font-size: 12px; font-weight: 500; text-transform: none; letter-spacing: 0; }
+    :host-context(html[data-po-ui="minimal"]) .section-label { font-size: 11px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--po-text-tertiary); }
+
+    /* Header, section label and rows share one left edge (the header's). */
+    :host-context(html[data-po-ui="minimal"]) .active-agents-section,
+    :host-context(html[data-po-ui="minimal"]) .bench-section { padding-inline: var(--po-space-3); }
+    :host-context(html[data-po-ui="minimal"]) .section-label { gap: 0.375rem; }
+    :host-context(html[data-po-ui="minimal"]) .action-title iconify-icon,
+    :host-context(html[data-po-ui="minimal"]) .section-label > iconify-icon { width: 16px; display: inline-flex; justify-content: center; flex: none; }
+    :host-context(html[data-po-ui="minimal"]) .active-agents-section .agent-card,
+    :host-context(html[data-po-ui="minimal"]) .bench-section .agent-card { margin-inline: -8px; }
+    /* Agent count: a quiet number, not a green alarm. */
+    :host-context(html[data-po-ui="minimal"]) .action-title .badge.bg-success {
+      background: var(--po-bg-3) !important; color: var(--po-text-secondary) !important;
+      font-weight: 500; font-variant-numeric: tabular-nums; border-radius: 999px; padding: 2px 7px;
+    }
+
+    /* No per-mode or per-tool colours: the mode is told by its name and icon.
+       !important because the color arrives as an inline custom property. */
+    :host-context(html[data-po-ui="minimal"]) .meta-chip.mode-chip { --mode-color: var(--po-text-secondary) !important; }
+    :host-context(html[data-po-ui="minimal"]) .meta-chip.mode-chip .mode-chip-label { color: var(--po-text-primary); }
+    :host-context(html[data-po-ui="minimal"]) .mode-menu-item { --item-color: var(--po-text-secondary) !important; }
+    :host-context(html[data-po-ui="minimal"]) .acc-item-icon { color: var(--po-text-secondary) !important; }
+    :host-context(html[data-po-ui="minimal"]) .tool-btn.resume-btn,
+    :host-context(html[data-po-ui="minimal"]) .tool-btn.todo-btn,
+    :host-context(html[data-po-ui="minimal"]) .tool-btn.account-btn { color: var(--po-text-secondary); }
+    :host-context(html[data-po-ui="minimal"]) .tool-btn.resume-btn:hover:not(:disabled),
+    :host-context(html[data-po-ui="minimal"]) .tool-btn.todo-btn:hover:not(:disabled),
+    :host-context(html[data-po-ui="minimal"]) .tool-btn.account-btn:hover:not(:disabled) { color: var(--po-text-primary); }
+    :host-context(html[data-po-ui="minimal"]) .boost-chip.active,
+    :host-context(html[data-po-ui="minimal"]) .boost-chip.active iconify-icon {
+      border-color: var(--po-border-strong, var(--po-border-subtle)); background: var(--po-bg-3); color: var(--po-text-primary);
+    }
 
   `,
 })
@@ -3804,9 +3850,9 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
   enhancing = signal(false);
   showEnhanceDepthPicker = signal(false);
   enhanceDepthOptions: { value: EnhanceDepth; labelKey: string; hintKey: string; icon: string }[] = [
-    { value: 'short', labelKey: 'SESSIONS.INTENT.Depth short', hintKey: 'SESSIONS.INTENT.Depth short hint', icon: 'solar:minimize-square-bold-duotone' },
-    { value: 'medium', labelKey: 'SESSIONS.INTENT.Depth medium', hintKey: 'SESSIONS.INTENT.Depth medium hint', icon: 'solar:magic-stick-3-bold-duotone' },
-    { value: 'strong', labelKey: 'SESSIONS.INTENT.Depth strong', hintKey: 'SESSIONS.INTENT.Depth strong hint', icon: 'solar:stars-bold-duotone' },
+    { value: 'short', labelKey: 'SESSIONS.INTENT.Depth short', hintKey: 'SESSIONS.INTENT.Depth short hint', icon: 'lucide:minimize-2' },
+    { value: 'medium', labelKey: 'SESSIONS.INTENT.Depth medium', hintKey: 'SESSIONS.INTENT.Depth medium hint', icon: 'lucide:wand-sparkles' },
+    { value: 'strong', labelKey: 'SESSIONS.INTENT.Depth strong', hintKey: 'SESSIONS.INTENT.Depth strong hint', icon: 'lucide:sparkles' },
   ];
 
   onEnhanceSpawnClick(event: MouseEvent): void {
@@ -4185,8 +4231,27 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
   workerMode = signal<boolean>(false);
 
   toggleWorkerMode(): void {
+    if (!this.runtimeSupported()) return;
     this.workerMode.set(!this.workerMode());
   }
+
+  /** Providers whose CLI has a headless mode: the only ones the Worker runtime and the Goal engine can drive. */
+  private static readonly HEADLESS_PROVIDERS: ReadonlySet<string> = new Set(['claude-code-cli', 'codex', 'gemini-cli', 'cursor']);
+  readonly runtimeSupported = computed(() => ActionCenterComponent.HEADLESS_PROVIDERS.has(this.newAgentProvider() as string));
+
+  private static readonly RUNTIME_UNSUPPORTED_HINT = 'Not available for this provider: it needs a headless mode (Claude Code, Codex, Gemini CLI or Cursor).';
+
+  readonly workerTooltip = computed(() => !this.runtimeSupported()
+    ? `Worker. ${ActionCenterComponent.RUNTIME_UNSUPPORTED_HINT}`
+    : 'Worker: the agent runs without a terminal, as a chat with structured output and real token usage. It runs with full permissions unless the mode risk is ZERO (then read-only).');
+
+  readonly goalTooltip = computed(() => {
+    if (!this.runtimeSupported()) return `Goal. ${ActionCenterComponent.RUNTIME_UNSUPPORTED_HINT}`;
+    const native = this.newAgentProvider() === 'claude-code-cli' && !this.workerMode();
+    return native
+      ? "Goal: the prompt becomes a goal and the agent works unattended until it is reached. Here it rides Claude Code's native /loop in the terminal. Turn Worker on for the engine with evaluator, progress and Stop."
+      : 'Goal: the prompt becomes a goal and the agent works unattended. After each turn an evaluator on the same provider checks the result, until the goal is reached or the run stops (no progress for 3 checks, or 20 turns).';
+  });
 
   /**
    * Goal runtime opt-in: the composer prompt becomes a GOAL and the sub-agent
@@ -4200,6 +4265,7 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
   readonly goalSupported = !!(window as any).promptops?.getGoalLoopState;
 
   toggleGoalMode(): void {
+    if (!this.runtimeSupported()) return;
     this.goalMode.set(!this.goalMode());
   }
 
@@ -4212,7 +4278,7 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
 
   /** Only where the chat view exists: setting on, supported provider, PTY runtime. */
   readonly chatSpawnAvailable = computed(() =>
-    this.agentChat.enabled() && this.agentChat.supports(this.newAgentProvider()) && !this.workerMode() && !this.goalMode());
+    this.agentChat.enabled() && this.agentChat.supports(this.newAgentProvider()) && !(this.runtimeSupported() && (this.workerMode() || this.goalMode())));
 
   setSpawnInChat(next: boolean): void {
     this.spawnInChat.set(next);
@@ -4225,6 +4291,7 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
 
   /** Execution mode forwarded on spawn — undefined keeps the classic PTY path. */
   private spawnExecutionMode(): 'worker' | undefined {
+    if (!this.runtimeSupported()) return undefined;
     return this.workerMode() || this.goalMode() ? 'worker' : undefined;
   }
 
@@ -4240,7 +4307,7 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
    * back to the engine for every other provider.
    */
   private spawnGoalSpec(): { native?: boolean } | undefined {
-    if (!this.goalMode() || !this.goalSupported) return undefined;
+    if (!this.goalMode() || !this.goalSupported || !this.runtimeSupported()) return undefined;
     return { native: !this.workerMode() };
   }
 
@@ -4285,22 +4352,22 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
   readonly MODE_PRESETS = MODE_PRESETS;
 
   readonly modeList: Array<ModePreset & { iconify: string; color: string; hint: string }> = [
-    { ...MODE_PRESETS.sprint,    iconify: 'solar:bolt-bold-duotone',              color: '#d29922', hint: 'Fast, minimal reasoning' },
-    { ...MODE_PRESETS.architect, iconify: 'solar:buildings-3-bold-duotone',       color: '#db61a2', hint: 'Deep analysis, structured' },
-    { ...MODE_PRESETS.detective, iconify: 'solar:magnifer-bug-bold-duotone',      color: '#ffa657', hint: 'Focused investigation' },
-    { ...MODE_PRESETS.refactor,  iconify: 'solar:code-bold-duotone',             color: '#3fb950', hint: 'Clean, structured changes' },
-    { ...MODE_PRESETS.paranoid,  iconify: 'solar:shield-check-bold-duotone',     color: '#f85149', hint: 'Zero risk, verify all' },
-    { ...MODE_PRESETS.minimal,   iconify: 'solar:target-bold-duotone',           color: '#39c5cf', hint: 'Code only, no talk' },
+    { ...MODE_PRESETS.sprint,    iconify: 'lucide:zap',              color: '#d29922', hint: 'Fast, minimal reasoning' },
+    { ...MODE_PRESETS.architect, iconify: 'lucide:building-2',       color: '#db61a2', hint: 'Deep analysis, structured' },
+    { ...MODE_PRESETS.detective, iconify: 'lucide:bug',      color: '#ffa657', hint: 'Focused investigation' },
+    { ...MODE_PRESETS.refactor,  iconify: 'lucide:code',             color: '#3fb950', hint: 'Clean, structured changes' },
+    { ...MODE_PRESETS.paranoid,  iconify: 'lucide:shield-check',     color: '#f85149', hint: 'Zero risk, verify all' },
+    { ...MODE_PRESETS.minimal,   iconify: 'lucide:target',           color: '#39c5cf', hint: 'Code only, no talk' },
   ];
 
   /** Full mode list shown in the select dropdown (clean/plan_only as first shortcuts). */
   readonly allModesList: Array<ModePreset & { iconify: string; color: string; hint: string }> = [
-    { ...MODE_PRESETS.clean,     iconify: 'solar:magic-stick-3-bold-duotone',     color: '#bc8cff', hint: 'No overrides' },
-    { ...MODE_PRESETS.plan_only, iconify: 'solar:clipboard-list-bold-duotone',    color: '#58a6ff', hint: 'Strategy without edits' },
+    { ...MODE_PRESETS.clean,     iconify: 'lucide:wand-sparkles',     color: '#bc8cff', hint: 'No overrides' },
+    { ...MODE_PRESETS.plan_only, iconify: 'lucide:clipboard-list',    color: '#58a6ff', hint: 'Strategy without edits' },
     ...this.modeList,
     // Eco is a built-in plugin: the entry is there only if it is on when the composer opens.
     ...(inject(BuiltinPluginsService).isOn('eco-mode')
-      ? [{ ...MODE_PRESETS.eco,     iconify: 'solar:leaf-bold-duotone',              color: '#3fb950', hint: 'Token-saving, this agent only' }]
+      ? [{ ...MODE_PRESETS.eco,     iconify: 'lucide:leaf',              color: '#3fb950', hint: 'Token-saving, this agent only' }]
       : []),
   ];
 
@@ -4308,7 +4375,7 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
   readonly currentModeIcon = computed<string>(() =>
     this.selectedSoftSkill()?.icon
       ?? this.allModesList.find(m => m.mode === this.selectedMode())?.iconify
-      ?? 'solar:settings-minimalistic-bold-duotone'
+      ?? 'lucide:settings'
   );
 
   /** Brand color for the currently-selected mode (tints the chip icon); soft skills wear the accent violet. */
@@ -4564,7 +4631,7 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
   spawning = signal(false);
   spawningQuickId = signal<string | null>(null);
 
-  // ── Agent extensions (MCP / Skills / Plugins) ──
+  // Agent extensions (MCP / Skills / Plugins)
   injectedPayload = signal<ExtensionSelectionPayload | null>(null);
   injectedCount = computed(() => this.injectedPayload()?.items.length ?? 0);
 
@@ -4594,7 +4661,7 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ── Voice input ──
+  // Voice input
   voiceState = signal<'idle' | 'listening' | 'processing'>('idle');
   voiceFeedback = signal('');
 
@@ -4602,7 +4669,7 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
   readonly quickAgents = [
     {
       id: 'security',
-      icon: 'solar:shield-check-bold-duotone',
+      icon: 'lucide:shield-check',
       color: '#f85149',
       label: 'Security',
       title: 'security',
@@ -4610,7 +4677,7 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
     },
     {
       id: 'tests',
-      icon: 'solar:test-tube-bold-duotone',
+      icon: 'lucide:test-tube',
       color: '#3fb950',
       label: 'Tests',
       title: 'tests',
@@ -4618,7 +4685,7 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
     },
     {
       id: 'review',
-      icon: 'solar:magnifer-bug-bold-duotone',
+      icon: 'lucide:bug',
       color: '#58a6ff',
       label: 'Review',
       title: 'review',
@@ -4626,7 +4693,7 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
     },
     {
       id: 'docs',
-      icon: 'solar:document-text-bold-duotone',
+      icon: 'lucide:file-text',
       color: '#d29922',
       label: 'Docs',
       title: 'docs',
@@ -4634,7 +4701,7 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
     },
     {
       id: 'refactor',
-      icon: 'solar:code-bold-duotone',
+      icon: 'lucide:code',
       color: '#bc8cff',
       label: 'Refactor',
       title: 'refactor',
@@ -4642,7 +4709,7 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
     },
     {
       id: 'perf',
-      icon: 'solar:rocket-bold-duotone',
+      icon: 'lucide:chart-line',
       color: '#39c5cf',
       label: 'Perf',
       title: 'performance',
@@ -4669,7 +4736,7 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ── Auto-approve flags (per-session) ─────────────────────────────
+  // Auto-approve flags (per-session)
 
   /** Toggle auto-approve on/off.
    *  ON → emits onRequestAutoApproveSelection so the parent can show the
@@ -5009,7 +5076,7 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ── Voice recording ──────────────────────────────────────────
+  // Voice recording
   // Records raw PCM via AudioContext → encodes as WAV → sends to main process.
   // Auto-stops when silence detected after speech (1.5s of silence).
   // Ctrl/Cmd+Shift+V is reserved for paste. Start dictation from the mic button.
@@ -5032,6 +5099,7 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
     // whisper). Dictation-friendly trailing silence: pauses don't cut you off.
     const res = await this.voiceAgent.captureAndTranscribe({
       trailingSilenceMs: 1500,
+      mode: 'dictation',
       onState: (st) => this.voiceState.set(st),
     });
     this.voiceState.set('idle');

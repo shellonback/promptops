@@ -33,14 +33,14 @@ import { createSession } from "../../../../../store/sessions/session.actions";
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
-    /* ─── Layout ─── */
+    /* Layout */
     .detail-container {
       max-width: 100%;
       margin: 0 auto;
       padding: 1.5rem;
     }
 
-    /* ─── Top Bar ─── */
+    /* Top Bar */
     .detail-top-bar {
       display: flex;
       align-items: center;
@@ -92,11 +92,11 @@ import { createSession } from "../../../../../store/sessions/session.actions";
     }
     .btn-detail-primary {
       background: rgba(79, 70, 229, 0.12);
-      color: #4f46e5;
+      color: var(--po-accent-text);
     }
     .btn-detail-primary:hover {
       background: rgba(79, 70, 229, 0.22);
-      color: #4f46e5;
+      color: var(--po-accent-text);
     }
     .btn-detail-secondary {
       background: rgba(var(--bs-secondary-rgb), 0.1);
@@ -108,17 +108,16 @@ import { createSession } from "../../../../../store/sessions/session.actions";
     }
     .btn-detail-danger {
       background: rgba(220, 38, 38, 0.1);
-      color: #dc2626;
+      color: var(--po-error);
     }
     .btn-detail-danger:hover {
       background: rgba(220, 38, 38, 0.2);
-      color: #dc2626;
+      color: var(--po-error);
     }
 
-    /* ─── Card ─── */
+    /* Card */
     .detail-card {
       background: var(--bs-secondary-bg);
-      backdrop-filter: blur(12px);
       border: 1px solid var(--bs-border-color);
       border-radius: 16px;
       padding: 1.5rem;
@@ -126,7 +125,7 @@ import { createSession } from "../../../../../store/sessions/session.actions";
       transition: box-shadow 0.2s;
     }
     .detail-card:hover {
-      box-shadow: 0 4px 20px rgba(var(--bs-primary-rgb), 0.06);
+      box-shadow: var(--po-shadow-sm);
     }
 
     .detail-card-title {
@@ -141,7 +140,7 @@ import { createSession } from "../../../../../store/sessions/session.actions";
       gap: 0.4rem;
     }
 
-    /* ─── Header Section ─── */
+    /* Header Section */
     .prompt-title {
       font-size: 1.35rem;
       font-weight: 700;
@@ -180,18 +179,18 @@ import { createSession } from "../../../../../store/sessions/session.actions";
     }
     .badge-visibility {
       background: rgba(99, 102, 241, 0.1);
-      color: #6366f1;
+      color: var(--po-accent-text);
     }
     .badge-fork {
-      background: rgba(168, 85, 247, 0.1);
-      color: #7c3aed;
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
     }
     .badge-version {
       background: rgba(79, 70, 229, 0.08);
-      color: #4f46e5;
+      color: var(--po-accent-text);
     }
 
-    /* ─── Body ─── */
+    /* Body */
     .prompt-body-editable {
       font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
       font-size: 0.82rem;
@@ -214,7 +213,7 @@ import { createSession } from "../../../../../store/sessions/session.actions";
       border-color: rgba(99, 102, 241, 0.4);
     }
 
-    /* ─── Variables Chips ─── */
+    /* Variables Chips */
     .variable-chips {
       display: flex;
       flex-wrap: wrap;
@@ -232,11 +231,11 @@ import { createSession } from "../../../../../store/sessions/session.actions";
       font-weight: 500;
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
       background: rgba(99, 102, 241, 0.1);
-      color: #6366f1;
+      color: var(--po-accent-text);
       border: 1px solid rgba(99, 102, 241, 0.15);
     }
 
-    /* ─── Category & Tags ─── */
+    /* Category & Tags */
     .category-badge {
       display: inline-flex;
       align-items: center;
@@ -263,7 +262,7 @@ import { createSession } from "../../../../../store/sessions/session.actions";
       color: var(--bs-secondary-color);
     }
 
-    /* ─── Notes ─── */
+    /* Notes */
     .notes-block {
       font-size: 0.85rem;
       line-height: 1.6;
@@ -271,10 +270,10 @@ import { createSession } from "../../../../../store/sessions/session.actions";
       background: var(--bs-tertiary-bg);
       border-radius: 10px;
       padding: 1rem;
-      border-left: 3px solid var(--bs-border-color);
+      border: 1px solid var(--bs-border-color);
     }
 
-    /* ─── Prompt Generator ─── */
+    /* Prompt Generator */
     .generator-card {
       border: 1px solid rgba(79, 70, 229, 0.15);
       background: rgba(79, 70, 229, 0.02);
@@ -339,7 +338,7 @@ import { createSession } from "../../../../../store/sessions/session.actions";
       gap: 0.35rem;
       font-size: 0.78rem;
       font-weight: 600;
-      color: #4f46e5;
+      color: var(--po-accent-text);
       font-family: 'JetBrains Mono', monospace;
     }
 
@@ -377,14 +376,12 @@ import { createSession } from "../../../../../store/sessions/session.actions";
       font-weight: 600;
       border: none;
       cursor: pointer;
-      background: #4f46e5;
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .btn-generate:hover:not(:disabled) {
-      background: #4338ca;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+      background: var(--po-accent-hover);
     }
     .btn-generate:disabled {
       opacity: 0.5;
@@ -437,7 +434,7 @@ import { createSession } from "../../../../../store/sessions/session.actions";
       border: 1px solid rgba(79, 70, 229, 0.2);
       cursor: pointer;
       background: rgba(79, 70, 229, 0.08);
-      color: #4f46e5;
+      color: var(--po-accent-text);
       transition: all 0.2s;
     }
     .btn-copy-sm:hover {
@@ -465,7 +462,7 @@ import { createSession } from "../../../../../store/sessions/session.actions";
       color: #15803d;
     }
 
-    /* ─── Version Timeline ─── */
+    /* Version Timeline */
     .version-timeline {
       padding-left: 0.5rem;
     }
@@ -488,19 +485,19 @@ import { createSession } from "../../../../../store/sessions/session.actions";
       width: 0.75rem;
       height: 0.75rem;
       border-radius: 50%;
-      background: #4f46e5;
+      background: var(--po-accent);
       border: 2px solid #fff;
       box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.3);
     }
     .version-dot.latest {
-      background: #16a34a;
+      background: var(--po-success);
       box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.3);
     }
 
     .version-number {
       font-size: 0.78rem;
       font-weight: 700;
-      color: #4f46e5;
+      color: var(--po-accent-text);
     }
 
     .version-date {
@@ -527,7 +524,7 @@ import { createSession } from "../../../../../store/sessions/session.actions";
       margin-top: 0.75rem;
       font-size: 0.8rem;
       font-weight: 600;
-      color: #4f46e5;
+      color: var(--po-accent-text);
       text-decoration: none;
       transition: color 0.2s;
     }
@@ -535,7 +532,7 @@ import { createSession } from "../../../../../store/sessions/session.actions";
       color: #4338ca;
     }
 
-    /* ─── Author Info ─── */
+    /* Author Info */
     .author-info {
       display: flex;
       align-items: center;
@@ -550,7 +547,7 @@ import { createSession } from "../../../../../store/sessions/session.actions";
       color: var(--bs-secondary-color);
     }
 
-    /* ─── Loading / Empty ─── */
+    /* Loading / Empty */
     .detail-loading {
       display: flex;
       align-items: center;
@@ -568,7 +565,7 @@ import { createSession } from "../../../../../store/sessions/session.actions";
       color: var(--bs-secondary-color);
     }
 
-    /* ─── Sub-Agents Workflow ─── */
+    /* Sub-Agents Workflow */
     .workflow-tree {
       display: flex;
       flex-direction: column;
@@ -591,7 +588,7 @@ import { createSession } from "../../../../../store/sessions/session.actions";
       height: 32px;
       border-radius: 8px;
       background: rgba(79, 70, 229, 0.12);
-      color: #4f46e5;
+      color: var(--po-accent-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -647,8 +644,8 @@ import { createSession } from "../../../../../store/sessions/session.actions";
       width: 26px;
       height: 26px;
       border-radius: 6px;
-      background: rgba(168, 85, 247, 0.12);
-      color: #7c3aed;
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -667,7 +664,7 @@ import { createSession } from "../../../../../store/sessions/session.actions";
       padding: 0.08rem 0.4rem;
       border-radius: 4px;
       background: rgba(99, 102, 241, 0.08);
-      color: #6366f1;
+      color: var(--po-accent-text);
     }
 
     .workflow-agent-auto {
@@ -697,8 +694,8 @@ import { createSession } from "../../../../../store/sessions/session.actions";
       display: inline-flex;
       align-items: center;
       gap: 0.3rem;
-      background: rgba(168, 85, 247, 0.1);
-      color: #7c3aed;
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
     }
   `,
 })

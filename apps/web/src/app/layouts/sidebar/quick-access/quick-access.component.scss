@@ -1,8 +1,6 @@
-// =============================================================================
 //  Quick Access — tokenized (purple/green hardcoded → --po-accent / --po-success)
-// =============================================================================
 
-// ─── Quick Access Header ───
+// Quick Access Header
 .quick-access-header {
   display: flex !important;
   align-items: center;
@@ -20,7 +18,7 @@
   border: 1px solid transparent;
   border-radius: var(--po-radius-md);
   background: var(--po-accent-muted-bg);
-  color: var(--po-accent);
+  color: var(--po-accent-text);
   cursor: pointer;
   transition: background var(--po-duration-fast) var(--po-ease-out),
               color var(--po-duration-fast) var(--po-ease-out);
@@ -29,12 +27,12 @@
 
   &:hover {
     background: var(--po-accent-muted-bg);
-    color: var(--po-accent-hover);
+    color: var(--po-accent-text);
     border-color: var(--po-accent);
   }
 }
 
-// ─── View Mode Items ───
+// View Mode Items
 .quick-access-item {
   padding: 0 var(--po-space-3);
 
@@ -43,7 +41,7 @@
       background: var(--qa-icon-bg, var(--po-accent-muted-bg)) !important;
 
       i {
-        color: var(--qa-icon-color, var(--po-accent)) !important;
+        color: var(--qa-icon-color, var(--po-accent-text)) !important;
       }
     }
 
@@ -51,7 +49,7 @@
       background: var(--qa-icon-bg-hover, var(--po-accent-muted-bg)) !important;
 
       i {
-        color: var(--qa-icon-color-hover, var(--po-accent-hover)) !important;
+        color: var(--qa-icon-color-hover, var(--po-accent-text)) !important;
       }
     }
 
@@ -91,7 +89,7 @@
   }
 }
 
-// ─── Empty State ───
+// Empty State
 .quick-access-empty {
   display: flex;
   align-items: center;
@@ -129,11 +127,11 @@
   &:hover {
     background: var(--po-accent-muted-bg);
     border-color: var(--po-accent);
-    color: var(--po-accent);
+    color: var(--po-accent-text);
   }
 }
 
-// ─── Edit Mode ───
+// Edit Mode
 .quick-access-edit-container {
   list-style: none;
   padding: var(--po-space-1) var(--po-space-4);
@@ -210,7 +208,7 @@
   border: 1px solid transparent;
   border-radius: var(--po-radius-md);
   background: var(--po-accent-muted-bg);
-  color: var(--po-accent);
+  color: var(--po-accent-text);
   cursor: pointer;
   transition: background var(--po-duration-fast) var(--po-ease-out),
               color var(--po-duration-fast) var(--po-ease-out);
@@ -221,7 +219,7 @@
 
   &:hover {
     background: var(--po-accent-muted-bg);
-    color: var(--po-accent-hover);
+    color: var(--po-accent-text);
     border-color: var(--po-accent);
   }
 }
@@ -260,7 +258,7 @@
   }
 }
 
-// ─── Type Badge ───
+// Type Badge
 .drag-type-badge {
   display: flex;
   align-items: center;
@@ -271,7 +269,7 @@
   font-size: var(--po-text-xs);
   flex-shrink: 0;
   background: var(--po-accent-muted-bg);
-  color: var(--po-accent);
+  color: var(--po-accent-text);
 
   &.session {
     background: var(--po-success-bg);
@@ -284,7 +282,7 @@
   }
 }
 
-// ─── Add Buttons (Edit Mode) ───
+// Add Buttons (Edit Mode)
 .quick-access-add-row {
   display: flex;
   gap: var(--po-space-1);
@@ -314,7 +312,7 @@
   &:hover {
     background: var(--po-accent-muted-bg);
     border-color: var(--po-accent);
-    color: var(--po-accent);
+    color: var(--po-accent-text);
   }
 
   &.session {

@@ -112,14 +112,14 @@ import { PromptQueryService } from '../../prompt-library/services/prompt-query.s
           <div class="sub-agent-item mb-2">
             <div class="d-flex align-items-center gap-2 mb-1">
               <span class="sa-order">{{ i + 1 }}</span>
-              <input
+              <input [attr.aria-label]="'PROMPTS.Sub-agent name' | translate"
                 type="text"
                 class="form-control form-control-sm flex-grow-1"
                 [ngModel]="agent.name"
                 (ngModelChange)="updateAgent(i, 'name', $event)"
                 [placeholder]="'PROMPTS.Sub-agent name' | translate"
               />
-              <input
+              <input [attr.aria-label]="'PROMPTS.Role' | translate"
                 type="text"
                 class="form-control form-control-sm"
                 style="max-width: 120px;"
@@ -132,7 +132,7 @@ import { PromptQueryService } from '../../prompt-library/services/prompt-query.s
                 <i class="ti ti-trash"></i>
               </button>
             </div>
-            <textarea
+            <textarea [attr.aria-label]="'PROMPTS.Enter the prompt for this sub-agent' | translate"
               class="form-control form-control-sm sa-prompt-textarea"
               rows="3"
               [ngModel]="agent.system_prompt"

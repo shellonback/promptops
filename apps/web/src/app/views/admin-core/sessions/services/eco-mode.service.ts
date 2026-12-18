@@ -150,7 +150,7 @@ export class EcoModeService {
     return this.available() && this.enabled() ? this.level() : undefined;
   }
 
-  // ── Modal bridge ─────────────────────────────────────
+  // Modal bridge
 
   /**
    * Bumped whenever some other component (e.g. the sub-agent composer's Eco
@@ -165,7 +165,7 @@ export class EcoModeService {
     this.modalOpenRequest.update(n => n + 1);
   }
 
-  // ── Persistence ──────────────────────────────────────
+  // Persistence
 
   private persist(): void {
     try {
@@ -198,7 +198,7 @@ export class EcoModeService {
     } catch { /* ignore */ }
   }
 
-  // ── Terminal injection ───────────────────────────────
+  // Terminal injection
 
   private async injectInstruction(sessionId: string, instruction: string): Promise<void> {
     if (!this.isDesktop) return;

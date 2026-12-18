@@ -54,6 +54,9 @@ const WHISPER_HALLUCINATION_RE: RegExp[] = [
   /^(♪|♫|#).*$/,
 ];
 
+const VOICE_LANG_KEY = 'promptops_voice_lang';
+const VOICE_LAST_LANG_KEY = 'promptops_voice_last_lang';
+
 @Injectable({ providedIn: 'root' })
 export class VoiceAgentService {
   private store = inject(Store);
@@ -121,7 +124,7 @@ export class VoiceAgentService {
     return computed(() => this.state() === 'listening');
   }
 
-  // ── VAD constants ──────────────────────────────────────────────
+  // VAD constants
   /** Absolute floor for the adaptive speech threshold. */
   private readonly VAD_MIN_SPEECH_THRESHOLD = 0.009;
   /** Below this peak the capture is considered a MUTE mic (TCC/device issue),
@@ -207,6 +210,8 @@ export class VoiceAgentService {
   async captureAndTranscribe(opts: {
     trailingSilenceMs?: number;
     maxRecordMs?: number;
+    /** 'dictation' = free speech for a composer/agent; default = voice command. */
+    mode?: 'command' | 'dictation';
     onState?: (s: VoiceState) => void;
   } = {}): Promise<VoiceCaptureResult> {
     const onState = opts.onState ?? (() => undefined);
@@ -243,7 +248,7 @@ export class VoiceAgentService {
         return { ok: false, error: 'Microphone error: ' + (err?.message || 'unknown') };
       }
       onState('processing');
-      return await this.assembleAndTranscribe();
+      return await this.assembleAndTranscribe(opts.mode ?? 'command');
     } finally {
       this.captureBusy = false;
     }
@@ -360,7 +365,7 @@ export class VoiceAgentService {
   }
 
   /** Assemble the captured PCM, encode 16kHz WAV, transcribe. No routing. */
-  private async assembleAndTranscribe(): Promise<VoiceCaptureResult> {
+  private async assembleAndTranscribe(mode: 'command' | 'dictation'): Promise<VoiceCaptureResult> {
     const peak = this.vadMaxRms;
     if (!this.vadHadSpeech || this.vadSamples.length === 0) {
       // The frame-level VAD never fired. On a quiet mic (low input gain) real
@@ -437,12 +442,16 @@ export class VoiceAgentService {
 
     const api = (window as any).promptops;
     try {
-      // UI language as explicit hint: auto-detection on 2-3s clips is a coin
-      // flip ("apri le sessioni" decoded as "This is Sioni" in EN). Whisper
-      // with a language hint decodes directly in that language.
-      const uiLang = (localStorage.getItem('promptops_lang') || '').toLowerCase();
-      const lang = (['it', 'en', 'es', 'fr', 'pt'] as string[]).includes(uiLang) ? uiLang : 'auto';
-      const result = await api.transcribeVoice({ lang, audioBase64: base64, mimeType: 'audio/wav' });
+      // Spoken language ≠ UI language: an explicit choice in Settings wins;
+      // otherwise the engine picks among the user's candidate languages only
+      // (free auto-detection on 2-3s clips is a coin flip).
+      const pref = this.voiceLanguage();
+      const langs = this.candidateLangs();
+      const seconds = final.length / TARGET_SR;
+      const result = await api.transcribeVoice({
+        lang: pref, langs: pref === 'auto' ? langs : [pref], mode,
+        audioBase64: base64, mimeType: 'audio/wav',
+      });
       if (result?.ok && result.text) {
         const text = result.text.trim();
         // Whisper hallucination on silence/noise → not a transcription.
@@ -450,8 +459,15 @@ export class VoiceAgentService {
           console.info('[voice] hallucination filtered', { text });
           return { ok: false, noSpeech: true };
         }
-        const detected = (result.detectedLang ?? null) as SupportedLang | null;
+        // The engine reports any of the app's 15 languages; command matching
+        // only knows five, so the rest are remembered but not routed.
+        const spoken = typeof result.detectedLang === 'string' ? result.detectedLang.toLowerCase() : null;
+        const detected = (spoken && ['it', 'en', 'es', 'fr', 'pt'].includes(spoken) ? spoken : null) as SupportedLang | null;
         this.lastDetectedLang.set(detected);
+        // Remember the spoken language only from clips long enough to trust.
+        if (spoken && pref === 'auto' && seconds >= 3) {
+          try { localStorage.setItem(VOICE_LAST_LANG_KEY, spoken); } catch { /* ignore */ }
+        }
         console.info('[voice] transcript', { text, lang: detected, engine: result.engine });
         return { ok: true, text, detectedLang: detected, peak };
       }
@@ -460,6 +476,37 @@ export class VoiceAgentService {
     } catch (err: any) {
       return { ok: false, error: 'Error: ' + (err?.message || 'unknown') };
     }
+  }
+
+  /** Spoken-language preference: 'auto' or a 2-letter code chosen in Settings. */
+  voiceLanguage(): string {
+    try {
+      const v = (localStorage.getItem(VOICE_LANG_KEY) || 'auto').toLowerCase();
+      return /^[a-z]{2}$/.test(v) ? v : 'auto';
+    } catch { return 'auto'; }
+  }
+
+  setVoiceLanguage(lang: string): void {
+    try {
+      localStorage.setItem(VOICE_LANG_KEY, lang || 'auto');
+      localStorage.removeItem(VOICE_LAST_LANG_KEY);
+    } catch { /* ignore */ }
+  }
+
+  /** Candidate languages for auto mode, most likely first. */
+  private candidateLangs(): string[] {
+    const out: string[] = [];
+    const add = (raw?: string | null) => {
+      const c = (raw || '').toLowerCase().split('-')[0];
+      if (/^[a-z]{2}$/.test(c) && !out.includes(c)) out.push(c);
+    };
+    try {
+      add(localStorage.getItem(VOICE_LAST_LANG_KEY));
+      add(localStorage.getItem('promptops_lang'));
+    } catch { /* ignore */ }
+    (navigator.languages || [navigator.language]).forEach((l) => add(l));
+    add('en');
+    return out.slice(0, 4);
   }
 
   /** Minimal 16-bit mono PCM WAV encoder. */
@@ -600,7 +647,7 @@ export class VoiceAgentService {
     this.showConfirm.set(false);
   }
 
-  // ── Intent Detection (delegates to VoiceCommandRouterService) ────────
+  // Intent Detection (delegates to VoiceCommandRouterService)
 
   /** Auto-clear timer for the feedback bubble. Canceled if a new message arrives. */
   private feedbackClearTimer: any = null;

@@ -1,6 +1,6 @@
 <div class="browser-page">
 
-  <!-- ── Header: provider + prompt bar ─────────────────────────────── -->
+  <!-- Header: provider + prompt bar -->
   <div class="bp-header">
     <div class="bp-title-row">
       <h2 class="bp-title"><i class="ti ti-world"></i> {{ 'BROWSER_PAGE.Title' | translate }}</h2>
@@ -54,7 +54,7 @@
         </div>
       </div>
 
-      <!-- ── Setup guide: per-provider checklist with fixes ───────────── -->
+      <!-- Setup guide: per-provider checklist with fixes -->
       @if (showGuide()) {
         <div class="bp-guide">
           <div class="bp-guide-head">
@@ -67,7 +67,7 @@
               <button type="button" class="bp-mini" (click)="runProbe()" [disabled]="probing()" [title]="'BROWSER_PAGE.Recheck tooltip' | translate">
                 <i class="ti" [class.ti-refresh]="!probing()" [class.ti-loader-2]="probing()" [class.bp-spin]="probing()"></i> {{ 'BROWSER_PAGE.Recheck' | translate }}
               </button>
-              <a href="#" class="bp-link" (click)="openLink($event, providerDef().docsUrl)"><i class="ti ti-book"></i> {{ 'BROWSER_PAGE.Docs' | translate }}</a>
+              <button type="button" class="bp-link po-link-button" (click)="openLink($event, providerDef().docsUrl)"><i class="ti ti-book"></i> {{ 'BROWSER_PAGE.Docs' | translate }}</button>
               <button type="button" class="bp-nav" (click)="guideOpen.set(false)" [title]="'BROWSER_PAGE.Hide' | translate" [attr.aria-label]="'BROWSER_PAGE.Hide' | translate"><i class="ti ti-x"></i></button>
             </span>
           </div>
@@ -112,7 +112,7 @@
                   @if (svc.launching()) { <i class="ti ti-loader-2 bp-spin"></i> {{ 'BROWSER_PAGE.Launching' | translate }} } @else { <i class="ti ti-rocket"></i> {{ 'BROWSER_PAGE.Launch chrome' | translate }} }
                 </button>
                 @if (status() && !status()!.chromeInstalled) {
-                  <p class="bp-step-hint">{{ 'BROWSER_PAGE.Chrome not installed' | translate }} <a href="#" class="bp-link" (click)="openLink($event, 'https://www.google.com/chrome/')">{{ 'BROWSER_PAGE.Download chrome' | translate }}</a>, {{ 'BROWSER_PAGE.Then launch profile' | translate }}</p>
+                  <p class="bp-step-hint">{{ 'BROWSER_PAGE.Chrome not installed' | translate }} <button type="button" class="bp-link po-link-button" (click)="openLink($event, 'https://www.google.com/chrome/')">{{ 'BROWSER_PAGE.Download chrome' | translate }}</button>, {{ 'BROWSER_PAGE.Then launch profile' | translate }}</p>
                 }
               }
               @if (probe()?.profileDir; as dir) { <p class="bp-step-hint">{{ 'BROWSER_PAGE.Profile' | translate }} <code>{{ dir }}</code></p> }
@@ -197,14 +197,14 @@
     @if (step.links?.length) {
       <div class="bp-links">
         @for (l of step.links; track l.url) {
-          <a href="#" class="bp-link" (click)="openLink($event, l.url)"><i class="ti ti-external-link"></i> {{ l.label | translate }}</a>
+          <button type="button" class="bp-link po-link-button" (click)="openLink($event, l.url)"><i class="ti ti-external-link"></i> {{ l.label | translate }}</button>
         }
       </div>
     }
   </ng-template>
 
   @if (svc.isDesktop()) {
-    <!-- ── Split: terminal 50% | Chrome mirror 50% ───────────────────── -->
+    <!-- Split: terminal 50% | Chrome mirror 50% -->
     <div class="bp-split">
 
       <!-- Left: terminal -->
@@ -215,7 +215,7 @@
             @if (connecting()) { <span class="bp-hint"><i class="ti ti-loader-2 bp-spin"></i> {{ 'BROWSER_PAGE.Connecting chrome' | translate }}</span> }
             @else if (cliStarted() && ownChrome()) { <span class="bp-hint">{{ 'BROWSER_PAGE.Drives own chrome' | translate }}</span> }
             @else if (cliStarted() && status()?.reachable) { <span class="bp-hint">{{ 'BROWSER_PAGE.Connected type here' | translate }}</span> }
-            <span class="bp-status-dot" [class.on]="cliStarted()" [title]="(cliStarted() ? 'BROWSER_PAGE.Cli started' : 'BROWSER_PAGE.Cli not started') | translate"></span>
+            <span class="bp-status-dot" [class.on]="cliStarted()" role="img" [attr.aria-label]="(cliStarted() ? 'BROWSER_PAGE.Cli started' : 'BROWSER_PAGE.Cli not started') | translate" [title]="(cliStarted() ? 'BROWSER_PAGE.Cli started' : 'BROWSER_PAGE.Cli not started') | translate"></span>
           </span>
         </div>
         <div class="bp-pane-body">

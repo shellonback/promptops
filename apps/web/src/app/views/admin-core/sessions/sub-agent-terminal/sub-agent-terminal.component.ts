@@ -100,11 +100,7 @@ import { TerminalAssistComponent } from '../terminal-assist/terminal-assist.comp
       display: flex;
       align-items: center;
       justify-content: center;
-      background:
-        radial-gradient(120% 90% at 50% 45%, rgba(168, 85, 247, 0.10) 0%, transparent 60%),
-        rgba(6, 7, 12, 0.94);
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
+      background: rgba(6, 7, 12, 0.94);
       cursor: wait;
     }
     .spawn-box {
@@ -118,8 +114,8 @@ import { TerminalAssistComponent } from '../terminal-assist/terminal-assist.comp
       font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
       font-size: 26px;
       line-height: 1;
+      /* reason: drawn over the terminal, which stays dark in both themes */
       color: #c084fc;
-      text-shadow: 0 0 12px rgba(168, 85, 247, 0.55);
     }
     .spawn-brand {
       margin: 0;
@@ -130,8 +126,12 @@ import { TerminalAssistComponent } from '../terminal-assist/terminal-assist.comp
       color: rgba(210, 168, 255, 0.85);
     }
     .terminal-container {
-      width: 100%;
-      height: 100%;
+      /* content-box: FitAddon reads the computed height of the container and
+         does not subtract its padding; with border-box it counted extra rows
+         and the last one ended up cut off under the bar. */
+      box-sizing: content-box;
+      width: calc(100% - 14px);
+      height: calc(100% - 14px);
       overflow: hidden;
       padding: 8px 4px 6px 10px;
       background:
@@ -161,13 +161,11 @@ import { TerminalAssistComponent } from '../terminal-assist/terminal-assist.comp
       position: fixed;
       z-index: 10000;
       min-width: 150px;
-      background: rgba(23, 24, 36, 0.92);
-      backdrop-filter: blur(14px) saturate(1.4);
-      -webkit-backdrop-filter: blur(14px) saturate(1.4);
-      border: 1px solid rgba(168, 85, 247, 0.25);
+      background: var(--po-bg-3);
+      border: 1px solid var(--po-border-strong);
       border-radius: 10px;
       padding: 5px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      box-shadow: var(--po-shadow-lg);
     }
     .ctx-item {
       display: flex;
@@ -178,7 +176,7 @@ import { TerminalAssistComponent } from '../terminal-assist/terminal-assist.comp
       background: none;
       border: none;
       border-radius: 6px;
-      color: #cdd6f4;
+      color: var(--po-text-primary);
       font-size: 13px;
       cursor: pointer;
       white-space: nowrap;

@@ -79,7 +79,7 @@ export class SessionModelService {
     return this.switching()[sessionId] ?? null;
   }
 
-  // ── Live detection from the terminal itself ────────────────────────
+  // Live detection from the terminal itself
   //
   // When the user runs `/model` inside the TUI, Claude answers on the spot
   // with "Set model to Haiku 4.5 …". That line is the earliest and most

@@ -13,6 +13,7 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { DatabaseService, DbFilter } from '../services/database.service';
 import { TooltipDirective } from '../../../../common/tooltip.directive';
 import { EscCloseDirective } from '../../../../common/esc-close.directive';
+import { A11yClickDirective } from '@common/a11y-click.directive';
 
 /**
  * A connection URI without the password part (`scheme://user:pass@host` →
@@ -42,7 +43,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
 @Component({
   selector: 'app-session-database-explorer',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, TooltipDirective, EscCloseDirective],
+  imports: [CommonModule, FormsModule, TranslateModule, TooltipDirective, EscCloseDirective, A11yClickDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <div class="db-explorer">
@@ -56,9 +57,9 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
           <span class="db-status" [class]="'status-' + db.status()">
             @switch (db.status()) {
               @case ('idle') { <iconify-icon icon="mdi:circle-outline" width="10"></iconify-icon> {{ 'DB_EXPLORER.Idle' | translate }} }
-              @case ('detecting') { <iconify-icon icon="mdi:refresh" width="10" class="spinning"></iconify-icon> {{ 'DB_EXPLORER.Detecting' | translate }} }
-              @case ('connecting') { <iconify-icon icon="mdi:refresh" width="10" class="spinning"></iconify-icon> {{ 'DB_EXPLORER.Connecting' | translate }} }
-              @case ('connected') { <iconify-icon icon="mdi:check-circle" width="10"></iconify-icon> {{ 'DB_EXPLORER.Connected' | translate }} }
+              @case ('detecting') { <iconify-icon icon="lucide:refresh-cw" width="10" class="spinning"></iconify-icon> {{ 'DB_EXPLORER.Detecting' | translate }} }
+              @case ('connecting') { <iconify-icon icon="lucide:refresh-cw" width="10" class="spinning"></iconify-icon> {{ 'DB_EXPLORER.Connecting' | translate }} }
+              @case ('connected') { <iconify-icon icon="lucide:circle-check" width="10"></iconify-icon> {{ 'DB_EXPLORER.Connected' | translate }} }
               @case ('error') { <iconify-icon icon="mdi:alert-circle" width="10"></iconify-icon> {{ 'DB_EXPLORER.Error' | translate }} }
             }
           </span>
@@ -77,7 +78,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
           @if (db.savedConnections().length > 0 && db.status() !== 'detecting' && db.status() !== 'connecting') {
             <div class="db-conn-switch">
               <iconify-icon icon="mdi:swap-horizontal" width="13"></iconify-icon>
-              <select
+              <select aria-label="Switch database connection"
                 class="db-conn-select"
                 [ngModel]="db.activeId()"
                 (ngModelChange)="onSwitch($event)"
@@ -103,19 +104,19 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
           }
           @if (db.status() === 'connected') {
             <button class="btn-db-action btn-rescan" (click)="rescan()" [appTooltip]="'SESSIONS.TOOLTIPS.Rescan DB' | translate">
-              <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="13"></iconify-icon> {{ 'DB_EXPLORER.Rescan' | translate }}
+              <iconify-icon icon="lucide:wand-sparkles" width="13"></iconify-icon> {{ 'DB_EXPLORER.Rescan' | translate }}
             </button>
             <button class="btn-db-icon" (click)="reload()" [appTooltip]="'SESSIONS.TOOLTIPS.Reload tables' | translate">
-              <iconify-icon icon="mdi:refresh" width="16" [class.spinning]="db.loading()"></iconify-icon>
+              <iconify-icon icon="lucide:refresh-cw" width="16" [class.spinning]="db.loading()"></iconify-icon>
             </button>
           }
           @if (db.status() === 'error') {
             <button class="btn-db-action btn-retry" (click)="retry()">
-              <iconify-icon icon="mdi:refresh" width="13"></iconify-icon> {{ 'DB_EXPLORER.Retry' | translate }}
+              <iconify-icon icon="lucide:refresh-cw" width="13"></iconify-icon> {{ 'DB_EXPLORER.Retry' | translate }}
             </button>
           }
           <button class="btn-db-close" (click)="close()" [appTooltip]="'SESSIONS.TOOLTIPS.Close' | translate">
-            <iconify-icon icon="solar:close-circle-bold" width="18"></iconify-icon>
+            <iconify-icon icon="lucide:circle-x" width="18"></iconify-icon>
           </button>
         </div>
       </div>
@@ -141,7 +142,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
 
             <div class="db-search-box">
               <iconify-icon icon="mdi:magnify" width="14"></iconify-icon>
-              <input
+              <input aria-label="Search tables"
                 class="db-search-input"
                 [placeholder]="'DB_EXPLORER.Search tables' | translate"
                 [(ngModel)]="tableSearch"
@@ -151,12 +152,12 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
             <div class="db-table-list">
               @if (db.loading()) {
                 <div class="db-loading-small">
-                  <iconify-icon icon="mdi:refresh" width="14" class="spinning"></iconify-icon>
+                  <iconify-icon icon="lucide:refresh-cw" width="14" class="spinning"></iconify-icon>
                   {{ 'DB_EXPLORER.Loading' | translate }}
                 </div>
               } @else {
                 @for (table of filteredTables(); track table) {
-                  <div
+                  <div appA11yClick
                     class="db-table-item"
                     [class.active]="db.selectedTable() === table"
                     (click)="selectTable(table)"
@@ -179,8 +180,8 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
           <div class="db-data-panel">
             <!-- Natural-language query bar -->
             <div class="db-nl-bar">
-              <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="16" class="db-nl-icon"></iconify-icon>
-              <input
+              <iconify-icon icon="lucide:wand-sparkles" width="16" class="db-nl-icon"></iconify-icon>
+              <input [attr.aria-label]="'SESSIONS.DB.Ask in plain English...' | translate"
                 class="db-nl-input"
                 [placeholder]="'SESSIONS.DB.Ask in plain English...' | translate"
                 [(ngModel)]="nlQuestion"
@@ -189,7 +190,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
               />
               <button class="btn-db-nl-play" (click)="runNlQuery()" [disabled]="db.nlLoading() || !nlQuestion.trim()" [appTooltip]="'SESSIONS.TOOLTIPS.Run query' | translate">
                 @if (db.nlLoading()) {
-                  <iconify-icon icon="mdi:refresh" width="16" class="spinning"></iconify-icon>
+                  <iconify-icon icon="lucide:refresh-cw" width="16" class="spinning"></iconify-icon>
                 } @else {
                   <iconify-icon icon="mdi:play" width="18"></iconify-icon>
                 }
@@ -217,7 +218,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
 
             @if (db.nlLoading()) {
               <div class="db-loading">
-                <iconify-icon icon="mdi:refresh" width="20" class="spinning"></iconify-icon>
+                <iconify-icon icon="lucide:refresh-cw" width="20" class="spinning"></iconify-icon>
                 {{ 'DB_EXPLORER.Generating' | translate }}
               </div>
             } @else if (db.nlHasResult()) {
@@ -276,7 +277,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
                     }
                   </button>
                   <button class="btn-db-sm" (click)="refreshData()">
-                    <iconify-icon icon="mdi:refresh" width="13" [class.spinning]="db.queryLoading()"></iconify-icon>
+                    <iconify-icon icon="lucide:refresh-cw" width="13" [class.spinning]="db.queryLoading()"></iconify-icon>
                     {{ 'DB_EXPLORER.Reload' | translate }}
                   </button>
                 </div>
@@ -287,12 +288,12 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
                 <div class="db-filters">
                   @for (filter of db.filters(); track $index; let i = $index) {
                     <div class="db-filter-row">
-                      <select class="db-filter-select" [ngModel]="filter.column" (ngModelChange)="db.updateFilter(i, { column: $event })">
+                      <select aria-label="Column" class="db-filter-select" [ngModel]="filter.column" (ngModelChange)="db.updateFilter(i, { column: $event })">
                         @for (col of db.columns(); track col) {
                           <option [value]="col">{{ col }}</option>
                         }
                       </select>
-                      <select class="db-filter-op" [ngModel]="filter.operator" (ngModelChange)="db.updateFilter(i, { operator: $event })">
+                      <select aria-label="Operator" class="db-filter-op" [ngModel]="filter.operator" (ngModelChange)="db.updateFilter(i, { operator: $event })">
                         <option value="=">=</option>
                         <option value="like">LIKE</option>
                         <option value=">">></option>
@@ -300,7 +301,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
                         <option value=">=">=</option>
                         <option value="<="><=</option>
                       </select>
-                      <input
+                      <input aria-label="Value"
                         class="db-filter-input"
                         [placeholder]="'DB_EXPLORER.Value placeholder' | translate"
                         [ngModel]="filter.value"
@@ -314,11 +315,11 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
                   }
                   <div class="db-filter-actions">
                     <button class="btn-db-sm btn-add-filter" (click)="db.addFilter()">
-                      <iconify-icon icon="mdi:plus" width="13"></iconify-icon> {{ 'DB_EXPLORER.Add filter' | translate }}
+                      <iconify-icon icon="lucide:plus" width="13"></iconify-icon> {{ 'DB_EXPLORER.Add filter' | translate }}
                     </button>
                     @if (db.filters().length > 0) {
                       <button class="btn-db-sm btn-apply-filter" (click)="applyFilters()">
-                        <iconify-icon icon="mdi:check" width="13"></iconify-icon> {{ 'DB_EXPLORER.Apply' | translate }}
+                        <iconify-icon icon="lucide:check" width="13"></iconify-icon> {{ 'DB_EXPLORER.Apply' | translate }}
                       </button>
                     }
                   </div>
@@ -328,7 +329,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
               <!-- Data table -->
               @if (db.queryLoading()) {
                 <div class="db-loading">
-                  <iconify-icon icon="mdi:refresh" width="20" class="spinning"></iconify-icon>
+                  <iconify-icon icon="lucide:refresh-cw" width="20" class="spinning"></iconify-icon>
                   {{ 'DB_EXPLORER.Loading data' | translate }}
                 </div>
               } @else if (db.rows().length === 0) {
@@ -342,7 +343,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
                     <thead>
                       <tr>
                         @for (col of db.columns(); track col) {
-                          <th (click)="sortBy(col)" class="sortable-th">
+                          <th appA11yClick a11yRole="columnheader" (click)="sortBy(col)" class="sortable-th">
                             {{ col }}
                             @if (db.orderBy() === col) {
                               <iconify-icon [icon]="db.orderDir() === 'ASC' ? 'mdi:arrow-up' : 'mdi:arrow-down'" width="11"></iconify-icon>
@@ -393,7 +394,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
           <p>{{ db.error() }}</p>
           <div class="db-error-actions">
             <button class="btn-db-action btn-retry" (click)="retry()">
-              <iconify-icon icon="mdi:refresh" width="14"></iconify-icon> {{ 'DB_EXPLORER.Retry' | translate }}
+              <iconify-icon icon="lucide:refresh-cw" width="14"></iconify-icon> {{ 'DB_EXPLORER.Retry' | translate }}
             </button>
             <button class="btn-db-action btn-manual" (click)="openAddConnection()">
               <iconify-icon icon="mdi:database-edit" width="14"></iconify-icon> {{ 'DB_EXPLORER.Manual connect' | translate }}
@@ -429,7 +430,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
               <div class="db-manual-header">
                 <iconify-icon icon="mdi:database-cog" width="18" class="db-icon"></iconify-icon>
                 <span>{{ (editingId ? 'DB_EXPLORER.Edit connection' : 'DB_EXPLORER.Add connection') | translate }}</span>
-                <button class="btn-db-close" (click)="showManualForm = false">
+                <button [attr.aria-label]="'COMMON.Close' | translate" class="btn-db-close" (click)="showManualForm = false">
                   <iconify-icon icon="mdi:close" width="16"></iconify-icon>
                 </button>
               </div>
@@ -444,11 +445,11 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
                 }
                 <div class="db-field">
                   <label>{{ 'DB_EXPLORER.Connection name' | translate }}</label>
-                  <input type="text" [ngModel]="manualConfig.name" (ngModelChange)="manualConfig.name = $event; saveManualDraft()" [placeholder]="'DB_EXPLORER.Name placeholder' | translate" />
+                  <input [attr.aria-label]="'DB_EXPLORER.Connection name' | translate" type="text" [ngModel]="manualConfig.name" (ngModelChange)="manualConfig.name = $event; saveManualDraft()" [placeholder]="'DB_EXPLORER.Name placeholder' | translate" />
                 </div>
                 <div class="db-field">
                   <label>{{ 'DB_EXPLORER.Type' | translate }}</label>
-                  <select [ngModel]="manualConfig.type" (ngModelChange)="manualConfig.type = $event; onDbTypeChange(); saveManualDraft()">
+                  <select [attr.aria-label]="'DB_EXPLORER.Type' | translate" [ngModel]="manualConfig.type" (ngModelChange)="manualConfig.type = $event; onDbTypeChange(); saveManualDraft()">
                     <option value="mysql">MySQL / MariaDB</option>
                     <option value="pgsql">PostgreSQL</option>
                     <option value="sqlite">SQLite</option>
@@ -459,36 +460,36 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
                 @if (manualConfig.type === 'mongodb') {
                   <div class="db-field">
                     <label>{{ 'DB_EXPLORER.Connection URI' | translate }}</label>
-                    <input type="text" [ngModel]="manualConfig.uri" (ngModelChange)="manualConfig.uri = $event; saveManualDraft()" placeholder="mongodb://localhost:27017/mydb" />
+                    <input [attr.aria-label]="'DB_EXPLORER.Connection URI' | translate" type="text" [ngModel]="manualConfig.uri" (ngModelChange)="manualConfig.uri = $event; saveManualDraft()" placeholder="mongodb://localhost:27017/mydb" />
                   </div>
                 } @else if (manualConfig.type === 'sqlite') {
                   <div class="db-field">
                     <label>{{ 'DB_EXPLORER.Database path' | translate }}</label>
-                    <input type="text" [ngModel]="manualConfig.path" (ngModelChange)="manualConfig.path = $event; saveManualDraft()" placeholder="database/database.sqlite" />
+                    <input [attr.aria-label]="'DB_EXPLORER.Database path' | translate" type="text" [ngModel]="manualConfig.path" (ngModelChange)="manualConfig.path = $event; saveManualDraft()" placeholder="database/database.sqlite" />
                   </div>
                 } @else {
                   <div class="db-field-row">
                     <div class="db-field db-field-grow">
                       <label>{{ 'DB_EXPLORER.Host' | translate }}</label>
-                      <input type="text" [ngModel]="manualConfig.host" (ngModelChange)="manualConfig.host = $event; saveManualDraft()" placeholder="127.0.0.1" />
+                      <input [attr.aria-label]="'DB_EXPLORER.Host' | translate" type="text" [ngModel]="manualConfig.host" (ngModelChange)="manualConfig.host = $event; saveManualDraft()" placeholder="127.0.0.1" />
                     </div>
                     <div class="db-field db-field-port">
                       <label>{{ 'DB_EXPLORER.Port' | translate }}</label>
-                      <input type="number" [ngModel]="manualConfig.port" (ngModelChange)="manualConfig.port = $event; saveManualDraft()" [placeholder]="manualConfig.type === 'pgsql' ? '5432' : '3306'" />
+                      <input [attr.aria-label]="'DB_EXPLORER.Port' | translate" type="number" [ngModel]="manualConfig.port" (ngModelChange)="manualConfig.port = $event; saveManualDraft()" [placeholder]="manualConfig.type === 'pgsql' ? '5432' : '3306'" />
                     </div>
                   </div>
                   <div class="db-field">
                     <label>{{ 'DB_EXPLORER.Database' | translate }}</label>
-                    <input type="text" [ngModel]="manualConfig.database" (ngModelChange)="manualConfig.database = $event; saveManualDraft()" placeholder="my_database" />
+                    <input [attr.aria-label]="'DB_EXPLORER.Database' | translate" type="text" [ngModel]="manualConfig.database" (ngModelChange)="manualConfig.database = $event; saveManualDraft()" placeholder="my_database" />
                   </div>
                   <div class="db-field-row">
                     <div class="db-field db-field-grow">
                       <label>{{ 'DB_EXPLORER.Username' | translate }}</label>
-                      <input type="text" [ngModel]="manualConfig.username" (ngModelChange)="manualConfig.username = $event; saveManualDraft()" [placeholder]="manualConfig.type === 'pgsql' ? 'postgres' : 'root'" />
+                      <input [attr.aria-label]="'DB_EXPLORER.Username' | translate" type="text" [ngModel]="manualConfig.username" (ngModelChange)="manualConfig.username = $event; saveManualDraft()" [placeholder]="manualConfig.type === 'pgsql' ? 'postgres' : 'root'" />
                     </div>
                     <div class="db-field db-field-grow">
                       <label>{{ 'DB_EXPLORER.Password' | translate }}</label>
-                      <input type="password" [ngModel]="manualConfig.password" (ngModelChange)="manualConfig.password = $event; saveManualDraft()" placeholder="••••••••" />
+                      <input [attr.aria-label]="'DB_EXPLORER.Password' | translate" type="password" [ngModel]="manualConfig.password" (ngModelChange)="manualConfig.password = $event; saveManualDraft()" placeholder="••••••••" />
                     </div>
                   </div>
                 }
@@ -505,7 +506,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
                 <button class="btn-db-action btn-cancel" (click)="showManualForm = false">{{ 'BUTTONS.Cancel' | translate }}</button>
                 <button class="btn-db-action btn-connect" (click)="submitManualConnect()" [disabled]="manualConnecting">
                   @if (manualConnecting) {
-                    <iconify-icon icon="mdi:refresh" width="14" class="spinning"></iconify-icon> {{ 'DB_EXPLORER.Connecting' | translate }}
+                    <iconify-icon icon="lucide:refresh-cw" width="14" class="spinning"></iconify-icon> {{ 'DB_EXPLORER.Connecting' | translate }}
                   } @else {
                     <iconify-icon icon="mdi:connection" width="14"></iconify-icon> {{ 'DB_EXPLORER.Connect' | translate }}
                   }
@@ -533,7 +534,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
       position: relative;
     }
 
-    /* ── Top bar ── */
+    /* Top bar */
     .db-topbar {
       display: flex;
       align-items: center;
@@ -593,14 +594,14 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
     }
     .btn-retry { border-color: rgba(240,136,62,0.3); background: rgba(240,136,62,0.1); color: #f0883e; }
     .btn-retry:hover { background: rgba(240,136,62,0.2); }
-    .btn-rescan { border-color: rgba(188,140,255,0.3); background: rgba(188,140,255,0.1); color: #bc8cff; }
+    .btn-rescan { border-color: rgba(188,140,255,0.3); background: rgba(188,140,255,0.1); color: var(--po-accent-text); }
     .btn-rescan:hover { background: rgba(188,140,255,0.2); }
     .btn-manual { border-color: rgba(63,185,80,0.3); background: var(--po-success-bg); color: var(--po-success); }
     .btn-manual:hover { background: rgba(63,185,80,0.2); }
     .btn-add-conn { border-color: rgba(63,185,80,0.3); background: var(--po-success-bg); color: var(--po-success); }
     .btn-add-conn:hover { background: rgba(63,185,80,0.2); }
 
-    /* ── Connection switcher ── */
+    /* Connection switcher */
     .db-conn-switch {
       display: inline-flex; align-items: center; gap: 0.3rem;
       margin-left: 0.4rem; padding-left: 0.6rem;
@@ -616,10 +617,10 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
 
     .db-error-actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
 
-    /* ── Manual connect modal ── */
+    /* Manual connect modal */
     .db-manual-overlay {
       position: fixed; inset: 0; z-index: 100;
-      background: rgba(0,0,0,0.6); backdrop-filter: blur(2px);
+      background: rgba(0,0,0,0.6);
       display: flex; align-items: center; justify-content: center;
     }
     .db-manual-modal {
@@ -688,7 +689,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
     }
     .btn-db-draft-clear:hover { background: rgba(240,136,62,0.15); }
 
-    /* ── Error banner ── */
+    /* Error banner */
     .db-error-banner {
       display: flex; align-items: center; gap: 0.5rem;
       padding: 0.4rem 1rem; font-size: 0.72rem;
@@ -697,10 +698,10 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
       flex-shrink: 0;
     }
 
-    /* ── Main content ── */
+    /* Main content */
     .db-content { flex: 1; display: flex; min-height: 0; }
 
-    /* ── Left panel ── */
+    /* Left panel */
     .db-tables-panel {
       width: 240px; flex-shrink: 0; display: flex; flex-direction: column;
       border-right: 1px solid var(--po-border-subtle);
@@ -743,17 +744,17 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
       padding: 1rem; font-size: 0.72rem; color: var(--po-text-secondary);
     }
 
-    /* ── Right panel ── */
+    /* Right panel */
     .db-data-panel { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 
-    /* ── Natural-language query bar ── */
+    /* Natural-language query bar */
     .db-nl-bar {
       display: flex; align-items: center; gap: 0.4rem;
       padding: 0.45rem 0.75rem; flex-shrink: 0;
       border-bottom: 1px solid var(--po-border-subtle);
       background: rgba(188,140,255,0.04);
     }
-    .db-nl-icon { color: #bc8cff; flex-shrink: 0; }
+    .db-nl-icon { color: var(--po-accent-text); flex-shrink: 0; }
     .db-nl-input {
       flex: 1; background: var(--po-bg-0);
       border: 1px solid var(--po-border-subtle); border-radius: 6px;
@@ -767,7 +768,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
       display: flex; align-items: center; justify-content: center;
       width: 32px; height: 30px; flex-shrink: 0;
       border: 1px solid rgba(188,140,255,0.4); border-radius: 6px;
-      background: rgba(188,140,255,0.15); color: #bc8cff; cursor: pointer;
+      background: rgba(188,140,255,0.15); color: var(--po-accent-text); cursor: pointer;
     }
     .btn-db-nl-play:hover:not(:disabled) { background: rgba(188,140,255,0.28); }
     .btn-db-nl-play:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -781,7 +782,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
     .db-nl-query-label {
       font-size: 0.55rem; font-weight: 700; text-transform: uppercase;
       letter-spacing: 0.05em; padding: 2px 6px; border-radius: 3px;
-      background: rgba(188,140,255,0.15); color: #bc8cff; flex-shrink: 0;
+      background: rgba(188,140,255,0.15); color: var(--po-accent-text); flex-shrink: 0;
     }
     .db-nl-query code {
       font-family: monospace; font-size: 0.7rem; color: var(--po-text-primary);
@@ -819,7 +820,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
       background: rgba(240,136,62,0.2); color: #f0883e;
     }
 
-    /* ── Filters ── */
+    /* Filters */
     .db-filters {
       padding: 0.4rem 0.75rem; border-bottom: 1px solid var(--po-border-subtle);
       background: rgba(255,255,255,0.01); flex-shrink: 0;
@@ -852,7 +853,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
     .btn-apply-filter { color: var(--po-success); border-color: rgba(63,185,80,0.2); }
     .btn-apply-filter:hover { background: rgba(63,185,80,0.1); }
 
-    /* ── Data table ── */
+    /* Data table */
     .db-table-wrapper { flex: 1; overflow: auto; min-height: 0; }
 
     .db-data-table {
@@ -875,7 +876,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
     }
     .db-data-table tr:hover td { background: rgba(255,255,255,0.02); }
 
-    /* ── Pagination ── */
+    /* Pagination */
     .db-pagination {
       display: flex; align-items: center; justify-content: space-between;
       padding: 0.4rem 0.75rem; border-top: 1px solid var(--po-border-subtle);
@@ -885,7 +886,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
     .db-page-buttons { display: flex; align-items: center; gap: 0.3rem; }
     .db-page-num { font-size: 0.65rem; color: var(--po-text-secondary); padding: 0 0.25rem; }
 
-    /* ── Loading / Error states ── */
+    /* Loading / Error states */
     .db-connecting, .db-error-state, .db-loading {
       flex: 1; display: flex; flex-direction: column; align-items: center;
       justify-content: center; gap: 0.75rem; color: var(--po-text-secondary);
@@ -920,7 +921,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
     }
     .db-error-saved-row.was-active { background: rgba(240,136,62,0.06); }
 
-    /* ── Read-only badge ── */
+    /* Read-only badge */
     .db-readonly-badge {
       position: absolute; bottom: 0.75rem; right: 0.75rem;
       display: flex; align-items: center; gap: 4px;
@@ -930,7 +931,7 @@ export function persistableDraft<T extends { password: string; uri: string }>(dr
       pointer-events: none;
     }
 
-    /* ── Spinner ── */
+    /* Spinner */
     .spinning { animation: spin 1s linear infinite; }
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 

@@ -165,7 +165,7 @@ const DEFAULT_FILENAME_RE = /^(mail|documentation|changelog|report|handover|esti
  */
 @Injectable({ providedIn: 'root' })
 export class GitWriterService {
-  // ── Compose form ──
+  // Compose form
   readonly artifactType = signal<ArtifactType>('mail');
   readonly draft = signal('');
   readonly tone = signal<WriterTone>('professional');
@@ -177,7 +177,7 @@ export class GitWriterService {
   /** Per-provider model memory, persisted with the settings. */
   private readonly modelsByProvider = signal<Record<string, string>>({});
 
-  // ── Temporary context link ──
+  // Temporary context link
   readonly linked = signal<LinkedTarget | null>(null);
   /** Sub-repos found when the linked folder is not itself a git repo. */
   readonly discoveredRepos = signal<DiscoveredRepo[]>([]);
@@ -190,7 +190,7 @@ export class GitWriterService {
   readonly includeCommits = signal(true);
   readonly includeFiles = signal(true);
 
-  // ── Output ──
+  // Output
   // For mail: resultSubject + resultBody as HTML. For the document artifacts:
   // resultBody holds raw Markdown and resultSubject stays empty.
   readonly generating = signal(false);
@@ -201,7 +201,7 @@ export class GitWriterService {
   readonly generatedType = signal<ArtifactType>('mail');
   readonly error = signal('');
 
-  // ── Save to repo docs/ ──
+  // Save to repo docs/
   readonly fileName = signal('');
   readonly saveRepoPath = signal<string | null>(null);
   readonly saving = signal(false);

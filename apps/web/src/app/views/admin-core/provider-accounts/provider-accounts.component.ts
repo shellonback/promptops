@@ -208,7 +208,7 @@ const DEFAULT_ACCOUNT_COLOR = "#737373";
     button:disabled { opacity: .45; cursor: not-allowed; }
     button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--account-text); outline-offset: 3px; }
     .notice { border: 1px solid var(--account-line); border-radius: var(--po-radius-md); background: var(--account-soft); padding: 12px; margin-bottom: 16px; font-size: 12px; }
-    .notice-error { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-left: 3px solid var(--account-text); }
+    .notice-error { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-color: var(--account-text); }
     .local-note { margin-top: 16px; font-size: 12px; }
     @media (max-width: 1199px) { .provider-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 576px) {

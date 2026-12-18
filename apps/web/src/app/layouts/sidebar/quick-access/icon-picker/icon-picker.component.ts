@@ -77,6 +77,7 @@ const QUICK_ACCESS_ICONS: { name: string; label: string }[] = [
         type="text"
         class="icon-picker-search"
         [placeholder]="'COMMON.Search icons' | translate"
+        [attr.aria-label]="'COMMON.Search icons' | translate"
         [(ngModel)]="searchQuery"
         (ngModelChange)="onSearch()"
       />
@@ -107,7 +108,6 @@ const QUICK_ACCESS_ICONS: { name: string; label: string }[] = [
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.3);
-      backdrop-filter: blur(4px);
       z-index: 9999;
     }
 
@@ -118,9 +118,7 @@ const QUICK_ACCESS_ICONS: { name: string; label: string }[] = [
       transform: translate(-50%, -50%);
       z-index: 10000;
       width: 260px;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      background: var(--po-bg-3);
       border: 1px solid rgba(79, 70, 229, 0.15);
       border-radius: 12px;
       box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
@@ -172,21 +170,21 @@ const QUICK_ACCESS_ICONS: { name: string; label: string }[] = [
       border: 1px solid transparent;
       border-radius: 8px;
       background: transparent;
-      color: rgba(79, 70, 229, 0.7);
+      color: var(--po-accent-text);
       cursor: pointer;
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       font-size: 1.1rem;
 
       &:hover {
         background: rgba(79, 70, 229, 0.1);
-        color: rgba(79, 70, 229, 1);
+        color: var(--po-accent-text);
         transform: scale(1.1);
       }
 
       &.selected {
         background: rgba(79, 70, 229, 0.2);
         border-color: rgba(79, 70, 229, 0.4);
-        color: rgba(79, 70, 229, 1);
+        color: var(--po-accent-text);
         box-shadow: 0 2px 8px rgba(79, 70, 229, 0.2);
       }
     }

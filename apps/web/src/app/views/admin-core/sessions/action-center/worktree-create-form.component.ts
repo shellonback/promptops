@@ -22,7 +22,7 @@ import { GitWorktree } from '../services/git.service';
           </select>
         </label>
       }
-      <input
+      <input [attr.aria-label]="'SESSIONS.AGENT_WORKTREE.NamePlaceholder' | translate"
         class="wt-input"
         type="text"
         [(ngModel)]="branch"

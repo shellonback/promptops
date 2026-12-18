@@ -195,8 +195,8 @@ export function makeActionButton(terminal: Terminal, o: ActionButtonOptions): HT
     margin: '0',
     border: 'none',
     borderRadius: '3px',
-    background: '#4F41FA',
-    color: '#fff',
+    background: 'var(--po-accent)',
+    color: 'var(--po-accent-on)',
     fontSize: o.fontSize ?? '0.7em',
     lineHeight: '1',
     whiteSpace: 'nowrap',
@@ -226,7 +226,7 @@ export function makeActionButton(terminal: Terminal, o: ActionButtonOptions): HT
         setTimeout(() => {
           btn.disabled = false;
           btn.textContent = o.label;
-          btn.style.background = '#4F41FA';
+          btn.style.background = 'var(--po-accent)';
         }, 1500);
         terminal.focus();
       });

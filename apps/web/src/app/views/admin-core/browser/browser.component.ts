@@ -72,18 +72,18 @@ export class BrowserPageComponent implements OnInit, OnDestroy {
   /** Bringing Chrome up before the CLI starts. */
   readonly connecting = signal(false);
 
-  // ── Terminal (left pane) ─────────────────────────────────────────
+  // Terminal (left pane)
   readonly terminalId = signal<string | null>(null);
   /** The CLI is starting: the startup veil stays until its banner (or the timeout). */
   readonly cliBooting = signal(false);
   readonly terminalError = signal<string | null>(null);
 
-  // ── Chrome (shared status) ───────────────────────────────────────
+  // Chrome (shared status)
   readonly status = this.svc.status;
   readonly targets = computed(() => this.status()?.targets ?? []);
   readonly error = signal<string | null>(null);
 
-  // ── Setup guide / integration checks ─────────────────────────────
+  // Setup guide / integration checks
   readonly probe = this.svc.probe;
   readonly probing = this.svc.probing;
   readonly importing = this.svc.importing;
@@ -108,9 +108,7 @@ export class BrowserPageComponent implements OnInit, OnDestroy {
   readonly showGuide = computed(() => this.guideOpen() ?? (!!this.probe() && !this.allOk()));
   readonly copied = signal<string | null>(null);
 
-  // ─────────────────────────────────────────────────────────────────
   // Lifecycle
-  // ─────────────────────────────────────────────────────────────────
 
   ngOnInit(): void {
     if (!this.svc.isDesktop()) return;
@@ -158,9 +156,7 @@ export class BrowserPageComponent implements OnInit, OnDestroy {
     // with replay, and the CLI keeps running (same contract as session terminals).
   }
 
-  // ─────────────────────────────────────────────────────────────────
   // Provider + prompt bar
-  // ─────────────────────────────────────────────────────────────────
 
   /** Quick provider switch: the terminal restarts with the new CLI right away. */
   pickProvider(id: BrowserProvider): void {
@@ -239,9 +235,7 @@ export class BrowserPageComponent implements OnInit, OnDestroy {
     if (this.terminalId() === id) this.terminals.write(id, '\r');
   }
 
-  // ─────────────────────────────────────────────────────────────────
   // Setup guide
-  // ─────────────────────────────────────────────────────────────────
 
   async runProbe(): Promise<void> {
     await this.svc.runProbe(this.provider());

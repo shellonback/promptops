@@ -21,6 +21,7 @@ import { PluginButtonPolicyComponent } from './plugin-button-policy.component';
 import { ABSORBED_BY_BUILTIN, BUILTIN_PLUGINS, BuiltinKey, BuiltinPluginsService, PROMPTOPS_PUBLISHER } from './builtin-plugins.service';
 import { InteractionService } from '../sessions/services/interaction.service';
 import { VerifiedBadgeComponent } from './verified-badge.component';
+import { PluginDetailDrawerComponent, PluginDetailPublisher, PluginDetailRelated, PluginDetailTarget } from './plugin-detail-drawer.component';
 import { Store } from '@ngrx/store';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { getUser } from '../../../../store/authentication/authentication.selector';
@@ -48,7 +49,7 @@ const OFFICIAL_PUBLISHERS: Record<string, { handle: string; avatar: string | nul
 @Component({
   selector: 'app-plugins',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, RouterLink, VerifiedBadgeComponent, PluginConfigFormComponent, PluginButtonPolicyComponent, SessionsGuideOverlayComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, RouterLink, VerifiedBadgeComponent, PluginConfigFormComponent, PluginButtonPolicyComponent, SessionsGuideOverlayComponent, PluginDetailDrawerComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <div class="plg hp">
@@ -75,13 +76,13 @@ const OFFICIAL_PUBLISHERS: Record<string, { handle: string; avatar: string | nul
         <button type="button" [class.selected]="view() === 'mine'" (click)="openMine()">{{ 'PLUGINS_PAGE.My plugins' | translate }} @if (devPlugins().length) { <small>{{ devPlugins().length }}</small> }</button>
         <!-- Grid or list: applies to all tabs, remembered on this device -->
         <span class="hp-layout" role="group" [attr.aria-label]="'PLUGINS_PAGE.Layout' | translate">
-          <button type="button" [class.on]="!isList()" (click)="setLayout('grid')" [title]="'PLUGINS_PAGE.Grid' | translate" [attr.aria-label]="'PLUGINS_PAGE.Show as a grid' | translate"><iconify-icon icon="solar:widget-4-linear" width="16" aria-hidden="true"></iconify-icon></button>
-          <button type="button" [class.on]="isList()" (click)="setLayout('list')" [title]="'PLUGINS_PAGE.List' | translate" [attr.aria-label]="'PLUGINS_PAGE.Show as a list' | translate"><iconify-icon icon="solar:hamburger-menu-linear" width="16" aria-hidden="true"></iconify-icon></button>
+          <button type="button" [class.on]="!isList()" (click)="setLayout('grid')" [title]="'PLUGINS_PAGE.Grid' | translate" [attr.aria-label]="'PLUGINS_PAGE.Show as a grid' | translate"><iconify-icon icon="lucide:layout-dashboard" width="16" aria-hidden="true"></iconify-icon></button>
+          <button type="button" [class.on]="isList()" (click)="setLayout('list')" [title]="'PLUGINS_PAGE.List' | translate" [attr.aria-label]="'PLUGINS_PAGE.Show as a list' | translate"><iconify-icon icon="lucide:menu" width="16" aria-hidden="true"></iconify-icon></button>
         </span>
       </nav>
 
       <ng-template #builtinCard let-b>
-          <article class="hp-card" [class.is-installed]="builtin.isInstalled(b.key)" [class.is-off]="builtin.isInstalled(b.key) && !builtin.isOn(b.key)">
+          <article class="hp-card hp-clickable" [class.is-installed]="builtin.isInstalled(b.key)" [class.is-off]="builtin.isInstalled(b.key) && !builtin.isOn(b.key)" (click)="openDetailFromCard($event, { kind: 'builtin', plugin: b })">
             <div class="hp-card-head">
               <div class="hp-lead-row">
                 @let pub = b.publisher ?? promptopsPublisher;
@@ -90,7 +91,7 @@ const OFFICIAL_PUBLISHERS: Record<string, { handle: string; avatar: string | nul
                   @if (pub.verified) { <span class="hp-avatar-check"><app-verified-badge [verified]="true" [kind]="pub.kind" [size]="13" /></span> }
                 </span>
                 @let bName = 'BUILTIN_PLUGINS.' + b.key + '.Name' | translate;
-                <div class="hp-title" [attr.title]="pub.label + '/' + bName">
+                <div class="hp-title" [attr.title]="pub.label + '/' + bName" role="button" tabindex="0" [attr.aria-label]="'Details of ' + bName" (keydown.enter)="openDetail({ kind: 'builtin', plugin: b })" (keydown.space)="$event.preventDefault(); openDetail({ kind: 'builtin', plugin: b })">
                   <span class="hp-owner">{{ pub.label }}/</span><span class="hp-name">{{ bName }}</span>
                 </div>
                 @if (b.isNew) { <span class="hp-new" title="New in PromptOps">New</span> }
@@ -118,7 +119,7 @@ const OFFICIAL_PUBLISHERS: Record<string, { handle: string; avatar: string | nul
       </ng-template>
       <ng-template #card let-p let-zone="zone">
         <!-- With the approval panel open the card takes the whole row: the neighbors keep their height. -->
-        <article class="hp-card" [class.is-installed]="!!installedAny(p.plugin_id)" [class.wide]="isApproving(p, zone)">
+        <article class="hp-card hp-clickable" [class.is-installed]="!!installedAny(p.plugin_id)" [class.wide]="isApproving(p, zone)" (click)="openDetailFromCard($event, { kind: 'registry', plugin: p })">
           <div class="hp-card-head">
             <div class="hp-lead-row">
               <!-- The blue check sits on the logo icon, in the bottom-right corner -->
@@ -127,7 +128,7 @@ const OFFICIAL_PUBLISHERS: Record<string, { handle: string; avatar: string | nul
                 @else { <span class="hp-avatar hp-avatar-fallback">{{ publisherOf(p).handle.charAt(0) }}</span> }
                 @if (publisherOf(p).verified) { <span class="hp-avatar-check"><app-verified-badge [verified]="true" [kind]="publisherOf(p).kind" [size]="13" /></span> }
               </span>
-              <div class="hp-title" [attr.title]="publisherOf(p).handle + '/' + p.name">
+              <div class="hp-title" [attr.title]="publisherOf(p).handle + '/' + p.name" role="button" tabindex="0" [attr.aria-label]="'Details of ' + p.name" (keydown.enter)="openDetail({ kind: 'registry', plugin: p })" (keydown.space)="$event.preventDefault(); openDetail({ kind: 'registry', plugin: p })">
                 <span class="hp-owner">{{ publisherOf(p).handle }}/</span><span class="hp-name">{{ p.name }}</span>
               </div>
             </div>
@@ -172,7 +173,7 @@ const OFFICIAL_PUBLISHERS: Record<string, { handle: string; avatar: string | nul
             <div class="hp-card-actions">
               @if (installedAny(p.plugin_id); as inst) {
                 <span class="hp-installed-chip" [attr.title]="inst.dev ? ('PLUGINS_PAGE.Linked from folder' | translate) : ('PLUGINS_PAGE.Installed version' | translate: { version: inst.version })">
-                  <iconify-icon icon="solar:check-circle-bold" width="14"></iconify-icon>
+                  <iconify-icon icon="lucide:circle-check" width="14"></iconify-icon>
                   {{ (inst.dev ? 'PLUGINS_PAGE.Installed local' : 'PLUGINS_PAGE.Installed') | translate }}
                 </span>
                 <span class="hp-grow"></span>
@@ -197,7 +198,7 @@ const OFFICIAL_PUBLISHERS: Record<string, { handle: string; avatar: string | nul
           <p class="hp-hint">{{ 'PLUGINS_PAGE.Loading' | translate }}</p>
         } @else if (registryMissing()) {
           <div class="plg-empty">
-            <iconify-icon icon="solar:server-square-cloud-linear" width="28"></iconify-icon>
+            <iconify-icon icon="lucide:server-cog" width="28"></iconify-icon>
             <div>{{ 'PLUGINS_PAGE.Catalog unreachable' | translate }}</div>
             <div class="small text-muted">{{ 'PLUGINS_PAGE.Catalog unreachable hint' | translate }}</div>
           </div>
@@ -232,7 +233,7 @@ const OFFICIAL_PUBLISHERS: Record<string, { handle: string; avatar: string | nul
                   }
                 </div>
                 <label class="hp-sort" [title]="'PLUGINS_PAGE.Sort order' | translate">
-                  <iconify-icon icon="solar:sort-vertical-linear" width="16" aria-hidden="true"></iconify-icon>
+                  <iconify-icon icon="lucide:arrow-up-down" width="16" aria-hidden="true"></iconify-icon>
                   <select class="hp-select" [ngModel]="sort()" (ngModelChange)="sort.set($event)" [attr.aria-label]="'PLUGINS_PAGE.Sort order' | translate">
                     @for (o of sorts; track o.id) { <option [value]="o.id">{{ 'PLUGINS_PAGE.Sort.' + o.id | translate }}</option> }
                   </select>
@@ -242,7 +243,7 @@ const OFFICIAL_PUBLISHERS: Record<string, { handle: string; avatar: string | nul
 
             @if (!catalog().length && !catalogBuiltins().length) {
               <div class="plg-empty">
-                <iconify-icon icon="solar:box-minimalistic-linear" width="28"></iconify-icon>
+                <iconify-icon icon="lucide:package" width="28"></iconify-icon>
                 <div>{{ 'PLUGINS_PAGE.No plugins' | translate }}</div>
                 <div class="small text-muted">{{ 'PLUGINS_PAGE.No plugins hint' | translate }}</div>
               </div>
@@ -277,7 +278,7 @@ const OFFICIAL_PUBLISHERS: Record<string, { handle: string; avatar: string | nul
         @for (b of installedBuiltins(); track b.key) { <ng-container *ngTemplateOutlet="builtinCard; context: { $implicit: b }" /> }
         @for (inst of visibleInstalled(); track inst.pluginId) {
           <!-- Same card as the catalog. With a panel open it takes the whole row, so the content has room. -->
-          <article class="hp-card is-installed" [class.wide]="panelOpen(inst)" [class.is-off]="!inst.enabled">
+          <article class="hp-card is-installed" [class.wide]="panelOpen(inst)" [class.is-off]="!inst.enabled" [class.hp-clickable]="!!catalogOf(inst.pluginId)" (click)="openInstalledDetail($event, inst)">
               <div class="hp-card-head">
                 <div class="hp-lead-row">
                   <span class="hp-avatar-wrap">
@@ -358,13 +359,13 @@ const OFFICIAL_PUBLISHERS: Record<string, { handle: string; avatar: string | nul
                     <div class="row g-2">
                       <div class="col-md-4">
                         <label class="form-label small">{{ 'PLUGINS_PAGE.Method' | translate }}</label>
-                        <select class="form-select form-select-sm font-monospace" [(ngModel)]="test.method">
+                        <select [attr.aria-label]="'PLUGINS_PAGE.Method' | translate" class="form-select form-select-sm font-monospace" [(ngModel)]="test.method">
                           @for (m of testMethods(); track m) { <option [value]="m">{{ m }}</option> }
                         </select>
                       </div>
                       <div class="col-md-8">
                         <label class="form-label small">{{ 'PLUGINS_PAGE.Arguments' | translate }}</label>
-                        <input class="form-control form-control-sm font-monospace" [(ngModel)]="test.args" placeholder='[] or [{"resourceId":"users","limit":5}]'>
+                        <input [attr.aria-label]="'PLUGINS_PAGE.Arguments' | translate" class="form-control form-control-sm font-monospace" [(ngModel)]="test.args" placeholder='[] or [{"resourceId":"users","limit":5}]'>
                       </div>
                     </div>
                     <div class="d-flex justify-content-end mt-2">
@@ -414,7 +415,7 @@ const OFFICIAL_PUBLISHERS: Record<string, { handle: string; avatar: string | nul
           </div>
           @if (runtime.developerMode()) {
             <div class="d-flex gap-2 mt-2">
-              <input class="form-control form-control-sm font-monospace" placeholder="/path/to/plugin-folder" [(ngModel)]="linkPath">
+              <input aria-label="Plugin folder path" class="form-control form-control-sm font-monospace" placeholder="/path/to/plugin-folder" [(ngModel)]="linkPath">
               <button class="btn btn-outline-primary btn-sm text-nowrap" (click)="linkLocal()">{{ 'PLUGINS_PAGE.Link folder' | translate }}</button>
             </div>
           }
@@ -424,7 +425,7 @@ const OFFICIAL_PUBLISHERS: Record<string, { handle: string; avatar: string | nul
           <div class="hp-dev-list mt-3">
             @for (inst of devPlugins(); track inst.pluginId) {
               <div class="hp-dev-row">
-                <iconify-icon icon="solar:folder-with-files-linear" width="18" aria-hidden="true"></iconify-icon>
+                <iconify-icon icon="lucide:folders" width="18" aria-hidden="true"></iconify-icon>
                 <div class="hp-dev-text">
                   <span class="hp-name">{{ inst.name }}</span>
                   <span class="hp-sub">{{ inst.pluginId }} · v{{ inst.version }}</span>
@@ -440,6 +441,15 @@ const OFFICIAL_PUBLISHERS: Record<string, { handle: string; avatar: string | nul
           <a [href]="registryRepoUrl" target="_blank" rel="noopener noreferrer">{{ 'PLUGINS_PAGE.plugin registry' | translate }}</a>{{ 'PLUGINS_PAGE.Share after' | translate }}</p>
       }
     </div>
+
+    <!-- Detail sheet: opens from a click on a card (outside buttons and links) -->
+    @if (detailTarget(); as dt) {
+      <app-plugin-detail-drawer [target]="dt" [publisher]="detailPublisher(dt)" [related]="detailRelated(dt)"
+        [installed]="dt.kind === 'registry' ? installedAny(dt.plugin.plugin_id) : undefined" [canInstall]="runtime.available"
+        [saving]="saving()" [error]="error()"
+        (closed)="closeDetail()" (install)="install($event)" (uninstall)="uninstallFromCatalog($event)" (feedback)="askFeedback($event)"
+        (openRelated)="openDetail($event)" (builtinToggled)="setBuiltin($event.key, $event.on)" (builtinInstalled)="installBuiltin($event.key, $event.installed)" />
+    }
 
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -501,6 +511,8 @@ const OFFICIAL_PUBLISHERS: Record<string, { handle: string; avatar: string | nul
       .hp-grid.is-list .hp-approve, .hp-grid.is-list .hp-more { grid-column: 1 / -1; }
     }
     .hp-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px; border: 1px solid var(--hp-line); border-radius: var(--po-radius-lg, 8px); background: var(--hp-bg); }
+    .hp-clickable { cursor: pointer; } .hp-clickable:hover { border-color: var(--hp-muted); }
+    .hp-title[role="button"]:focus-visible { outline: 2px solid var(--hp-ink); outline-offset: 2px; border-radius: 2px; }
     .hp-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .hp-lead-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .hp-avatar { width: 28px; height: 28px; flex: none; border-radius: var(--po-radius-md, 6px); object-fit: contain; background: var(--hp-soft); }
@@ -566,7 +578,7 @@ const OFFICIAL_PUBLISHERS: Record<string, { handle: string; avatar: string | nul
     .hp-approve-never { font-size: 12px; color: var(--hp-muted); margin-bottom: 12px; }
     .hp-approve-actions { display: flex; align-items: center; justify-content: flex-end; gap: 18px; }
     .hp-error, .hp-notice { border: 1px solid var(--hp-line); border-radius: var(--po-radius-md, 6px); background: var(--hp-soft); padding: 12px; margin: 0 0 16px; font-size: 12px; }
-    .hp-error { border-left: 3px solid var(--hp-ink); }
+    .hp-error { border-color: var(--hp-ink); }
 
     .hp-toolbar { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
     .hp-search { display: block; width: 100%; border: 1px solid var(--hp-line); border-radius: var(--po-radius-md, 6px); padding: 10px 12px; background: var(--hp-bg); color: var(--hp-ink); font-size: 13px; }
@@ -680,6 +692,61 @@ export class PluginsComponent implements OnInit, OnDestroy {
   issuesUrl(repoUrl: string | null | undefined): string {
     const m = (repoUrl ?? "").match(/^https:\/\/github\.com\/([^/]+)\/([^/#?]+)/);
     return m ? `https://github.com/${m[1]}/${m[2].replace(/\.git$/, "")}/issues/new` : GITHUB_ISSUES_URL;
+  }
+
+  /** Open detail sheet (side panel). A registry plugin is read again from the catalog, so its data stays fresh. */
+  private readonly detailOpen = signal<PluginDetailTarget | null>(null);
+  readonly detailTarget = computed<PluginDetailTarget | null>(() => {
+    const t = this.detailOpen();
+    if (t?.kind !== 'registry') return t;
+    const live = this.catalog().find((p) => p.plugin_id === t.plugin.plugin_id);
+    return live ? { kind: 'registry', plugin: live } : t;
+  });
+
+  openDetail(t: PluginDetailTarget): void {
+    this.error.set(null);
+    this.approving.set(null);
+    this.detailOpen.set(t);
+  }
+
+  closeDetail(): void {
+    this.detailOpen.set(null);
+    this.error.set(null);
+  }
+
+  /** Click on the card: opens the sheet, except when a button, a link or a control inside the card is pressed. */
+  openDetailFromCard(ev: MouseEvent, t: PluginDetailTarget): void {
+    const el = ev.target as HTMLElement | null;
+    if (el?.closest('button, a, input, label, select, textarea, .hp-approve, .plg-newpub')) return;
+    if (window.getSelection()?.toString()) return; // text selection, not a click
+    this.openDetail(t);
+  }
+
+  openInstalledDetail(ev: MouseEvent, inst: InstalledPlugin): void {
+    const p = this.catalogOf(inst.pluginId);
+    if (p) this.openDetailFromCard(ev, { kind: 'registry', plugin: p });
+  }
+
+  detailPublisher(t: PluginDetailTarget): PluginDetailPublisher {
+    if (t.kind === 'builtin') {
+      const pub = t.plugin.publisher ?? this.promptopsPublisher;
+      return { handle: pub.label, avatar: pub.avatar, verified: pub.verified, kind: pub.kind };
+    }
+    return { ...this.publisherOf(t.plugin), avatar: this.publisherAvatar(t.plugin) };
+  }
+
+  /** "More like this": up to four from the same section, built-in and registry plugins together. */
+  detailRelated(t: PluginDetailTarget): PluginDetailRelated[] {
+    const section = t.kind === 'builtin' ? BUILTIN_SECTION[t.plugin.key] : t.plugin.category;
+    const selfId = t.kind === 'builtin' ? t.plugin.pluginId : t.plugin.plugin_id;
+    const fromBuiltin: PluginDetailRelated[] = this.builtins
+      .filter((b) => BUILTIN_SECTION[b.key] === section && b.pluginId !== selfId)
+      .map((b) => ({ key: b.pluginId, name: this.translate.instant(`BUILTIN_PLUGINS.${b.key}.Name`), owner: (b.publisher ?? this.promptopsPublisher).label, sub: this.translate.instant('PLUGINS_PAGE.Built into PromptOps'), target: { kind: 'builtin', plugin: b } }));
+    const fromRegistry: PluginDetailRelated[] = this.sortedCatalog()
+      .filter((p) => p.category === section && p.plugin_id !== selfId)
+      .map((p) => ({ key: p.plugin_id, name: p.name, owner: this.publisherOf(p).handle, sub: `${this.categoryLabel(p.category)} · v${p.version}`, target: { kind: 'registry', plugin: p } }));
+    // Registry plugins first (this is a catalog view), then the built-in ones.
+    return (t.kind === 'builtin' ? [...fromBuiltin, ...fromRegistry] : [...fromRegistry, ...fromBuiltin]).slice(0, 4);
   }
 
   readonly providersShown = PROVIDERS_SHOWN;

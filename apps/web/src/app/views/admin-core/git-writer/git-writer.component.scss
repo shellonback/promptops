@@ -34,12 +34,12 @@
     background: rgba(99, 102, 241, 0.06);
 
     .artifact-icon {
-      background: #6366f1;
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
     }
 
     .artifact-name {
-      color: #6366f1;
+      color: var(--po-accent-text);
     }
 
     .artifact-check {
@@ -53,7 +53,7 @@
   height: 32px;
   border-radius: 8px;
   background: rgba(99, 102, 241, 0.1);
-  color: #6366f1;
+  color: var(--po-accent-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -84,7 +84,7 @@
 
 .artifact-check {
   font-size: 1rem;
-  color: #6366f1;
+  color: var(--po-accent-text);
   opacity: 0;
   flex-shrink: 0;
   transition: opacity 0.15s;
@@ -94,11 +94,11 @@
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: var(--po-accent-muted-bg);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--po-accent-text);
   font-size: 1.35rem;
   flex-shrink: 0;
 }
@@ -147,7 +147,7 @@
   &.active {
     border-color: #6366f1;
     background: rgba(99, 102, 241, 0.06);
-    color: #6366f1;
+    color: var(--po-accent-text);
   }
 }
 
@@ -178,7 +178,7 @@
   &.selected {
     border-color: #6366f1;
     background: rgba(99, 102, 241, 0.06);
-    color: #6366f1;
+    color: var(--po-accent-text);
   }
 
   i {
@@ -198,7 +198,7 @@
 
 .context-chip {
   background: rgba(99, 102, 241, 0.08);
-  color: #6366f1;
+  color: var(--po-accent-text);
   font-weight: 600;
   font-size: 0.72rem;
 }
@@ -227,7 +227,7 @@
   text-overflow: ellipsis;
 
   code {
-    color: #6366f1;
+    color: var(--po-accent-text);
     font-size: 0.72rem;
   }
 }
@@ -241,7 +241,7 @@
 .output-action {
   font-size: 0.78rem;
   text-decoration: none;
-  color: #6366f1;
+  color: var(--po-accent-text);
 
   &:disabled {
     opacity: 0.5;
@@ -281,7 +281,7 @@
   border-radius: 6px;
   font-size: 0.72rem;
   font-weight: 600;
-  color: #6366f1;
+  color: var(--po-accent-text);
   cursor: pointer;
   transition: background 0.15s;
 
@@ -328,7 +328,7 @@
 
   &:hover {
     background: rgba(99, 102, 241, 0.08);
-    color: #6366f1;
+    color: var(--po-accent-text);
   }
 }
 

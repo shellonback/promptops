@@ -34,7 +34,7 @@ import {
   template: `
     <div class="modal-header">
       <h5 class="modal-title">
-        <iconify-icon icon="solar:shield-check-bold-duotone" width="18"></iconify-icon>
+        <iconify-icon icon="lucide:shield-check" width="18"></iconify-icon>
         {{ 'SUBAGENTS.REVIEW.Check with another provider' | translate }}
       </h5>
       <button type="button" class="btn-close" (click)="activeModal.dismiss()" [attr.aria-label]="'COMMON.Close' | translate"></button>
@@ -71,17 +71,17 @@ import {
               >
                 <span class="chip-idx">#{{ $index + 1 }}</span>
                 @if (r.status === 'running') {
-                  <iconify-icon icon="solar:refresh-bold" width="11" class="spin"></iconify-icon>
+                  <iconify-icon icon="lucide:refresh-cw" width="11" class="spin"></iconify-icon>
                 } @else if (r.verdict === 'PASS') {
-                  <iconify-icon icon="solar:check-circle-bold" width="11"></iconify-icon>
+                  <iconify-icon icon="lucide:circle-check" width="11"></iconify-icon>
                 } @else if (r.verdict === 'ISSUES') {
-                  <iconify-icon icon="solar:danger-triangle-bold" width="11"></iconify-icon>
+                  <iconify-icon icon="lucide:triangle-alert" width="11"></iconify-icon>
                 } @else if (r.verdict === 'FAIL') {
-                  <iconify-icon icon="solar:close-circle-bold" width="11"></iconify-icon>
+                  <iconify-icon icon="lucide:circle-x" width="11"></iconify-icon>
                 } @else if (r.status === 'error') {
-                  <iconify-icon icon="solar:close-circle-bold" width="11"></iconify-icon>
+                  <iconify-icon icon="lucide:circle-x" width="11"></iconify-icon>
                 } @else if (r.status === 'canceled') {
-                  <iconify-icon icon="solar:stop-bold" width="11"></iconify-icon>
+                  <iconify-icon icon="lucide:square" width="11"></iconify-icon>
                 }
                 <span class="chip-provider">{{ r.reviewerProviderId }}</span>
                 @if (r.durationMs) {
@@ -104,7 +104,7 @@ import {
           ></app-provider-picker>
           @if (sameAsOriginal()) {
             <p class="hint warn">
-              <iconify-icon icon="solar:info-circle-bold" width="12"></iconify-icon>
+              <iconify-icon icon="lucide:info" width="12"></iconify-icon>
               {{ 'SUBAGENTS.REVIEW.Pick a different provider than the original' | translate }}
             </p>
           }
@@ -131,14 +131,14 @@ import {
         <div class="output-header">
           @if (currentRun(); as r) {
             <span class="output-label">
-              <iconify-icon icon="solar:document-text-bold-duotone" width="14"></iconify-icon>
+              <iconify-icon icon="lucide:file-text" width="14"></iconify-icon>
               {{ 'SUBAGENTS.REVIEW.Review output' | translate }}
               @if (r.verdict; as v) {
                 <span class="verdict-pill" [class]="'verdict-' + v.toLowerCase()">{{ v }}</span>
               }
               @if (r.status === 'running') {
                 <span class="status-pill running">
-                  <iconify-icon icon="solar:refresh-bold" width="11" class="spin"></iconify-icon>
+                  <iconify-icon icon="lucide:refresh-cw" width="11" class="spin"></iconify-icon>
                   {{ 'SUBAGENTS.REVIEW.Streaming' | translate }}
                 </span>
               } @else if (r.status === 'error') {
@@ -154,7 +154,7 @@ import {
                 (click)="copyOutput()"
                 [title]="'SUBAGENTS.REVIEW.Copy report' | translate"
               >
-                <iconify-icon icon="solar:copy-bold" width="13"></iconify-icon>
+                <iconify-icon icon="lucide:copy" width="13"></iconify-icon>
                 {{ 'SUBAGENTS.REVIEW.Copy' | translate }}
               </button>
             }
@@ -176,7 +176,7 @@ import {
 
       @if (isRunning()) {
         <button type="button" class="btn btn-stop" (click)="stop()">
-          <iconify-icon icon="solar:stop-bold" width="13"></iconify-icon>
+          <iconify-icon icon="lucide:square" width="13"></iconify-icon>
           {{ 'SUBAGENTS.REVIEW.Stop' | translate }}
         </button>
       } @else {
@@ -187,7 +187,7 @@ import {
           (click)="runReview()"
         >
           <iconify-icon
-            [icon]="runs().length > 0 ? 'solar:restart-bold' : 'solar:play-bold'"
+            [icon]="runs().length > 0 ? 'lucide:rotate-ccw' : 'lucide:play'"
             width="13"
           ></iconify-icon>
           {{ (runs().length > 0 ? 'SUBAGENTS.REVIEW.New review' : 'SUBAGENTS.REVIEW.Run review') | translate }}
@@ -290,8 +290,8 @@ import {
       transition: all 0.12s;
     }
     .chip:hover { border-color: rgba(99, 102, 241, 0.4); color: var(--po-text-primary); }
-    .chip.selected { border-color: #6366f1; background: rgba(99, 102, 241, 0.08); color: var(--po-text-primary); }
-    .chip-idx { font-weight: 700; color: #818cf8; }
+    .chip.selected { border-color: var(--po-accent); background: rgba(99, 102, 241, 0.08); color: var(--po-text-primary); }
+    .chip-idx { font-weight: 700; color: var(--po-accent-text); }
     .chip-provider { font-family: var(--bs-font-monospace, monospace); font-size: 0.62rem; }
     .chip-duration { color: var(--po-text-tertiary); }
     .chip.status-error { border-color: rgba(248, 81, 73, 0.4); }
@@ -327,8 +327,8 @@ import {
     }
     .focus-chip:hover:not(:disabled) { border-color: rgba(99, 102, 241, 0.4); color: var(--po-text-primary); }
     .focus-chip.selected {
-      background: linear-gradient(135deg, rgba(99,102,241,0.18), rgba(139,92,246,0.18));
-      border-color: #6366f1;
+      background: var(--po-accent-muted-bg);
+      border-color: var(--po-accent);
       color: var(--po-text-primary);
     }
     .focus-chip:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -386,7 +386,7 @@ import {
       align-items: center;
       gap: 0.2rem;
     }
-    .status-pill.running { background: rgba(99,102,241,0.18); color: #818cf8; }
+    .status-pill.running { background: rgba(99,102,241,0.18); color: var(--po-accent-text); }
     .status-pill.error { background: var(--po-error-bg); color: var(--po-error); }
     .status-pill.canceled { background: var(--po-bg-2); color: var(--po-text-secondary); }
 
@@ -402,7 +402,7 @@ import {
       color: var(--po-text-secondary);
       cursor: pointer;
     }
-    .btn-copy:hover { border-color: #6366f1; color: var(--po-text-primary); }
+    .btn-copy:hover { border-color: var(--po-accent); color: var(--po-text-primary); }
 
     .output-box {
       background: var(--po-bg-0);
@@ -455,8 +455,8 @@ import {
     }
     .btn-ghost:hover { border-color: var(--po-border-strong); color: var(--po-text-primary); }
     .btn-primary {
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
       border-color: transparent;
     }
     .btn-primary:disabled {
@@ -562,7 +562,7 @@ export class CheckWithProviderModalComponent implements OnInit, AfterViewInit {
     this.reviewService.startListening();
   }
 
-  // ── Actions ──────────────────────────────────────────────────
+  // Actions
 
   selectRun(runId: string): void {
     this.selectedRunId.set(runId);

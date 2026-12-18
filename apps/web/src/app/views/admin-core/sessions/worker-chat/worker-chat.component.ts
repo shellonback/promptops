@@ -66,7 +66,7 @@ function renderMarkdown(src: string): string {
         <div class="wc-goal" [attr.data-phase]="g.phase">
           <div class="wc-goal-row">
             <span class="wc-goal-badge">
-              <iconify-icon icon="solar:target-bold-duotone" width="12"></iconify-icon>
+              <iconify-icon icon="lucide:target" width="12"></iconify-icon>
               {{ phaseLabel(g.phase) }}
             </span>
             <span class="wc-goal-meta">{{ 'SUBAGENTS.WORKER.Iteration' | translate: { current: g.iteration, max: g.maxIterations } }}</span>
@@ -74,7 +74,7 @@ function renderMarkdown(src: string): string {
             <span class="wc-goal-progress">{{ g.bestProgress }}%</span>
             @if (g.phase === 'running' || g.phase === 'evaluating') {
               <button class="wc-goal-stop" (click)="stopGoal()">
-                <iconify-icon icon="solar:stop-bold" width="10"></iconify-icon>
+                <iconify-icon icon="lucide:square" width="10"></iconify-icon>
                 {{ 'SUBAGENTS.WORKER.Stop goal' | translate }}
               </button>
             }
@@ -92,7 +92,7 @@ function renderMarkdown(src: string): string {
       <div class="wc-transcript" #scrollArea>
         @if (items().length === 0) {
           <div class="wc-empty">
-            <iconify-icon icon="solar:bolt-circle-bold-duotone" width="24"></iconify-icon>
+            <iconify-icon icon="lucide:bot" width="24"></iconify-icon>
             <span>{{ 'SUBAGENTS.WORKER.Empty' | translate }}</span>
           </div>
         }
@@ -108,7 +108,7 @@ function renderMarkdown(src: string): string {
             }
             @case ('tool') {
               <div class="wc-tool">
-                <iconify-icon icon="solar:settings-bold" width="11"></iconify-icon>
+                <iconify-icon icon="lucide:settings" width="11"></iconify-icon>
                 <span class="wc-tool-name">{{ item.toolName }}</span>
                 @if (item.text) {
                   <span class="wc-tool-detail">{{ item.text }}</span>
@@ -117,7 +117,7 @@ function renderMarkdown(src: string): string {
             }
             @case ('error') {
               <div class="wc-error">
-                <iconify-icon icon="solar:danger-triangle-bold" width="12"></iconify-icon>
+                <iconify-icon icon="lucide:triangle-alert" width="12"></iconify-icon>
                 {{ item.text }}
               </div>
             }
@@ -138,7 +138,7 @@ function renderMarkdown(src: string): string {
       @if (resumable()) {
         <div class="wc-resume-row">
           <button class="wc-resume" (click)="resume()">
-            <iconify-icon icon="solar:play-bold" width="12"></iconify-icon>
+            <iconify-icon icon="lucide:play" width="12"></iconify-icon>
             {{ 'SUBAGENTS.WORKER.Resume work' | translate }}
           </button>
         </div>
@@ -147,7 +147,7 @@ function renderMarkdown(src: string): string {
         <div class="wc-send-error">{{ sendError() }}</div>
       }
       <div class="wc-composer">
-        <textarea
+        <textarea aria-label="Message the worker"
           #composer
           class="wc-input"
           rows="1"
@@ -160,11 +160,11 @@ function renderMarkdown(src: string): string {
         ></textarea>
         @if (running()) {
           <button class="wc-btn wc-stop" (click)="stop()" [attr.aria-label]="'SUBAGENTS.WORKER.Stop turn' | translate" [title]="'SUBAGENTS.WORKER.Stop turn' | translate">
-            <iconify-icon icon="solar:stop-bold" width="14"></iconify-icon>
+            <iconify-icon icon="lucide:square" width="14"></iconify-icon>
           </button>
         } @else {
           <button class="wc-btn wc-send" (click)="send()" [disabled]="!draft().trim()" [attr.aria-label]="'SUBAGENTS.WORKER.Send message' | translate" [title]="'SUBAGENTS.WORKER.Send message' | translate">
-            <iconify-icon icon="solar:plain-bold" width="14"></iconify-icon>
+            <iconify-icon icon="lucide:send" width="14"></iconify-icon>
           </button>
         }
       </div>
@@ -186,7 +186,7 @@ function renderMarkdown(src: string): string {
       font-family: var(--po-font-body);
     }
 
-    /* ── Goal HUD (goal-driven workers) ── */
+    /* Goal HUD (goal-driven workers) */
     .wc-goal {
       padding: var(--po-space-1) var(--po-space-3);
       border-bottom: 1px solid var(--po-border-subtle);
@@ -262,7 +262,7 @@ function renderMarkdown(src: string): string {
     }
     .wc-goal-reason { color: var(--goal-color); }
 
-    /* ── Transcript ── */
+    /* Transcript */
     .wc-transcript {
       flex: 1;
       min-height: 0;
@@ -357,7 +357,7 @@ function renderMarkdown(src: string): string {
       border-radius: var(--po-radius-pill);
       border: 1px solid var(--po-accent);
       background: var(--po-accent-muted-bg);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       font-size: var(--po-text-xs);
       font-weight: var(--po-weight-semibold);
       cursor: pointer;
@@ -410,7 +410,7 @@ function renderMarkdown(src: string): string {
     }
     @keyframes wc-pulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
 
-    /* ── Composer ── */
+    /* Composer */
     .wc-composer {
       display: flex; align-items: flex-end; gap: var(--po-space-2);
       padding: var(--po-space-2) var(--po-space-3);

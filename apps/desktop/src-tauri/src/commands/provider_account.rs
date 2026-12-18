@@ -1370,6 +1370,33 @@ pub(crate) fn account_shell_prefix(vars: &[(String, String)], shell: &str) -> Op
     ))
 }
 
+/// Account switch IN PLACE (same PTY): the shell keeps the env of the account
+/// it was born with, so the new account is reasserted in front of the launch.
+/// Ok(None) = "alias" account (the command is enough); Err = account gone or
+/// a shell that cannot export (Windows): the caller does not touch the PTY.
+pub(crate) fn switch_launch_prefix(
+    provider: &str,
+    account_id: &str,
+    shell: &str,
+) -> Result<Option<String>, String> {
+    let Some((env_var, config_dir, resolved)) =
+        resolve_account_env(provider, Some(Some(account_id.to_string())))
+    else {
+        return Err(format!("Account not available: {account_id}"));
+    };
+    if resolved != account_id {
+        return Err(format!("Account not found: {account_id}"));
+    }
+    if env_var.is_none() {
+        return Ok(None);
+    }
+    let vars = account_env_vars(env_var, &config_dir, &resolved);
+    account_shell_prefix(&vars, shell)
+        .or_else(|| provider_home_prefix(&vars, shell))
+        .map(Some)
+        .ok_or_else(|| "In-place account switch is not supported on this shell".to_string())
+}
+
 impl ProviderAccountManager {
     pub fn resolve_for_spawn(
         &self,

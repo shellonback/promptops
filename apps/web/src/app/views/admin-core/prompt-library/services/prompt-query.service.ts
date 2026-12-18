@@ -40,7 +40,7 @@ export class PromptQueryService {
     return params;
   }
 
-  // ── CRUD ──
+  // CRUD
 
   async getList(
     filter: BaseTableFilter
@@ -82,7 +82,7 @@ export class PromptQueryService {
     this.promptSelected = null;
   }
 
-  // ── Versions ──
+  // Versions
 
   async getVersionHistory(promptId: number): Promise<PromptVersionInterface[]> {
     return this.data.call<PromptVersionInterface[]>("prompts.versions", { id: promptId });
@@ -174,7 +174,7 @@ export class PromptQueryService {
     return [];
   }
 
-  // ── Categories & Tags ──
+  // Categories & Tags
 
   async loadCategories(_scope: 'mine' | 'public' = 'mine'): Promise<void> {
     this.categories.set(await this.data.call<PromptCategoryInterface[]>("promptCategories.list"));

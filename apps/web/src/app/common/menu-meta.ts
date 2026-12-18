@@ -101,10 +101,10 @@ export const MENU_ITEMS: MenuItemType[] = [
       },
     ],
   },
-  // ── Plugins — sub-category: the catalog first, then the built-in plugins
+  // Plugins — sub-category: the catalog first, then the built-in plugins
   //    (Browser, AI Agent Evals, AI Git Writer: native pages, puzzle mark) and
   //    finally one entry per page contributed by the active registry plugins
-  //    (injected at runtime by the sidebar). ──
+  //    (injected at runtime by the sidebar).
   {
     key: "plugins",
     label: "Plugins",
@@ -151,7 +151,7 @@ export const MENU_ITEMS: MenuItemType[] = [
     ],
   },
 
-  // ── Settings — standalone entry right after the two sub-categories. ──
+  // Settings — standalone entry right after the two sub-categories.
   {
     key: "user-settings",
     label: "Settings",
@@ -214,7 +214,7 @@ export const MENU_ITEMS_MINIMAL: MenuItemType[] = [
   { key: "sec-quality", label: "Quality", isTitle: true },
   { ...pickChild("plugins", "speed-test"), parentKey: undefined },
 
-  // ── Prompts ──
+  // Prompts
   pickMenu("sec-prompts"),
   pickMenu("prompt-library"),
 

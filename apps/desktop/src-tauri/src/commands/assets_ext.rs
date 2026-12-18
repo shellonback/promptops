@@ -329,6 +329,14 @@ async fn import_local_paths(
                     let name = asset_name(&name)?;
                     let (final_name, target) = unique_asset_path(&assets_dir, &name);
                     fs::copy(&path, &target).map_err(|e| e.to_string())?;
+                    // fs::copy on macOS (clonefile/fcopyfile) keeps the mtime of
+                    // the original: the list sorts by mtime, so an old file that
+                    // was just uploaded would end up at the bottom. Upload date
+                    // = now.
+                    let _ = fs::OpenOptions::new()
+                        .write(true)
+                        .open(&target)
+                        .and_then(|f| f.set_modified(std::time::SystemTime::now()));
                     local_asset_info(&final_name, &target)
                 })
                 .await

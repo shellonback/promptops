@@ -30,11 +30,11 @@ interface SectionDef {
           <!-- Topbar -->
           <div class="gst-topbar po-modal-header">
             <div class="gst-topbar-left">
-              <iconify-icon icon="solar:settings-bold-duotone" width="18" class="gst-icon"></iconify-icon>
+              <iconify-icon icon="lucide:settings" width="18" class="gst-icon"></iconify-icon>
               <span class="gst-title po-modal-title">{{ 'SESSIONS.GIT_SETTINGS.Title' | translate }}</span>
             </div>
             <button class="gst-close po-modal-close" (click)="settings.close()" [attr.aria-label]="'COMMON.Close' | translate">
-              <iconify-icon icon="solar:close-circle-bold" width="18"></iconify-icon>
+              <iconify-icon icon="lucide:circle-x" width="18"></iconify-icon>
             </button>
           </div>
 
@@ -53,12 +53,12 @@ interface SectionDef {
 
             <!-- Right: section content -->
             <section class="gst-main">
-              <!-- ── AI COMMIT ──────────────────────────────────── -->
+              <!-- AI COMMIT -->
               @if (settings.activeSection() === 'commit') {
                 <div class="gst-section">
                   <h5>{{ 'SESSIONS.GIT_SETTINGS.AI Commit' | translate }}</h5>
                   <div class="gst-note">
-                    <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="14"></iconify-icon>
+                    <iconify-icon icon="lucide:wand-sparkles" width="14"></iconify-icon>
                     <span>{{ 'SESSIONS.GIT_SETTINGS.Commit note' | translate }}</span>
                   </div>
 
@@ -97,12 +97,12 @@ interface SectionDef {
                 </div>
               }
 
-              <!-- ── BRANCH / GITFLOW ───────────────────────────── -->
+              <!-- BRANCH / GITFLOW -->
               @if (settings.activeSection() === 'branch') {
                 <div class="gst-section">
                   <h5>{{ 'SESSIONS.GIT_SETTINGS.Branch' | translate }}</h5>
                   <div class="gst-note">
-                    <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="14"></iconify-icon>
+                    <iconify-icon icon="lucide:wand-sparkles" width="14"></iconify-icon>
                     <span>{{ 'SESSIONS.GIT_SETTINGS.Branch note' | translate }}</span>
                   </div>
 
@@ -132,7 +132,7 @@ interface SectionDef {
                 </div>
               }
 
-              <!-- ── PUSH / SYNC ────────────────────────────────── -->
+              <!-- PUSH / SYNC -->
               @if (settings.activeSection() === 'push') {
                 <div class="gst-section">
                   <h5>{{ 'SESSIONS.GIT_SETTINGS.Push sync' | translate }}</h5>
@@ -170,7 +170,6 @@ interface SectionDef {
     .gst-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.5);
       display: flex; align-items: center; justify-content: center; z-index: 10000;
-      backdrop-filter: blur(2px);
     }
     .gst-modal {
       width: min(680px, 94vw); max-height: 82vh; display: flex; flex-direction: column;
@@ -186,7 +185,7 @@ interface SectionDef {
       background: var(--bs-tertiary-bg);
     }
     .gst-topbar-left { display: inline-flex; align-items: center; gap: 10px; }
-    .gst-icon { color: #818cf8; }
+    .gst-icon { color: var(--po-accent-text); }
     .gst-title { font-size: 15px; font-weight: 700; }
     .gst-close {
       border: 0; background: transparent; padding: 4px; border-radius: 5px;
@@ -213,8 +212,8 @@ interface SectionDef {
       font-size: 12.5px; font-weight: 600; text-align: start;
     }
     .gst-item:hover { background: var(--bs-body-bg); }
-    .gst-item.active { background: rgba(99,102,241,0.12); color: #818cf8; }
-    .gst-item-icon { flex-shrink: 0; color: #818cf8; }
+    .gst-item.active { background: rgba(99,102,241,0.12); color: var(--po-accent-text); }
+    .gst-item-icon { flex-shrink: 0; color: var(--po-accent-text); }
     .gst-item-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     /* Right content — mirrors .ssh-main */
@@ -234,8 +233,8 @@ interface SectionDef {
       background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.25);
       border-radius: 6px;
     }
-    .gst-note iconify-icon { color: #818cf8; flex: 0 0 auto; margin-top: 1px; }
-    .gst-note strong { color: #818cf8; font-weight: 700; }
+    .gst-note iconify-icon { color: var(--po-accent-text); flex: 0 0 auto; margin-top: 1px; }
+    .gst-note strong { color: var(--po-accent-text); font-weight: 700; }
 
     /* Radio-card choices */
     .gst-choices { display: flex; flex-direction: column; gap: 8px; }
@@ -244,20 +243,20 @@ interface SectionDef {
       padding: 10px 12px; border-radius: 6px; cursor: pointer; text-align: start;
       border: 1px solid var(--bs-border-color); background: var(--bs-body-bg);
     }
-    .gst-choice:hover { border-color: #6366f1; }
-    .gst-choice.selected { border-color: #6366f1; background: rgba(99,102,241,0.1); }
+    .gst-choice:hover { border-color: var(--po-accent); }
+    .gst-choice.selected { border-color: var(--po-accent); background: rgba(99,102,241,0.1); }
     .gst-radio {
       flex: 0 0 auto; width: 14px; height: 14px; margin-top: 1px; border-radius: 50%;
       border: 2px solid var(--bs-border-color); position: relative;
     }
-    .gst-radio.on { border-color: #6366f1; }
-    .gst-radio.on::after { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: #6366f1; }
+    .gst-radio.on { border-color: var(--po-accent); }
+    .gst-radio.on::after { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: var(--po-accent); }
     .gst-choice-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
     .gst-choice-title { font-size: 12.5px; font-weight: 600; }
     .gst-choice-desc { font-size: 11px; opacity: 0.7; }
     .gst-choice-desc code {
       font-size: 10.5px; padding: 1px 4px; border-radius: 3px;
-      background: rgba(129,140,248,0.14); color: #818cf8; margin-inline-end: 2px;
+      background: rgba(129,140,248,0.14); color: var(--po-accent-text); margin-inline-end: 2px;
     }
 
     /* Segmented control — mirrors .ssh-auth-toggle */
@@ -269,7 +268,7 @@ interface SectionDef {
     .gst-segmented button:first-child { border-start-start-radius: 5px; border-end-start-radius: 5px; }
     .gst-segmented button:last-child { border-start-end-radius: 5px; border-end-end-radius: 5px; }
     .gst-segmented button:not(:first-child) { border-inline-start: 0; }
-    .gst-segmented button.active { background: #6366f1; color: #fff; border-color: #6366f1; }
+    .gst-segmented button.active { background: var(--po-accent); color: var(--po-accent-on); border-color: var(--po-accent); }
 
     /* Inputs — mirrors .ssh-row input/textarea */
     .gst-textarea, .gst-input {
@@ -279,7 +278,7 @@ interface SectionDef {
     }
     .gst-textarea { resize: vertical; }
     .gst-textarea:focus, .gst-input:focus {
-      outline: none; border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99,102,241,0.15);
+      outline: none; border-color: var(--po-accent); box-shadow: 0 0 0 2px rgba(99,102,241,0.15);
     }
     .gst-textarea::placeholder, .gst-input::placeholder { opacity: 0.55; }
     .gst-counter { display: block; margin-top: 5px; font-size: 10.5px; opacity: 0.6; }
@@ -290,7 +289,7 @@ interface SectionDef {
       padding: 10px 12px; margin-bottom: 8px; border-radius: 6px;
       border: 1px solid var(--bs-border-color); background: var(--bs-body-bg);
     }
-    .gst-toggle:hover { border-color: #6366f1; }
+    .gst-toggle:hover { border-color: var(--po-accent); }
     .gst-toggle input { margin-top: 1px; width: 15px; height: 15px; accent-color: #6366f1; }
 
     .gst-info-line {
@@ -305,7 +304,7 @@ export class GitSettingsModalComponent {
   git = inject(GitService);
 
   sections: SectionDef[] = [
-    { id: 'commit', labelKey: 'SESSIONS.GIT_SETTINGS.AI Commit', icon: 'solar:magic-stick-3-bold-duotone' },
+    { id: 'commit', labelKey: 'SESSIONS.GIT_SETTINGS.AI Commit', icon: 'lucide:wand-sparkles' },
     { id: 'branch', labelKey: 'SESSIONS.GIT_SETTINGS.Branch', icon: 'mdi:source-branch' },
     { id: 'push', labelKey: 'SESSIONS.GIT_SETTINGS.Push sync', icon: 'mdi:cloud-upload-outline' },
   ];

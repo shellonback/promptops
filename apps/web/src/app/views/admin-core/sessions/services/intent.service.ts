@@ -53,6 +53,11 @@ const DEFAULT_CONTRACT_PATH = '.promptops/intent-contract.md';
 const MAX_AGENTS = 5;
 const WAVE_TIMEOUT_MS = 20 * 60 * 1000; // 20 min per wave
 const POLL_INTERVAL_MS = 1500;
+/** A real AI plan takes 20-90 s on a CLI: with the old 5 s cap the local fallback always won. */
+const PLAN_TIMEOUT_MS = 90_000;
+/** An interactive agent never reaches 'completed': it goes back to 'idle' when its turn ends. */
+const IDLE_SETTLE_MS = 8_000;
+const IDLE_WITHOUT_WORK_MS = 60_000;
 const TERMINAL_STATUSES: SubAgentStatus[] = ['completed', 'error', 'exited'];
 
 @Injectable({ providedIn: 'root' })
@@ -69,6 +74,8 @@ export class IntentService {
   currentWave = signal<number | null>(null);
   /** Agents currently waiting for their predecessors. */
   waitingAgents = signal<string[]>([]);
+  /** Where the plan on screen comes from: the AI planner, or the basic plan built on this device when it did not answer. */
+  planSource = signal<'ai' | 'local' | null>(null);
 
   /** Draft state — persisted across modal close/reopen so the user can dismiss the modal mid-flight without losing their intent or in-progress wave view. */
   draftIntent = signal<string>('');
@@ -89,9 +96,11 @@ export class IntentService {
     provider: SubAgentProvider,
     sessionContext?: string,
     projectStructure?: string,
+    cwd?: string,
   ): Promise<IntentPlan | null> {
     this.phase.set('generating');
     this.error.set(null);
+    this.planSource.set(null);
 
     const systemPrompt = `You are an AI orchestrator. Produce a THREE-WAVE execution plan to fulfill a user's intent using isolated CLI sub-agents running in separate terminals.
 
@@ -158,27 +167,32 @@ Respond ONLY with valid JSON in this exact format:
     try {
       if (this.api?.generateIntentPlan) {
         const aiResult = await Promise.race([
-          this.api.generateIntentPlan({ systemPrompt, userMessage, provider }),
-          new Promise<null>(resolve => setTimeout(() => resolve(null), 5000)),
+          this.api.generateIntentPlan({ systemPrompt, userMessage, provider, cwd: cwd || null }),
+          new Promise<null>(resolve => setTimeout(() => resolve(null), PLAN_TIMEOUT_MS)),
         ]);
         const plan = aiResult?.ok && aiResult.plan ? this.validatePlan(aiResult.plan) : null;
         if (plan) {
           this.attachContext(plan, intent, sessionContext, projectStructure);
           this.currentPlan.set(plan);
+          this.planSource.set('ai');
           this.phase.set('review');
           return plan;
         }
+        if (aiResult?.error) console.warn('[Intent] AI plan failed, using the local plan:', aiResult.error);
       }
 
       const plan = this.generateLocalPlan(intent);
       this.attachContext(plan, intent, sessionContext, projectStructure);
       this.currentPlan.set(plan);
+      this.planSource.set('local');
       this.phase.set('review');
       return plan;
-    } catch {
+    } catch (err) {
+      console.warn('[Intent] AI plan failed, using the local plan:', err);
       const plan = this.generateLocalPlan(intent);
       this.attachContext(plan, intent, sessionContext, projectStructure);
       this.currentPlan.set(plan);
+      this.planSource.set('local');
       this.phase.set('review');
       return plan;
     }
@@ -359,6 +373,10 @@ Respond ONLY with valid JSON in this exact format:
 
         // Only wait if there are downstream waves.
         const hasNextWave = waves.some(([w]) => w > waveNumber);
+        // Nothing started (spawn canceled or refused): the next wave would run on work that does not exist.
+        if (hasNextWave && !spawnedIds.length) {
+          throw new Error(`Wave ${waveNumber} could not start: ${waveAgents.map(a => a.name).join(', ')}`);
+        }
         if (hasNextWave && spawnedIds.length) {
           await Promise.all(spawnedIds.map(id => this.awaitAgentTermination(id)));
         }
@@ -395,6 +413,8 @@ Respond ONLY with valid JSON in this exact format:
    */
   private async awaitAgentTermination(subAgentId: string, timeoutMs = WAVE_TIMEOUT_MS): Promise<void> {
     const start = Date.now();
+    let sawWork = false;
+    let idleSince: number | null = null;
     while (Date.now() - start < timeoutMs) {
       if (this.stopRequested) return;
       // activeSubAgents only holds the session on screen: when the user
@@ -407,6 +427,16 @@ Respond ONLY with valid JSON in this exact format:
         return;
       }
       if (TERMINAL_STATUSES.includes(active.status)) return;
+      // Interactive agents end a turn in 'idle', not 'completed': a settled idle after real work closes the wave,
+      // otherwise every wave waited the full timeout.
+      if (active.status === 'in_progress' || active.status === 'waiting_input') sawWork = true;
+      if (active.status === 'idle') {
+        idleSince ??= Date.now();
+        const worked = sawWork || Date.now() - start > IDLE_WITHOUT_WORK_MS;
+        if (worked && Date.now() - idleSince >= IDLE_SETTLE_MS) return;
+      } else {
+        idleSince = null;
+      }
       await new Promise(r => setTimeout(r, POLL_INTERVAL_MS));
     }
     // Timeout: don't block the whole plan forever; let the next wave proceed.
@@ -508,7 +538,7 @@ Respond ONLY with valid JSON in this exact format:
     return phase !== 'input' || this.currentPlan() !== null;
   }
 
-  // ── Private helpers ───────────────────────────────────────────
+  // Private helpers
 
   /** Null when the AI plan has no usable agents: the caller falls back to the local plan. */
   private validatePlan(raw: any): IntentPlan | null {

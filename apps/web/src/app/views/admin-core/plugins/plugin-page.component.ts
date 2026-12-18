@@ -17,6 +17,9 @@ import { FloorDesk, PageBlock, PageRepoValue, PageView, normalizeView, viewValue
 import { PluginRuntimeService } from './plugin-runtime.service';
 import { PluginFloorplanComponent } from './plugin-floorplan.component';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { PluginHtmlPanelComponent } from './plugin-html-panel.component';
+import { PanelMessage, PANEL_LIMITS } from './plugin-html-panel';
+import { PluginQuestion, PluginQuestionsService } from './plugin-questions.service';
 
 interface RepoCandidate { key: string; name: string; path: string; from: string }
 
@@ -25,15 +28,17 @@ interface RepoCandidate { key: string; name: string; path: string; from: string 
  *
  * The plugin runs in its sandbox and returns a DESCRIPTION of the page. Here it is drawn
  * with the app's components and style: no HTML, CSS or code ever comes from the plugin.
+ * Exception: `ui: "html"` pages (docs/plugins/html-panel-contract.md) draw the plugin's HTML
+ * in a sandboxed iframe with no network (plugin-html-panel.ts), under the app's trust band.
  * Folder paths stay here: the plugin gets a handle, created by Rust when the user picks.
  */
 @Component({
   selector: 'app-plugin-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, PluginFloorplanComponent, TranslateModule],
+  imports: [CommonModule, RouterLink, PluginFloorplanComponent, PluginHtmlPanelComponent, TranslateModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <div class="pp-wrap">
+    <div class="pp-wrap" [class.pp-html]="isHtml()">
       <!-- APP band, not the plugin's: name, author and version come from the approved manifest and the plugin cannot
            change or hide them. It keeps a third-party page from being mistaken for a PromptOps screen. -->
       @if (plugin(); as p) {
@@ -45,12 +50,14 @@ interface RepoCandidate { key: string; name: string; path: string; from: string 
           <a class="pp-trust-link" routerLink="/admin/plugins">{{ 'PLUGIN_RUNTIME.Page.Manage' | translate }}</a>
         </div>
       }
-      <header class="pp-head">
-        <div class="pp-title">
-          <h1>{{ view()?.title || decl()?.title || ('PLUGIN_RUNTIME.Page.Plugin' | translate) }}</h1>
-          @if (view()?.subtitle) { <p>{{ view()!.subtitle }}</p> }
-        </div>
-      </header>
+      @if (!isHtml()) {
+        <header class="pp-head">
+          <div class="pp-title">
+            <h1>{{ view()?.title || decl()?.title || ('PLUGIN_RUNTIME.Page.Plugin' | translate) }}</h1>
+            @if (view()?.subtitle) { <p>{{ view()!.subtitle }}</p> }
+          </div>
+        </header>
+      }
 
       @if (problem(); as message) {
         <div class="pp-notice danger">
@@ -63,7 +70,10 @@ interface RepoCandidate { key: string; name: string; path: string; from: string 
       @if (loading()) {
         <div class="pp-skeleton" aria-busy="true"><span></span><span></span><span></span></div>
       }
-      @if (!loading() && view(); as v) {
+      @if (!loading() && isHtml() && panelHtml(); as html) {
+        <app-plugin-html-panel [html]="html" [model]="model()" [title]="(plugin()?.name || 'Plugin') + ' panel'" (message)="onPanelMessage($event)" />
+      }
+      @if (!loading() && !isHtml() && view(); as v) {
         <div class="pp-blocks" [class.busy]="pending() !== null">
           @for (b of v.blocks; track $index) {
             <ng-container *ngTemplateOutlet="blockTpl; context: { $implicit: b }"></ng-container>
@@ -228,6 +238,9 @@ interface RepoCandidate { key: string; name: string; path: string; from: string 
     :host { display: block; --pp-surface: var(--po-page-surface, var(--promptops-body-bg, #fff)); --pp-soft: var(--po-page-soft, rgba(127,127,127,.08));
       --pp-ink: var(--po-page-ink, var(--promptops-body-color, #16181d)); --pp-muted: var(--po-page-muted, #6b7280); --pp-border: var(--po-page-border, rgba(127,127,127,.25)); }
     .pp-wrap { padding: 24px 12px; color: var(--pp-ink); }
+    .pp-wrap.pp-html { padding: 12px 12px 0; }
+    .pp-wrap.pp-html .pp-trust { margin-bottom: 10px; }
+    .pp-wrap.pp-html .pp-notice { margin-bottom: 10px; }
     .pp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
     .pp-title h1 { font-size: 1.25rem; font-weight: 600; letter-spacing: -.4px; margin: 0 0 4px; }
     .pp-title p { margin: 0; font-size: 13px; color: var(--pp-muted); max-width: 76ch; }
@@ -333,6 +346,7 @@ export class PluginPageComponent implements OnInit {
   private store = inject(Store);
   private folders = inject(SidebarFoldersService);
   private subAgents = inject(SubAgentService);
+  private questionsService = inject(PluginQuestionsService);
   private destroyRef = inject(DestroyRef);
   readonly runtime = inject(PluginRuntimeService);
   private translate = inject(TranslateService);
@@ -363,6 +377,13 @@ export class PluginPageComponent implements OnInit {
 
   readonly plugin = computed(() => this.runtime.installed().find((p) => p.pluginId === this.pluginId()) ?? null);
   readonly decl = computed(() => this.plugin()?.pages?.find((p) => p.id === this.pageId()) ?? null);
+  /** `ui: "html"` page: the plugin's HTML (asked once with `panel`) and the JSON model of `open`/`event`. */
+  readonly isHtml = computed(() => this.decl()?.ui === 'html');
+  readonly panelHtml = signal<string | null>(null);
+  readonly model = signal<unknown>(null);
+  /** Panel event in progress and the last one that arrived meanwhile (only the most recent is kept). */
+  private panelBusy = false;
+  private panelQueued: { id: string; values: Record<string, unknown> } | null = null;
 
   /**
    * `sidebar` pages with `sessions:read`: snapshot of folders, workspaces, sessions and agents (names and states only).
@@ -370,7 +391,8 @@ export class PluginPageComponent implements OnInit {
    */
   private readonly snapshot = computed<WorkspaceSnapshot | null>(() => {
     const p = this.plugin();
-    if (!p || this.decl()?.place !== 'sidebar' || !p.permissions.includes('sessions:read')) return null;
+    const d = this.decl();
+    if (!p || (d?.place !== 'sidebar' && d?.ui !== 'html') || !p.permissions.includes('sessions:read')) return null;
     return buildWorkspaceSnapshot(this.folders.folders(), this.workspaces(), this.sessions(), this.subAgents.allSubAgents());
   });
   /** Changes only when something the floor plan shows changes: avoids calling the plugin for nothing. */
@@ -379,11 +401,27 @@ export class PluginPageComponent implements OnInit {
     if (!s) return '';
     return JSON.stringify([s.folders, s.workspaces, s.sessions]);
   });
+  /**
+   * `sessions:questions` permission: pending questions and permission requests, only of the user's sessions
+   * with Claude Code (other providers send no entries). Plugins without the permission do not get the field.
+   */
+  private readonly questions = computed<PluginQuestion[] | null>(() => {
+    const p = this.plugin();
+    if (!p || !p.permissions.includes('sessions:questions')) return null;
+    const claude = new Set(this.sessions().filter((s) => s.provider === 'claude-code-cli').map((s) => s.id));
+    this.questionsService.bySession();
+    return this.questionsService.listFor((id) => claude.has(id));
+  });
+  private readonly questionsKey = computed(() => {
+    const q = this.questions();
+    return q ? JSON.stringify(q.map((x) => x.id)) : '';
+  });
   private refreshTimer: ReturnType<typeof setTimeout> | null = null;
 
   private context(): Record<string, unknown> {
     const s = this.snapshot();
-    return s ? { workspace: s } : {};
+    const q = this.questions();
+    return { ...(s ? { workspace: s } : {}), ...(q ? { questions: q } : {}) };
   }
 
   /** The user's sessions: the floor plan opens only these, whatever the plugin proposes. */
@@ -437,9 +475,10 @@ export class PluginPageComponent implements OnInit {
         void this.load();
       });
     });
-    // `sidebar` page: when folders, sessions or agent states change it reopens silently.
+    // `sidebar` (or HTML) page: when folders, sessions, agent states or pending questions change
+    // it reopens silently.
     effect(() => {
-      const key = this.snapshotKey();
+      const key = this.snapshotKey() + this.questionsKey();
       if (!key) return;
       if (this.refreshTimer) clearTimeout(this.refreshTimer);
       this.refreshTimer = setTimeout(() => void this.refreshSilently(), 700);
@@ -449,7 +488,8 @@ export class PluginPageComponent implements OnInit {
     effect(() => {
       const update = this.runtime.pageUpdate();
       if (!update || update.pluginId !== this.pluginId() || update.pageId !== this.pageId()) return;
-      this.apply(update.view, true);
+      if (this.isHtml()) this.model.set(update.view);
+      else this.apply(update.view, true);
     });
   }
 
@@ -473,6 +513,8 @@ export class PluginPageComponent implements OnInit {
     this.loading.set(true);
     this.problem.set('');
     this.view.set(null);
+    this.panelHtml.set(null);
+    this.model.set(null);
     if (!this.runtime.available) {
       this.loading.set(false);
       this.problem.set(this.translate.instant('PLUGIN_RUNTIME.Page.Desktop only'));
@@ -481,16 +523,28 @@ export class PluginPageComponent implements OnInit {
     try {
       await this.runtime.start();
       // Right after activation, the plugin may not have finished starting in its sandbox yet.
-      let raw: unknown;
-      for (let attempt = 0; ; attempt++) {
-        try {
-          raw = await this.runtime.openPage(this.pluginId(), this.pageId(), this.context());
-          break;
-        } catch (e) {
-          if (attempt >= 5 || !/not running|not implemented|no active plugin/i.test(String(e))) throw e;
-          await new Promise((r) => setTimeout(r, 400));
+      const retrying = async <T>(call: () => Promise<T>): Promise<T> => {
+        for (let attempt = 0; ; attempt++) {
+          try {
+            return await call();
+          } catch (e) {
+            if (attempt >= 5 || !/not running|not implemented|no active plugin/i.test(String(e))) throw e;
+            await new Promise((r) => setTimeout(r, 400));
+          }
         }
+      };
+      if (this.isHtml()) {
+        // The HTML is asked ONCE per opening; after that only the model.
+        const panel = await retrying(() => this.runtime.openPanel(this.pluginId(), this.pageId()));
+        const html = (panel as { html?: unknown } | null)?.html;
+        if (typeof html !== 'string' || html.length > PANEL_LIMITS.html) throw new Error('The plugin did not return a valid panel.');
+        const model = await retrying(() => this.runtime.openPage(this.pluginId(), this.pageId(), this.context()));
+        if (seq !== this.loadSeq) return;
+        this.model.set(model);
+        this.panelHtml.set(html);
+        return;
       }
+      const raw = await retrying(() => this.runtime.openPage(this.pluginId(), this.pageId(), this.context()));
       if (seq !== this.loadSeq) return;
       this.apply(raw, false);
     } catch (e) {
@@ -503,12 +557,87 @@ export class PluginPageComponent implements OnInit {
 
   /** Reopens the page without a loading skeleton: no flicker while agents work. */
   private async refreshSilently(): Promise<void> {
-    if (this.loading() || this.pending() !== null || !this.view() || !this.runtime.available) return;
+    if (this.loading() || !this.runtime.available) return;
     const seq = this.loadSeq;
+    if (this.isHtml()) {
+      if (!this.panelHtml() || this.panelBusy) return;
+      try {
+        const model = await this.runtime.openPage(this.pluginId(), this.pageId(), this.context());
+        if (seq === this.loadSeq && !this.panelBusy) this.model.set(model);
+      } catch { /* the next change retries */ }
+      return;
+    }
+    if (this.pending() !== null || !this.view()) return;
     try {
       const raw = await this.runtime.openPage(this.pluginId(), this.pageId(), this.context());
       if (seq === this.loadSeq && this.pending() === null) this.apply(raw, true);
     } catch { /* the next change retries */ }
+  }
+
+  /** HTML panel messages, already validated in shape and rate-limited by the component. */
+  onPanelMessage(msg: Exclude<PanelMessage, { type: 'promptops:ready' }>): void {
+    switch (msg.type) {
+      case 'promptops:event':
+        void this.sendPanelEvent(msg.id, msg.values);
+        return;
+      case 'promptops:open-session':
+        this.openSession(msg.session);
+        return;
+      case 'promptops:choose':
+        void this.choose(msg.session, msg.questionId, msg.option);
+        return;
+    }
+  }
+
+  /** One event at a time to the plugin; those arriving meanwhile collapse into the last one. */
+  private async sendPanelEvent(id: string, values: Record<string, unknown>): Promise<void> {
+    if (this.panelBusy) {
+      this.panelQueued = { id, values };
+      return;
+    }
+    this.panelBusy = true;
+    const seq = this.loadSeq;
+    try {
+      const model = await this.runtime.pageEvent(this.pluginId(), this.pageId(), { type: 'action', id, values, ...this.context() });
+      if (seq === this.loadSeq) {
+        this.model.set(model);
+        this.problem.set('');
+      }
+    } catch (e) {
+      if (seq === this.loadSeq) this.problem.set(this.readable(e));
+    } finally {
+      this.panelBusy = false;
+      const next = this.panelQueued;
+      this.panelQueued = null;
+      if (next && seq === this.loadSeq) void this.sendPanelEvent(next.id, next.values);
+    }
+  }
+
+  /** The panel proposes, the app opens: only one of the user's sessions. */
+  private openSession(sessionId: string): boolean {
+    if (!this.openableSessions().has(sessionId)) return false;
+    this.store.dispatch(setActiveSession({ sessionId }));
+    void this.router.navigate(['/admin/sessions']);
+    return true;
+  }
+
+  /**
+   * Picking an option: its label is copied to the clipboard and the session opens. Nothing is sent to the agent:
+   * the user gives the answer. The option must be one of the pending question's, so the panel
+   * cannot use the clipboard to have its own text pasted.
+   */
+  private async choose(sessionId: string, questionId: string, option: string): Promise<void> {
+    const q = (this.questions() ?? []).find((x) => x.id === questionId && x.sessionId === sessionId);
+    if (!q || !q.options.some((o) => o.label === option) || !this.openableSessions().has(sessionId)) return;
+    try {
+      await navigator.clipboard.writeText(option);
+    } catch {
+      return;
+    }
+    const p = this.plugin();
+    this.openSession(sessionId);
+    const shown = option.length > 80 ? option.slice(0, 79) + '…' : option;
+    this.runtime.pushToast(p?.name ?? 'Plugin', this.pluginId(), `Copied: ${shown} — paste or pick it in the agent`);
   }
 
   private apply(raw: unknown, pushed: boolean): void {

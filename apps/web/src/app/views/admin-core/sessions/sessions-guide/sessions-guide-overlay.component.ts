@@ -125,16 +125,11 @@ interface TooltipPosition { top: string; left: string; transformOrigin: string; 
 
     .sg-spotlight {
       position: fixed; border-radius: 10px; pointer-events: none; z-index: 99981;
-      box-shadow: 0 0 0 3px rgba(99,102,241,0.65), 0 0 26px 6px rgba(99,102,241,0.28);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.65);
       transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
     }
     .sg-spotlight.hero {
-      box-shadow: 0 0 0 3px rgba(168,85,247,0.85), 0 0 34px 8px rgba(168,85,247,0.4);
-      animation: sgPulse 1.8s ease-in-out infinite;
-    }
-    @keyframes sgPulse {
-      0%,100% { box-shadow: 0 0 0 3px rgba(168,85,247,0.85), 0 0 30px 6px rgba(168,85,247,0.32); }
-      50% { box-shadow: 0 0 0 4px rgba(168,85,247,1), 0 0 44px 12px rgba(168,85,247,0.5); }
+      box-shadow: 0 0 0 3px rgba(168,85,247,0.85);
     }
 
     .sg-tooltip {
@@ -162,7 +157,7 @@ interface TooltipPosition { top: string; left: string; transformOrigin: string; 
 
     .sg-hero-flag {
       display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em;
-      text-transform: uppercase; color: #a855f7;
+      text-transform: uppercase; color: var(--po-accent-text);
       background: rgba(168,85,247,0.12); padding: 3px 9px; border-radius: 6px; margin-bottom: 8px;
     }
     .sg-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 6px; color: var(--bs-body-color, #212529); }
@@ -173,16 +168,15 @@ interface TooltipPosition { top: string; left: string; transformOrigin: string; 
       width: 8px; height: 8px; border-radius: 50%; border: none; padding: 0; cursor: pointer;
       background: var(--bs-border-color, #dee2e6); transition: background 0.2s, transform 0.2s;
     }
-    .sg-dot.active { background: #6366f1; transform: scale(1.3); }
+    .sg-dot.active { background: var(--po-accent); transform: scale(1.3); }
 
     .sg-cta {
       width: 100%; border: none; cursor: pointer; margin-bottom: 14px;
-      padding: 11px 16px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; color: #fff;
-      background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-      box-shadow: 0 6px 18px rgba(124,58,237,0.4);
-      transition: transform 0.12s, box-shadow 0.15s;
+      padding: 11px 16px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; color: var(--po-accent-on);
+      background: var(--po-accent);
+      transition: background 0.15s;
     }
-    .sg-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(124,58,237,0.5); }
+    .sg-cta:hover { background: var(--po-accent-hover); }
 
     .sg-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .sg-nav-right { display: flex; align-items: center; gap: 8px; }
@@ -191,8 +185,8 @@ interface TooltipPosition { top: string; left: string; transformOrigin: string; 
       cursor: pointer; border: none; transition: background 0.15s, opacity 0.15s;
     }
     .sg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .sg-btn-primary { background: #6366f1; color: #fff; }
-    .sg-btn-primary:hover:not(:disabled) { background: #4f46e5; }
+    .sg-btn-primary { background: var(--po-accent); color: var(--po-accent-on); }
+    .sg-btn-primary:hover:not(:disabled) { background: var(--po-accent-hover); }
     .sg-btn-secondary { background: var(--bs-tertiary-bg, #f0f0f0); color: var(--bs-body-color, #333); }
     .sg-btn-secondary:hover:not(:disabled) { background: var(--bs-border-color, #ddd); }
     .sg-btn-ghost { background: none; color: var(--bs-secondary-color, #6c757d); padding-inline-start: 0; padding-inline-end: 8px; }

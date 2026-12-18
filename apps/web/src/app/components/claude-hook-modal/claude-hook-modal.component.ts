@@ -94,7 +94,7 @@ import { ClaudeHookService, PendingHookInteraction } from '../../views/admin-cor
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      background: #fff;
+      background: var(--po-bg-3);
       border: 1px solid rgba(100, 116, 139, 0.12);
       border-radius: 12px;
       box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
@@ -105,7 +105,7 @@ import { ClaudeHookService, PendingHookInteraction } from '../../views/admin-cor
     }
 
     :host-context([data-bs-theme="dark"]) .hook-toast {
-      background: #1e293b;
+      background: var(--po-bg-3);
       border-color: rgba(255, 255, 255, 0.08);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     }
@@ -113,19 +113,21 @@ import { ClaudeHookService, PendingHookInteraction } from '../../views/admin-cor
     .hook-toast-icon {
       width: 34px; height: 34px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      background: var(--po-accent-muted-bg);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
     .hook-toast.permission .hook-toast-icon {
-      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      background: var(--po-warning-bg);
     }
     .hook-toast.input .hook-toast-icon {
-      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      background: var(--po-info-bg);
     }
-    .hook-toast-icon .ti { font-size: 1.05rem; color: #fff; }
+    .hook-toast-icon .ti { font-size: 1.05rem; color: var(--po-accent-text); }
+    .hook-toast.permission .hook-toast-icon .ti { color: var(--po-warning); }
+    .hook-toast.input .hook-toast-icon .ti { color: var(--po-info); }
 
     .hook-toast-body {
       flex: 1;
@@ -169,20 +171,20 @@ import { ClaudeHookService, PendingHookInteraction } from '../../views/admin-cor
       white-space: nowrap;
     }
     .hook-toast-badge.session {
-      background: rgba(99, 102, 241, 0.12);
-      color: #6366f1;
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
     }
     .hook-toast-badge.workspace {
-      background: rgba(34, 197, 94, 0.12);
-      color: #22c55e;
+      background: var(--po-success-bg);
+      color: var(--po-success);
     }
 
     .hook-toast-cta {
       display: inline-flex;
       align-items: center;
       gap: 0.3rem;
-      background: linear-gradient(135deg, #22c55e, #16a34a);
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
       border: none;
       padding: 0.4rem 0.7rem;
       border-radius: 8px;
@@ -191,11 +193,10 @@ import { ClaudeHookService, PendingHookInteraction } from '../../views/admin-cor
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: transform 0.15s, box-shadow 0.15s;
+      transition: background 0.15s;
     }
     .hook-toast-cta:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 10px rgba(34, 197, 94, 0.3);
+      background: var(--po-accent-hover);
     }
 
     .hook-toast-actions {
@@ -260,8 +261,8 @@ import { ClaudeHookService, PendingHookInteraction } from '../../views/admin-cor
       transition: all 0.15s;
     }
     .hook-toast-close:hover {
-      color: #ef4444;
-      background: rgba(239, 68, 68, 0.08);
+      color: var(--po-error);
+      background: var(--po-error-bg);
     }
 
     .hook-toast-progress {
@@ -269,17 +270,17 @@ import { ClaudeHookService, PendingHookInteraction } from '../../views/admin-cor
       bottom: 0;
       left: 0;
       height: 2px;
-      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      background: var(--po-accent);
       animation: toastProgress var(--po-toast-duration, 5000ms) linear forwards;
     }
     .hook-toast.hover-pausable:hover .hook-toast-progress {
       animation-play-state: paused;
     }
     .hook-toast.permission .hook-toast-progress {
-      background: linear-gradient(90deg, #f59e0b, #ef4444);
+      background: var(--po-warning);
     }
     .hook-toast.input .hook-toast-progress {
-      background: linear-gradient(90deg, #3b82f6, #6366f1);
+      background: var(--po-info);
     }
 
     @keyframes toastIn {

@@ -43,6 +43,19 @@ import { SessionEffortService } from '../services/session-effort.service';
 import { effortOptions, validEffort } from '../services/reasoning-effort';
 import { formatModelLabel, liveModels, MODEL_TRACKED_PROVIDERS } from '../services/model-labels';
 import { SubAgentStashService } from '../services/sub-agent-stash.service';
+import { UiRestoreService } from '../services/ui-restore.service';
+import { RestoreNoticeComponent } from '../restore-notice/restore-notice.component';
+import { UiStateFlushService } from '../services/ui-state-flush.service';
+import { pickRestoreTarget, sessionDbId, shouldReattachAfterUpdate, UiRestoreSource } from '../services/ui-restore-point';
+import {
+  applyStablePaneOrder,
+  layoutModeKey,
+  PANE_ORDER_V2_KEY,
+  readLayoutMode,
+  readPaneOrderMap,
+  stableOrderOf,
+  withPaneOrder,
+} from '../services/pane-order-keys';
 import { AgentActionNoticeService } from '../services/agent-action-notice.service';
 import { SubAgentReviewService } from '../services/sub-agent-review.service';
 import { CheckWithProviderModalComponent } from '../check-with-provider-modal/check-with-provider-modal.component';
@@ -67,6 +80,8 @@ import { SessionDatabaseExplorerComponent } from '../session-database-explorer/s
 import { SessionDockerPanelComponent } from '../session-docker-panel/session-docker-panel.component';
 import { TerminalViewComponent } from '../../terminal/terminal-view/terminal-view.component';
 import { BrowserModeModalComponent } from '../../browser/browser-mode-modal.component';
+import { SessionBrowserPanelComponent } from '../../browser/session-browser-panel.component';
+import { BrowserAgentService } from '../../browser/browser.service';
 import { TerminalManagerService } from '../../terminal/services/terminal-manager.service';
 import { CreateSessionModalComponent } from '../create-session-modal/create-session-modal.component';
 import { ImportProjectFolderModalComponent, ImportProjectFolderResult } from '../import-project-folder-modal/import-project-folder-modal.component';
@@ -112,9 +127,9 @@ import { SessionSummary, LayoutMode, SessionViewState, ProviderType } from '../.
 import {
   loadWorkspaces,
 } from '../../../../../store/workspaces/workspace.actions';
-import { getProviderUsage } from '../../../../../store/token-efficiency/token-efficiency.selectors';
+import { getAllSessionTokenStats, getProviderUsage } from '../../../../../store/token-efficiency/token-efficiency.selectors';
 import { loadProviderUsage } from '../../../../../store/token-efficiency/token-efficiency.actions';
-import { ProviderUsageSnapshot } from '../../../../../store/token-efficiency/token-efficiency.state';
+import { ProviderUsageSnapshot, SessionTokenStats } from '../../../../../store/token-efficiency/token-efficiency.state';
 import {
   getWorkspaces,
   getActiveWorkspaceId,
@@ -168,6 +183,7 @@ import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
 import { ForwardPortsPanelComponent } from '../forward-ports-panel/forward-ports-panel.component';
 import { ForwardPortsService } from '@core/services/forward-ports.service';
 import { CloudFeatureModalComponent } from '@components/cloud-feature-modal/cloud-feature-modal.component';
+import { A11yClickDirective } from '@common/a11y-click.directive';
 
 /** View state as saved for a session, plus its layout mode (standard / code). */
 type ViewStateWithLayout = SessionViewState & { layoutMode?: LayoutMode };
@@ -180,11 +196,11 @@ type ViewStateWithLayout = SessionViewState & { layoutMode?: LayoutMode };
 function safeSetItem(key: string, value: string): void {
   try { localStorage.setItem(key, value); } catch { /* storage full or blocked */ }
 }
-
 @Component({
   selector: 'app-session-view',
   standalone: true,
   imports: [
+    RestoreNoticeComponent,
     FloorPlanViewComponent,
     AgentsDashboardViewComponent,
     AutomationsViewComponent,
@@ -203,6 +219,7 @@ function safeSetItem(key: string, value: string): void {
     SessionCodeEditorComponent,
     AddNoteModalComponent,
     ProjectBriefPanelComponent,
+    SessionBrowserPanelComponent,
     DevLinksModalComponent,
     TodoModalComponent,
     TooltipDirective,
@@ -210,6 +227,7 @@ function safeSetItem(key: string, value: string): void {
     DesktopDownloadCtaComponent,
     SessionsGuideOverlayComponent,
     ForwardPortsPanelComponent,
+    A11yClickDirective,
   ],
   templateUrl: './session-view.component.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -249,6 +267,23 @@ function safeSetItem(key: string, value: string): void {
       transition: none;
     }
 
+    /* Sidebar closed: the bar sits above the content, so on hover it opens
+       as an overlay without moving terminals and grid. */
+    .sessions-layout { position: relative; }
+    app-session-sidebar.rail {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 30;
+    }
+    app-session-sidebar.peek {
+      box-shadow: 6px 0 24px rgba(0, 0, 0, 0.35);
+    }
+    .sessions-sidebar-rail-spacer {
+      flex: 0 0 48px;
+    }
+
     .sessions-sidebar-resize {
       flex: 0 0 5px;
       margin: 0 -2px;
@@ -263,7 +298,7 @@ function safeSetItem(key: string, value: string): void {
 
     .sessions-main > .fp-main { flex: 1; }
     .detached-cover { margin: auto; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 24px; }
-    .detached-cover iconify-icon { color: var(--po-accent); }
+    .detached-cover iconify-icon { color: var(--po-accent-text); }
     .detached-cover h5 { margin: 4px 0 0; font-weight: 700; }
     .detached-cover-name { font-size: 14px; }
     .detached-cover p { margin: 0; color: var(--po-text-secondary); font-size: 13px; line-height: 1.5; }
@@ -278,7 +313,7 @@ function safeSetItem(key: string, value: string): void {
     /* Back to Agents Dashboard after "Go to terminal": floating pill, does not shift the layout */
     .ad-return { position: absolute; right: 16px; bottom: 56px; z-index: 60; display: inline-flex; align-items: stretch;
       border-radius: 4px; border: 1px solid var(--po-accent); background: var(--po-bg-1, #161b22); box-shadow: 0 6px 22px rgba(0,0,0,.3); overflow: hidden; }
-    .ad-return button { border: 0; background: transparent; color: var(--po-accent); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .ad-return button { border: 0; background: transparent; color: var(--po-accent-text); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
     .ad-return-go { height: 26px; padding: 0 10px; font-size: 0.68rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
     .ad-return-go b { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 2px; background: var(--po-warning, #d29922); color: #fff; font-family: var(--po-font-mono, ui-monospace, Menlo, monospace);
       font-size: 11px; display: inline-grid; place-items: center; }
@@ -311,10 +346,10 @@ function safeSetItem(key: string, value: string): void {
       overflow: hidden;
       border: 1px solid rgba(99, 102, 241, 0.16);
       background: #10121a;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      box-shadow: var(--po-shadow-sm);
     }
 
-    /* ── Cover-Main mode: sub-agents take over the entire pane ── */
+    /* Cover-Main mode: sub-agents take over the entire pane */
     .sa-lead-badge {
       display: inline-flex;
       align-items: center;
@@ -357,7 +392,7 @@ function safeSetItem(key: string, value: string): void {
       position: relative;
     }
 
-    /* ── Standby cover (Tauri lazy landing): parked session, resume on demand ── */
+    /* Standby cover (Tauri lazy landing): parked session, resume on demand */
     .standby-cover {
       position: absolute;
       inset: 0;
@@ -367,8 +402,8 @@ function safeSetItem(key: string, value: string): void {
       align-items: center;
       justify-content: center;
       gap: 6px;
+      /* reason: sits over the terminal, which stays dark in both themes */
       background: rgba(16, 18, 26, 0.92);
-      backdrop-filter: blur(2px);
       color: #a5b4fc;
       text-align: center;
     }
@@ -383,7 +418,7 @@ function safeSetItem(key: string, value: string): void {
       margin-bottom: 8px;
     }
 
-    /* ── Sub-agents accordion with terminals ── */
+    /* Sub-agents accordion with terminals */
     .subagents-accordion {
       border-top: 1px solid var(--po-border-subtle, rgba(128, 128, 128, 0.25));
       display: flex;
@@ -416,6 +451,25 @@ function safeSetItem(key: string, value: string): void {
       cursor: pointer;
       user-select: none;
       flex-shrink: 0;
+      gap: 0.5rem;
+      container: sa-header / inline-size;
+    }
+    .subagents-accordion-header > .subagents-header-actions { flex: 0 0 auto; }
+    /* Narrow row (Browser panel open, 14" screens): inactive tabs keep only the
+       icon, so no label ends up cut off under the layout buttons. The text stays
+       readable by screen readers. */
+    @container sa-header (max-width: 920px) {
+      .sa-panel-tab:not(.active) > span:not(.sa-panel-count):not(.sa-panel-tab-live),
+      .sa-auto-label {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+      }
+      .sa-panel-tab { padding: 0 8px; }
+    }
+    @container sa-header (max-width: 640px) {
+      .sa-panel-tab.active > span:not(.sa-panel-count):not(.sa-panel-tab-live) {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+      }
+      .sa-panel-tab { padding: 0 6px; }
     }
 
     /* Agents | Ports tabs, VS Code panel style: uppercase, active = full text + underline. */
@@ -425,8 +479,14 @@ function safeSetItem(key: string, value: string): void {
       align-self: stretch;
       gap: 2px;
       min-width: 0;
+      /* Narrow column (Browser panel open): the tabs scroll, none ends up under the buttons. */
+      flex: 0 1 auto;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .sa-panel-tabs::-webkit-scrollbar { display: none; }
     .sa-panel-tab {
+      flex: 0 0 auto;
       position: relative;
       display: inline-flex;
       align-items: center;
@@ -444,6 +504,13 @@ function safeSetItem(key: string, value: string): void {
     }
     .sa-panel-tab:hover { color: var(--po-text-primary, #e6edf3); }
     .sa-panel-tab.active { color: var(--po-text-primary, #e6edf3); }
+    .sa-panel-tab-live {
+      width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto;
+      background: var(--po-accent, currentColor);
+      animation: sa-tab-live 1.2s ease-in-out infinite;
+    }
+    @keyframes sa-tab-live { 50% { opacity: 0.3; } }
+    @media (prefers-reduced-motion: reduce) { .sa-panel-tab-live { animation: none; } }
     .sa-panel-tab.active::after {
       content: '';
       position: absolute;
@@ -466,6 +533,20 @@ function safeSetItem(key: string, value: string): void {
       letter-spacing: 0;
       background: color-mix(in srgb, var(--po-text-primary, #e6edf3) 14%, transparent);
       color: var(--po-text-primary, #e6edf3);
+    }
+
+    /* Minimal UI: light tabs, no uppercase or bold; the underline stays the only signal. */
+    :host-context(html[data-po-ui="minimal"]) .sa-panel-tab {
+      font-size: 12px; font-weight: 400; text-transform: none; letter-spacing: 0;
+      color: var(--po-text-tertiary, #7d8590);
+    }
+    :host-context(html[data-po-ui="minimal"]) .sa-panel-tab iconify-icon { opacity: 0.7; }
+    :host-context(html[data-po-ui="minimal"]) .sa-panel-tab:hover { color: var(--po-text-secondary, #9da5b4); }
+    :host-context(html[data-po-ui="minimal"]) .sa-panel-tab.active { color: var(--po-text-primary, #e6edf3); font-weight: 500; }
+    :host-context(html[data-po-ui="minimal"]) .sa-panel-tab.active::after { height: 1px; background: var(--po-text-secondary, #9da5b4); }
+    :host-context(html[data-po-ui="minimal"]) .sa-panel-count {
+      background: transparent; padding: 0; min-width: 0; font-size: 11px; font-weight: 400;
+      color: var(--po-text-tertiary, #7d8590); font-variant-numeric: tabular-nums;
     }
 
     /* Ports view: covers the terminal area; the agent panes stay mounted (xterm must not be unmounted). */
@@ -545,13 +626,13 @@ function safeSetItem(key: string, value: string): void {
       border: none;
       border-radius: 4px;
       background: var(--po-accent-muted-bg);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       cursor: pointer;
       transition: background 0.15s, color 0.15s;
     }
     .btn-sa-layout:hover {
       background: var(--po-accent-muted-bg);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
 
     .accordion-chevron {
@@ -590,22 +671,35 @@ function safeSetItem(key: string, value: string): void {
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
     }
 
+    /* The handle sits inside the gap (negative margins): between two panes
+       there are 6px as in the grid, not gap + handle + gap. */
     .sa-h-resize-handle {
-      width: 4px;
+      width: 8px;
+      margin: 0 -7px;
       cursor: col-resize;
       flex-shrink: 0;
       position: relative;
-      z-index: 5;
+      z-index: 6;
+    }
+    .sa-h-resize-handle::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0; left: 3px; width: 2px;
+      border-radius: 2px;
       transition: background 0.15s;
     }
-    .sa-h-resize-handle:hover,
-    .sa-h-resize-handle:active {
+    .sa-h-resize-handle:hover::after,
+    .sa-h-resize-handle:active::after {
       background: var(--po-accent-muted-bg);
     }
     .rows-mode > .sa-h-resize-handle {
       width: auto;
-      height: 4px;
+      height: 8px;
+      margin: -7px 0;
       cursor: row-resize;
+    }
+    .rows-mode > .sa-h-resize-handle::after {
+      top: 3px; bottom: auto; left: 0; right: 0; width: auto; height: 2px;
     }
 
     .subagent-pane-header {
@@ -627,7 +721,7 @@ function safeSetItem(key: string, value: string): void {
       gap: 0.3rem;
       font-size: 0.7rem;
       font-weight: 600;
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       min-width: 0;
       flex: 1 1 0;
       overflow: hidden;
@@ -677,10 +771,10 @@ function safeSetItem(key: string, value: string): void {
       align-items: center;
       gap: 2px;
       padding: 4px;
-      background: #0c0e16;
-      border: 1px solid rgba(168, 85, 247, 0.3);
+      background: var(--po-bg-3);
+      border: 1px solid var(--po-border-strong);
       border-radius: 8px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      box-shadow: var(--po-shadow-lg);
       z-index: 40;
     }
     .sa-actions-flyout:hover .sa-actions-menu,
@@ -690,7 +784,7 @@ function safeSetItem(key: string, value: string): void {
     .sa-actions-flyout:hover .sa-actions-trigger,
     .sa-actions-flyout:focus-within .sa-actions-trigger {
       background: rgba(99, 102, 241, 0.2);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
 
     .subagent-status {
@@ -748,12 +842,15 @@ function safeSetItem(key: string, value: string): void {
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      /* Narrow panes (3+ sub-agents in grid): wrap instead of overflowing. */
-      flex-wrap: wrap;
+      /* A single row, always: when wrapping the bar doubled and took rows away
+         from the terminal. In narrow panes the labels shorten or disappear
+         (see the container queries below), the icons stay. */
+      flex-wrap: nowrap;
+      overflow: hidden;
       gap: 4px;
       width: 100%;
       padding: 3px 6px;
-      background: rgba(13, 17, 23, 0.92);
+      background: var(--po-bg-1);
       border-top: 1px solid var(--po-border-subtle);
       user-select: none;
       /* Size container for the model badge: the toolbar spans the pane, so its
@@ -814,7 +911,7 @@ function safeSetItem(key: string, value: string): void {
     }
     .term-toolbar .btn-review-overlay:hover { color: #ff4da6; }
     .term-toolbar .btn-eco-overlay:hover { color: var(--po-success); }
-    .term-toolbar .btn-cover-overlay:hover { color: var(--po-accent); }
+    .term-toolbar .btn-cover-overlay:hover { color: var(--po-accent-text); }
     .term-toolbar .btn-aa-overlay:hover { color: var(--po-error); }
     .term-toolbar .btn-chrome-overlay { display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .term-toolbar .btn-chrome-overlay:hover { opacity: 1; }
@@ -872,12 +969,28 @@ function safeSetItem(key: string, value: string): void {
       flex: 0 0 auto;
       border-radius: 2px;
     }
+    .tb-ctx { cursor: default; gap: 4px; font-variant-numeric: tabular-nums; }
+    .tb-ctx.tb-ctx-warn { color: var(--promptops-warning, #f59e0b); }
+    .tb-ctx.tb-ctx-high { color: var(--promptops-danger, #ef4444); }
     .tb-worktree {
       max-width: 150px;
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
     .tb-worktree iconify-icon {
       flex: 0 0 auto;
+    }
+    /* The worktree name is the first to give up space: below this width
+       only the tree icon stays (name and path are in the tooltip). */
+    .tb-worktree { flex-shrink: 6; }
+    @container term-toolbar (max-width: 520px) {
+      .tb-worktree {
+        flex: 0 0 26px;
+        width: 26px;
+        padding: 0;
+        gap: 0;
+        justify-content: center;
+      }
+      .tb-worktree .tb-model-text { display: none; }
     }
     .tb-model.tb-model-actionable {
       cursor: pointer;
@@ -898,7 +1011,7 @@ function safeSetItem(key: string, value: string): void {
     /* Resolved from the provider's own log: accent on the text alone. */
     .tb-model.tb-model-live {
       opacity: 1;
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
     /* Slash-model sent, provider hasn't confirmed it yet. */
     .tb-model.tb-model-switching {
@@ -949,9 +1062,9 @@ function safeSetItem(key: string, value: string): void {
       padding: 4px;
       overflow-y: auto;
       border-radius: 8px;
-      background: rgba(13, 17, 23, 0.98);
+      background: var(--po-bg-3);
       border: 1px solid var(--po-border-subtle);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      box-shadow: var(--po-shadow-lg);
     }
     .tb-model-menu-head {
       display: flex;
@@ -985,7 +1098,7 @@ function safeSetItem(key: string, value: string): void {
       background: var(--po-bg-2);
     }
     .tb-model-opt.active {
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       border-color: var(--po-accent);
     }
     .tb-model-switch {
@@ -1015,7 +1128,7 @@ function safeSetItem(key: string, value: string): void {
     }
     .tb-model-default-warn iconify-icon { flex-shrink: 0; margin-top: 1px; }
 
-    /* ── Auto-Approve toggle ── */
+    /* Auto-Approve toggle */
     .btn-aa-overlay {
       display: flex;
       align-items: center;
@@ -1034,10 +1147,9 @@ function safeSetItem(key: string, value: string): void {
       opacity: 1;
       background: rgba(248, 81, 73, 0.2);
       border-color: rgba(248, 81, 73, 0.5);
-      box-shadow: 0 0 10px rgba(248, 81, 73, 0.35);
     }
 
-    /* ── Eco Mode toggle ── */
+    /* Eco Mode toggle */
     .btn-eco-overlay {
       display: flex;
       align-items: center;
@@ -1056,7 +1168,6 @@ function safeSetItem(key: string, value: string): void {
       opacity: 1;
       background: rgba(63, 185, 80, 0.2);
       border-color: rgba(63, 185, 80, 0.5);
-      box-shadow: 0 0 10px rgba(63, 185, 80, 0.35);
     }
     .btn-eco-overlay.eco-on {
       border-color: rgba(63, 185, 80, 0.45);
@@ -1069,9 +1180,8 @@ function safeSetItem(key: string, value: string): void {
       background: rgba(248, 81, 73, 0.15);
       border-color: rgba(248, 81, 73, 0.45);
       color: var(--po-error);
-      box-shadow: 0 0 10px rgba(248, 81, 73, 0.3);
     }
-    /* ── Hide-main (cover) toggle — shown when sub-agents exist ── */
+    /* Hide-main (cover) toggle — shown when sub-agents exist */
     .btn-cover-overlay {
       display: flex;
       align-items: center;
@@ -1081,7 +1191,7 @@ function safeSetItem(key: string, value: string): void {
       border: 2px solid var(--po-border-subtle);
       border-radius: 6px;
       background: var(--po-accent-muted-bg);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       cursor: pointer;
       transition: all 0.2s;
       opacity: 0.85;
@@ -1089,7 +1199,6 @@ function safeSetItem(key: string, value: string): void {
     .btn-cover-overlay:hover {
       opacity: 1;
       border-color: var(--po-accent);
-      box-shadow: 0 0 10px var(--po-accent-muted-bg);
     }
 
     .agent-action-notice {
@@ -1098,13 +1207,14 @@ function safeSetItem(key: string, value: string): void {
       padding: 3px 6px; font-size: 10px; line-height: 1.3; cursor: pointer;
       max-width: 220px; text-align: left; box-shadow: 0 1px 4px #0001;
     }
-    /* ── Check with another provider ── */
+    /* Check with another provider */
     .btn-review-overlay {
       display: flex;
       align-items: center;
       justify-content: center;
       width: 26px;
       height: 26px;
+      /* reason: pink identifies the "check with another provider" action (also in sub-agent panel) */
       border: 2px solid rgba(255, 77, 166, 0.45);
       border-radius: 6px;
       background: rgba(255, 77, 166, 0.12);
@@ -1117,7 +1227,6 @@ function safeSetItem(key: string, value: string): void {
       opacity: 1;
       background: rgba(255, 77, 166, 0.25);
       border-color: rgba(255, 77, 166, 0.65);
-      box-shadow: 0 0 10px rgba(255, 77, 166, 0.35);
     }
     /* ── Per-pane Auto-Approve mode quick-switch ──
        Shown in place of the single shield button when a terminal is
@@ -1172,13 +1281,13 @@ function safeSetItem(key: string, value: string): void {
     }
     /* AI segment — purple */
     .aa-qs-btn.ai.active {
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       background: rgba(168, 85, 247, 0.14);
       border-color: transparent;
       box-shadow: none;
     }
     .aa-qs-btn.ai:hover:not(.active) {
-      color: var(--po-accent);
+      color: var(--po-accent-text);
     }
     /* Off (✕) segment — red on hover */
     .aa-qs-btn.off {
@@ -1199,12 +1308,16 @@ function safeSetItem(key: string, value: string): void {
       transition: box-shadow 0.25s ease, outline-color 0.2s ease;
     }
 
+    /* The pane blinks animate box-shadow, which the browser repaints on every
+       frame over the whole terminal area: kept running forever they were a
+       constant GPU load with idle agents. They blink for a few seconds, then
+       the steady border stays. */
     /* Yellow blink — any sub-agent pane waiting for user input */
     .subagent-pane.pane-input-needed {
       box-shadow: inset 0 0 0 2.5px rgba(234, 179, 8, 0.65),
                   0 0 14px 3px rgba(234, 179, 8, 0.28);
       border-radius: 12px;
-      animation: pane-pulse-yellow 1.2s ease-in-out infinite;
+      animation: pane-pulse-yellow 1.2s ease-in-out 8;
     }
     @keyframes pane-pulse-yellow {
       0%, 100% {
@@ -1222,7 +1335,7 @@ function safeSetItem(key: string, value: string): void {
       box-shadow: inset 0 0 0 2.5px rgba(34, 197, 94, 0.60),
                   0 0 14px 3px rgba(34, 197, 94, 0.25);
       border-radius: 12px;
-      animation: pane-pulse-green 1.8s ease-in-out infinite;
+      animation: pane-pulse-green 1.8s ease-in-out 5;
     }
     @keyframes pane-pulse-green {
       0%, 100% {
@@ -1254,11 +1367,26 @@ function safeSetItem(key: string, value: string): void {
     .subagents-terminals.has-focus:not(.tab-mode) > .subagent-pane:not(.pane-focused) > .subagent-pane-header .subagent-pane-title {
       opacity: 0.72;
     }
-    /* With a pane focused, the bottom bar of the others disappears and comes back when
-       you focus them again. The space stays reserved: the terminal does not resize. */
-    .sessions-page:has(.pane-focused) .main-pane:not(.pane-focused):not(:hover) .term-toolbar,
-    .sessions-page:has(.pane-focused) .subagents-terminals:not(.tab-mode) .subagent-pane:not(.pane-focused):not(:hover) .term-toolbar {
-      visibility: hidden;
+    /* With a pane focused, the bottom bar of the others leaves the flow: the
+       terminal grows down to fill the space (no empty rectangle) and shrinks
+       back when the pane is focused again. On hover the bar comes back as an
+       overlay, so hovering does not resize the terminal. */
+    .sessions-page:has(.pane-focused) .main-pane:not(.pane-focused) .term-toolbar,
+    .sessions-page:has(.pane-focused) .subagents-terminals:not(.tab-mode) .subagent-pane:not(.pane-focused) .term-toolbar {
+      display: none;
+    }
+    .sessions-page:has(.pane-focused) .main-pane:not(.pane-focused):hover .term-toolbar,
+    .sessions-page:has(.pane-focused) .subagents-terminals:not(.tab-mode) .subagent-pane:not(.pane-focused):hover .term-toolbar {
+      display: flex;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 3;
+    }
+    .sessions-page:has(.pane-focused) .main-pane:not(.pane-focused) > app-session-terminal,
+    .sessions-page:has(.pane-focused) .subagents-terminals:not(.tab-mode) .subagent-pane:not(.pane-focused) .subagent-pane-terminal > :is(app-sub-agent-terminal, app-session-terminal, app-worker-chat, app-agent-chat) {
+      margin-bottom: 0;
     }
     /* Spawn that arrived while the user was typing elsewhere: a single glow, no caret stealing. */
     .subagent-pane.pane-just-spawned {
@@ -1280,7 +1408,7 @@ function safeSetItem(key: string, value: string): void {
       box-shadow: inset 0 0 0 2.5px rgba(239, 68, 68, 0.70),
                   0 0 16px 3px rgba(239, 68, 68, 0.35) !important;
       border-radius: 12px;
-      animation: pane-pulse-red 1s ease-in-out infinite !important;
+      animation: pane-pulse-red 1s ease-in-out 10 !important;
     }
     @keyframes pane-pulse-red {
       0%, 100% {
@@ -1331,12 +1459,9 @@ function safeSetItem(key: string, value: string): void {
       min-width: 0;
       padding: 7px 9px 8px;
       border-radius: 9px;
-      background: rgba(13, 17, 23, 0.97);
-      border: 1px solid rgba(139, 148, 158, 0.3);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55),
-                  0 0 0 1px rgba(255, 255, 255, 0.03);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: var(--po-bg-3);
+      border: 1px solid var(--po-border-strong);
+      box-shadow: var(--po-shadow-lg);
       animation: aa-picker-pop 0.16s ease;
     }
     @keyframes aa-picker-pop {
@@ -1351,7 +1476,7 @@ function safeSetItem(key: string, value: string): void {
     }
     .aa-picker-header > iconify-icon {
       font-size: 12px;
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       flex-shrink: 0;
     }
     .aa-picker-eyebrow {
@@ -1387,8 +1512,8 @@ function safeSetItem(key: string, value: string): void {
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: rgba(168, 85, 247, 0.95);
-      background: rgba(168, 85, 247, 0.14);
+      color: var(--po-accent-text);
+      background: var(--po-accent-muted-bg);
       padding: 2px 5px;
       border-radius: 4px;
       flex-shrink: 0;
@@ -1396,8 +1521,8 @@ function safeSetItem(key: string, value: string): void {
       white-space: nowrap;
     }
     .aa-picker-step.picked {
-      color: rgba(74, 222, 128, 0.95);
-      background: rgba(74, 222, 128, 0.14);
+      color: var(--po-success);
+      background: var(--po-success-bg);
     }
     .aa-picker-options {
       display: flex;
@@ -1413,7 +1538,7 @@ function safeSetItem(key: string, value: string): void {
       min-width: 0;
       border: 1.5px solid rgba(139, 148, 158, 0.24);
       border-radius: 6px;
-      background: rgba(22, 27, 34, 0.6);
+      background: var(--po-bg-2);
       color: var(--po-text-primary);
       cursor: pointer;
       transition: all 0.15s;
@@ -1457,24 +1582,22 @@ function safeSetItem(key: string, value: string): void {
     .aa-opt.quick.active {
       border-color: var(--po-warning);
       background: rgba(210, 153, 34, 0.3);
-      color: #fff;
-      box-shadow: 0 0 10px rgba(210, 153, 34, 0.5);
+      color: var(--po-text-primary);
     }
-    .aa-opt.quick.active iconify-icon { color: #fff; }
+    .aa-opt.quick.active iconify-icon { color: var(--po-text-primary); }
 
     /* AI — purple */
-    .aa-opt.ai iconify-icon { color: var(--po-accent); }
+    .aa-opt.ai iconify-icon { color: var(--po-accent-text); }
     .aa-opt.ai:hover {
       border-color: rgba(168, 85, 247, 0.6);
       background: rgba(168, 85, 247, 0.1);
     }
     .aa-opt.ai.active {
       border-color: var(--po-accent);
-      background: rgba(168, 85, 247, 0.3);
-      color: #fff;
-      box-shadow: 0 0 10px rgba(168, 85, 247, 0.55);
+      background: var(--po-accent-muted-bg);
+      color: var(--po-text-primary);
     }
-    .aa-opt.ai.active iconify-icon { color: #fff; }
+    .aa-opt.ai.active iconify-icon { color: var(--po-accent-text); }
 
     /* Narrow panes (grid with 3-4 sub-agents): drop labels, icon-only */
     .aa-picker-card.compact .aa-opt-label { display: none; }
@@ -1534,7 +1657,7 @@ function safeSetItem(key: string, value: string): void {
       50% { opacity: 0.2; }
     }
 
-    /* ── Compact status dot (>3 sub-agents) ── */
+    /* Compact status dot (>3 sub-agents) */
     .sa-status-dot-compact {
       width: 7px;
       height: 7px;
@@ -1550,7 +1673,7 @@ function safeSetItem(key: string, value: string): void {
     .sadc-exited { background: var(--po-text-tertiary); }
     .sadc-idle { background: rgba(108, 117, 125, 0.5); }
 
-    /* ── Sub-agent expand modal ── */
+    /* Sub-agent expand modal */
     .sa-expand-backdrop {
       position: fixed;
       top: 0;
@@ -1617,7 +1740,71 @@ function safeSetItem(key: string, value: string): void {
     }
     .btn-expand-subagent:hover {
       background: rgba(99, 102, 241, 0.2);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
+    }
+    /* Terminal | Chat: two-segment control, bottom left in the pane bar. */
+    .sa-view-switch {
+      display: inline-flex; align-items: center; flex: none;
+      margin-right: auto;
+      padding: 1px;
+      border: 1px solid var(--po-border-subtle);
+      border-radius: 6px;
+      background: var(--po-bg-0);
+    }
+    .sa-view-switch.switching { opacity: 0.6; }
+    /* At rest the switch is not visible: it appears when hovering the pane or
+       reaching it from the keyboard (space reserved, the bar does not move).
+       Always visible during the switch and on touch screens. */
+    @media (hover: hover) {
+      .subagent-pane:not(:hover) .term-toolbar:not(:focus-within) .sa-view-switch:not(.switching) {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+    /* Narrow pane: only the icons stay (the name is in the tooltip and in the aria-label). */
+    @container term-toolbar (max-width: 420px) {
+      .sa-view-label { display: none; }
+      .sa-view-opt { padding: 0 5px; }
+    }
+    .sa-view-opt {
+      display: inline-flex; align-items: center; gap: 3px;
+      height: 18px; padding: 0 6px;
+      border: none; border-radius: 4px;
+      background: transparent;
+      color: var(--po-text-tertiary);
+      font-size: 10px; font-weight: 600; letter-spacing: 0.02em;
+      cursor: pointer;
+    }
+    .sa-view-opt:hover:not(.active):not(:disabled) { color: var(--po-text-primary); }
+    .sa-view-opt.active { background: var(--po-bg-2); color: var(--po-text-primary); cursor: default; }
+    .sa-view-opt.sa-view-chat.active { background: var(--po-accent, #6366F1); color: var(--po-accent-on, #fff); }
+    .sa-view-opt:disabled:not(.active) { cursor: default; }
+    .sa-view-opt:focus-visible { outline: 2px solid var(--po-accent-text, #6366F1); outline-offset: 1px; }
+    /* Header actions (top right), lead star included: they appear when
+       hovering the header or reaching it from the keyboard. When hidden they
+       take no space, so the status slides to the right edge. The status, the
+       active lock and everything on touch screens stay visible.
+       Out of the flow and not display:none: so Tab still reaches them. */
+    @media (hover: hover) {
+      .subagent-pane-header:not(:hover):not(:focus-within) .subagent-pane-actions > button:not(.sa-btn-locked),
+      .subagent-pane-header:not(:hover):not(:focus-within) .subagent-pane-actions > .sa-actions-flyout,
+      .subagent-pane-header:not(:hover):not(:focus-within) .subagent-pane-actions > .sa-lead-badge {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+    /* Narrow pane (browser open, 14" screens): on header hover the actions
+       took all the space away from the name. The status shrinks to the dot only
+       while the actions are visible, so the agent name stays readable. */
+    .subagent-pane-header { container: sa-pane-head / inline-size; }
+    @container sa-pane-head (max-width: 420px) {
+      .subagent-pane-header:is(:hover, :focus-within) .sa-attention-badge {
+        font-size: 0; gap: 0; padding: 4px;
+      }
+      .subagent-pane-header:is(:hover, :focus-within) .subagent-status { display: none; }
+      .subagent-pane-header:is(:hover, :focus-within) .subagent-pane-actions { gap: 0.1rem; }
+      .subagent-pane-header .subagent-pane-title { min-width: 64px; }
     }
     /* Terminal | Chat: two-segment control, bottom left in the pane bar. */
     .sa-view-switch {
@@ -1683,7 +1870,7 @@ function safeSetItem(key: string, value: string): void {
       background: rgba(210, 153, 34, 0.12);
     }
 
-    /* ── Sub-agent layout mode toggle ── */
+    /* Sub-agent layout mode toggle */
     .sa-mode-group {
       display: flex;
       gap: 2px;
@@ -1717,13 +1904,13 @@ function safeSetItem(key: string, value: string): void {
     }
     /* Full focus toggle next to the layout modes: active = accent, like the old button in the header */
     .btn-sa-mode.sa-focus-btn.active {
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       background: rgba(139, 92, 246, 0.2);
       box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.5);
     }
-    .btn-sa-mode.sa-focus-btn:hover { color: var(--po-accent); }
+    .btn-sa-mode.sa-focus-btn:hover { color: var(--po-accent-text); }
 
-    /* ── Sub-agent tab bar ── */
+    /* Sub-agent tab bar */
     .sa-tab-bar {
       display: flex;
       align-items: center;
@@ -1758,7 +1945,7 @@ function safeSetItem(key: string, value: string): void {
       background: color-mix(in srgb, var(--po-text-primary, #e6edf3) 7%, transparent);
       color: var(--po-text-primary, #e6edf3);
     }
-    /* fb 209: the active tab must stand out even in light themes, where
+    /* The active tab must stand out even in light themes, where
        --po-bg-0 is almost the same as the bar, so it gets an accent tint. */
     .sa-tab.sa-tab-active {
       background: color-mix(in srgb, var(--po-accent, #6366f1) 18%, var(--po-bg-0, #0d1117));
@@ -1778,17 +1965,16 @@ function safeSetItem(key: string, value: string): void {
     }
     .sa-tab.sa-tab-needs-input {
       animation: sa-tab-glow 1.5s ease-in-out infinite;
+      box-shadow: 0 0 0 1px rgba(210, 153, 34, 0.5);
       border-color: rgba(210, 153, 34, 0.5) !important;
       opacity: 1 !important;
     }
     @keyframes sa-tab-glow {
       0%, 100% {
         background: rgba(210, 153, 34, 0.1);
-        box-shadow: 0 0 8px rgba(210, 153, 34, 0.25);
       }
       50% {
         background: rgba(210, 153, 34, 0.3);
-        box-shadow: 0 0 14px rgba(210, 153, 34, 0.5);
       }
     }
     /* Active + waiting: pulse only the amber halo, keep the accent fill and top bar */
@@ -1796,8 +1982,8 @@ function safeSetItem(key: string, value: string): void {
       animation-name: sa-tab-glow-active;
     }
     @keyframes sa-tab-glow-active {
-      0%, 100% { box-shadow: inset 0 2px 0 var(--po-accent, #6366f1), 0 0 8px rgba(210, 153, 34, 0.25); }
-      50% { box-shadow: inset 0 2px 0 var(--po-accent, #6366f1), 0 0 14px rgba(210, 153, 34, 0.5); }
+      0%, 100% { box-shadow: inset 0 2px 0 var(--po-accent, #6366f1), 0 0 0 1px rgba(210, 153, 34, 0.35); }
+      50% { box-shadow: inset 0 2px 0 var(--po-accent, #6366f1), 0 0 0 1px rgba(210, 153, 34, 0.7); }
     }
 
     .sa-tab-dot {
@@ -1876,7 +2062,7 @@ function safeSetItem(key: string, value: string): void {
       z-index: -1;
     }
 
-    /* ── Minimized strip at bottom ── */
+    /* Minimized strip at bottom */
     .sa-minimized-strip {
       display: flex;
       gap: 4px;
@@ -1910,7 +2096,7 @@ function safeSetItem(key: string, value: string): void {
     }
     .sa-minimized-chip:hover {
       background: rgba(99, 102, 241, 0.18);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       border-color: rgba(99, 102, 241, 0.35);
     }
     .sa-minimized-chip.chip-needs-input {
@@ -1919,7 +2105,7 @@ function safeSetItem(key: string, value: string): void {
       color: var(--po-warning);
     }
 
-    /* ── Locked pane in split/list mode ── */
+    /* Locked pane in split/list mode */
     .subagent-pane.sa-pane-locked .btn-close-subagent {
       opacity: 0.2;
       pointer-events: none;
@@ -1930,7 +2116,7 @@ function safeSetItem(key: string, value: string): void {
       flex-shrink: 0;
     }
 
-    /* ── Shortcut hints bar ── */
+    /* Shortcut hints bar */
     .sa-shortcut-bar {
       display: flex;
       gap: 14px;
@@ -1954,12 +2140,12 @@ function safeSetItem(key: string, value: string): void {
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 3px;
       background: rgba(255, 255, 255, 0.06);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       font-family: -apple-system, BlinkMacSystemFont, monospace;
       line-height: 1.4;
     }
 
-    /* ── Drop zone (visible only while dragging files) ── */
+    /* Drop zone (visible only while dragging files) */
     .sa-drag-over {
       outline: 2px dashed rgba(99, 102, 241, 0.55);
       outline-offset: -6px;
@@ -1977,22 +2163,20 @@ function safeSetItem(key: string, value: string): void {
       padding: 0.6rem 1.1rem;
       font-size: 0.78rem;
       font-weight: 600;
-      color: #e0e7ff;
-      background: rgba(23, 24, 36, 0.9);
-      backdrop-filter: blur(14px) saturate(1.4);
-      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      color: var(--po-text-primary);
+      background: var(--po-bg-3);
       border: 1px solid rgba(99, 102, 241, 0.4);
       border-radius: 12px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 24px rgba(99, 102, 241, 0.2);
+      box-shadow: var(--po-shadow-lg);
       pointer-events: none;
       user-select: none;
       white-space: nowrap;
     }
     .sa-drop-overlay iconify-icon {
-      color: #818cf8;
+      color: var(--po-accent-text);
     }
 
-    /* ── Grid mode: responsive 2D grid ── */
+    /* Grid mode: responsive 2D grid */
     .subagents-terminals.grid-mode {
       display: grid;
       /* columns/rows come inline from saGridLayout() */
@@ -2074,7 +2258,7 @@ function safeSetItem(key: string, value: string): void {
       opacity: 0.45;
       transform: scale(0.985);
     }
-    /* "Liquid glass" target: translucent veil with a reflection, WITHOUT backdrop-filter
+    /* Drop target: accent-tinted veil, WITHOUT backdrop-filter
        on the pane (blurring a large WebGL canvas on every frame is expensive). */
     .subagents-terminals.grid-mode .subagent-pane::after {
       content: '';
@@ -2084,10 +2268,8 @@ function safeSetItem(key: string, value: string): void {
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.2s ease;
-      background:
-        radial-gradient(120% 80% at 20% 0%, rgba(255, 255, 255, 0.14), transparent 55%),
-        linear-gradient(160deg, rgba(129, 140, 248, 0.16), rgba(129, 140, 248, 0.04));
-      box-shadow: inset 0 0 0 1.5px rgba(165, 180, 252, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      background: var(--po-accent-muted-bg);
+      box-shadow: inset 0 0 0 1.5px rgba(165, 180, 252, 0.75);
     }
     .subagents-terminals.grid-mode .subagent-pane.sa-drop-target::after {
       opacity: 1;
@@ -2107,7 +2289,7 @@ function safeSetItem(key: string, value: string): void {
       pointer-events: none;
     }
 
-    /* ══════ FOCUS MODE: true fullscreen ══════ */
+    /* FOCUS MODE: true fullscreen */
     .sessions-page.focus-mode {
       position: fixed !important;
       top: 0;
@@ -2122,6 +2304,7 @@ function safeSetItem(key: string, value: string): void {
       height: 100vh;
     }
     .sessions-page.focus-mode .sessions-layout > app-session-sidebar,
+    .sessions-page.focus-mode .sessions-layout > .sessions-sidebar-rail-spacer,
     .sessions-page.focus-mode .sessions-layout > .sessions-sidebar-resize {
       display: none !important;
     }
@@ -2201,7 +2384,7 @@ function safeSetItem(key: string, value: string): void {
       height: calc(100vh - 26px);
     }
 
-    /* ── Action center wrapper (resizable) ── */
+    /* Action center wrapper (resizable) */
     .action-center-wrapper {
       position: relative;
       flex-shrink: 0;
@@ -2238,7 +2421,7 @@ function safeSetItem(key: string, value: string): void {
       left: -2px;
     }
 
-    /* ── Sub-agents resize handle ── */
+    /* Sub-agents resize handle */
     .subagents-resize-handle {
       height: 4px;
       cursor: row-resize;
@@ -2260,7 +2443,7 @@ function safeSetItem(key: string, value: string): void {
       justify-content: center;
     }
 
-    /* ═══ BOOTSTRAP LOADER (first sessions fetch, before we know if user has any) ═══ */
+    /* BOOTSTRAP LOADER (first sessions fetch, before we know if user has any) */
 
     .bootstrap-main {
       flex: 1;
@@ -2270,9 +2453,6 @@ function safeSetItem(key: string, value: string): void {
       justify-content: center;
       gap: 20px;
       padding: 48px 24px;
-      background:
-        radial-gradient(ellipse at top left, rgba(99, 102, 241, 0.06), transparent 55%),
-        radial-gradient(ellipse at bottom right, rgba(168, 85, 247, 0.06), transparent 55%);
       animation: bootstrap-fade-in 240ms ease-out;
     }
 
@@ -2285,15 +2465,6 @@ function safeSetItem(key: string, value: string): void {
       justify-content: center;
     }
 
-    .bootstrap-halo {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(99, 102, 241, 0.28) 0%, rgba(168, 85, 247, 0.18) 45%, transparent 70%);
-      filter: blur(8px);
-      animation: bootstrap-halo-pulse 1.6s ease-in-out infinite;
-    }
-
     .bootstrap-logo {
       position: relative;
       width: 72px;
@@ -2302,7 +2473,6 @@ function safeSetItem(key: string, value: string): void {
       user-select: none;
       -webkit-user-drag: none;
       animation: bootstrap-logo-pop 1.6s ease-in-out infinite;
-      filter: drop-shadow(0 4px 12px rgba(99, 102, 241, 0.22));
     }
 
     .bootstrap-dots {
@@ -2314,7 +2484,7 @@ function safeSetItem(key: string, value: string): void {
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #6366f1, #a855f7);
+      background: var(--po-accent);
       opacity: 0.35;
       animation: bootstrap-dot-bounce 1.2s ease-in-out infinite;
     }
@@ -2324,11 +2494,6 @@ function safeSetItem(key: string, value: string): void {
     @keyframes bootstrap-fade-in {
       from { opacity: 0; }
       to   { opacity: 1; }
-    }
-
-    @keyframes bootstrap-halo-pulse {
-      0%, 100% { transform: scale(0.92); opacity: 0.75; }
-      50%      { transform: scale(1.12); opacity: 1; }
     }
 
     @keyframes bootstrap-logo-pop {
@@ -2342,13 +2507,12 @@ function safeSetItem(key: string, value: string): void {
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .bootstrap-halo,
       .bootstrap-logo,
       .bootstrap-dots span,
       .bootstrap-main { animation: none !important; }
     }
 
-    /* ═══ WELCOME STATE (first-time user, sessions === 0) ═══ */
+    /* WELCOME STATE (first-time user, sessions === 0) */
 
     .welcome-main {
       flex: 1;
@@ -2358,9 +2522,6 @@ function safeSetItem(key: string, value: string): void {
       justify-content: center;
       padding: 48px 24px;
       gap: 28px;
-      background:
-        radial-gradient(ellipse at top left, rgba(99, 102, 241, 0.06), transparent 55%),
-        radial-gradient(ellipse at bottom right, rgba(168, 85, 247, 0.06), transparent 55%);
     }
 
     .welcome-hero {
@@ -2389,11 +2550,7 @@ function safeSetItem(key: string, value: string): void {
       font-weight: 700;
       margin: 0 0 8px;
       line-height: 1.25;
-      background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      color: transparent;
+      color: var(--po-text-primary);
     }
 
     .welcome-subtitle {
@@ -2419,7 +2576,7 @@ function safeSetItem(key: string, value: string): void {
       border-radius: 14px;
       padding: 18px 18px 44px;
       cursor: pointer;
-      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+      transition: border-color .18s ease;
       font: inherit;
       color: inherit;
       display: flex;
@@ -2430,14 +2587,10 @@ function safeSetItem(key: string, value: string): void {
     }
 
     .quickstart-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 24px -10px rgba(99, 102, 241, 0.32);
       border-color: rgba(99, 102, 241, 0.35);
     }
 
-    .quickstart-card[data-accent="indigo"] .qs-icon { background: linear-gradient(135deg, #6366f1, #818cf8); }
-    .quickstart-card[data-accent="purple"] .qs-icon { background: linear-gradient(135deg, #a855f7, #c084fc); }
-    .quickstart-card[data-accent="violet"] .qs-icon { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
+    .quickstart-card .qs-icon { background: var(--po-accent-muted-bg); }
 
     .qs-icon {
       width: 40px;
@@ -2446,8 +2599,7 @@ function safeSetItem(key: string, value: string): void {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: #fff;
-      box-shadow: 0 6px 14px -6px rgba(99, 102, 241, 0.55);
+      color: var(--po-accent-text);
       margin-bottom: 4px;
     }
 
@@ -2473,7 +2625,7 @@ function safeSetItem(key: string, value: string): void {
       height: 28px;
       border-radius: 50%;
       background: rgba(99, 102, 241, 0.12);
-      color: #6366f1;
+      color: var(--po-accent-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2482,8 +2634,8 @@ function safeSetItem(key: string, value: string): void {
 
     .quickstart-card:hover .qs-arrow {
       transform: translateX(3px);
-      background: #6366f1;
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
     }
 
     .welcome-blank-link {
@@ -2498,7 +2650,7 @@ function safeSetItem(key: string, value: string): void {
     }
 
     .welcome-blank-link:hover {
-      color: #6366f1;
+      color: var(--po-accent-text);
       background: rgba(99, 102, 241, 0.08);
     }
 
@@ -2508,7 +2660,24 @@ function safeSetItem(key: string, value: string): void {
       .welcome-grid { grid-template-columns: 1fr; gap: 12px; }
     }
 
-    /* ═══ PROJECT BRIEF VIEW ═══ */
+    /* BROWSER PANE (to the right of the agents) */
+    .browser-pane {
+      position: relative;
+      flex: 0 0 auto;
+      max-width: 55%;
+      min-width: 0;
+      display: flex;
+      border-left: 1px solid var(--po-border-subtle, #30363d);
+    }
+    .browser-pane app-session-browser-panel { flex: 1 1 auto; min-width: 0; }
+    .browser-pane-resize {
+      position: absolute; top: 0; bottom: 0; left: -3px; width: 6px;
+      cursor: col-resize; z-index: 5; touch-action: none;
+    }
+    .browser-pane-resize:hover, .browser-pane-resize:active { background: var(--po-border-subtle, #30363d); }
+    .sessions-page.focus-mode .browser-pane { display: none; }
+
+    /* PROJECT BRIEF VIEW */
     .brief-view-pane {
       flex: 1;
       min-height: 0;
@@ -2516,7 +2685,7 @@ function safeSetItem(key: string, value: string): void {
       flex-direction: column;
     }
 
-    /* ═══ IDE LAYOUT ═══ */
+    /* IDE LAYOUT */
 
     .ide-layout {
       flex: 1;
@@ -2626,7 +2795,7 @@ function safeSetItem(key: string, value: string): void {
       border-top: 1px solid var(--po-border-subtle);
     }
 
-    /* ── IDE Accordion Sections ── */
+    /* IDE Accordion Sections */
 
     .ide-accordion-section {
       border-top: 1px solid var(--po-border-subtle);
@@ -2660,7 +2829,6 @@ function safeSetItem(key: string, value: string): void {
     }
     .ide-accordion-section.ide-acc-hint:not(.open) .ide-accordion-header {
       background: rgba(var(--bs-primary-rgb, 59, 130, 246), 0.06);
-      border-left: 2px solid rgba(var(--bs-primary-rgb, 59, 130, 246), 0.35);
     }
     .ide-accordion-section.ide-acc-hint:not(.open) .ide-accordion-header:hover {
       background: rgba(var(--bs-primary-rgb, 59, 130, 246), 0.10);
@@ -2733,6 +2901,7 @@ function safeSetItem(key: string, value: string): void {
       flex-shrink: 0;
       max-height: 96px;
       overflow-y: auto;
+      margin-top: 0.6rem;
       padding: 0.4rem 0.5rem;
       border-top: 1px solid var(--po-border-subtle);
       display: flex;
@@ -2765,6 +2934,10 @@ function safeSetItem(key: string, value: string): void {
     .ide-bench-item:hover {
       background: var(--po-bg-3);
       filter: saturate(1);
+    }
+    .ide-bench-icon {
+      flex-shrink: 0;
+      color: var(--po-text-tertiary);
     }
     .ide-bench-name {
       flex: 1;
@@ -3032,7 +3205,7 @@ function safeSetItem(key: string, value: string): void {
       }
     }
 
-    /* ── Provider Install Guide ── */
+    /* Provider Install Guide */
     .provider-install-guide {
       flex: 1;
       display: flex;
@@ -3046,11 +3219,11 @@ function safeSetItem(key: string, value: string): void {
     .install-guide-card {
       max-width: 720px;
       width: 100%;
-      background: linear-gradient(180deg, rgba(99, 102, 241, 0.04), rgba(139, 92, 246, 0.02));
+      background: var(--po-bg-2);
       border: 1px solid rgba(139, 92, 246, 0.18);
       border-radius: 14px;
       padding: 2rem 2.25rem 1.75rem;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+      box-shadow: var(--po-shadow-sm);
     }
 
     .install-guide-header {
@@ -3068,8 +3241,8 @@ function safeSetItem(key: string, value: string): void {
       height: 48px;
       flex-shrink: 0;
       border-radius: 12px;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(139, 92, 246, 0.18));
-      color: #a78bfa;
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
     }
 
     .install-guide-heading {
@@ -3087,7 +3260,7 @@ function safeSetItem(key: string, value: string): void {
     .install-guide-heading p {
       margin: 0.25rem 0 0;
       font-size: 0.85rem;
-      color: rgba(255, 255, 255, 0.5);
+      color: var(--po-text-secondary);
     }
 
     .install-platform-badge {
@@ -3095,7 +3268,7 @@ function safeSetItem(key: string, value: string): void {
       align-items: center;
       gap: 0.35rem;
       background: rgba(139, 92, 246, 0.14);
-      color: #c4b5fd;
+      color: var(--po-accent-text);
       border: 1px solid rgba(139, 92, 246, 0.25);
       border-radius: 999px;
       padding: 0.25rem 0.7rem;
@@ -3105,7 +3278,7 @@ function safeSetItem(key: string, value: string): void {
       align-self: center;
     }
 
-    /* ── Install tabs ── */
+    /* Install tabs */
     .install-tabs {
       display: flex;
       gap: 0.4rem;
@@ -3123,7 +3296,7 @@ function safeSetItem(key: string, value: string): void {
       padding: 0.6rem 0.9rem;
       border: none;
       background: transparent;
-      color: rgba(255, 255, 255, 0.55);
+      color: var(--po-text-secondary);
       border-radius: 8px;
       font-size: 0.85rem;
       font-weight: 500;
@@ -3131,12 +3304,12 @@ function safeSetItem(key: string, value: string): void {
       transition: all 0.15s ease;
     }
     .install-tab:hover {
-      color: rgba(255, 255, 255, 0.85);
-      background: rgba(255, 255, 255, 0.04);
+      color: var(--po-text-primary);
+      background: var(--po-bg-2);
     }
     .install-tab.active {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(139, 92, 246, 0.22));
-      color: #fff;
+      background: var(--po-accent-muted-bg);
+      color: var(--po-text-primary);
       box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.4);
     }
     .install-tab-chip {
@@ -3147,7 +3320,7 @@ function safeSetItem(key: string, value: string): void {
       padding: 0.1rem 0.45rem;
       border-radius: 4px;
       background: rgba(63, 185, 80, 0.2);
-      color: #7ee787;
+      color: var(--po-success);
     }
     .install-tab:not(.active) .install-tab-chip {
       background: rgba(63, 185, 80, 0.1);
@@ -3161,7 +3334,7 @@ function safeSetItem(key: string, value: string): void {
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* ── Manual platform picker ── */
+    /* Manual platform picker */
     .manual-platform-picker {
       display: flex;
       align-items: center;
@@ -3170,13 +3343,13 @@ function safeSetItem(key: string, value: string): void {
       padding: 0.75rem 0.9rem;
       margin-bottom: 1.25rem;
       background: rgba(0, 0, 0, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--po-border-subtle);
       border-radius: 10px;
     }
     .manual-platform-label {
       font-size: 0.78rem;
       font-weight: 500;
-      color: rgba(255, 255, 255, 0.55);
+      color: var(--po-text-secondary);
     }
     .manual-platform-pills {
       display: flex;
@@ -3189,9 +3362,9 @@ function safeSetItem(key: string, value: string): void {
       align-items: center;
       gap: 0.4rem;
       padding: 0.4rem 0.9rem;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(255, 255, 255, 0.02);
-      color: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--po-border-subtle);
+      background: var(--po-bg-2);
+      color: var(--po-text-secondary);
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 500;
@@ -3200,22 +3373,22 @@ function safeSetItem(key: string, value: string): void {
     }
     .manual-platform-pill:hover {
       border-color: rgba(139, 92, 246, 0.35);
-      color: #fff;
+      color: var(--po-text-primary);
     }
     .manual-platform-pill.active {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(139, 92, 246, 0.25));
+      background: var(--po-accent-muted-bg);
       border-color: rgba(139, 92, 246, 0.55);
-      color: #fff;
+      color: var(--po-text-primary);
     }
 
-    /* ── Manual step extras ── */
+    /* Manual step extras */
     .install-step-hint {
       margin-top: 0.4rem !important;
       font-size: 0.76rem !important;
-      color: rgba(255, 255, 255, 0.45) !important;
+      color: var(--po-text-tertiary) !important;
     }
     .install-step-hint a {
-      color: #a78bfa;
+      color: var(--po-accent-text);
       text-decoration: underline;
     }
     .install-external-link {
@@ -3224,11 +3397,11 @@ function safeSetItem(key: string, value: string): void {
       gap: 0.35rem;
       margin-top: 0.4rem;
       font-size: 0.8rem;
-      color: #a78bfa;
+      color: var(--po-accent-text);
       text-decoration: none;
     }
     .install-external-link:hover {
-      color: #c4b5fd;
+      color: var(--po-accent-text);
       text-decoration: underline;
     }
     .install-troubleshoot {
@@ -3242,7 +3415,7 @@ function safeSetItem(key: string, value: string): void {
       display: flex;
       align-items: center;
       gap: 0.4rem;
-      color: #fde047;
+      color: var(--po-warning);
       margin-bottom: 0.35rem;
     }
     .install-troubleshoot-head strong {
@@ -3251,7 +3424,7 @@ function safeSetItem(key: string, value: string): void {
     .install-troubleshoot p {
       margin: 0 0 0.5rem !important;
       font-size: 0.78rem !important;
-      color: rgba(255, 255, 255, 0.6) !important;
+      color: var(--po-text-secondary) !important;
     }
 
     .install-info-box {
@@ -3260,27 +3433,27 @@ function safeSetItem(key: string, value: string): void {
       gap: 0.7rem;
       padding: 0.75rem 0.9rem;
       margin-bottom: 1rem;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.06));
+      background: var(--po-accent-muted-bg);
       border: 1px solid rgba(139, 92, 246, 0.28);
       border-radius: 8px;
-      color: rgba(255, 255, 255, 0.75);
+      color: var(--po-text-primary);
     }
     .install-info-box iconify-icon {
-      color: #a78bfa;
+      color: var(--po-accent-text);
       flex-shrink: 0;
       margin-top: 2px;
     }
     .install-info-box strong {
       display: block;
       font-size: 0.85rem;
-      color: #ddd6fe;
+      color: var(--po-accent-text);
       margin-bottom: 0.15rem;
     }
     .install-info-box p {
       margin: 0;
       font-size: 0.78rem;
       line-height: 1.45;
-      color: rgba(255, 255, 255, 0.65);
+      color: var(--po-text-secondary);
     }
 
     .install-steps {
@@ -3294,7 +3467,7 @@ function safeSetItem(key: string, value: string): void {
       counter-increment: step;
       position: relative;
       padding: 0.75rem 0 0.75rem 2.5rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid var(--po-border-subtle);
     }
 
     .install-steps li:last-child {
@@ -3310,7 +3483,7 @@ function safeSetItem(key: string, value: string): void {
       height: 1.6rem;
       border-radius: 50%;
       background: var(--po-accent-muted-bg);
-      color: var(--po-accent);
+      color: var(--po-accent-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -3327,7 +3500,7 @@ function safeSetItem(key: string, value: string): void {
     .install-steps li p {
       margin: 0;
       font-size: 0.82rem;
-      color: rgba(255, 255, 255, 0.55);
+      color: var(--po-text-secondary);
     }
 
     .install-steps code {
@@ -3344,7 +3517,7 @@ function safeSetItem(key: string, value: string): void {
     .install-switch {
       padding-top: 1rem;
       margin-top: 1rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-top: 1px solid var(--po-border-subtle);
     }
 
     .install-switch-head strong {
@@ -3355,7 +3528,7 @@ function safeSetItem(key: string, value: string): void {
     .install-switch-head p {
       margin: 0.25rem 0 0.75rem;
       font-size: 0.82rem;
-      color: rgba(255, 255, 255, 0.55);
+      color: var(--po-text-secondary);
     }
 
     .install-switch-grid {
@@ -3370,8 +3543,8 @@ function safeSetItem(key: string, value: string): void {
       gap: 0.4rem;
       padding: 0.35rem 0.7rem;
       border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--po-border-subtle);
+      background: var(--po-bg-2);
       color: var(--po-text-primary);
       font-size: 0.82rem;
       cursor: pointer;
@@ -3379,8 +3552,8 @@ function safeSetItem(key: string, value: string): void {
     }
 
     .install-switch-item:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.2);
+      background: var(--po-bg-3);
+      border-color: var(--po-border-strong);
     }
 
     .install-switch-item:disabled {
@@ -3396,7 +3569,7 @@ function safeSetItem(key: string, value: string): void {
 
     .install-switch-badge {
       font-size: 0.68rem;
-      color: rgba(255, 255, 255, 0.4);
+      color: var(--po-text-tertiary);
     }
 
     .install-switch-item .spinner-border {
@@ -3408,7 +3581,7 @@ function safeSetItem(key: string, value: string): void {
     .install-switch-error {
       margin: 0.5rem 0 0;
       font-size: 0.78rem;
-      color: #f87171;
+      color: var(--po-error);
     }
 
     .install-guide-footer {
@@ -3417,7 +3590,7 @@ function safeSetItem(key: string, value: string): void {
       gap: 1rem;
       padding-top: 1rem;
       margin-top: 1rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-top: 1px solid var(--po-border-subtle);
       flex-wrap: wrap;
     }
 
@@ -3437,21 +3610,21 @@ function safeSetItem(key: string, value: string): void {
     .install-hint {
       flex: 1;
       font-size: 0.76rem;
-      color: rgba(255, 255, 255, 0.4);
+      color: var(--po-text-tertiary);
       line-height: 1.4;
       margin: 0;
       min-width: 240px;
     }
 
 
-    /* ── Auto-install action ── */
+    /* Auto-install action */
     .install-auto-action {
       display: flex;
       align-items: center;
       gap: 1rem;
       margin-bottom: 1.25rem;
       padding: 1rem 1.15rem;
-      background: linear-gradient(135deg, rgba(63, 185, 80, 0.1), rgba(63, 185, 80, 0.04));
+      background: var(--po-success-bg);
       border: 1px solid rgba(63, 185, 80, 0.25);
       border-radius: 10px;
     }
@@ -3465,7 +3638,7 @@ function safeSetItem(key: string, value: string): void {
     .install-auto-text strong {
       font-size: 0.92rem;
       font-weight: 600;
-      color: #7ee787;
+      color: var(--po-success);
     }
 
     .install-auto-btn {
@@ -3485,11 +3658,11 @@ function safeSetItem(key: string, value: string): void {
 
     .install-auto-desc {
       font-size: 0.78rem;
-      color: rgba(255, 255, 255, 0.55);
+      color: var(--po-text-secondary);
       line-height: 1.4;
     }
 
-    /* ── Code row with run button ── */
+    /* Code row with run button */
     .install-code-row {
       display: inline-flex;
       align-items: center;
@@ -3516,7 +3689,7 @@ function safeSetItem(key: string, value: string): void {
       transform: scale(1.1);
     }
 
-    /* ── Inline install terminal ── */
+    /* Inline install terminal */
     .install-terminal-wrapper {
       margin: 1.25rem 0;
       border: 1px solid rgba(63, 185, 80, 0.25);
@@ -3563,7 +3736,7 @@ function safeSetItem(key: string, value: string): void {
       height: 300px;
     }
 
-    /* ── Auto-Approve Bouncing Screensaver Overlay ── */
+    /* Auto-Approve Bouncing Screensaver Overlay */
     .aa-terminal-banner {
       position: absolute;
       inset: 0;
@@ -3583,11 +3756,9 @@ function safeSetItem(key: string, value: string): void {
       margin: 0;
       white-space: pre;
       letter-spacing: 0.02em;
-      text-shadow: 0 0 12px rgba(88, 166, 255, 0.1);
     }
     .aa-terminal-banner.ai-mode .aa-ascii {
       color: rgba(168, 85, 247, 0.22);
-      text-shadow: 0 0 12px rgba(168, 85, 247, 0.1);
     }
     @keyframes aa-bounce-x {
       0%   { left: 5%; }
@@ -3603,7 +3774,7 @@ function safeSetItem(key: string, value: string): void {
       position: relative;
     }
 
-    /* ── Tailer Response Preview Modal ── */
+    /* Tailer Response Preview Modal */
     .tailer-preview-overlay {
       position: fixed;
       inset: 0;
@@ -3672,7 +3843,7 @@ function safeSetItem(key: string, value: string): void {
       font-size: 10px;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: rgba(255, 255, 255, 0.4);
+      color: var(--po-text-tertiary);
       margin-bottom: 4px;
       display: block;
     }
@@ -3690,7 +3861,7 @@ function safeSetItem(key: string, value: string): void {
       overflow-y: auto;
     }
     .tailer-response {
-      border-left: 3px solid var(--po-info);
+      border: 1px solid var(--po-info);
     }
     .tailer-preview-actions {
       display: flex;
@@ -3759,6 +3930,10 @@ export class SessionViewComponent implements OnInit, OnDestroy {
   protected sessionModels = inject(SessionModelService);
   protected sessionEfforts = inject(SessionEffortService);
   private subAgentStash = inject(SubAgentStashService);
+  /** Local restore point of the interface and partial restore notices. */
+  protected uiRestore = inject(UiRestoreService);
+  private uiStateFlush = inject(UiStateFlushService);
+  private uiRestoreOff: Array<() => void> = [];
   protected reviewService = inject(SubAgentReviewService);
   protected actionNotices = inject(AgentActionNoticeService);
   protected slotService = inject(ActionSlotService);
@@ -3839,6 +4014,9 @@ export class SessionViewComponent implements OnInit, OnDestroy {
   sidebarWidth = signal(this.savedResize['sidebarWidth'] ?? 260);
   /** True while dragging the sidebar splitter — disables the width transition. */
   sidebarResizing = signal(false);
+  /** Closed sidebar temporarily opened on hover (not persisted). */
+  sidebarPeek = signal(false);
+  private sidebarPeekTimer: ReturnType<typeof setTimeout> | null = null;
   subAgentsExpanded = signal(true);
   expandedSubAgentId = signal<string | null>(null);
   private removeExpandedEscapeListener?: () => void;
@@ -3846,7 +4024,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
   subAgentsListMode = signal(false);
   subAgentsHeight = signal(this.savedResize['subAgentsHeight'] ?? 250);
 
-  // ── Sub-agent tab/grid mode & lock ──
+  // Sub-agent tab/grid mode & lock
   subAgentTabMode = signal(!!this.savedResize['subAgentTabMode'] && !!this.savedResize['userExplicitLayout']);
   subAgentGridMode = signal(this.savedResize['subAgentGridMode'] ?? false);
   /** Former "split" with a new identifier: the old split/list preferences
@@ -3920,7 +4098,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     return this.saStatusCompact() && this.expandedSubAgentId() !== saId;
   }
 
-  // ── Focus mode (fullscreen main terminal, no sidebar/action-center) ──
+  // Focus mode (fullscreen main terminal, no sidebar/action-center)
   focusMode = signal(false);
 
   // ─────────────────────────────────────────────────────────────────────
@@ -4046,7 +4224,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
       status: (session.status === 'running' || session.status === 'in_progress' ? session.status : 'idle') as SubAgent['status'],
       autoPrompt: '',
       provider: session.provider as unknown as SubAgent['provider'],
-      icon: 'solar:monitor-bold',
+      icon: 'lucide:monitor',
       cwd: session.workspace?.path,
       executionMode: 'interactive',
     };
@@ -4127,7 +4305,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     this.subAgentPaneWidths.set({});
   }
 
-  // ── Auto-Approve graphic selection mode ──
+  // Auto-Approve graphic selection mode
   /** True while the user is graphically picking which terminals get auto-approve. */
   aaSelectMode = signal(false);
   /** Map of session ID → chosen mode ('quick' | 'ai'). Absence from the map
@@ -4160,12 +4338,12 @@ export class SessionViewComponent implements OnInit, OnDestroy {
 
   /** Predefined quick agents for IDE mode */
   readonly ideQuickAgents = [
-    { id: 'security', icon: 'solar:shield-check-bold-duotone', color: '#f85149', label: 'Security', title: 'security', prompt: 'Audit the codebase for security vulnerabilities: check for OWASP Top 10, hardcoded secrets, SQL injection, XSS, CSRF, auth bypasses. Report findings with file:line and severity.' },
-    { id: 'tests', icon: 'solar:test-tube-bold-duotone', color: '#3fb950', label: 'Tests', title: 'tests', prompt: 'Analyze the project test suite. Run existing tests, identify untested code, write missing tests for critical paths. Fix any failing tests.' },
-    { id: 'review', icon: 'solar:magnifer-bug-bold-duotone', color: '#58a6ff', label: 'Review', title: 'review', prompt: 'Review recent changes (git diff). Check for bugs, code smells, performance issues, and naming inconsistencies. Suggest improvements with file:line references.' },
-    { id: 'docs', icon: 'solar:document-text-bold-duotone', color: '#d29922', label: 'Docs', title: 'docs', prompt: 'Generate or update project documentation. Document public APIs, configuration options, and setup instructions. Keep it concise and accurate.' },
-    { id: 'refactor', icon: 'solar:code-bold-duotone', color: '#bc8cff', label: 'Refactor', title: 'refactor', prompt: 'Identify code that can be refactored: duplications, long functions, complex conditionals, dead code. Apply clean code principles and report what was improved.' },
-    { id: 'perf', icon: 'solar:rocket-bold-duotone', color: '#39c5cf', label: 'Perf', title: 'performance', prompt: 'Profile the application for performance bottlenecks. Check for N+1 queries, unnecessary re-renders, large bundle sizes, slow endpoints. Suggest optimizations.' },
+    { id: 'security', icon: 'lucide:shield-check', color: '#f85149', label: 'Security', title: 'security', prompt: 'Audit the codebase for security vulnerabilities: check for OWASP Top 10, hardcoded secrets, SQL injection, XSS, CSRF, auth bypasses. Report findings with file:line and severity.' },
+    { id: 'tests', icon: 'lucide:test-tube', color: '#3fb950', label: 'Tests', title: 'tests', prompt: 'Analyze the project test suite. Run existing tests, identify untested code, write missing tests for critical paths. Fix any failing tests.' },
+    { id: 'review', icon: 'lucide:bug', color: '#58a6ff', label: 'Review', title: 'review', prompt: 'Review recent changes (git diff). Check for bugs, code smells, performance issues, and naming inconsistencies. Suggest improvements with file:line references.' },
+    { id: 'docs', icon: 'lucide:file-text', color: '#d29922', label: 'Docs', title: 'docs', prompt: 'Generate or update project documentation. Document public APIs, configuration options, and setup instructions. Keep it concise and accurate.' },
+    { id: 'refactor', icon: 'lucide:code', color: '#bc8cff', label: 'Refactor', title: 'refactor', prompt: 'Identify code that can be refactored: duplications, long functions, complex conditionals, dead code. Apply clean code principles and report what was improved.' },
+    { id: 'perf', icon: 'lucide:chart-line', color: '#39c5cf', label: 'Perf', title: 'performance', prompt: 'Profile the application for performance bottlenecks. Check for N+1 queries, unnecessary re-renders, large bundle sizes, slow endpoints. Suggest optimizations.' },
   ];
 
   @ViewChild('inlineEditorRef') inlineEditorRef?: SessionCodeEditorComponent;
@@ -4275,7 +4453,26 @@ export class SessionViewComponent implements OnInit, OnDestroy {
       safeSetItem(ACTIVE_SESSION_KEY, s.id);
       safeSetItem(ACTIVE_SESSION_NAME_KEY, s.name);
     } catch { /* storage not available */ }
+    this.uiRestore.schedule();
   });
+
+  /** Current state for the restore point; `null` until the restore has finished. */
+  private uiRestoreSource(): UiRestoreSource | null {
+    if (!this.restoreComplete() || this.dedicatedSessionId) return null;
+    const active = this.activeSession();
+    const agents = this.subAgentService.activeSubAgents();
+    const focused = this.focusedPaneId();
+    const focusedRole = focused?.startsWith('sa:')
+      ? (agents.find((sa: any) => sa.id === focused.slice(3))?.role ?? null)
+      : null;
+    return {
+      activeSession: active
+        ? { dbId: sessionDbId(active), name: active.name, workspaceId: active.workspaceId ?? null, awake: !active.standbyAt }
+        : null,
+      subAgents: { expanded: this.subAgentsExpanded(), focusedRole },
+      awakeSessionDbIds: this.sessions().filter((s) => !s.standbyAt).map((s) => sessionDbId(s)),
+    };
+  }
   /** Plugin runtime (desktop app only): the plugin buttons in the terminal bars. */
   protected pluginRuntime = inject(PluginRuntimeService);
   /** Integrated PromptOps plugins that can be turned off from Plugins (e.g. Browser). */
@@ -4317,6 +4514,81 @@ export class SessionViewComponent implements OnInit, OnDestroy {
       });
     }
   });
+
+  /**
+   * Agents model, self-repair of the OPEN session: awake, lead not closed,
+   * but with no PTY in Rust (e.g. a machine restart + a failed Reopen). The
+   * landing and Cmd+R wake nothing: a black terminal stayed until the next
+   * session switch. Rust decides (`agents_ensure_lead`): no-op if the PTY is
+   * there, if it is paused, just created or in error. It fires only when the
+   * session / pause / lead changes, after a 1.5 s wait and once every 10 s.
+   */
+  private ensureLeadKey = '';
+  private ensureLeadTimer: ReturnType<typeof setTimeout> | null = null;
+  private ensureLeadLastAt = new Map<string, number>();
+  private readonly ensureLeadEffect = effect(() => {
+    const id = this.activeSessionId();
+    if (!id || !this.agentsEnabled || !this.sessionService.isTauri || this.dedicatedSessionId) return;
+    const s = this.activeSession();
+    if (!s || s.id !== id) return;
+    const loaded = this.agentRoster.isLoaded(id);
+    const closed = loaded && this.agentRoster.leadClosed(id);
+    const empty = this.subAgentService.activeRoster().length === 0;
+    const key = `${id}|${!!s.standbyAt}|${loaded}|${closed}|${empty}`;
+    if (key === this.ensureLeadKey) return;
+    this.ensureLeadKey = key;
+    if (s.standbyAt || !loaded) return;
+    if (closed) {
+      // Closed lead: it stays closed. But if the view is empty and the session
+      // has paused agents, this is the "after a restart Reopen lead shows up
+      // and the agents arrive only on a session switch" case: the normal wake
+      // runs again, which with a closed lead does NOT respawn the PTY and
+      // only restores the agents.
+      if (empty) untracked(() => this.scheduleRestoreAgents(id));
+      return;
+    }
+    untracked(() => this.scheduleEnsureLead(id));
+  });
+
+  private scheduleRestoreAgents(sessionId: string): void {
+    if (this.ensureLeadTimer !== null) clearTimeout(this.ensureLeadTimer);
+    this.ensureLeadTimer = setTimeout(() => {
+      this.ensureLeadTimer = null;
+      if (sessionId !== this.activeSessionId()) return;
+      if (!this.agentRoster.leadClosed(sessionId)) return;
+      if (this.subAgentService.activeRoster().length > 0) return;
+      const session = this.activeSession();
+      if (!session || session.id !== sessionId || session.standbyAt) return;
+      if (this.subAgentStash.read(session).length === 0) return;
+      const last = this.ensureLeadLastAt.get(sessionId) ?? 0;
+      if (Date.now() - last < 10_000) return;
+      this.ensureLeadLastAt.set(sessionId, Date.now());
+      this.store.dispatch(wakeSession({ sessionId }));
+    }, 1500);
+  }
+
+  private scheduleEnsureLead(sessionId: string): void {
+    if (this.ensureLeadTimer !== null) clearTimeout(this.ensureLeadTimer);
+    this.ensureLeadTimer = setTimeout(() => {
+      this.ensureLeadTimer = null;
+      if (sessionId !== this.activeSessionId()) return;
+      const last = this.ensureLeadLastAt.get(sessionId) ?? 0;
+      if (Date.now() - last < 10_000) return;
+      this.ensureLeadLastAt.set(sessionId, Date.now());
+      const api = (window as any).promptops;
+      if (typeof api?.agentsEnsureLead !== 'function') return;
+      void Promise.resolve(api.agentsEnsureLead(sessionId))
+        .then((spawned: boolean) => {
+          if (!spawned || sessionId !== this.activeSessionId()) return;
+          setTimeout(() => {
+            if (sessionId !== this.activeSessionId()) return;
+            (this.terminalRef ?? this.flattenedMainTerminal())?.resyncAfterWake();
+            this.nudgeLayoutForRefit(250);
+          }, 0);
+        })
+        .catch(() => { /* logged by Rust in lifecycle.log */ });
+    }, 1500);
+  }
 
   /** Session requested by the floor plan in a detached window. */
   private readonly floorPlanOpenEffect = effect(() => {
@@ -4394,7 +4666,8 @@ export class SessionViewComponent implements OnInit, OnDestroy {
   }
 
   /** Editor is active with the `code` layout, which covers Agents and Ports. */
-  saPanelTabActive(tab: 'agents' | 'ports' | 'editor' | 'brief'): boolean {
+  saPanelTabActive(tab: 'agents' | 'ports' | 'editor' | 'brief' | 'browser'): boolean {
+    if (tab === 'browser') return this.browserPaneOpen();
     if (this.briefView()) return tab === 'brief';
     if (tab === 'brief') return false;
     const inEditor = this.currentLayoutMode() === 'code';
@@ -4402,18 +4675,123 @@ export class SessionViewComponent implements OnInit, OnDestroy {
   }
 
   /** Brief tab: full-area view like Editor, over the session layout (which stays mounted). */
-  briefView = signal(false);
+  overlayView = signal<'brief' | 'browser' | null>(null);
+  /** A full-area view (Brief or Browser) covers the session layout. */
+  briefView = computed(() => this.overlayView() !== null);
+  /** Browser tab: desktop app only, where the Chrome mirror exists. */
+  private readonly browserSvc = inject(BrowserAgentService);
+  readonly browserTabAvailable = this.browserSvc.isDesktop;
+  /** Session whose agent is using the browser right now (promptops_browser_* tools). */
+  readonly browserAgentActivity = inject(BrowserAgentService).agentActivity;
+
+  /** Browser: panel on the right, next to the agents; open state and width persist across launches. */
+  /** Sessions with the browser open: each session opens and closes its own. */
+  private readonly browserPaneSessions = signal<string[]>(this.readBrowserPaneSessions());
+  readonly browserPaneOpen = computed(() => {
+    const id = this.activeSession()?.id;
+    return !!id && this.browserPaneSessions().includes(id);
+  });
+
+  private readBrowserPaneSessions(): string[] {
+    try {
+      const saved = JSON.parse(localStorage.getItem('po.browserPaneSessions') ?? '[]');
+      return Array.isArray(saved) ? saved.filter((s) => typeof s === 'string') : [];
+    } catch { return []; }
+  }
+
+  private setBrowserPaneOpen(open: boolean): void {
+    const id = this.activeSession()?.id;
+    if (!id) return;
+    const rest = this.browserPaneSessions().filter((s) => s !== id);
+    // Cap on the list: the oldest sessions drop out.
+    const next = (open ? [...rest, id] : rest).slice(-200);
+    this.browserPaneSessions.set(next);
+    try { localStorage.setItem('po.browserPaneSessions', JSON.stringify(next)); } catch { /* storage blocked */ }
+  }
+  browserPaneWidth = signal(this.readBrowserPane().width);
+  private browserResize: { x: number; width: number } | null = null;
+  /** Chrome starts by itself only if the user opened the panel in this launch, not on restore. */
+  browserPaneAutoStart = false;
+
+  private readBrowserPane(): { width: number } {
+    try {
+      const width = Number(localStorage.getItem('po.browserPaneWidth'));
+      // Without a width chosen by the user: a little more than a third of the window.
+      const initial = Math.round(Math.max(360, Math.min(560, window.innerWidth * 0.36)));
+      return { width: width >= 320 ? width : initial };
+    } catch { return { width: 480 }; }
+  }
+
+  /** An agent of the session opened a page, or the user a local link from the terminal: the panel shows up by itself. */
+  private readonly browserPaneRequestEffect = effect(() => {
+    const req = this.browserSvc.paneRequest();
+    if (!req) return;
+    untracked(() => {
+      if (req.sessionId && req.sessionId !== this.activeSession()?.id) return;
+      if (this.browserPaneOpen() || !this.browserTabAvailable()) return;
+      this.setBrowserPaneOpen(true);
+      this.nudgeLayoutForRefit(250);
+    });
+  });
+
+  /** The browser knows which session is on screen: the tabs it opens from a link belong to it. */
+  private readonly browserSessionEffect = effect(() => {
+    const id = this.activeSession()?.id ?? null;
+    untracked(() => this.browserSvc.currentSessionId.set(id));
+  });
+
+  toggleBrowserPane(): void {
+    this.setBrowserPaneOpen(!this.browserPaneOpen());
+    this.browserPaneAutoStart = this.browserPaneOpen();
+    // Panel closed: the Chrome parked off screen goes too, unless other sessions need it.
+    const closedId = this.activeSession()?.id;
+    if (!this.browserPaneOpen() && closedId) void this.browserSvc.chromeRelease(closedId, this.browserPaneSessions());
+    this.nudgeLayoutForRefit(250);
+  }
+
+  startBrowserResize(ev: PointerEvent): void {
+    ev.preventDefault();
+    (ev.target as HTMLElement).setPointerCapture(ev.pointerId);
+    this.browserResize = { x: ev.clientX, width: this.browserPaneWidth() };
+  }
+
+  onBrowserResize(ev: PointerEvent): void {
+    if (!this.browserResize) return;
+    // The agents always keep at least 360 px.
+    const max = Math.max(320, window.innerWidth - 360 - (this.sidebarCollapsed() ? 48 : this.sidebarWidth()));
+    this.browserPaneWidth.set(Math.round(Math.max(320, Math.min(max, this.browserResize.width + this.browserResize.x - ev.clientX))));
+  }
+
+  endBrowserResize(ev: PointerEvent): void {
+    if (!this.browserResize) return;
+    this.browserResize = null;
+    try { (ev.target as HTMLElement).releasePointerCapture(ev.pointerId); } catch { /* already released */ }
+    try { localStorage.setItem('po.browserPaneWidth', String(this.browserPaneWidth())); } catch { /* storage blocked */ }
+    this.nudgeLayoutForRefit(50);
+  }
+
+  browserProviderId(provider: string | null | undefined): 'codex' | 'claude-code-cli' {
+    return provider === 'codex' ? 'codex' : 'claude-code-cli';
+  }
+
+  browserProviderLabel(provider: string | null | undefined): string {
+    return this.providerDisplayLabel(String(provider ?? 'claude-code-cli'));
+  }
 
   /** Click on a tab: if it is already active it acts as a header (open/close), otherwise it switches view and opens. */
-  selectSaPanelTab(tab: 'agents' | 'ports' | 'editor' | 'brief', ev: Event, solo = false): void {
+  selectSaPanelTab(tab: 'agents' | 'ports' | 'editor' | 'brief' | 'browser', ev: Event, solo = false): void {
     ev.stopPropagation();
+    if (tab === 'browser') {
+      this.toggleBrowserPane();
+      return;
+    }
     if (tab === 'brief') {
-      this.briefView.set(true);
+      this.overlayView.set('brief');
       return;
     }
     if (this.briefView()) {
       // Leaving the Brief: back to the chosen view without toggling the accordion.
-      this.briefView.set(false);
+      this.overlayView.set(null);
       const inCode = this.currentLayoutMode() === 'code';
       if (tab === 'editor') {
         if (!inCode) this.toggleLayoutMode();
@@ -4608,7 +4986,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
       });
     }
 
-    // ── Sessions First-Run Guide (dedicated, separate from the global tutorial) ──
+    // Sessions First-Run Guide (dedicated, separate from the global tutorial)
     // Show whenever the user is in the empty state (no sessions). Not a one-shot:
     // it reappears on each visit while empty, but the per-view guard prevents it
     // from re-popping immediately after the user skips it.
@@ -4697,10 +5075,9 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     effect(() => {
       const session = this.activeSession();
       if (session && !session.layoutMode) {
-        let savedMode = (session.viewState as ViewStateWithLayout | undefined)?.layoutMode ?? null;
-        if (!savedMode) {
-          try { savedMode = localStorage.getItem(`promptops_layout_${session.id}`) as LayoutMode | null; } catch { /* storage blocked */ }
-        }
+        // Key per stored row: the local id is new on every launch.
+        const savedMode: LayoutMode | null =
+          (session.viewState as ViewStateWithLayout | undefined)?.layoutMode ?? readLayoutMode(localStorage, session);
         if (savedMode && (savedMode === 'code' || savedMode === 'standard')) {
           this.store.dispatch(setLayoutMode({ sessionId: session.id, layoutMode: savedMode }));
         }
@@ -4808,6 +5185,8 @@ export class SessionViewComponent implements OnInit, OnDestroy {
       const sa = agents.find((s: any) => s.id === saId);
       if (sa) focusedRole = sa.role;
     }
+
+    this.uiRestore.schedule();
 
     // Save to the local desktop state file (fast, survives quit)
     if (this.sessionService.isDesktop) {
@@ -5142,7 +5521,15 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     // next restart, the last session would be lost.
     const savedId = localStorage.getItem(ACTIVE_SESSION_KEY);
     const savedName = localStorage.getItem(ACTIVE_SESSION_NAME_KEY);
-    this.restoreFromStore(savedId, savedName);
+    this.restoreFromStore(savedId, savedName, true);
+
+    // Local restore point + saves to send right before an update.
+    this.uiRestoreOff.push(
+      this.uiRestore.attach(() => this.uiRestoreSource()),
+      this.uiStateFlush.register('ui-restore-point', () => this.uiRestore.saveNow('update')),
+      this.uiStateFlush.register('state-snapshot', () => this.flushStateSnapshotNow()),
+    );
+    void this.uiRestore.refreshBackendStatus();
 
     // Keep the sidebar in sync with the local store.
     this.pollingHub.register('sessions', () => this.store.dispatch(loadSessions()), 45_000);
@@ -5189,8 +5576,12 @@ export class SessionViewComponent implements OnInit, OnDestroy {
    *
    * @param savedId  Session ID/name from localStorage (set by switchToSession) — may be null.
    */
-  private async restoreFromStore(savedId: string | null, savedName: string | null = null): Promise<void> {
+  private async restoreFromStore(savedId: string | null, savedName: string | null = null, atBoot = false): Promise<void> {
     try {
+      // Local restore point (written with fsync, also right before an
+      // update): it only applies to the restore at launch.
+      const bootPoint = atBoot ? (this.uiRestore.boot?.point ?? null) : null;
+
       // 1. Fetch state-snapshot from local store (source of truth)
       let snapshot: {
         active_session_name: string | null;
@@ -5220,6 +5611,24 @@ export class SessionViewComponent implements OnInit, OnDestroy {
       }
 
 
+      // The agents panel as it was on THIS device wins over the stored
+      // snapshot, which may have fallen behind (delayed save).
+      if (bootPoint?.subAgents) {
+        this.subAgentsExpanded.set(!!bootPoint.subAgents.expanded);
+        try {
+          localStorage.setItem('promptops_sa_expanded', String(!!bootPoint.subAgents.expanded));
+          if (bootPoint.subAgents.focusedRole) {
+            localStorage.setItem('promptops_sa_focused_role', bootPoint.subAgents.focusedRole);
+          }
+        } catch { /* storage non disponibile */ }
+        if (snapshot) {
+          snapshot = {
+            ...snapshot,
+            sub_agents_state: { expanded: !!bootPoint.subAgents.expanded, focused_role: bootPoint.subAgents.focusedRole ?? null },
+          };
+        }
+      }
+
       // 3. Restore sub-agent panel UI state (always, regardless of savedId)
       if (snapshot?.sub_agents_state) {
         if (snapshot.sub_agents_state.expanded) {
@@ -5237,15 +5646,17 @@ export class SessionViewComponent implements OnInit, OnDestroy {
       const targetName = savedName ?? null;
       const snapshotName = snapshot?.active_session_name ?? null;
 
-      if (!targetId && !targetName && !snapshotName) {
+      const pointActive = bootPoint?.activeSession ?? null;
+      if (!targetId && !targetName && !snapshotName && !pointActive?.dbId && !pointActive?.name) {
         this.restoreComplete.set(true);
         return;
       }
 
+      // Stored row of the restore point, then id, name (with equal names
+      // the same workspace), stored snapshot.
       const findMatch = (sessions: SessionSummary[]) =>
-        (targetId ? (sessions.find(s => s.id === targetId) ?? sessions.find(s => s.name === targetId)) : undefined)
-        ?? (targetName ? sessions.find(s => s.name === targetName) : undefined)
-        ?? (snapshotName ? sessions.find(s => s.name === snapshotName) : undefined);
+        pickRestoreTarget(sessions, { savedId: targetId, savedName: targetName, point: pointActive, snapshotName });
+      const wantedName = targetName ?? pointActive?.name ?? snapshotName;
 
       // 5. Wait until the target session shows up (after a restart the store fills
       //    in steps: the first non-empty emission may not contain it yet), max 15s.
@@ -5257,7 +5668,12 @@ export class SessionViewComponent implements OnInit, OnDestroy {
         // Leaving the view within the 15 s window must not switch sessions
         // or start focus timers on a destroyed view.
         takeUntilDestroyed(this.destroyRef),
-      ).subscribe({ error: () => this.restoreComplete.set(true), next: (sessions) => {
+      ).subscribe({ error: () => {
+        // The session that was open did not come back: say so, and if it
+        // arrives later the notice goes away by itself.
+        if (atBoot && wantedName) this.watchMissingActiveSession(wantedName, findMatch);
+        this.restoreComplete.set(true);
+      }, next: (sessions) => {
         const match = findMatch(sessions);
 
         if (match) {
@@ -5277,6 +5693,18 @@ export class SessionViewComponent implements OnInit, OnDestroy {
           // lazy — no CLI spawn until the user asks (standby cover CTA /
           // wakeParkedSession) — so opening the Sessions section never
           // triggers provider resumes by itself.
+          // Restart after an update: the session that was open and awake
+          // re-attaches by itself, but only if its terminals are still alive
+          // in termd. It is a re-attach: no CLI is launched again. If they
+          // are gone the standby cover stays, as always.
+          if (atBoot && this.sessionService.isTauri && shouldReattachAfterUpdate(this.uiRestore.boot, match)) {
+            void this.uiRestore.isLiveInTermd(match.id).then((live) => {
+              const current = this.sessions().find((s) => s.id === match.id);
+              if (live && current?.standbyAt && this.activeSessionId() === match.id) {
+                this.store.dispatch(wakeSession({ sessionId: match.id }));
+              }
+            });
+          }
 
           this.store.dispatch(setActiveSession({ sessionId: match.id }));
 
@@ -5313,7 +5741,35 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * The session that was open did not show up within the wait time: partial
+   * restore notice, removed as soon as the session arrives (without changing
+   * the selection the user may have made in the meantime).
+   */
+  private watchMissingActiveSession(name: string, findMatch: (sessions: SessionSummary[]) => SessionSummary | undefined): void {
+    this.uiRestore.setActiveMissing(name);
+    this.missingActiveSub?.unsubscribe();
+    this.missingActiveSub = this.store.select(getSessions).pipe(
+      first(sessions => !!findMatch(sessions)),
+    ).subscribe(() => this.uiRestore.setActiveMissing(null));
+  }
+  private missingActiveSub: Subscription | null = null;
+
+  /** Partial restore notice: tries loading again and rereads the outcome. */
+  retryRestore(): void {
+    if (this.restoreRetrying()) return;
+    this.restoreRetrying.set(true);
+    void this.uiRestore.retryBackendRestore().finally(() => {
+      this.store.dispatch(loadSessions());
+      this.store.dispatch(loadWorkspaces());
+      this.restoreRetrying.set(false);
+    });
+  }
+  restoreRetrying = signal(false);
+
   ngOnDestroy(): void {
+    this.missingActiveSub?.unsubscribe();
+    this.clearSidebarPeekTimer();
     this.remoteBridge.stop();
     window.removeEventListener('online', this.onBrowserOnline);
     if (this.sessionsRetryTimer) { clearTimeout(this.sessionsRetryTimer); this.sessionsRetryTimer = null; }
@@ -5323,6 +5779,9 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     this.dedicatedOff?.();
     this.nativeMenuSub?.unsubscribe();
     this.pollingHub.unregister('sessions');
+
+    for (const off of this.uiRestoreOff) off();
+    this.uiRestoreOff = [];
 
     // Flush the pending local store save immediately instead of canceling it,
     // so sub-agent state is preserved for the next navigation back.
@@ -5338,6 +5797,51 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     this.subAgentService.destroyListeners();
     this.closeInstallTerminal();
     document.documentElement.style.removeProperty('--session-sidebar-w');
+  }
+
+  /**
+   * Before an update: sends the interface snapshot to the local store right
+   * away (it normally leaves with a 2 s delay) and waits for the answer.
+   * Unlike `flushBackendSave` it also applies with no agents open: the
+   * active session must be saved anyway.
+   */
+  private async flushStateSnapshotNow(): Promise<void> {
+    if (!this.restoreComplete() || this.dedicatedSessionId) return;
+    if (this.backendSaveTimer) {
+      clearTimeout(this.backendSaveTimer);
+      this.backendSaveTimer = null;
+    }
+    const active = this.activeSession();
+    const agents = this.subAgentService.activeSubAgents();
+    const focused = this.focusedPaneId();
+    const focusedRole = focused?.startsWith('sa:')
+      ? (agents.find((sa: any) => sa.id === focused.slice(3))?.role ?? null)
+      : null;
+    const subAgentsList = agents.map(sa => ({
+      id: sa.id,
+      sessionId: sa.sessionId,
+      role: sa.role,
+      title: sa.title,
+      icon: sa.icon,
+      mode: sa.mode ?? null,
+      config: sa.config ?? null,
+      status: sa.status,
+      autoPrompt: sa.autoPrompt,
+      userPrompt: sa.userPrompt ?? '',
+      provider: sa.provider,
+      createdAt: sa.createdAt,
+      parentSessionId: sa.parentSessionId,
+    }));
+    await Promise.all([
+      firstValueFrom(this.desktopSessionApiService.saveStateSnapshot({
+        active_session_name: active?.name ?? null,
+        sub_agents_state: { expanded: this.subAgentsExpanded(), focused_role: focusedRole },
+        ui_state: { sub_agents: subAgentsList },
+      })),
+      active?.name
+        ? firstValueFrom(this.desktopSessionApiService.syncSubAgentsByName(active.name, subAgentsList)).catch(() => null)
+        : Promise.resolve(null),
+    ]);
   }
 
   /** Immediately persist current state to local store (fire-and-forget). */
@@ -5388,7 +5892,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     this.hookService.focusSessionId.set(null);
   }
 
-  // ── Auto-focus on session open: land on the first terminal waiting for input ──
+  // Auto-focus on session open: land on the first terminal waiting for input
 
   private autoFocusTimers: ReturnType<typeof setTimeout>[] = [];
 
@@ -6434,7 +6938,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     // Terminal component reacts to activeSession change — no reload needed.
   }
 
-  // ── IDE Layout Mode ──
+  // IDE Layout Mode
 
   /**
    * A file link in a (sub-agent) terminal was clicked. Open it in the inline
@@ -6521,7 +7025,10 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     this.store.dispatch(setLayoutMode({ sessionId: session.id, layoutMode: newMode }));
 
     // Persist to localStorage for immediate cross-reload state
-    try { localStorage.setItem(`promptops_layout_${session.id}`, newMode); } catch { /* storage blocked */ }
+    try {
+      localStorage.setItem(layoutModeKey(session.id), newMode);
+      if (session.dbId) localStorage.setItem(layoutModeKey(session.dbId), newMode);
+    } catch { /* storage full/denied */ }
 
     // Persist to the local store inside view_state (the store has no
     // layout_mode field: a top-level `layout_mode` was silently dropped).
@@ -6530,7 +7037,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     this.store.dispatch(updateSessionViewState({ sessionId: session.id, viewState }));
   }
 
-  // ── Panel Resize ──
+  // Panel Resize
 
   private resizing = false;
   private resizeStartX = 0;
@@ -6839,6 +7346,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     });
     modalRef.componentInstance.parentSessionId = session.id;
     modalRef.componentInstance.sessionProvider = session.provider ?? 'claude-code-cli';
+    modalRef.componentInstance.workspacePath = session.workspace?.path ?? '';
 
     try {
       const result = await modalRef.result;
@@ -6851,7 +7359,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ── Provider usage helpers ──────────────────────────────────────
+  // Provider usage helpers
 
   fmtResetTime(resetsAt: number): string {
     const now = Math.floor(Date.now() / 1000);
@@ -6944,7 +7452,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     });
   }
 
-  // ── Terminal toolbar ───────────────────────────────────────────────
+  // Terminal toolbar
 
   /** Memoized labels — the template asks on every change detection cycle. */
   private modelLabelCache = new Map<string, string | null>();
@@ -7135,6 +7643,32 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     return this.agentWorktrees.locate(sessionId, sa, root);
   }
 
+  private allTokenStats = toSignal(this.store.select(getAllSessionTokenStats), { initialValue: {} as Record<string, SessionTokenStats> });
+
+  /**
+   * Share of the context window the agent's last call used (Claude family
+   * only: the tokens come from its transcript). The window is not reported by
+   * the CLI: 1M for the `[1m]` variants or when the reading already exceeds
+   * 200k, 200k otherwise.
+   */
+  protected terminalContext(sessionId: string, provider?: string, sa?: SubAgent | null): { pct: number; level: 'ok' | 'warn' | 'high'; tip: string } | null {
+    if (provider !== 'claude-code-cli' && provider !== 'zai' && provider !== 'kimi') return null;
+    const all = this.allTokenStats();
+    const main = !sa || this.isMainPane(sa.id);
+    const tokens = main
+      ? (all[sessionId] ?? (sa ? all[sa.parentSessionId] : undefined))?.lastContextTokens
+      : all[sa!.parentSessionId]?.agentContexts?.[sa!.id]?.lastContextTokens;
+    if (!tokens || tokens <= 0) return null;
+    const model = (this.terminalModelId(sessionId, sa) ?? '').toLowerCase();
+    const windowTokens = model.includes('1m') || tokens > 200_000 ? 1_000_000 : 200_000;
+    const pct = Math.min(100, Math.round((tokens / windowTokens) * 100));
+    const k = (n: number) => (n >= 1_000_000 ? `${n / 1_000_000}M` : `${Math.round(n / 1000)}k`);
+    return {
+      pct,
+      level: pct >= 85 ? 'high' : pct >= 60 ? 'warn' : 'ok',
+      tip: this.translateService.instant('SESSIONS.MODEL.Context tooltip', { used: k(tokens), total: k(windowTokens), pct }),
+    };
+  }
   protected terminalModelLabel(sessionId: string, provider?: string, sa?: SubAgent | null): string | null {
     const switching = this.sessionModels.switchingTo(sessionId);
     if (switching) return formatModelLabel(provider, switching);
@@ -7209,7 +7743,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     });
   });
 
-  // ── Auto-Approve graphic selection overlay ─────────────────────────
+  // Auto-Approve graphic selection overlay
   //
   // Triggered when the user clicks the sidebar "Auto Approve" button while
   // auto-approve is OFF. Lets the user graphically pick which terminals get
@@ -7642,7 +8176,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     modalRef.componentInstance.initialCwd = initialCwd;
   }
 
-  // ── Sidebar context menu handlers ──
+  // Sidebar context menu handlers
 
   sidebarEditSession(sessionId: string): void {
     const session = this.sessions().find(s => s.id === sessionId);
@@ -7677,7 +8211,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     );
   }
 
-  // ── Standby (park to save resources) / Wake ──
+  // Standby (park to save resources) / Wake
 
   sidebarStandbySession(sessionId: string): void {
     this.store.dispatch(standbySession({ sessionId }));
@@ -7766,7 +8300,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
       status: (session.status === 'running' || session.status === 'in_progress' ? session.status : 'idle') as SubAgent['status'],
       autoPrompt: '',
       provider: session.provider as unknown as SubAgent['provider'],
-      icon: 'solar:monitor-bold',
+      icon: 'lucide:monitor',
       executionMode: 'interactive',
     };
     this.openCheckModal(task);
@@ -7866,6 +8400,21 @@ export class SessionViewComponent implements OnInit, OnDestroy {
       return;
     }
     if (!this.sessionService.isTauri || this.agentRoster.leadClosed(sessionId)) return;
+    // Store-only row (id = dbId, no dashes): Rust has just restored it from
+    // the store and woken it. The state moves to the local id, as in
+    // selectSession, or the view would stay on a row without a PTY.
+    if (!sessionId.includes('-')) {
+      const live = (await this.sessionService.listSessions()).find((ls: any) => ls.dbId === sessionId);
+      const row = this.sessions().find((s) => s.id === sessionId);
+      if (live && row && live.id !== sessionId) {
+        this.store.dispatch(activateSavedSession({
+          savedSessionId: sessionId,
+          liveSession: { ...row, id: live.id, dbId: sessionId, status: live.status ?? 'idle', standbyAt: null },
+        }));
+        this.nudgeLayoutForRefit(250);
+        return;
+      }
+    }
     // One change detection pass: the lead tile can only mount now.
     setTimeout(() => {
       if (sessionId !== this.activeSessionId()) return;
@@ -7899,7 +8448,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     void this.sessionService.clipboardWrite(text);
   }
 
-  // ── Auto-approve ASCII banners ──
+  // Auto-approve ASCII banners
   readonly asciiQuick = [
     '  ____                       _    ___            ',
     ' |  _ \\ _ __ ___  _ __ ___ | |_ / _ \\ _ __  ___ ',
@@ -7929,7 +8478,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
       || '(empty)';
   }
 
-  // ── Sub-agent tab mode & lock ──
+  // Sub-agent tab mode & lock
 
   /** Lock/unlock of a pane: sub-agent or lead (`__main__`), the service resolves the identity. */
   toggleLockSubAgent(id: string, event?: MouseEvent): void {
@@ -8092,6 +8641,8 @@ export class SessionViewComponent implements OnInit, OnDestroy {
   private static readonly SA_GRID_MIN_W = 360;
   private static readonly SA_GRID_HARD_MIN_W = 280;
   private static readonly SA_GRID_MIN_H = 240;
+  private static readonly SA_GRID_ONE_ROW_MAX = 5;
+  private static readonly SA_GRID_ONE_ROW_MIN_W = 190;
 
   private saGridSize = signal<{ w: number; h: number }>({ w: 0, h: 0 });
   private saGridObserver?: ResizeObserver;
@@ -8128,9 +8679,13 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     if (H / rowCount < SessionViewComponent.SA_GRID_MIN_H) {
       rowCount = Math.min(rowCount, rowsFor(SessionViewComponent.SA_GRID_HARD_MIN_W));
     }
+    // Up to 5 agents: side by side at full height as soon as they fit (14"
+    // screens and the like). With the agent input box, half height leaves
+    // little to read: narrow columns are better than short rows.
+    if (n <= SessionViewComponent.SA_GRID_ONE_ROW_MAX && W / n >= SessionViewComponent.SA_GRID_ONE_ROW_MIN_W) rowCount = 1;
     const cols = Math.max(1, Math.ceil(n / Math.max(1, rowCount)));
     const rows = Math.max(1, Math.ceil(n / cols));
-    const last = n - (rows - 1) * cols || cols;
+    const last= n - (rows - 1) * cols || cols;
     const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
     const tracks = (cols * last) / gcd(cols, last);
     return { cols, rows, last, tracks };
@@ -8329,11 +8884,23 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     (() => { try { return JSON.parse(localStorage.getItem('promptops_sa_pane_order') || '{}'); } catch { return {}; } })(),
   );
 
+  /**
+   * Same order with stable keys (stored row + role|title): the one above
+   * uses ids that change on every launch and does not survive a restart.
+   */
+  private stablePaneOrder = signal<Record<string, string[]>>(readPaneOrderMap(localStorage, PANE_ORDER_V2_KEY));
+
   /** Applies the saved order for the session; new panes go to the end. */
   private applyPaneOrder(roster: SubAgent[]): SubAgent[] {
     const sid = this.activeSessionId();
     const order = sid ? this.paneOrder()[sid] : undefined;
-    if (!order?.length || roster.length < 2) return roster;
+    if (!order?.length) {
+      // No order from this launch: the stable one, saved before the restart.
+      const active = this.activeSession();
+      const stable = active ? this.stablePaneOrder()[sessionDbId(active)] : undefined;
+      return applyStablePaneOrder(roster, stable, p => this.isMainPane(p.id));
+    }
+    if (roster.length < 2) return roster;
     const pos = new Map(order.map((id, i) => [id, i]));
     return roster
       .map((sa, i) => ({ sa, k: pos.has(sa.id) ? pos.get(sa.id)! : order.length + i }))
@@ -8352,6 +8919,15 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     const next = { ...this.paneOrder(), [sid]: ids };
     this.paneOrder.set(next);
     try { localStorage.setItem('promptops_sa_pane_order', JSON.stringify(next)); } catch { /* storage full/denied */ }
+    const active = this.activeSession();
+    if (active) {
+      const byId = new Map(this.paneRoster().map(p => [p.id, p]));
+      const ordered = ids.map(id => byId.get(id)).filter((p): p is SubAgent => !!p);
+      const stable = withPaneOrder(this.stablePaneOrder(), sessionDbId(active), stableOrderOf(ordered, p => this.isMainPane(p.id)));
+      this.stablePaneOrder.set(stable);
+      try { localStorage.setItem(PANE_ORDER_V2_KEY, JSON.stringify(stable)); } catch { /* storage full/denied */ }
+    }
+    this.uiRestore.schedule();
   }
 
   saDragId = signal<string | null>(null);
@@ -8632,7 +9208,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ── Sub-agent drop zone (enter/leave/highlight handled by appFileDropZone) ──
+  // Sub-agent drop zone (enter/leave/highlight handled by appFileDropZone)
 
   onSaDropZoneDrop(event: DragEvent): void {
     const files = Array.from(event.dataTransfer?.files ?? []);
@@ -8688,7 +9264,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ── Provider Check ──
+  // Provider Check
 
   /** Bumped by each provider check: only the latest one may write the result. */
   private providerCheckSeq = 0;
@@ -8766,7 +9342,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ── Provider auto-installer ──
+  // Provider auto-installer
 
   /** False when there is no install script for this provider/platform: the guide shows only the manual steps. */
   readonly canAutoInstall = computed(() => {
@@ -9004,8 +9580,39 @@ export class SessionViewComponent implements OnInit, OnDestroy {
 
   /** Toggle the left sessions sidebar and persist (global + per-session local store). */
   toggleSessionsSidebar(): void {
+    this.clearSidebarPeekTimer();
+    this.sidebarPeek.set(false);
     this.sidebarCollapsed.set(!this.sidebarCollapsed());
     this.saveResizeState();
+  }
+
+  /** Sidebar closed: after a short mouse pause it opens above the content. */
+  onSidebarHoverEnter(event: MouseEvent): void {
+    this.clearSidebarPeekTimer();
+    if (!this.sidebarCollapsed() || this.sidebarPeek()) return;
+    // No opening during a drag (files, folders, splitter).
+    if (event.buttons !== 0) return;
+    this.sidebarPeekTimer = setTimeout(() => {
+      this.sidebarPeekTimer = null;
+      if (this.sidebarCollapsed()) this.sidebarPeek.set(true);
+    }, 250);
+  }
+
+  /** The mouse leaves the sidebar: closes it again (with a margin for slips). */
+  onSidebarHoverLeave(): void {
+    this.clearSidebarPeekTimer();
+    if (!this.sidebarPeek()) return;
+    this.sidebarPeekTimer = setTimeout(() => {
+      this.sidebarPeekTimer = null;
+      this.sidebarPeek.set(false);
+    }, 200);
+  }
+
+  private clearSidebarPeekTimer(): void {
+    if (this.sidebarPeekTimer) {
+      clearTimeout(this.sidebarPeekTimer);
+      this.sidebarPeekTimer = null;
+    }
   }
 
   /** Set the right action-center / sub-agents sidebar collapse and persist. */
@@ -9060,7 +9667,9 @@ export class SessionViewComponent implements OnInit, OnDestroy {
         return (v === undefined || v === null) ? def : v;
       };
 
-      this.sidebarCollapsed.set(pick('sidebarCollapsed', false));
+      // sidebarCollapsed is NOT restored per session: it is a global user
+      // choice. Otherwise, switching session from the peek (hover), a session
+      // saved with the sidebar open reopened it pinned.
       this.sidebarWidth.set(pick('sidebarWidth', 260));
       this.subAgentsHeight.set(pick('subAgentsHeight', 250));
       this.subAgentsListMode.set(false);

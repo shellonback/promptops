@@ -212,7 +212,7 @@ export function normalizeLastClosure(raw: any): LastClosure | null {
           role: a.role ?? 'custom',
           title: a.title ?? 'Untitled',
           userPrompt: a.userPrompt ?? a.prompt ?? '',
-          icon: a.icon ?? 'solar:cpu-bolt-bold-duotone',
+          icon: a.icon ?? 'lucide:cpu',
           mode: a.mode,
           config: a.config,
           softSkill: a.softSkill,
@@ -305,7 +305,7 @@ export class SubAgentService {
     return !!(window as any).__TAURI__;
   }
 
-  // ── Reactive state ─────────────────────────────────────────────
+  // Reactive state
 
   /** Suggestions for the active session */
   suggestions = signal<SubAgentSuggestion[]>([]);
@@ -944,7 +944,7 @@ export class SubAgentService {
       autoPrompt: a.autoPrompt ?? a.prompt ?? '',
       userPrompt: a.userPrompt ?? a.user_prompt ?? '',
       provider: (a.provider ?? 'claude-code-cli') as SubAgentProvider,
-      icon: a.icon ?? 'solar:cpu-bolt-bold-duotone',
+      icon: a.icon ?? 'lucide:cpu',
       createdAt: a.createdAt ?? a.created_at ?? new Date().toISOString(),
       mode: a.mode,
       config: a.config,
@@ -972,7 +972,7 @@ export class SubAgentService {
     if (order.length > 0) this.rememberOrder(parentSessionId, order);
   }
 
-  // ── Session tracking ───────────────────────────────────────────
+  // Session tracking
 
   /**
    * Switch to tracking a different parent session.
@@ -1135,7 +1135,7 @@ export class SubAgentService {
     }
   }
 
-  // ── Pre-Subagent Execution Guard ────────────────────────────────
+  // Pre-Subagent Execution Guard
 
   /** Workspace path for the current session (set externally by trackSession). */
   private currentWorkspacePath = signal<string | undefined>(undefined);
@@ -1310,7 +1310,7 @@ export class SubAgentService {
     }
   }
 
-  // ── Actions ────────────────────────────────────────────────────
+  // Actions
 
   /**
    * Spawn a sub-agent from a suggestion.
@@ -1385,11 +1385,14 @@ export class SubAgentService {
       throw new Error(this.orgPolicy.deniedMessage(provider));
     }
 
+    // Spawn timing: where the time goes between the click and the Rust spawn.
+    const timingStart = performance.now();
     // Pre-subagent execution guard (skip for generic-shell / smart-action — already terminal)
     if (provider !== 'generic-shell' && role !== 'smart-action') {
       const guardResult = await this.runExecutionGuard(parentSessionId, prompt, workspacePath);
       if (guardResult !== 'proceed') return null;
     }
+    const timingGuardEnd = performance.now();
 
     // A parked parent must be woken before a new sub-agent joins it: on
     // standby the native side keeps the park-time stash authoritative and
@@ -1438,6 +1441,9 @@ export class SubAgentService {
       // Soft skill rides the mode preamble on the desktop side — never as a textual prompt injection from here.
       ...(softSkill?.instructions?.trim() ? { softSkill: { ...(softSkill.id ? { id: softSkill.id } : {}), name: softSkill.name, instructions: softSkill.instructions } } : {}),
     });
+    console.debug(
+      `[spawn-timing] ${result?.subAgent?.id ?? 'no-agent'} guard=${Math.round(timingGuardEnd - timingStart)}ms invoke=${Math.round(performance.now() - timingGuardEnd)}ms`,
+    );
 
     if (result?.ok && result.subAgent) {
       // Push event (SUBAGENT_CREATED) will add it to the list
@@ -1517,10 +1523,15 @@ export class SubAgentService {
     provider: SubAgentProvider,
     prompt: string,
     model?: string,
+    providerAccountId?: string,
   ): Promise<boolean> {
     if (!this.isDesktop || !this.api.switchSubAgentProvider) return false;
     try {
-      const res = await this.api.switchSubAgentProvider({ subAgentId, provider, prompt, ...(model ? { model } : {}) });
+      const res = await this.api.switchSubAgentProvider({
+        subAgentId, provider, prompt,
+        ...(model ? { model } : {}),
+        ...(providerAccountId ? { providerAccountId } : {}),
+      });
       if (!res?.ok) {
         console.error('[SubAgentService] switchProvider failed:', res?.error);
         return false;
@@ -1646,7 +1657,7 @@ export class SubAgentService {
     await this.api.resizeSubAgent(subAgentId, cols, rows);
   }
 
-  // ── Archive / Resume ───────────────────────────────────────
+  // Archive / Resume
 
   /**
    * List archived sub-agents from BOTH stores (hybrid):
@@ -1675,7 +1686,7 @@ export class SubAgentService {
           role: e.role ?? 'custom',
           title: e.title ?? 'Untitled',
           userPrompt: e.user_prompt ?? e.prompt ?? '',
-          icon: e.icon ?? 'solar:cpu-bolt-bold-duotone',
+          icon: e.icon ?? 'lucide:cpu',
           mode: e.mode,
           config: e.config,
           softSkill: e.soft_skill ?? e.softSkill,

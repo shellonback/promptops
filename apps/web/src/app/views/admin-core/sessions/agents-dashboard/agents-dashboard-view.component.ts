@@ -125,6 +125,10 @@ import { PROVIDER_LABELS } from '../services/provider-limit.service';
                                 <small>@if (a.session !== g.title) { {{ a.session }} · }{{ providerName(a) }}</small>
                               </span>
                               <span class="wa-since">{{ a.since ? ago(a.since) : '' }}</span>
+                              @if (a.bell) {
+                                <button type="button" class="wa-bell" [class.dormant]="a.bell === 'dormant'" [attr.data-s]="a.status" [title]="bellTitle(a)" [attr.aria-label]="bellTitle(a)"
+                                        (click)="$event.stopPropagation(); wa.openReply(a)"><i class="ti" [class.ti-bell-ringing]="a.bell === 'ring'" [class.ti-bell-z]="a.bell === 'dormant'" aria-hidden="true"></i></button>
+                              } @else { <span class="wa-bell-slot" aria-hidden="true"></span> }
                               <button type="button" class="wa-go primary" title="Reply here, without leaving the dashboard (Enter)" (click)="$event.stopPropagation(); wa.openReply(a)">
                                 <i class="ti ti-message-reply" aria-hidden="true"></i><span>Reply</span>
                               </button>
@@ -168,6 +172,10 @@ import { PROVIDER_LABELS } from '../services/provider-limit.service';
                       <div class="wa-card-foot">
                         <span class="wa-since">{{ a.since ? ago(a.since) : providerName(a) }}</span>
                         <span class="wa-card-actions">
+                          @if (a.bell) {
+                            <button type="button" class="wa-bell" [class.dormant]="a.bell === 'dormant'" [attr.data-s]="a.status" [title]="bellTitle(a)" [attr.aria-label]="bellTitle(a)"
+                                    (click)="$event.stopPropagation(); wa.openReply(a)"><i class="ti" [class.ti-bell-ringing]="a.bell === 'ring'" [class.ti-bell-z]="a.bell === 'dormant'" aria-hidden="true"></i></button>
+                          }
                           <button type="button" class="wa-go primary" title="Reply here, without leaving the dashboard (Enter)" aria-label="Reply" (click)="$event.stopPropagation(); wa.openReply(a)"><i class="ti ti-message-reply" aria-hidden="true"></i></button>
                           <button type="button" class="wa-go" title="Go to terminal" aria-label="Go to terminal" (click)="$event.stopPropagation(); wa.goTo(a)"><i class="ti ti-terminal-2" aria-hidden="true"></i></button>
                         </span>
@@ -245,7 +253,7 @@ import { PROVIDER_LABELS } from '../services/provider-limit.service';
     .wa-link:hover { text-decoration: underline; }
 
     .wa-dot { width: 6px; height: 6px; border-radius: 1px; flex: none; display: inline-block; }
-    .d-waiting { background: var(--wa-warning); box-shadow: 0 0 6px var(--wa-warning); } .d-error { background: var(--wa-error); }
+    .d-waiting { background: var(--wa-warning); } .d-error { background: var(--wa-error); }
     .d-idle { background: var(--wa-accent); } .d-working { background: var(--wa-success); animation: wa-pulse 1.6s ease-in-out infinite; }
     @keyframes wa-pulse { 50% { opacity: .35; } }
 
@@ -282,7 +290,7 @@ import { PROVIDER_LABELS } from '../services/provider-limit.service';
 
     .wa-rows { list-style: none; margin: 0 0 0 16px; padding: 0; display: flex; flex-direction: column;
       border-left: 1px solid var(--wa-border); }
-    .wa-row { display: grid; grid-template-columns: 92px 16px minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px; height: 30px; padding: 0 10px 0 8px;
+    .wa-row { display: grid; grid-template-columns: 92px 16px minmax(0, 1fr) auto 18px auto auto; align-items: center; gap: 8px; height: 30px; padding: 0 10px 0 8px;
       border-left: 2px solid transparent; margin-left: -1px; cursor: default; }
     .wa-row:hover { background: var(--wa-hover); }
     .wa-row.sel { border-left-color: var(--wa-accent); background: color-mix(in srgb, var(--wa-accent) 16%, transparent); }
@@ -303,7 +311,18 @@ import { PROVIDER_LABELS } from '../services/provider-limit.service';
     .wa-row:not(:hover):not(.sel) .wa-go:not(.primary) { background: transparent; color: var(--wa-muted); }
     .wa-row.sel .wa-go.primary, .wa-go.primary:hover { background: var(--wa-accent); color: var(--po-accent-on, #fff); }
     .wa-go:hover { filter: brightness(1.15); }
-    .wa-card-actions { display: inline-flex; gap: 4px; }
+    .wa-card-actions { display: inline-flex; align-items: center; gap: 4px; }
+    /* bell next to Reply: it rings until you reply, dormant if you open and close it */
+    .wa-bell-slot { width: 18px; }
+    .wa-bell { width: 18px; height: 22px; padding: 0; border: 0; background: transparent; cursor: pointer; display: inline-grid; place-items: center;
+      font-size: 14px; color: var(--wa-warning); border-radius: 2px; }
+    .wa-bell[data-s=error] { color: var(--wa-error); }
+    .wa-bell[data-s=idle] { color: var(--wa-accent); }
+    .wa-bell:not(.dormant) .ti { transform-origin: 50% 0; animation: wa-ring 2.4s ease-in-out infinite; }
+    .wa-bell.dormant { color: var(--wa-faint); }
+    .wa-bell:hover { background: var(--wa-hover); }
+    @keyframes wa-ring { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(14deg); } 82% { transform: rotate(-12deg); } 88% { transform: rotate(8deg); } 94% { transform: rotate(-4deg); } }
+    @media (prefers-reduced-motion: reduce) { .wa-bell .ti { animation: none !important; } }
 
     .wa-board { display: grid; grid-template-columns: repeat(4, minmax(190px, 1fr)); gap: 8px; min-height: 100%; padding: 4px 10px; }
     .wa-col { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--wa-border); border-radius: 4px; background: var(--wa-raised); }
@@ -330,7 +349,7 @@ import { PROVIDER_LABELS } from '../services/provider-limit.service';
 
     @media (max-width: 980px) {
       .wa-board { grid-template-columns: repeat(2, minmax(170px, 1fr)); }
-      .wa-row { grid-template-columns: 84px minmax(0, 1fr) auto auto; }
+      .wa-row { grid-template-columns: 84px minmax(0, 1fr) 18px auto auto; }
       .wa-row .wa-logo-wrap, .wa-row .wa-since, .wa-who small, .wa-title p { display: none; }
       .wa-go span { display: none; }
       .wa-foot span:not(.wa-foot-brand) { display: none; }
@@ -423,6 +442,11 @@ export class AgentsDashboardViewComponent {
   reset(): void {
     this.wa.query.set('');
     this.wa.filter.set('all');
+  }
+
+  bellTitle(a: AwayAgent): string {
+    if (a.bell === 'dormant') return 'Dormant: you opened it and closed it without replying. Click to reply';
+    return a.status === 'waiting' ? 'Waiting for you: open Reply' : a.status === 'error' ? 'Stopped with an error: open Reply' : 'Finished its turn: open Reply';
   }
 
   logo(a: AwayAgent): string | null {

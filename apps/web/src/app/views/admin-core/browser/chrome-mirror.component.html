@@ -39,11 +39,67 @@
     <button type="button" class="cm-nav" (click)="goBack()" [disabled]="!mirrorId()" [title]="'BROWSER_PAGE.Back' | translate" [attr.aria-label]="'BROWSER_PAGE.Back' | translate"><i class="ti ti-arrow-left"></i></button>
     <button type="button" class="cm-nav" (click)="goForward()" [disabled]="!mirrorId()" [title]="'BROWSER_PAGE.Forward' | translate" [attr.aria-label]="'BROWSER_PAGE.Forward' | translate"><i class="ti ti-arrow-right"></i></button>
     <button type="button" class="cm-nav" (click)="reload()" [disabled]="!mirrorId()" [title]="'BROWSER_PAGE.Reload' | translate" [attr.aria-label]="'BROWSER_PAGE.Reload' | translate"><i class="ti ti-reload"></i></button>
+    @if (grabEnabled) {
+      <button type="button" class="cm-nav" [class.cm-nav-on]="grabMode()" (click)="toggleGrab()" [disabled]="!mirrorId() || grabbing()"
+              [attr.aria-pressed]="grabMode()" aria-label="Select an element"
+              [title]="grabMode() ? 'Click an element to send it to the agent (Esc to cancel)' : 'Select an element and send it to the agent'">
+        <i class="ti" [class.ti-pointer]="!grabbing()" [class.ti-loader-2]="grabbing()" [class.cm-spin]="grabbing()"></i>
+      </button>
+    }
     <input class="cm-url" type="text" [placeholder]="'BROWSER_PAGE.Url placeholder' | translate" [attr.aria-label]="'BROWSER_PAGE.Url placeholder' | translate"
            [ngModel]="urlInput()" (ngModelChange)="urlInput.set($event)"
            (focus)="urlFocused.set(true)" (blur)="urlFocused.set(false)"
            (keydown.enter)="navigate()" [disabled]="!mirrorId()" spellcheck="false" />
+    @if (profiles(); as pf) {
+      <div class="cm-profile">
+        <button type="button" class="cm-nav cm-nav-wide" (click)="toggleProfileMenu()" [disabled]="svc.switchingProfile()"
+                [attr.aria-expanded]="profileMenu()" aria-haspopup="menu" title="Browser profile (accounts)">
+          <i class="ti" [class.ti-user-circle]="!svc.switchingProfile()" [class.ti-loader-2]="svc.switchingProfile()" [class.cm-spin]="svc.switchingProfile()"></i>
+          <span class="cm-profile-name">{{ activeProfile()?.name ?? 'Agent' }}</span>
+        </button>
+        @if (profileMenu()) {
+          <div class="cm-profile-backdrop" (click)="profileMenu.set(false)"></div>
+          <div class="cm-profile-menu" role="menu" (keydown.escape)="profileMenu.set(false)">
+            <div class="cm-profile-head">Browser profile</div>
+            @for (p of pf.profiles; track p.id) {
+              <div class="cm-profile-row">
+                <button type="button" role="menuitemradio" class="cm-profile-item" [attr.aria-checked]="p.id === pf.active" (click)="useProfile(p.id)">
+                  <i class="ti" [class.ti-check]="p.id === pf.active" [class.ti-point]="p.id !== pf.active"></i>
+                  <span class="cm-profile-text">
+                    <span>{{ p.name }}</span>
+                    <small>{{ p.imported ? importedLabel(p) : 'clean profile, no accounts' }}</small>
+                  </span>
+                </button>
+                @if (p.imported && p.source) {
+                  <button type="button" class="cm-nav" (click)="importProfile(p.source)" title="Copy cookies and site data again from Chrome" aria-label="Refresh cookies and site data from Chrome">
+                    <i class="ti ti-refresh"></i>
+                  </button>
+                }
+              </div>
+            }
+            @if (importable().length) {
+              <div class="cm-profile-head">Use a Chrome profile (copies its cookies and site data)</div>
+              @for (c of importable(); track c.dir) {
+                <button type="button" role="menuitem" class="cm-profile-item" (click)="importProfile(c.dir)">
+                  <i class="ti ti-download"></i>
+                  <span class="cm-profile-text"><span>{{ c.name }}</span><small>{{ c.email || c.dir }}</small></span>
+                </button>
+              }
+            }
+            @if (svc.statusError(); as err) { <p class="cm-profile-note cm-err">{{ err }}</p> }
+            <p class="cm-profile-note">Importing reads the cookies and the site data (local storage) of that Chrome profile: macOS asks you to allow access to Chrome's key. Switching restarts this browser and closes its tabs. Agents can act on the sites where the profile is signed in. Google sign-ins may not carry over: sign in here if needed.</p>
+          </div>
+        }
+      </div>
+    }
+    <select class="cm-viewport" aria-label="Viewport size" title="Viewport size" [disabled]="!mirrorId()"
+            [ngModel]="viewport()" (ngModelChange)="setViewport($event)">
+      @for (v of viewports; track v.id) { <option [value]="v.id">{{ v.label }}</option> }
+    </select>
     <span class="cm-fps" [title]="'BROWSER_PAGE.Mirror fps' | translate">{{ mirrorId() ? fps() + ' fps' : ('BROWSER_PAGE.Offline' | translate) }}</span>
+    @if (closable) {
+      <button type="button" class="cm-nav" (click)="closeRequested.emit()" title="Close browser" aria-label="Close browser"><i class="ti ti-x"></i></button>
+    }
   </div>
 
   @if (status()?.reachable) {
@@ -68,7 +124,7 @@
         <p>{{ status()!.reason }}</p>
         <p>
           <span [innerHTML]="'BROWSER_PAGE.Mirror explain' | translate: { provider: providerLabel }"></span>
-          <a href="#" class="cm-link" (click)="$event.preventDefault(); openGuide.emit()">{{ 'BROWSER_PAGE.Setup guide link' | translate }}</a>.
+          <button type="button" class="cm-link po-link-button" (click)="$event.preventDefault(); openGuide.emit()">{{ 'BROWSER_PAGE.Setup guide link' | translate }}</button>.
         </p>
         <button type="button" class="btn btn-primary btn-sm" (click)="launchChrome()"
                 [disabled]="svc.launching() || !status()!.chromeInstalled">
@@ -81,7 +137,7 @@
         @if (svc.launchInfo(); as dir) { <p class="cm-setup-hint">{{ 'BROWSER_PAGE.Profile' | translate }} <code>{{ dir }}</code></p> }
       </div>
     } @else {
-      <div #mirrorHost class="cm-host" tabindex="0"
+      <div #mirrorHost class="cm-host" tabindex="0" [class.cm-host-grab]="grabMode()"
            (mousemove)="onMouseMove($event)" (mousedown)="onMouseDown($event)" (mouseup)="onMouseUp($event)"
            (wheel)="onWheel($event)" (contextmenu)="onContextMenu($event)"
            (keydown)="onKey($event)" (keyup)="onKey($event)">
@@ -90,7 +146,10 @@
         } @else if (mirrorId()) {
           <div class="cm-empty"><i class="ti ti-loader-2 cm-spin"></i> {{ 'BROWSER_PAGE.First frame' | translate }}</div>
         } @else {
-          <div class="cm-empty"><i class="ti ti-browser"></i> {{ 'BROWSER_PAGE.Pick tab' | translate }}</div>
+          <div class="cm-empty cm-empty-col">
+            <span><i class="ti ti-browser"></i> No tab is open.</span>
+            <button type="button" class="btn btn-outline-light btn-sm" (click)="newTab()"><i class="ti ti-plus"></i> Open a tab</button>
+          </div>
         }
       </div>
     }
@@ -99,7 +158,7 @@
     }
     <!-- Mirror mode, but the extension is only in the normal Chrome: the agent
          acts THERE. Say it here, where the user is looking, with the two ways out. -->
-    @if (svc.mirrorMismatch() && svc.probe(); as p) {
+    @if (extensionWarning && svc.mirrorMismatch() && svc.probe(); as p) {
       <div class="cm-mismatch">
         <div class="cm-mismatch-card">
           <div class="cm-setup-icon"><i class="ti ti-alert-triangle"></i></div>

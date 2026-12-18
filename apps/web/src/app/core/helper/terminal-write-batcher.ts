@@ -13,6 +13,11 @@ import type { Terminal } from '@xterm/xterm';
  * when the pane is visible again, or right away past `MAX_PENDING`, so memory
  * cannot grow without bound.
  *
+ * Minimized or hidden window (`document.hidden`): same thing. Nobody is
+ * looking at the terminal, so parsing and drawing wait until it is back in
+ * view (`visibilitychange`), which flushes the queue right away without
+ * waiting for the timer, throttled by the browser while the window is hidden.
+ *
  * Schedulers run outside the Angular zone (`runOutside`): a rAF inside the
  * zone would trigger change detection on every frame of output.
  */
@@ -51,6 +56,7 @@ export function createTerminalWriteBatcher(
   };
 
   const isHidden = (): boolean => {
+    if (typeof document !== 'undefined' && document.hidden) return true;
     const el = opts.element?.();
     if (!el) return false;
     const anyEl = el as HTMLElement & { checkVisibility?: (o?: object) => boolean };
@@ -87,6 +93,13 @@ export function createTerminalWriteBatcher(
     });
   };
 
+  const onVisibility = () => {
+    if (!document.hidden && pending.length > 0) tick();
+  };
+  if (!opts.passthrough && typeof document !== 'undefined') {
+    run(() => document.addEventListener('visibilitychange', onVisibility));
+  }
+
   return {
     write(data: string) {
       if (disposed || !data) return;
@@ -99,6 +112,7 @@ export function createTerminalWriteBatcher(
     flush,
     dispose() {
       cancel();
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility);
       disposed = true;
       pending = [];
       pendingSize = 0;

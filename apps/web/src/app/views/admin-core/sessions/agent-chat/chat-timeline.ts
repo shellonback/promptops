@@ -23,7 +23,7 @@ export type ChatEvent =
   | { kind: 'turn_end'; status: TurnStatus; durationMs: number; error?: string | null }
   | { kind: 'exited'; code?: number | null; stderr: string };
 
-export type PermissionDecision = 'allow' | 'allow_always' | 'deny' | 'canceled';
+export type PermissionDecision = 'allow' | 'allow_always' | 'auto' | 'deny' | 'canceled';
 export type TurnStatus = 'done' | 'error' | 'interrupted';
 
 export interface ToolState {

@@ -24,6 +24,7 @@ import { TooltipDirective } from '../../../../common/tooltip.directive';
 import { EscCloseDirective } from '../../../../common/esc-close.directive';
 import { isRasterImagePath, toDataUrl } from '../services/image-file.util';
 import { buildFileTree, visibleTreeRows, FileTreeNode, TreePage } from './git-file-tree';
+import { A11yClickDirective } from '@common/a11y-click.directive';
 
 interface GitCommit {
   hash: string;
@@ -125,18 +126,18 @@ const GRAPH_COLORS = [
 @Component({
   selector: 'app-session-git-explorer',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, TooltipDirective, EscCloseDirective, GitSetupModalComponent, BranchMergeModalComponent, GitSettingsModalComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, TooltipDirective, EscCloseDirective, GitSetupModalComponent, BranchMergeModalComponent, GitSettingsModalComponent, A11yClickDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <div class="git-explorer">
       <!-- Top bar -->
       <div class="git-topbar">
         <div class="git-topbar-left">
-          <iconify-icon icon="mdi:git" width="20" class="git-icon"></iconify-icon>
+          <iconify-icon icon="lucide:git-branch" width="20" class="git-icon"></iconify-icon>
           <span class="git-title">Git</span>
           @if (discoveredRepos().length > 1) {
             <div class="repo-switcher">
-              <select class="repo-select" [ngModel]="activeRepoPath()" (ngModelChange)="onRepoSwitch($event)">
+              <select [attr.aria-label]="'SESSIONS.AGENT_WORKTREE.Repo' | translate" class="repo-select" [ngModel]="activeRepoPath()" (ngModelChange)="onRepoSwitch($event)">
                 @for (repo of discoveredRepos(); track repo.path) {
                   <option [value]="repo.path">{{ repo.name }} ({{ repo.branch }})</option>
                 }
@@ -169,7 +170,7 @@ const GRAPH_COLORS = [
                 <div class="branch-menu">
                   <div class="branch-menu-search">
                     <iconify-icon icon="mdi:magnify" width="13"></iconify-icon>
-                    <input
+                    <input aria-label="Filter branches"
                       class="branch-menu-search-input"
                       [placeholder]="'GIT_EXPLORER.Filter branches' | translate"
                       [(ngModel)]="branchFilter"
@@ -185,7 +186,7 @@ const GRAPH_COLORS = [
                         (click)="checkoutBranch(b)"
                       >
                         <iconify-icon
-                          [icon]="b === currentBranch() ? 'mdi:check' : 'mdi:source-branch'"
+                          [icon]="b === currentBranch() ? 'lucide:check' : 'mdi:source-branch'"
                           width="12"
                         ></iconify-icon>
                         <span class="bmi-name">{{ b }}</span>
@@ -215,12 +216,12 @@ const GRAPH_COLORS = [
                   <div class="branch-menu-footer">
                     @if (!createBranchOpen()) {
                       <button class="btn-new-branch" (click)="createBranchOpen.set(true)">
-                        <iconify-icon icon="mdi:plus" width="13"></iconify-icon>
+                        <iconify-icon icon="lucide:plus" width="13"></iconify-icon>
                         <span [innerHTML]="'GIT_EXPLORER.New branch from' | translate: { branch: esc(currentBranch()) }"></span>
                       </button>
                     } @else {
                       <div class="new-branch-form">
-                        <input
+                        <input aria-label="New branch name"
                           class="new-branch-input"
                           placeholder="feature/my-branch"
                           [ngModel]="git.newBranchName()"
@@ -234,7 +235,7 @@ const GRAPH_COLORS = [
                             [disabled]="git.generatingBranchName()"
                             [appTooltip]="'GIT_EXPLORER.AI branch name' | translate"
                           >
-                            <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="13" [class.spinning]="git.generatingBranchName()"></iconify-icon>
+                            <iconify-icon icon="lucide:wand-sparkles" width="13" [class.spinning]="git.generatingBranchName()"></iconify-icon>
                           </button>
                         }
                         <button
@@ -242,7 +243,7 @@ const GRAPH_COLORS = [
                           (click)="doCreateBranch()"
                           [disabled]="!git.newBranchName().trim() || creatingBranch()"
                         >
-                          <iconify-icon [icon]="creatingBranch() ? 'mdi:loading' : 'mdi:check'" width="13" [class.spinning]="creatingBranch()"></iconify-icon>
+                          <iconify-icon [icon]="creatingBranch() ? 'mdi:loading' : 'lucide:check'" width="13" [class.spinning]="creatingBranch()"></iconify-icon>
                           {{ 'GIT_EXPLORER.Create' | translate }}
                         </button>
                       </div>
@@ -285,7 +286,7 @@ const GRAPH_COLORS = [
                     <div class="branch-menu-group wt-group">
                       <span>{{ 'SESSIONS.WORKTREES.Title' | translate }}</span>
                       <button class="wt-icon-btn" (click)="loadWorktrees()" [disabled]="worktreesLoading()" [appTooltip]="'SESSIONS.WORKTREES.Refresh' | translate">
-                        <iconify-icon icon="mdi:refresh" width="12" [class.spinning]="worktreesLoading()"></iconify-icon>
+                        <iconify-icon icon="lucide:refresh-cw" width="12" [class.spinning]="worktreesLoading()"></iconify-icon>
                       </button>
                     </div>
                     @if (worktreesLoading() && worktrees().length === 0) {
@@ -299,7 +300,7 @@ const GRAPH_COLORS = [
                           (click)="openWorktree(wt)"
                           [appTooltip]="wt.path"
                         >
-                          <iconify-icon [icon]="wt.current ? 'mdi:check' : 'mdi:folder-outline'" width="12"></iconify-icon>
+                          <iconify-icon [icon]="wt.current ? 'lucide:check' : 'mdi:folder-outline'" width="12"></iconify-icon>
                           <span class="wt-text">
                             <span class="bmi-name">{{ wt.name }}</span>
                             <span class="wt-sub">
@@ -354,18 +355,18 @@ const GRAPH_COLORS = [
                     }
                     @if (!wtCreateOpen()) {
                       <button class="btn-new-branch" (click)="openWorktreeCreate()">
-                        <iconify-icon icon="mdi:plus" width="13"></iconify-icon>
+                        <iconify-icon icon="lucide:plus" width="13"></iconify-icon>
                         {{ 'SESSIONS.WORKTREES.New' | translate }}
                       </button>
                     } @else {
-                      <input
+                      <input [attr.aria-label]="'SESSIONS.AGENT_WORKTREE.NamePlaceholder' | translate"
                         class="new-branch-input"
                         [placeholder]="'feature/my-branch'"
                         [(ngModel)]="wtBranch"
                         (ngModelChange)="onWorktreeBranchChange()"
                         (keydown.enter)="createWorktree()"
                       />
-                      <input
+                      <input [attr.aria-label]="'SESSIONS.WORKTREES.PathPlaceholder' | translate"
                         class="new-branch-input"
                         [placeholder]="'SESSIONS.WORKTREES.PathPlaceholder' | translate"
                         [(ngModel)]="wtPath"
@@ -383,7 +384,7 @@ const GRAPH_COLORS = [
                           (click)="createWorktree()"
                           [disabled]="!wtBranch.trim() || !wtPath.trim() || wtBusy() === 'create'"
                         >
-                          <iconify-icon [icon]="wtBusy() === 'create' ? 'mdi:loading' : 'mdi:check'" width="13" [class.spinning]="wtBusy() === 'create'"></iconify-icon>
+                          <iconify-icon [icon]="wtBusy() === 'create' ? 'mdi:loading' : 'lucide:check'" width="13" [class.spinning]="wtBusy() === 'create'"></iconify-icon>
                           {{ 'SESSIONS.WORKTREES.Create' | translate }}
                         </button>
                       </div>
@@ -434,7 +435,7 @@ const GRAPH_COLORS = [
               }
             </button>
             <button class="btn-topbar-square" (click)="doPush()" [disabled]="git.pushing()" [appTooltip]="'SESSIONS.TOOLTIPS.Push' | translate">
-              <iconify-icon icon="mdi:arrow-up-bold" width="17" [class.spinning]="git.pushing()"></iconify-icon>
+              <iconify-icon icon="lucide:arrow-up" width="17" [class.spinning]="git.pushing()"></iconify-icon>
               <span class="btn-square-label">{{ 'GIT_EXPLORER.Push' | translate }}</span>
               @if ((syncInfo()?.ahead ?? 0) > 0) {
                 <span class="sync-count-badge ahead">{{ syncInfo()!.ahead }}</span>
@@ -460,7 +461,7 @@ const GRAPH_COLORS = [
             </button>
           } @else {
             <button class="btn-topbar-square btn-clone-topbar" (click)="showClonePanel.set(!showClonePanel())" [class.active]="showClonePanel()" [appTooltip]="'GIT_EXPLORER.Clone repository' | translate">
-              <iconify-icon icon="mdi:source-repository" width="17"></iconify-icon>
+              <iconify-icon icon="lucide:folder-git-2" width="17"></iconify-icon>
               <span class="btn-square-label">{{ 'GIT_EXPLORER.Clone' | translate }}</span>
             </button>
           }
@@ -469,7 +470,7 @@ const GRAPH_COLORS = [
         <div class="git-topbar-right">
           <div class="git-search-box">
             <iconify-icon icon="mdi:magnify" width="14"></iconify-icon>
-            <input class="git-search-input" [placeholder]="'GIT_EXPLORER.Search placeholder' | translate" [(ngModel)]="searchQuery" />
+            <input [attr.aria-label]="'GIT_EXPLORER.Search placeholder' | translate" class="git-search-input" [placeholder]="'GIT_EXPLORER.Search placeholder' | translate" [(ngModel)]="searchQuery" />
             @if (searchQuery.trim()) {
               <span class="search-match-count" [class.none]="matchCount() === 0">{{ matchCount() }}</span>
             }
@@ -478,13 +479,13 @@ const GRAPH_COLORS = [
             <iconify-icon icon="mdi:plus-circle-outline" width="16"></iconify-icon>
           </button>
           <button class="btn-git-icon" (click)="refresh()" [appTooltip]="'SESSIONS.TOOLTIPS.Refresh' | translate" [disabled]="loading()">
-            <iconify-icon icon="mdi:refresh" width="16" [class.spinning]="loading()"></iconify-icon>
+            <iconify-icon icon="lucide:refresh-cw" width="16" [class.spinning]="loading()"></iconify-icon>
           </button>
           <button class="btn-git-icon" (click)="gitSettings.open()" [appTooltip]="'GIT_EXPLORER.Git settings' | translate" [attr.aria-label]="'GIT_EXPLORER.Git settings' | translate">
-            <iconify-icon icon="mdi:cog-outline" width="16"></iconify-icon>
+            <iconify-icon icon="lucide:settings" width="16"></iconify-icon>
           </button>
           <button class="btn-git-close" (click)="close()" [appTooltip]="'SESSIONS.TOOLTIPS.Close' | translate">
-            <iconify-icon icon="solar:close-circle-bold" width="18"></iconify-icon>
+            <iconify-icon icon="lucide:circle-x" width="18"></iconify-icon>
           </button>
         </div>
       </div>
@@ -498,7 +499,7 @@ const GRAPH_COLORS = [
                   (click)="aiResolveSync()"
                   [disabled]="git.aiResolving()"
                   [appTooltip]="'SESSIONS.GIT_PANEL.AI resolver hint' | translate">
-            <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="13" [class.spinning]="git.aiResolving()"></iconify-icon>
+            <iconify-icon icon="lucide:wand-sparkles" width="13" [class.spinning]="git.aiResolving()"></iconify-icon>
             {{ (git.aiResolving() ? 'SESSIONS.GIT_PANEL.Resolving' : 'SESSIONS.GIT_PANEL.AI resolver') | translate }}
           </button>
           @if (isSetupError(git.syncError())) {
@@ -526,7 +527,7 @@ const GRAPH_COLORS = [
             </div>
             <div class="mini-terminal-input-row">
               <span class="mini-terminal-prompt">$</span>
-              <input
+              <input aria-label="Git command"
                 class="mini-terminal-input"
                 placeholder="git ..."
                 [(ngModel)]="miniTerminalCmd"
@@ -534,7 +535,7 @@ const GRAPH_COLORS = [
                 [disabled]="git.miniTerminalRunning()"
                 #miniTerminalInput
               />
-              <button class="btn-mini-run" (click)="execMiniTerminal()" [disabled]="git.miniTerminalRunning()">
+              <button [attr.aria-label]="'SESSIONS.COMPOSER.Run' | translate" class="btn-mini-run" (click)="execMiniTerminal()" [disabled]="git.miniTerminalRunning()">
                 <iconify-icon [icon]="git.miniTerminalRunning() ? 'mdi:loading' : 'mdi:play'" width="14" [class.spinning]="git.miniTerminalRunning()"></iconify-icon>
               </button>
             </div>
@@ -547,14 +548,14 @@ const GRAPH_COLORS = [
         <div class="ai-resolver-log">
           @if (git.aiResolving()) {
             <div class="ai-resolver-working">
-              <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="14" class="spinning"></iconify-icon>
+              <iconify-icon icon="lucide:wand-sparkles" width="14" class="spinning"></iconify-icon>
               <span>{{ git.aiResolvePhase() || ('GIT_SETUP.Working on it' | translate) }}</span>
               <span class="ai-resolver-dots"><i></i><i></i><i></i></span>
             </div>
           }
           @for (s of git.aiResolveSteps(); track $index) {
             <div class="ai-resolver-step done">
-              <iconify-icon icon="mdi:check" width="12"></iconify-icon>
+              <iconify-icon icon="lucide:check" width="12"></iconify-icon>
               <span>{{ s }}</span>
             </div>
           }
@@ -562,7 +563,7 @@ const GRAPH_COLORS = [
       }
       @if (git.syncSuccess()) {
         <div class="sync-banner success">
-          <iconify-icon icon="mdi:check-circle" width="14"></iconify-icon>
+          <iconify-icon icon="lucide:circle-check" width="14"></iconify-icon>
           {{ git.syncSuccess() }}
         </div>
       }
@@ -574,31 +575,31 @@ const GRAPH_COLORS = [
             <div class="clone-field-row">
               <div class="clone-field clone-field-url">
                 <label class="clone-label">{{ 'GIT_EXPLORER.Repository url' | translate }}</label>
-                <input class="clone-input" placeholder="https://github.com/user/repo.git  or  git@github.com:user/repo.git" [(ngModel)]="cloneUrl" (input)="onCloneUrlChange()" />
+                <input [attr.aria-label]="'GIT_EXPLORER.Repository url' | translate" class="clone-input" placeholder="https://github.com/user/repo.git  or  git@github.com:user/repo.git" [(ngModel)]="cloneUrl" (input)="onCloneUrlChange()" />
               </div>
               <div class="clone-field clone-field-branch">
                 <label class="clone-label">{{ 'GIT_EXPLORER.Branch' | translate }}</label>
-                <input class="clone-input" [placeholder]="'GIT_EXPLORER.Default' | translate" [(ngModel)]="cloneBranch" />
+                <input [attr.aria-label]="'GIT_EXPLORER.Branch' | translate" class="clone-input" [placeholder]="'GIT_EXPLORER.Default' | translate" [(ngModel)]="cloneBranch" />
               </div>
             </div>
             <div class="clone-field-row">
               <div class="clone-field clone-field-dest">
                 <label class="clone-label">{{ 'GIT_EXPLORER.Destination' | translate }}</label>
                 <div class="clone-path-row">
-                  <input class="clone-input clone-path-input" [value]="getCloneFullPath()" readonly [placeholder]="'GIT_EXPLORER.Select parent folder' | translate" />
-                  <button class="btn-clone-browse" (click)="pickCloneDestination()">
+                  <input [attr.aria-label]="'GIT_EXPLORER.Destination' | translate" class="clone-input clone-path-input" [value]="getCloneFullPath()" readonly [placeholder]="'GIT_EXPLORER.Select parent folder' | translate" />
+                  <button [attr.aria-label]="'SESSIONS.TOOLTIPS.Select folder' | translate" class="btn-clone-browse" (click)="pickCloneDestination()">
                     <iconify-icon icon="mdi:folder-open" width="14"></iconify-icon>
                   </button>
                 </div>
               </div>
               <div class="clone-field clone-field-name">
                 <label class="clone-label">{{ 'GIT_EXPLORER.Folder name' | translate }}</label>
-                <input class="clone-input" [(ngModel)]="cloneDirName" />
+                <input [attr.aria-label]="'GIT_EXPLORER.Folder name' | translate" class="clone-input" [(ngModel)]="cloneDirName" />
               </div>
               <div class="clone-field clone-field-action">
                 <label class="clone-label">&nbsp;</label>
                 <button class="btn-clone-exec" (click)="doClone()" [disabled]="!cloneUrl.trim() || !getCloneFullPath() || git.cloning()">
-                  <iconify-icon [icon]="git.cloning() ? 'mdi:loading' : 'mdi:source-repository'" width="15" [class.spinning]="git.cloning()"></iconify-icon>
+                  <iconify-icon [icon]="git.cloning() ? 'mdi:loading' : 'lucide:folder-git-2'" width="15" [class.spinning]="git.cloning()"></iconify-icon>
                   {{ (git.cloning() ? 'GIT_EXPLORER.Cloning' : 'GIT_EXPLORER.Clone') | translate }}
                 </button>
               </div>
@@ -611,7 +612,7 @@ const GRAPH_COLORS = [
             }
             @if (cloneSuccess()) {
               <div class="clone-feedback success">
-                <iconify-icon icon="mdi:check-circle" width="13"></iconify-icon>
+                <iconify-icon icon="lucide:circle-check" width="13"></iconify-icon>
                 {{ cloneSuccess() }}
               </div>
             }
@@ -622,11 +623,11 @@ const GRAPH_COLORS = [
       <!-- Main 3-column layout -->
       <div class="git-content">
 
-        <!-- ═══ LEFT SIDEBAR: Branches ═══ -->
+        <!-- LEFT SIDEBAR: Branches -->
         <div class="sidebar-left">
           <!-- LOCAL branches -->
           <div class="sb-section">
-            <div class="sb-section-header" (click)="localExpanded = !localExpanded">
+            <div appA11yClick class="sb-section-header" (click)="localExpanded = !localExpanded">
               <iconify-icon [icon]="localExpanded ? 'mdi:chevron-down' : 'mdi:chevron-right'" width="14"></iconify-icon>
               <iconify-icon icon="mdi:laptop" width="13"></iconify-icon>
               <span>{{ 'GIT_EXPLORER.Local' | translate }}</span>
@@ -637,7 +638,7 @@ const GRAPH_COLORS = [
                 [appTooltip]="'GIT_EXPLORER.Create branch aria' | translate"
                 [attr.aria-label]="'GIT_EXPLORER.Create branch aria' | translate"
               >
-                <iconify-icon icon="mdi:plus" width="11"></iconify-icon>
+                <iconify-icon icon="lucide:plus" width="11"></iconify-icon>
                 {{ 'GIT_EXPLORER.New' | translate }}
               </button>
               <button
@@ -653,7 +654,7 @@ const GRAPH_COLORS = [
             @if (localExpanded) {
               <div class="sb-section-body">
                 @for (b of localBranches(); track b) {
-                  <div
+                  <div appA11yClick
                     class="sb-branch-item"
                     [class.current]="b === currentBranch()"
                     [class.active]="selectedBranch() === b"
@@ -687,7 +688,7 @@ const GRAPH_COLORS = [
 
           <!-- REMOTE branches -->
           <div class="sb-section">
-            <div class="sb-section-header" (click)="remoteExpanded = !remoteExpanded">
+            <div appA11yClick class="sb-section-header" (click)="remoteExpanded = !remoteExpanded">
               <iconify-icon [icon]="remoteExpanded ? 'mdi:chevron-down' : 'mdi:chevron-right'" width="14"></iconify-icon>
               <iconify-icon icon="mdi:cloud-outline" width="13"></iconify-icon>
               <span>{{ 'GIT_EXPLORER.Remote' | translate }}</span>
@@ -696,7 +697,7 @@ const GRAPH_COLORS = [
             @if (remoteExpanded) {
               <div class="sb-section-body">
                 @for (b of remoteBranches(); track b) {
-                  <div
+                  <div appA11yClick
                     class="sb-branch-item remote"
                     [class.active]="selectedBranch() === b"
                     (click)="selectBranch(b)"
@@ -723,7 +724,7 @@ const GRAPH_COLORS = [
 
           <!-- TAGS -->
           <div class="sb-section">
-            <div class="sb-section-header" (click)="tagsExpanded = !tagsExpanded">
+            <div appA11yClick class="sb-section-header" (click)="tagsExpanded = !tagsExpanded">
               <iconify-icon [icon]="tagsExpanded ? 'mdi:chevron-down' : 'mdi:chevron-right'" width="14"></iconify-icon>
               <iconify-icon icon="mdi:tag-outline" width="13"></iconify-icon>
               <span>{{ 'GIT_EXPLORER.Tags' | translate }}</span>
@@ -742,19 +743,19 @@ const GRAPH_COLORS = [
           </div>
         </div>
 
-        <!-- ═══ CENTER: Commit graph + list ═══ -->
+        <!-- CENTER: Commit graph + list -->
         <div class="center-panel">
           @if (historyError()) {
             <div class="center-loading">
               <iconify-icon icon="mdi:alert-circle" width="32" style="color:var(--po-error)"></iconify-icon>
               <p style="color:var(--po-error); font-size:0.75rem">{{ historyError() }}</p>
               <button class="btn-wr-commit btn-do-commit" (click)="loadHistory()" style="margin-top:0.5rem">
-                <iconify-icon icon="mdi:refresh" width="14"></iconify-icon> {{ 'GIT_EXPLORER.Retry' | translate }}
+                <iconify-icon icon="lucide:refresh-cw" width="14"></iconify-icon> {{ 'GIT_EXPLORER.Retry' | translate }}
               </button>
             </div>
           } @else if (loading() && commits().length === 0) {
             <div class="center-loading">
-              <iconify-icon icon="mdi:refresh" width="24" class="spinning"></iconify-icon>
+              <iconify-icon icon="lucide:refresh-cw" width="24" class="spinning"></iconify-icon>
               <p>{{ 'GIT_EXPLORER.Loading history' | translate }}</p>
               <p style="font-size:0.6rem; color:var(--po-text-secondary); margin-top:0.5rem">cwd: {{ cwd || ('GIT_EXPLORER.Empty' | translate) }}</p>
             </div>
@@ -763,7 +764,7 @@ const GRAPH_COLORS = [
               <iconify-icon icon="mdi:source-commit" width="32" class="text-muted"></iconify-icon>
               <p>{{ 'GIT_EXPLORER.No commits' | translate }}</p>
               <button class="btn-wr-commit btn-do-commit" (click)="loadHistory()" style="margin-top:0.5rem">
-                <iconify-icon icon="mdi:refresh" width="14"></iconify-icon> {{ 'GIT_EXPLORER.Load history' | translate }}
+                <iconify-icon icon="lucide:refresh-cw" width="14"></iconify-icon> {{ 'GIT_EXPLORER.Load history' | translate }}
               </button>
             </div>
           } @else {
@@ -771,7 +772,7 @@ const GRAPH_COLORS = [
               <!-- Search/Solo never remove rows: non-matches are dimmed so the graph
                    topology (and the row↔lines pairing) stays intact. -->
               @for (commit of commits(); track commit.hash; let i = $index) {
-                <div
+                <div appA11yClick
                   class="commit-row"
                   [class.selected]="selectedCommit()?.hash === commit.hash"
                   [class.dim-row]="isDimmed(commit)"
@@ -820,7 +821,7 @@ const GRAPH_COLORS = [
                     @if (tipInfo(commit); as tip) {
                       @if (tip.isTip) {
                         <!-- branch tip: minimal badge with the branch name, replaces the dot -->
-                        <span
+                        <span appA11yClick
                           class="graph-tip-badge"
                           [class.k-head]="tip.kind === 'head'"
                           [class.k-local]="tip.kind === 'local'"
@@ -850,7 +851,7 @@ const GRAPH_COLORS = [
                   <div class="commit-info">
                     <div class="commit-top">
                       @for (badge of commitBadges(commit); track badge.full) {
-                        <span
+                        <span appA11yClick
                           class="ref-badge"
                           [class.ref-head]="badge.type === 'head'"
                           [class.ref-tag]="badge.type === 'tag'"
@@ -896,7 +897,7 @@ const GRAPH_COLORS = [
               }
               @if (loading()) {
                 <div class="loading-more">
-                  <iconify-icon icon="mdi:refresh" width="14" class="spinning"></iconify-icon> {{ 'GIT_EXPLORER.Loading' | translate }}
+                  <iconify-icon icon="lucide:refresh-cw" width="14" class="spinning"></iconify-icon> {{ 'GIT_EXPLORER.Loading' | translate }}
                 </div>
               }
             </div>
@@ -908,7 +909,7 @@ const GRAPH_COLORS = [
               <div class="detail-pane-header">
                 <span class="detail-pane-title">
                   <iconify-icon icon="mdi:source-commit" width="14"></iconify-icon>
-                  {{ commit.shortHash }} — {{ commit.message | slice:0:80 }}
+                  {{ commit.shortHash }}: {{ commit.message | slice:0:80 }}
                 </span>
                 <div class="detail-pane-actions">
                   @if (commitStats(); as stats) {
@@ -918,7 +919,7 @@ const GRAPH_COLORS = [
                       @if (stats.deletions > 0) { <span class="dsm-del">-{{ stats.deletions }}</span> }
                     </span>
                   }
-                  <button class="btn-git-icon-sm" (click)="closeCommitDetail()">
+                  <button [attr.aria-label]="'COMMON.Close' | translate" class="btn-git-icon-sm" (click)="closeCommitDetail()">
                     <iconify-icon icon="mdi:close" width="14"></iconify-icon>
                   </button>
                 </div>
@@ -942,7 +943,7 @@ const GRAPH_COLORS = [
                     <span class="dm-value mono">
                       {{ commit.hash }}
                       <button class="btn-copy-sha" (click)="copySha(commit.hash)" [appTooltip]="(copiedSha() ? 'GIT_EXPLORER.Copied' : 'GIT_EXPLORER.Copy sha') | translate">
-                        <iconify-icon [icon]="copiedSha() ? 'mdi:check' : 'mdi:content-copy'" width="11"></iconify-icon>
+                        <iconify-icon [icon]="copiedSha() ? 'lucide:check' : 'mdi:content-copy'" width="11"></iconify-icon>
                       </button>
                     </span>
                   </div>
@@ -951,7 +952,7 @@ const GRAPH_COLORS = [
                       <span class="dm-label">{{ 'GIT_EXPLORER.Parent' | translate }}</span>
                       <span class="dm-value mono">
                         @for (p of (commit.parents || []); track p; let last = $last) {
-                          <span class="parent-link" (click)="goToCommit(p)">{{ p.substring(0, 7) }}</span>{{ last ? '' : ' ' }}
+                          <span appA11yClick class="parent-link" (click)="goToCommit(p)">{{ p.substring(0, 7) }}</span>{{ last ? '' : ' ' }}
                         }
                       </span>
                     </div>
@@ -983,7 +984,7 @@ const GRAPH_COLORS = [
 
                 <!-- Diff files -->
                 @if (diffLoading()) {
-                  <div class="diff-loading-inline"><iconify-icon icon="mdi:refresh" width="14" class="spinning"></iconify-icon> {{ 'SESSIONS.GIT_PANEL.Loading diff' | translate }}</div>
+                  <div class="diff-loading-inline"><iconify-icon icon="lucide:refresh-cw" width="14" class="spinning"></iconify-icon> {{ 'SESSIONS.GIT_PANEL.Loading diff' | translate }}</div>
                 } @else {
                   @if (commitError()) { <div class="diff-binary-note">{{ commitError() }}</div> }
                   @if (parsedDiffFiles().length > 0) {
@@ -1000,7 +1001,7 @@ const GRAPH_COLORS = [
                   }
                   @for (file of visibleCommitFiles(); track file.path) {
                     <div class="diff-file">
-                      <div class="diff-file-header" (click)="toggleDiffFile(file)">
+                      <div appA11yClick class="diff-file-header" (click)="toggleDiffFile(file)">
                         <iconify-icon [icon]="file.expanded ? 'mdi:chevron-down' : 'mdi:chevron-right'" width="13"></iconify-icon>
                         <iconify-icon [icon]="file.status === 'added' ? 'mdi:file-plus' : file.status === 'deleted' ? 'mdi:file-remove' : file.status === 'renamed' ? 'mdi:file-swap' : 'mdi:file-document-edit'" width="12"
                           [class]="'dficon-' + file.status"></iconify-icon>
@@ -1023,7 +1024,7 @@ const GRAPH_COLORS = [
                           } @else if (file.isImage) {
                             <div class="img-diff-compare">
                               @if (!file.imagesLoaded) {
-                                <div class="img-diff-empty"><iconify-icon icon="mdi:refresh" width="14" class="spinning"></iconify-icon> {{ 'GIT_EXPLORER.Loading preview' | translate }}</div>
+                                <div class="img-diff-empty"><iconify-icon icon="lucide:refresh-cw" width="14" class="spinning"></iconify-icon> {{ 'GIT_EXPLORER.Loading preview' | translate }}</div>
                               } @else {
                                 @if (file.oldImageUrl) {
                                   <div class="img-diff-pane">
@@ -1062,7 +1063,7 @@ const GRAPH_COLORS = [
                                     <span class="dnote-btn" [class.has]="!!noteAt(file.path, (file.linePage || 0) * 200 + $index)"
                                       (click)="toggleNote(file.path, (file.linePage || 0) * 200 + $index, line)"
                                       [appTooltip]="(noteAt(file.path, (file.linePage || 0) * 200 + $index) ? 'GIT_EXPLORER.Edit comment' : 'GIT_EXPLORER.Comment line') | translate">
-                                      <iconify-icon [icon]="noteAt(file.path, (file.linePage || 0) * 200 + $index) ? 'mdi:comment' : 'mdi:plus'" width="9"></iconify-icon>
+                                      <iconify-icon [icon]="noteAt(file.path, (file.linePage || 0) * 200 + $index) ? 'mdi:comment' : 'lucide:plus'" width="9"></iconify-icon>
                                     </span>
                                   } @else {
                                     <span class="dnote-btn spacer"></span>
@@ -1093,7 +1094,7 @@ const GRAPH_COLORS = [
           }
         </div>
 
-        <!-- ═══ RIGHT SIDEBAR: Working directory changes + Commit ═══ -->
+        <!-- RIGHT SIDEBAR: Working directory changes + Commit -->
         <div class="sidebar-right">
           <!-- Unstaged changes -->
           <div class="wr-section">
@@ -1107,7 +1108,7 @@ const GRAPH_COLORS = [
                 <iconify-icon icon="mdi:undo-variant" width="13"></iconify-icon>
               </button>
               <button class="btn-wr-action btn-stage-all" (click)="stageAll()" [disabled]="(git.unstagedFiles()?.length ?? 0) === 0" [appTooltip]="'SESSIONS.TOOLTIPS.Stage all' | translate">
-                <iconify-icon icon="mdi:plus" width="13"></iconify-icon>
+                <iconify-icon icon="lucide:plus" width="13"></iconify-icon>
               </button>
             </div>
             <div class="wr-file-list">
@@ -1130,11 +1131,11 @@ const GRAPH_COLORS = [
                     <span class="wr-folder-count">{{ node.totalFiles }}</span>
                     <button class="btn-wr-file-action folder-action" (keydown.enter)="$event.stopPropagation()"
                       (click)="stageTreeNode($event, node)" [appTooltip]="'GIT_EXPLORER.Stage folder' | translate" [attr.aria-label]="'GIT_EXPLORER.Stage folder' | translate">
-                      <iconify-icon icon="mdi:plus" width="12"></iconify-icon>
+                      <iconify-icon icon="lucide:plus" width="12"></iconify-icon>
                     </button>
                   </div>
                 } @if (row.file; as file) {
-                  <div class="wr-file-row" [class.staged]="'unstaged' === 'staged'" [style.padding-left.px]="6 + row.depth * 14"
+                  <div appA11yClick class="wr-file-row" [class.staged]="'unstaged' === 'staged'" [style.padding-left.px]="6 + row.depth * 14"
                     (click)="viewFileDiff(file.path)" (contextmenu)="onFileContext($event, file)">
                     <span class="wr-file-status" [class]="'wst-' + file.status">{{ statusIcon(file.status) }}</span>
                     <span class="wr-file-name" [title]="file.path">{{ fileName(file.path) }}</span>
@@ -1142,7 +1143,7 @@ const GRAPH_COLORS = [
                         <iconify-icon icon="mdi:undo-variant" width="12"></iconify-icon>
                       </button>
                     <button class="btn-wr-file-action" (click)="stageFile($event, file.path)" [appTooltip]="'GIT_EXPLORER.Stage file' | translate" [attr.aria-label]="'GIT_EXPLORER.Stage file' | translate">
-                      <iconify-icon icon="mdi:plus" width="12"></iconify-icon>
+                      <iconify-icon icon="lucide:plus" width="12"></iconify-icon>
                     </button>
                   </div>
                 } @if (row.pagination; as page) {
@@ -1168,7 +1169,7 @@ const GRAPH_COLORS = [
                 <span class="wr-count staged">{{ git.stagedFiles()?.length ?? 0 }}</span>
               </span>
               <button class="btn-wr-action btn-unstage-all" (click)="unstageAll()" [disabled]="(git.stagedFiles()?.length ?? 0) === 0" [appTooltip]="'SESSIONS.TOOLTIPS.Unstage all' | translate">
-                <iconify-icon icon="mdi:minus" width="13"></iconify-icon>
+                <iconify-icon icon="lucide:minus" width="13"></iconify-icon>
               </button>
             </div>
             <div class="wr-file-list">
@@ -1191,17 +1192,17 @@ const GRAPH_COLORS = [
                     <span class="wr-folder-count">{{ node.totalFiles }}</span>
                     <button class="btn-wr-file-action folder-action" (keydown.enter)="$event.stopPropagation()"
                       (click)="unstageTreeNode($event, node)" [appTooltip]="'GIT_EXPLORER.Unstage folder' | translate" [attr.aria-label]="'GIT_EXPLORER.Unstage folder' | translate">
-                      <iconify-icon icon="mdi:minus" width="12"></iconify-icon>
+                      <iconify-icon icon="lucide:minus" width="12"></iconify-icon>
                     </button>
                   </div>
                 } @if (row.file; as file) {
-                  <div class="wr-file-row" [class.staged]="'staged' === 'staged'" [style.padding-left.px]="6 + row.depth * 14"
+                  <div appA11yClick class="wr-file-row" [class.staged]="'staged' === 'staged'" [style.padding-left.px]="6 + row.depth * 14"
                     (click)="viewFileDiff(file.path)" (contextmenu)="onFileContext($event, file)">
                     <span class="wr-file-status" [class]="'wst-' + file.status">{{ statusIcon(file.status) }}</span>
                     <span class="wr-file-name" [title]="file.path">{{ fileName(file.path) }}</span>
 
                     <button class="btn-wr-file-action" (click)="unstageFile($event, file.path)" [appTooltip]="'GIT_EXPLORER.Unstage file' | translate" [attr.aria-label]="'GIT_EXPLORER.Unstage file' | translate">
-                      <iconify-icon icon="mdi:minus" width="12"></iconify-icon>
+                      <iconify-icon icon="lucide:minus" width="12"></iconify-icon>
                     </button>
                   </div>
                 } @if (row.pagination; as page) {
@@ -1220,7 +1221,7 @@ const GRAPH_COLORS = [
 
           <!-- Commit section -->
           <div class="wr-commit-section">
-            <textarea
+            <textarea aria-label="Commit message"
               class="wr-commit-input"
               [placeholder]="'SESSIONS.GIT_PANEL.Commit placeholder' | translate"
               rows="3"
@@ -1230,11 +1231,11 @@ const GRAPH_COLORS = [
             ></textarea>
             <div class="wr-commit-actions">
               <button class="btn-wr-commit btn-ai-msg" (click)="generateMessage()" [disabled]="git.generatingMessage()" [appTooltip]="'SESSIONS.TOOLTIPS.AI commit message' | translate">
-                <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="14" [class.spinning]="git.generatingMessage()"></iconify-icon>
+                <iconify-icon icon="lucide:wand-sparkles" width="14" [class.spinning]="git.generatingMessage()"></iconify-icon>
                 {{ (git.generatingMessage() ? 'GIT_EXPLORER.Generating' : 'SESSIONS.GIT_PANEL.AI message') | translate }}
               </button>
               <button class="btn-wr-commit btn-do-commit" (click)="doCommit()" [disabled]="!git.commitMessage() || git.committing()">
-                <iconify-icon icon="mdi:check-circle" width="14"></iconify-icon>
+                <iconify-icon icon="lucide:circle-check" width="14"></iconify-icon>
                 {{ (git.committing() ? 'GIT_EXPLORER.Committing' : ((git.stagedFiles()?.length ?? 0) > 0 ? 'SESSIONS.GIT_PANEL.Commit' : 'GIT_EXPLORER.Stage all commit')) | translate }}
               </button>
             </div>
@@ -1249,7 +1250,7 @@ const GRAPH_COLORS = [
       </div>
     </div>
 
-    <!-- ── File context menu ── -->
+    <!-- File context menu -->
     @if (ctxMenuVisible()) {
       <div class="git-ctx-backdrop" (click)="closeCtxMenu()" (contextmenu)="$event.preventDefault(); closeCtxMenu()"></div>
       <div class="git-ctx-menu file-ctx" [style.left.px]="ctxMenuX()" [style.top.px]="ctxMenuY()">
@@ -1269,7 +1270,7 @@ const GRAPH_COLORS = [
       </div>
     }
 
-    <!-- ── Discard confirm popup ── -->
+    <!-- Discard confirm popup -->
     @if (discardCtx(); as dc) {
       <div class="git-ctx-backdrop" (click)="closeDiscardConfirm()" (contextmenu)="$event.preventDefault(); closeDiscardConfirm()"></div>
       <div class="git-ctx-menu discard-confirm" [style.left.px]="dc.x" [style.top.px]="dc.y" (click)="$event.stopPropagation()">
@@ -1291,7 +1292,7 @@ const GRAPH_COLORS = [
       </div>
     }
 
-    <!-- ── File diff overlay ── -->
+    <!-- File diff overlay -->
     @if (diffOverlayFile()) {
       <div class="diff-overlay" (click)="closeDiffOverlay()">
         <div class="diff-overlay-panel" (click)="$event.stopPropagation()">
@@ -1300,13 +1301,13 @@ const GRAPH_COLORS = [
               <iconify-icon icon="mdi:file-document-outline" width="16"></iconify-icon>
               {{ diffOverlayFile() }}
             </div>
-            <button class="btn-git-icon" (click)="closeDiffOverlay()">
+            <button [attr.aria-label]="'COMMON.Close' | translate" class="btn-git-icon" (click)="closeDiffOverlay()">
               <iconify-icon icon="mdi:close" width="16"></iconify-icon>
             </button>
           </div>
           <div class="diff-overlay-body">
             @if (diffOverlayLoading()) {
-              <div class="center-loading"><iconify-icon icon="mdi:refresh" width="16" class="spinning"></iconify-icon> {{ 'GIT_EXPLORER.Loading' | translate }}</div>
+              <div class="center-loading"><iconify-icon icon="lucide:refresh-cw" width="16" class="spinning"></iconify-icon> {{ 'GIT_EXPLORER.Loading' | translate }}</div>
             } @else {
               @if (diffOverlayImage(); as img) {
                 <div class="img-diff-compare overlay">
@@ -1337,7 +1338,7 @@ const GRAPH_COLORS = [
                               <span class="dnote-btn" [class.has]="!!wtNoteAt(diffOverlayFile()!, $index)"
                                 (click)="toggleNote(diffOverlayFile()!, $index, line, 'wt')"
                                 [appTooltip]="(wtNoteAt(diffOverlayFile()!, $index) ? 'GIT_EXPLORER.Edit comment' : 'GIT_EXPLORER.Comment line') | translate">
-                                <iconify-icon [icon]="wtNoteAt(diffOverlayFile()!, $index) ? 'mdi:comment' : 'mdi:plus'" width="9"></iconify-icon>
+                                <iconify-icon [icon]="wtNoteAt(diffOverlayFile()!, $index) ? 'mdi:comment' : 'lucide:plus'" width="9"></iconify-icon>
                               </span>
                             } @else {
                               <span class="dnote-btn spacer"></span>
@@ -1364,11 +1365,11 @@ const GRAPH_COLORS = [
       </div>
     }
 
-    <!-- ── Review notes: inline editor slot, reused by both diff views ── -->
+    <!-- Review notes: inline editor slot, reused by both diff views -->
     <ng-template #noteSlotTpl let-key="key">
       @if (editingKey() === key) {
         <div class="dnote-box" (click)="$event.stopPropagation()">
-          <textarea class="dnote-input" rows="2" [(ngModel)]="noteDraft"
+          <textarea aria-label="Line comment" class="dnote-input" rows="2" [(ngModel)]="noteDraft"
             [placeholder]="'GIT_EXPLORER.Note placeholder' | translate"
             (keydown)="onNoteKeydown($event)"></textarea>
           <div class="dnote-actions">
@@ -1381,10 +1382,10 @@ const GRAPH_COLORS = [
         </div>
       } @else {
         @if (noteByKey(key); as note) {
-        <div class="dnote-chip" (click)="editNote(key)">
+        <div appA11yClick class="dnote-chip" (click)="editNote(key)">
           <iconify-icon icon="mdi:comment-text-outline" width="11"></iconify-icon>
           <span class="dnote-chip-text">{{ note.text }}</span>
-          <button class="dnote-chip-x" (click)="$event.stopPropagation(); deleteNote(key)">
+          <button [attr.aria-label]="'COMMON.Delete' | translate" class="dnote-chip-x" (click)="$event.stopPropagation(); deleteNote(key)">
             <iconify-icon icon="mdi:close" width="10"></iconify-icon>
           </button>
         </div>
@@ -1392,7 +1393,7 @@ const GRAPH_COLORS = [
       }
     </ng-template>
 
-    <!-- ── Review bar: ships every note back to the agent as one prompt ── -->
+    <!-- Review bar: ships every note back to the agent as one prompt -->
     @if (notes().length > 0) {
       <div class="dnote-bar">
         <iconify-icon icon="mdi:comment-multiple-outline" width="14"></iconify-icon>
@@ -1435,7 +1436,7 @@ const GRAPH_COLORS = [
             <span class="bcm-branch-name">{{ 'GIT_EXPLORER.New branch at' | translate: { hash: branchCtxCommit()?.shortHash } }}</span>
           </div>
           <div class="bcm-form">
-            <input class="bcm-input" [(ngModel)]="ctxInputName" placeholder="branch-name" (keydown.enter)="doCreateBranchHere()" />
+            <input aria-label="Branch name" class="bcm-input" [(ngModel)]="ctxInputName" placeholder="branch-name" (keydown.enter)="doCreateBranchHere()" />
             <div class="bcm-form-actions">
               <button class="bcm-btn" (click)="ctxMode.set('menu')">{{ 'COMMON.Cancel' | translate }}</button>
               <button class="bcm-btn primary" [disabled]="!ctxInputName.trim() || !!ctxBusy()" (click)="doCreateBranchHere()">{{ 'GIT_EXPLORER.Create checkout enter' | translate }}</button>
@@ -1448,8 +1449,8 @@ const GRAPH_COLORS = [
             <span class="bcm-branch-name">{{ 'GIT_EXPLORER.New tag at' | translate: { hash: branchCtxCommit()?.shortHash } }}</span>
           </div>
           <div class="bcm-form">
-            <input class="bcm-input" [(ngModel)]="ctxInputName" placeholder="v1.2.3" (keydown.enter)="doCreateTagHere()" />
-            <input class="bcm-input" [(ngModel)]="ctxInputMsg" [placeholder]="'GIT_EXPLORER.Tag message placeholder' | translate" (keydown.enter)="doCreateTagHere()" />
+            <input aria-label="Tag name" class="bcm-input" [(ngModel)]="ctxInputName" placeholder="v1.2.3" (keydown.enter)="doCreateTagHere()" />
+            <input [attr.aria-label]="'GIT_EXPLORER.Tag message placeholder' | translate" class="bcm-input" [(ngModel)]="ctxInputMsg" [placeholder]="'GIT_EXPLORER.Tag message placeholder' | translate" (keydown.enter)="doCreateTagHere()" />
             <div class="bcm-form-actions">
               <button class="bcm-btn" (click)="ctxMode.set('menu')">{{ 'COMMON.Cancel' | translate }}</button>
               <button class="bcm-btn primary" [disabled]="!ctxInputName.trim() || !!ctxBusy()" (click)="doCreateTagHere()">{{ 'GIT_EXPLORER.Create tag enter' | translate }}</button>
@@ -1462,7 +1463,7 @@ const GRAPH_COLORS = [
             <span class="bcm-branch-name">{{ 'GIT_EXPLORER.Rename title' | translate: { branch: branchCtxBranch() } }}</span>
           </div>
           <div class="bcm-form">
-            <input class="bcm-input" [(ngModel)]="ctxInputName" placeholder="new-name" (keydown.enter)="doRenameBranch()" />
+            <input aria-label="New name" class="bcm-input" [(ngModel)]="ctxInputName" placeholder="new-name" (keydown.enter)="doRenameBranch()" />
             <div class="bcm-form-actions">
               <button class="bcm-btn" (click)="ctxMode.set('menu')">{{ 'COMMON.Cancel' | translate }}</button>
               <button class="bcm-btn primary" [disabled]="!ctxInputName.trim() || !!ctxBusy()" (click)="doRenameBranch()">{{ 'GIT_EXPLORER.Rename enter' | translate }}</button>
@@ -1475,7 +1476,7 @@ const GRAPH_COLORS = [
             <span class="bcm-branch-name">{{ 'GIT_EXPLORER.Edit last message' | translate }}</span>
           </div>
           <div class="bcm-form">
-            <input class="bcm-input" [(ngModel)]="ctxInputMsg" [placeholder]="'GIT_EXPLORER.Commit message placeholder' | translate" (keydown.enter)="doRewordHead(false)" />
+            <input [attr.aria-label]="'GIT_EXPLORER.Commit message placeholder' | translate" class="bcm-input" [(ngModel)]="ctxInputMsg" [placeholder]="'GIT_EXPLORER.Commit message placeholder' | translate" (keydown.enter)="doRewordHead(false)" />
             <div class="bcm-form-actions">
               <button class="bcm-btn" (click)="ctxMode.set('menu')">{{ 'COMMON.Cancel' | translate }}</button>
               <button class="bcm-btn primary" [disabled]="!ctxInputMsg.trim() || !!ctxBusy()" (click)="doRewordHead(false)">{{ 'GIT_EXPLORER.Update enter' | translate }}</button>
@@ -1634,7 +1635,7 @@ const GRAPH_COLORS = [
     <!-- Feedback toast for context-menu git operations -->
     @if (gitToast(); as toast) {
       <div class="git-toast" [class.err]="toast.kind === 'err'">
-        <iconify-icon [icon]="toast.kind === 'err' ? 'mdi:alert-circle-outline' : 'mdi:check-circle-outline'" width="14"></iconify-icon>
+        <iconify-icon [icon]="toast.kind === 'err' ? 'lucide:circle-alert' : 'mdi:check-circle-outline'" width="14"></iconify-icon>
         <span>{{ toast.text }}</span>
         @if (toast.action; as action) {
           <button class="git-toast-action" (click)="gitToast.set(null); action.run()">{{ action.label }}</button>
@@ -1655,7 +1656,7 @@ const GRAPH_COLORS = [
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
-    /* ═════ ROOT ═════ */
+    /* ROOT */
     .git-explorer {
       display: flex; flex-direction: column;
       height: 100vh; width: 100vw;
@@ -1663,7 +1664,7 @@ const GRAPH_COLORS = [
       color: var(--po-text-primary);
     }
 
-    /* ═════ TOP BAR ═════ */
+    /* TOP BAR */
     .git-topbar {
       display: flex; align-items: center; justify-content: space-between;
       padding: 0.45rem 1rem;
@@ -1703,7 +1704,7 @@ const GRAPH_COLORS = [
       background: rgba(88,166,255,0.12); color: var(--po-info); font-family: monospace;
     }
 
-    /* ── Worktree switcher (topbar) ── */
+    /* Worktree switcher (topbar) */
     .wt-switch-btn.in-linked { background: rgba(210,153,34,0.14); color: var(--po-warning, #d29922); }
     .wt-count {
       font-size: 0.55rem; font-weight: 700; padding: 0 4px; border-radius: 3px;
@@ -1763,7 +1764,7 @@ const GRAPH_COLORS = [
     }
     .wt-menu .new-branch-form { justify-content: flex-end; }
 
-    /* ── Branch switcher (topbar) ── */
+    /* Branch switcher (topbar) */
     .branch-switcher { position: relative; display: inline-flex; }
     .branch-switch-btn {
       border: 1px solid transparent; cursor: pointer;
@@ -1852,7 +1853,7 @@ const GRAPH_COLORS = [
       display: flex; align-items: center; justify-content: center;
       width: 28px; height: 28px; flex-shrink: 0;
       background: rgba(188,140,255,0.08); border: 1px solid rgba(188,140,255,0.3);
-      border-radius: 4px; color: #bc8cff; cursor: pointer;
+      border-radius: 4px; color: var(--po-accent-text); cursor: pointer;
     }
     .btn-branch-ai:hover:not(:disabled) { background: rgba(188,140,255,0.18); }
     .btn-branch-ai:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -1927,14 +1928,14 @@ const GRAPH_COLORS = [
       margin-left: 0.3rem;
       background: rgba(188,140,255,0.08);
       border-color: rgba(188,140,255,0.3);
-      color: #bc8cff;
+      color: var(--po-accent-text);
     }
     .btn-fix-topbar:hover { background: rgba(188,140,255,0.2); }
 
     .btn-fix-inline {
       background: rgba(188,140,255,0.1) !important;
       border-color: rgba(188,140,255,0.4) !important;
-      color: #bc8cff !important;
+      color: var(--po-accent-text) !important;
     }
     .btn-fix-inline:hover { background: rgba(188,140,255,0.22) !important; }
 
@@ -1957,7 +1958,7 @@ const GRAPH_COLORS = [
       opacity: 0.7;
     }
 
-    /* ═════ CLONE PANEL ═════ */
+    /* CLONE PANEL */
     .clone-panel {
       flex-shrink: 0;
       border-bottom: 1px solid var(--po-border-subtle);
@@ -2059,13 +2060,13 @@ const GRAPH_COLORS = [
 
     .btn-ai-resolver-inline {
       display: flex; align-items: center; gap: 0.25rem;
-      background: linear-gradient(90deg, rgba(110,86,207,0.22), rgba(166,114,255,0.22));
+      background: var(--po-accent-muted-bg);
       border: 1px solid rgba(166,114,255,0.45);
-      color: #cbb6ff; border-radius: 4px; padding: 0.15rem 0.55rem;
+      color: var(--po-accent-text); border-radius: 4px; padding: 0.15rem 0.55rem;
       font-size: 0.65rem; cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
     .btn-ai-resolver-inline:hover:not(:disabled) {
-      background: linear-gradient(90deg, rgba(110,86,207,0.34), rgba(166,114,255,0.34));
+      background: color-mix(in srgb, var(--po-accent) 22%, transparent);
     }
     .btn-ai-resolver-inline:disabled { opacity: 0.6; cursor: not-allowed; }
     .ai-resolver-log {
@@ -2079,7 +2080,7 @@ const GRAPH_COLORS = [
     @keyframes aiStepIn { from { opacity: 0; transform: translateX(-3px); } to { opacity: 1; transform: none; } }
     .ai-resolver-working {
       display: flex; align-items: center; gap: 0.35rem;
-      color: #cbb6ff; font-weight: 500; padding-bottom: 0.1rem;
+      color: var(--po-accent-text); font-weight: 500; padding-bottom: 0.1rem;
     }
     .ai-resolver-working iconify-icon { color: #a672ff; flex-shrink: 0; }
     .ai-resolver-dots { display: inline-flex; gap: 2px; margin-left: 1px; }
@@ -2105,7 +2106,7 @@ const GRAPH_COLORS = [
     .mini-terminal-input-row {
       display: flex; align-items: center; gap: 0.3rem;
       padding: 0.3rem 0.6rem; border-top: 1px solid rgba(139,148,158,0.15);
-      background: rgba(13,17,23,0.6);
+      background: var(--po-bg-1);
     }
     .mini-terminal-prompt { color: var(--po-success); font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.65rem; }
     .mini-terminal-input {
@@ -2120,10 +2121,10 @@ const GRAPH_COLORS = [
     .btn-mini-run:hover { color: var(--po-success); }
     .btn-mini-run:disabled { color: var(--po-text-tertiary); cursor: not-allowed; }
 
-    /* ═════ MAIN 3-COL ═════ */
+    /* MAIN 3-COL */
     .git-content { flex: 1; display: flex; min-height: 0; }
 
-    /* ═════ LEFT SIDEBAR ═════ */
+    /* LEFT SIDEBAR */
     .sidebar-left {
       width: 200px; flex-shrink: 0; display: flex; flex-direction: column;
       border-right: 1px solid var(--po-border-subtle);
@@ -2154,7 +2155,7 @@ const GRAPH_COLORS = [
     .sb-merge-btn:hover {
       background: rgba(139, 92, 246, 0.22);
       border-color: rgba(139, 92, 246, 0.5);
-      color: white;
+      color: var(--po-text-primary);
     }
 
     /* Branch right-click context menu (GitKraken-style) */
@@ -2195,13 +2196,13 @@ const GRAPH_COLORS = [
     .bcm-item:hover { background: rgba(99, 102, 241, 0.1); }
     .bcm-item strong { color: rgba(196, 181, 253, 1); font-weight: 600; }
     .bcm-item:disabled { opacity: 0.45; cursor: default; }
-    .bcm-item.bcm-danger { color: #f85149; }
-    .bcm-item.bcm-danger strong { color: #f85149; }
+    .bcm-item.bcm-danger { color: var(--po-error); }
+    .bcm-item.bcm-danger strong { color: var(--po-error); }
     .bcm-item.bcm-danger:hover { background: rgba(248, 81, 73, 0.12); }
     .bcm-item.bcm-sub { padding-left: 2rem; font-size: 0.7rem; }
     .bcm-chevron { margin-left: auto; opacity: 0.5; flex-shrink: 0; }
     .bcm-sep { height: 1px; background: var(--po-border-subtle, rgba(255,255,255,0.06)); margin: 0.25rem 0.2rem; }
-    .bcm-danger-header { color: #f85149; }
+    .bcm-danger-header { color: var(--po-error); }
     .bcm-confirm-text {
       padding: 0.45rem 0.55rem;
       font-size: 0.7rem; line-height: 1.4;
@@ -2236,7 +2237,7 @@ const GRAPH_COLORS = [
     .bcm-btn.danger {
       background: rgba(248, 81, 73, 0.15);
       border-color: rgba(248, 81, 73, 0.4);
-      color: #f85149;
+      color: var(--po-error);
     }
     .bcm-btn.danger:hover { background: rgba(248, 81, 73, 0.28); }
     .bcm-btn:disabled { opacity: 0.5; cursor: default; }
@@ -2259,7 +2260,7 @@ const GRAPH_COLORS = [
       font-size: 0.72rem; font-weight: 500;
       box-shadow: 0 10px 30px rgba(0,0,0,0.45);
     }
-    .git-toast.err { border-color: rgba(248, 81, 73, 0.45); color: #f85149; }
+    .git-toast.err { border-color: rgba(248, 81, 73, 0.45); color: var(--po-error); }
     .git-toast span { white-space: normal; }
     .git-toast-action {
       flex-shrink: 0; margin-left: 0.3rem;
@@ -2299,7 +2300,7 @@ const GRAPH_COLORS = [
     .sb-new-branch-btn:hover {
       background: rgba(63,185,80,0.22);
       border-color: rgba(63,185,80,0.5);
-      color: white;
+      color: var(--po-text-primary);
     }
     .sb-checkout-btn {
       display: inline-flex; align-items: center; justify-content: center;
@@ -2313,7 +2314,7 @@ const GRAPH_COLORS = [
     .sb-checkout-btn:disabled { opacity: 0.3; cursor: not-allowed; }
     .sb-empty { padding: 0.5rem 1.4rem; font-size: 0.65rem; color: var(--po-text-secondary); }
 
-    /* ═════ CENTER PANEL ═════ */
+    /* CENTER PANEL */
     .center-panel { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     .center-loading {
       flex: 1; display: flex; flex-direction: column; align-items: center;
@@ -2353,7 +2354,7 @@ const GRAPH_COLORS = [
     .gtb-more { opacity: 0.7; flex-shrink: 0; }
     .gtb-sync { color: var(--po-success); flex-shrink: 0; }
     .graph-tip-badge.k-head { border-color: rgba(63,185,80,0.6); color: var(--po-success); }
-    .graph-tip-badge.k-local { border-color: rgba(99,102,241,0.55); color: #a5b4fc; border-style: dashed; }
+    .graph-tip-badge.k-local { border-color: rgba(99,102,241,0.55); color: var(--po-accent-text); border-style: dashed; }
     .graph-tip-badge.k-synced { border-color: rgba(88,166,255,0.45); color: var(--po-info); }
     .graph-tip-badge.k-remote { border-color: rgba(139,148,158,0.45); color: var(--po-text-secondary); border-style: dashed; }
     .graph-tip-badge.ref-filtered { box-shadow: 0 0 0 1px var(--po-info); }
@@ -2391,7 +2392,7 @@ const GRAPH_COLORS = [
     }
     .ref-badge.ref-remote:hover { background: rgba(139,148,158,0.2); }
     .ref-badge.ref-local {
-      background: rgba(99,102,241,0.14); color: #a5b4fc;
+      background: rgba(99,102,241,0.14); color: var(--po-accent-text);
       border-color: rgba(99,102,241,0.35);
       border-style: dashed;                        /* local-only: not pushed yet */
     }
@@ -2427,7 +2428,7 @@ const GRAPH_COLORS = [
     .merge-badge {
       display: inline-flex; align-items: center; gap: 2px;
       font-size: 0.5rem; font-weight: 700; padding: 1px 5px; border-radius: 3px;
-      background: rgba(188,140,255,0.12); color: #bc8cff;
+      background: rgba(188,140,255,0.12); color: var(--po-accent-text);
       text-transform: uppercase; white-space: nowrap; flex-shrink: 0;
     }
     .commit-date { font-size: 0.6rem; color: var(--po-text-secondary); white-space: nowrap; }
@@ -2436,7 +2437,7 @@ const GRAPH_COLORS = [
       padding: 0.5rem; font-size: 0.7rem; color: var(--po-text-secondary);
     }
 
-    /* ── Commit detail pane (bottom of center) ── */
+    /* Commit detail pane (bottom of center) */
     .commit-detail-pane {
       border-top: 2px solid var(--po-info); max-height: 45vh;
       display: flex; flex-direction: column; flex-shrink: 0;
@@ -2592,7 +2593,7 @@ const GRAPH_COLORS = [
     .dline-del .dlpfx { color: var(--po-error); }
     .dline-hunk { background: rgba(88,166,255,0.08); color: var(--po-info); font-style: italic; }
 
-    /* ── Review notes (annotate the agent's diff) ── */
+    /* Review notes (annotate the agent's diff) */
     .dline-row { min-width: fit-content; }
     .dnote-btn {
       width: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
@@ -2656,7 +2657,7 @@ const GRAPH_COLORS = [
     .dnote-bar-btn.primary:hover { filter: brightness(1.1); color: #fff; }
     .overlay-body { padding: 0.35rem 0.5rem; }
 
-    /* ═════ RIGHT SIDEBAR ═════ */
+    /* RIGHT SIDEBAR */
     .sidebar-right {
       width: 280px; flex-shrink: 0; display: flex; flex-direction: column;
       border-left: 1px solid var(--po-border-subtle);
@@ -2760,7 +2761,7 @@ const GRAPH_COLORS = [
       padding: 0.6rem; font-size: 0.68rem; color: var(--po-text-secondary);
     }
 
-    /* ── Commit block ── */
+    /* Commit block */
     .wr-commit-section {
       border-top: 1px solid var(--po-border-subtle);
       padding: 0.5rem 0.6rem; flex-shrink: 0;
@@ -2782,7 +2783,7 @@ const GRAPH_COLORS = [
       border: 1px solid; border-radius: 4px; cursor: pointer; transition: all var(--po-duration-fast);
     }
     .btn-wr-commit:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-ai-msg { border-color: rgba(188,140,255,0.3); background: rgba(188,140,255,0.08); color: #bc8cff; }
+    .btn-ai-msg { border-color: rgba(188,140,255,0.3); background: rgba(188,140,255,0.08); color: var(--po-accent-text); }
     .btn-ai-msg:hover:not(:disabled) { background: rgba(188,140,255,0.18); }
     .btn-do-commit { border-color: rgba(63,185,80,0.3); background: rgba(63,185,80,0.08); color: var(--po-success); flex: 1; justify-content: center; }
     .btn-do-commit:hover:not(:disabled) { background: rgba(63,185,80,0.18); }
@@ -2790,7 +2791,7 @@ const GRAPH_COLORS = [
     .wr-feedback { font-size: 0.63rem; padding: 0.2rem 0; margin-top: 0.2rem; }
     .wr-feedback.error { color: var(--po-error); }
 
-    /* ═════ DIFF OVERLAY ═════ */
+    /* DIFF OVERLAY */
     .diff-overlay {
       position: fixed; inset: 0; z-index: 10000;
       background: rgba(0,0,0,0.6);
@@ -2824,7 +2825,7 @@ const GRAPH_COLORS = [
     .diff-line-meta { color: var(--po-text-secondary); }
     .diff-line-ctx { color: var(--po-text-primary); }
 
-    /* ═════ IMAGE DIFF PREVIEW ═════ */
+    /* IMAGE DIFF PREVIEW */
     .img-diff-compare {
       display: flex; gap: 12px; align-items: stretch; justify-content: center;
       padding: 12px; flex-wrap: wrap;
@@ -2837,6 +2838,7 @@ const GRAPH_COLORS = [
     .img-diff-pane img {
       max-width: 100%; max-height: 45vh; object-fit: contain;
       border: 1px solid var(--po-border-subtle); border-radius: 4px;
+      /* reason: checkerboard behind images shows transparency */
       background: repeating-conic-gradient(#23242e 0% 25%, #1a1b23 0% 50%) 0 0 / 16px 16px;
     }
     .img-diff-label {
@@ -2854,7 +2856,7 @@ const GRAPH_COLORS = [
       padding: 10px 12px; font-style: italic;
     }
 
-    /* ═════ FILE CONTEXT MENU ═════ */
+    /* FILE CONTEXT MENU */
     .git-ctx-backdrop {
       position: fixed; inset: 0; z-index: 9998;
     }
@@ -2902,7 +2904,7 @@ const GRAPH_COLORS = [
     }
     .search-match-count.none { background: rgba(248,81,73,0.15); color: var(--po-error); }
 
-    /* ═════ UTILS ═════ */
+    /* UTILS */
     .spinning { animation: spin 1s linear infinite; }
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .text-muted { color: var(--po-text-secondary) !important; }
@@ -3185,7 +3187,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     this.closeBranchCtx();
   }
 
-  // ── Sync status: ahead/behind vs upstream + background fetch ──
+  // Sync status: ahead/behind vs upstream + background fetch
 
   syncInfo = signal<{ ahead: number; behind: number; upstream: string } | null>(null);
   fetching = signal(false);
@@ -3223,9 +3225,9 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ── History ──
+  // History
 
-  // ── Search / Solo dimming ──
+  // Search / Solo dimming
   // Rows are never removed (that would desync the graph lines, which are indexed
   // on the full commit list): non-matching rows are dimmed instead, keeping the
   // topology readable while searching — same pattern as dedicated git clients.
@@ -3358,7 +3360,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     this.loadHistory();
   }
 
-  // ── Worktrees ──
+  // Worktrees
 
   worktrees = signal<GitWorktree[]>([]);
   worktreesLoading = signal(false);
@@ -3509,7 +3511,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ── Branch interactions ──
+  // Branch interactions
 
   branchMenuOpen = signal(false);
   createBranchOpen = signal(false);
@@ -3630,7 +3632,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ── Merge: modal + context menu ──
+  // Merge: modal + context menu
 
   mergeModalOpen = signal(false);
   mergeInitialSource = signal<string | null>(null);
@@ -3749,7 +3751,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ── Context-menu git operations ──
+  // Context-menu git operations
 
   showGitToast(kind: 'ok' | 'err', text: string, action?: { label: string; run: () => void }): void {
     this.gitToast.set({ kind, text, action });
@@ -3963,7 +3965,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     this.showGitToast('ok', this.tr('Link copied'));
   }
 
-  // ── Graph dot interactions ──
+  // Graph dot interactions
 
   /** Single click on a dot: select the commit WITHOUT the toggle behavior of the row click,
    *  and stop propagation so the row's (click) doesn't double-fire during a dblclick. */
@@ -3995,7 +3997,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     this.openCommitCtx(evt, tip.branches[0] ?? null, commit);
   }
 
-  // ── Commit detail ──
+  // Commit detail
 
   closeCommitDetail(): void {
     this.detailRequest++;
@@ -4151,7 +4153,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     if (c) this.selectCommit(c);
   }
 
-  // ── Working directory actions ──
+  // Working directory actions
 
   async stageAll(): Promise<void> {
     if (!this.cwd) return;
@@ -4314,7 +4316,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ── Clone ──
+  // Clone
 
   getCloneFullPath(): string {
     const parent = this.cloneParentDir();
@@ -4359,7 +4361,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ── File diff overlay ──
+  // File diff overlay
 
   async viewFileDiff(filePath: string): Promise<void> {
     this.diffOverlayFile.set(filePath);
@@ -4424,7 +4426,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     }
   });
 
-  // ── Review notes ──────────────────────────────────────────────────────────
+  // Review notes
   // Pin a comment to a diff line, then ship every comment back to the agent as
   // one prompt — the file/line context is already on screen, no need to retype it.
 
@@ -4591,7 +4593,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     return 'diff-line-ctx';
   }
 
-  // ── Graph logic ──
+  // Graph logic
 
   // First-parent chains used for graph readability: the checked-out branch line
   // is highlighted, main/master keeps a fixed reserved color.
@@ -4698,7 +4700,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
       const commit = commits[row];
       const lines: { x1: number; y1: number; x2: number; y2: number; color: string; current?: boolean }[] = [];
 
-      // ── Step 1: Which rails terminate at this commit? ──
+      // Step 1: Which rails terminate at this commit?
       const arrivingRails: Rail[] = [];
       const passingRails: Rail[] = [];
       for (const rail of rails) {
@@ -4709,20 +4711,20 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
         }
       }
 
-      // ── Step 2: Draw arriving rails (line from top → commit dot) ──
+      // Step 2: Draw arriving rails (line from top → commit dot)
       const commitX = xOf(commit.col ?? 0);
       for (const rail of arrivingRails) {
         const railX = xOf(rail.col);
         lines.push({ x1: railX, y1: 0, x2: commitX, y2: MID, color: rail.color, current: rail.current });
       }
 
-      // ── Step 3: Draw pass-through rails (vertical top → bottom) ──
+      // Step 3: Draw pass-through rails (vertical top → bottom)
       for (const rail of passingRails) {
         const railX = xOf(rail.col);
         lines.push({ x1: railX, y1: 0, x2: railX, y2: ROW_H, color: rail.color, current: rail.current });
       }
 
-      // ── Step 4: Start new rails for this commit's parents ──
+      // Step 4: Start new rails for this commit's parents
       // Remove arrived rails, keep passing rails
       rails = [...passingRails];
       const usedCols = new Set(rails.map(r => r.col));
@@ -4773,7 +4775,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ── Stat parsing ──
+  // Stat parsing
 
   private parseStat(raw: string): CommitStats {
     const lines = raw.split('\n').filter(l => l.trim());
@@ -4811,7 +4813,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     return Math.max(2, Math.round((count / total) * 50));
   }
 
-  // ── Diff parsing ──
+  // Diff parsing
 
   private parseDiff(raw: string): DiffFile[] {
     const files: DiffFile[] = [];
@@ -4850,7 +4852,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     return files;
   }
 
-  // ── Ref badges (timeline) ──
+  // Ref badges (timeline)
 
   private static MAX_BADGES = 3;
   private badgeCache = new Map<string, RefBadge[]>();
@@ -4941,7 +4943,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     return this.hiddenBadges(commit).map(b => b.full).join('\n');
   }
 
-  // ── Branch-tip info (drives dot decorations + dot interactions) ──
+  // Branch-tip info (drives dot decorations + dot interactions)
 
   graphLegendText =
     'Branch badges mark where each branch is: green = HEAD (you are here) · dashed indigo = local only (not pushed) · solid + cloud = in sync with origin · dashed gray = remote only · click a badge: filter · double-click: checkout · right-click: actions';
@@ -5004,7 +5006,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     this.onBranchContextMenu(evt, badge.ctxBranch, commit);
   }
 
-  // ── Helpers ──
+  // Helpers
 
   statusIcon(status: string): string {
     switch (status) {
@@ -5023,7 +5025,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     return idx >= 0 ? path.substring(idx + 1) : path;
   }
 
-  // ── File tree helpers ──
+  // File tree helpers
 
   isNodeExpanded(section: string, fullPath: string): boolean {
     const expanded = section === 'staged' ? this.expandedStagedFolders() : this.expandedUnstagedFolders();
@@ -5096,7 +5098,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     } catch { return iso; }
   }
 
-  // ── Context menu ──
+  // Context menu
 
   /** Clamp popup coords inside the viewport using an estimated size (pre-render). */
   private clampToViewport(x: number, y: number, estW: number, estH: number): { x: number; y: number } {
@@ -5162,7 +5164,7 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
     this.openDiscardConfirm(x, y, file);
   }
 
-  // ── Discard changes (with confirm) ──
+  // Discard changes (with confirm)
 
   discardCtx = signal<{ x: number; y: number; file: { path: string; status: string } | null } | null>(null);
   discardBusy = signal(false);

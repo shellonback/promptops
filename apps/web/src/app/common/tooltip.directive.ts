@@ -1,4 +1,5 @@
 import {
+  AfterViewInit,
   Directive,
   ElementRef,
   Input,
@@ -12,13 +13,16 @@ import {
   selector: '[appTooltip]',
   standalone: true,
 })
-export class TooltipDirective implements OnDestroy, OnChanges {
+export class TooltipDirective implements AfterViewInit, OnDestroy, OnChanges {
   @Input('appTooltip') text = '';
   /** 'right': beside the host instead of above it (lists the tooltip must not cover). */
   @Input() appTooltipPlacement: 'top' | 'right' = 'top';
 
   private tooltipEl: HTMLElement | null = null;
   private showTimer: ReturnType<typeof setTimeout> | null = null;
+  /** True when this directive wrote the host's aria-label (icon-only host). */
+  private ownsAriaLabel = false;
+  private ownedLabel = '';
 
   constructor(private el: ElementRef, private renderer: Renderer2) {}
 
@@ -26,6 +30,63 @@ export class TooltipDirective implements OnDestroy, OnChanges {
     if (this.tooltipEl) {
       this.tooltipEl.textContent = this.text;
     }
+    this.syncAriaLabel();
+  }
+
+  ngAfterViewInit(): void {
+    this.syncAriaLabel();
+  }
+
+  /**
+   * An icon-only control gets its accessible name from the tooltip text.
+   * Hosts with visible text, or with their own aria-label/aria-labelledby,
+   * are left alone so their name never changes.
+   */
+  private syncAriaLabel(): void {
+    const host = this.el.nativeElement as HTMLElement;
+    if (!host?.setAttribute) return;
+    // A label written by the template after ours wins: stop managing it.
+    if (this.ownsAriaLabel && host.getAttribute('aria-label') !== this.ownedLabel) {
+      this.ownsAriaLabel = false;
+      return;
+    }
+    if (!this.ownsAriaLabel) {
+      if (host.hasAttribute('aria-label') || host.hasAttribute('aria-labelledby')) return;
+      if ((host.textContent ?? '').trim()) return;
+    }
+    if (this.text) {
+      host.setAttribute('aria-label', this.text);
+      this.ownsAriaLabel = true;
+      this.ownedLabel = this.text;
+    } else if (this.ownsAriaLabel) {
+      host.removeAttribute('aria-label');
+      this.ownsAriaLabel = false;
+      this.ownedLabel = '';
+    }
+  }
+
+  /** Keyboard users see the tooltip too; a mouse click focus does not open it. */
+  @HostListener('focusin')
+  onFocusIn(): void {
+    if (!this.text) return;
+    const host = this.el.nativeElement as HTMLElement;
+    let keyboardFocus = false;
+    try {
+      keyboardFocus = host.matches(':focus-visible') || !!host.querySelector(':focus-visible');
+    } catch {
+      keyboardFocus = false;
+    }
+    if (keyboardFocus) this.show();
+  }
+
+  @HostListener('focusout')
+  onFocusOut(): void {
+    this.hide();
+  }
+
+  @HostListener('keydown.escape')
+  onEscape(): void {
+    this.hide();
   }
 
   @HostListener('mouseenter')

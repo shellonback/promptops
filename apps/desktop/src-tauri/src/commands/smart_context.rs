@@ -1333,8 +1333,8 @@ pub struct EnhancePromptResponse {
 /// intent:generate-plan — `${systemPrompt}\n\n${userMessage}` → spawnProvider →
 /// extract the first `{…}` block (regex /\{[\s\S]*\}/) → JSON.parse.
 ///
-/// AI call via spawn_provider (CLI, full context). cwd = the process's
-/// current directory.
+/// AI call via spawn_provider (CLI, full context). cwd = the session's
+/// project folder, or the process's current directory.
 /// Sync Tauri commands run on the main thread: a provider call that takes a
 /// minute would freeze every window. These run on a blocking worker.
 #[tauri::command]
@@ -1343,9 +1343,10 @@ pub async fn intent_generate_plan(
     system_prompt: String,
     user_message: String,
     provider: String,
+    cwd: Option<String>,
 ) -> Result<GeneratePlanResponse, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        intent_generate_plan_blocking(app, system_prompt, user_message, provider)
+        intent_generate_plan_blocking(app, system_prompt, user_message, provider, cwd)
     })
     .await
     .map_err(|e| e.to_string())?
@@ -1356,11 +1357,17 @@ fn intent_generate_plan_blocking(
     system_prompt: String,
     user_message: String,
     provider: String,
+    cwd: Option<String>,
 ) -> Result<GeneratePlanResponse, String> {
     let full_prompt = format!("{system_prompt}\n\n{user_message}");
-    let cwd = std::env::current_dir()
-        .map(|p| p.to_string_lossy().to_string())
-        .unwrap_or_else(|_| ".".to_string());
+    // Project folder of the session: the planner sees the real repository, not the app's.
+    let cwd = cwd
+        .filter(|c| !c.trim().is_empty() && std::path::Path::new(c).is_dir())
+        .unwrap_or_else(|| {
+            std::env::current_dir()
+                .map(|p| p.to_string_lossy().to_string())
+                .unwrap_or_else(|_| ".".to_string())
+        });
 
     // AI call, killed after INTENT_TIMEOUT_SECS.
     let result = match spawn_provider(&provider, &full_prompt, &cwd) {

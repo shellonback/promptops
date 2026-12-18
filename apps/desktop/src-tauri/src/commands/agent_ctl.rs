@@ -144,6 +144,8 @@ const MAX_SPAWNS_PER_WINDOW: usize = 20;
 const MAX_PROMPTS_PER_WINDOW: usize = 60;
 const MAX_KEYS_PER_WINDOW: usize = 600;
 const MAX_BENCH_PER_WINDOW: usize = 60;
+/// Browser actions (snapshot, click, fill…): one verification pass uses dozens.
+const MAX_BROWSER_ACTIONS_PER_WINDOW: usize = 600;
 /// Prompt-counter credit for prompts via ctl: at most `CREDIT_MAX` per
 /// `CREDIT_WINDOW`, app-wide.
 const CREDIT_WINDOW: Duration = Duration::from_secs(300);
@@ -462,6 +464,40 @@ pub fn note_hook(session_id: &str, event_name: &str, event: &Value) {
     }
 }
 
+// ── Hook: `open <local url>` ends up in the app's browser ───────────
+
+/// PreToolUse of a shell command that would open a local URL in the system
+/// browser: the app opens it in its own browser (session pane) and returns the
+/// reason the hook uses to deny the command to the agent. `None` = not ours.
+pub fn redirect_local_open(app: &AppHandle, session_id: &str, event: &Value) -> Option<String> {
+    if event.get("hook_event_name").and_then(Value::as_str) != Some("PreToolUse")
+        || session_id.is_empty()
+    {
+        return None;
+    }
+    if !matches!(
+        event.get("tool_name").and_then(Value::as_str),
+        Some("Bash" | "shell" | "run_shell_command")
+    ) {
+        return None;
+    }
+    let command = event.get("tool_input")?.get("command")?.as_str()?;
+    let (url, pure) = crate::commands::browser_ctl::local_open_command(command)?;
+    if !pure {
+        return Some(format!(
+            "PromptOps: do not open {url} with the system browser. Run the command again without the open part, then open the page with the promptops_browser_open tool (or `promptops ctl browser open --url {url}`): the user sees it in the Browser pane of the session."
+        ));
+    }
+    let subs = app.state::<Arc<SubAgentManager>>().inner().clone();
+    let parent = subs
+        .resolve_parent_session(session_id)
+        .unwrap_or_else(|| session_id.to_string());
+    crate::commands::browser_ctl::open_in_background(app, parent, url.clone());
+    Some(format!(
+        "PromptOps opened {url} in its own browser, in the Browser pane next to you: the user sees it there, so this command was not run and nothing else needs opening. To look at or verify the page use the promptops_browser_* tools (or `promptops ctl browser snapshot`)."
+    ))
+}
+
 // ── Replies ──────────────────────────────────────────────────────────
 
 type Reply = (&'static str, Value);
@@ -590,6 +626,9 @@ pub fn handle(app: &AppHandle, method: &str, url: &str, body: &str, header_token
         "/ctl/agent/bench" => ctx.bench(&payload),
         "/ctl/cli/llm-key" => cli_llm_key(credential),
         "/ctl/automation/create" => ctx.automation_create(&payload),
+        path if path.starts_with("/ctl/browser/") => {
+            ctx.browser(&path["/ctl/browser/".len()..], &payload)
+        }
         _ => fail("404 Not Found", "not_found", "unknown control endpoint"),
     }
 }
@@ -1265,6 +1304,36 @@ impl Ctx<'_> {
                 "timeout",
                 "the user has not confirmed yet: the filled form is still open in the Automations panel, nothing is scheduled until they press Create. Do not call again: tell the user",
             ),
+        }
+    }
+
+    /// Browser of the session: same Chrome as the mirror, dedicated agent profile.
+    /// No extra authority on the machine: only http(s) pages in that profile.
+    fn browser(&self, verb: &str, payload: &Value) -> Reply {
+        if !rate_allows(
+            &self.parent,
+            "browser",
+            MAX_BROWSER_ACTIONS_PER_WINDOW,
+            RATE_WINDOW,
+        ) {
+            return rate_limited("browser actions");
+        }
+        match crate::commands::browser_ctl::run(self.app, &self.parent, verb, payload) {
+            Ok(result) => {
+                // The UI marks the session's Browser tab while the agent is using it.
+                use tauri::Emitter;
+                let _ = self.app.emit(
+                    "ctl:browser-activity",
+                    json!({ "parentSessionId": self.parent, "verb": verb }),
+                );
+                ok(result)
+            }
+            Err(("url_forbidden", message)) => fail("403 Forbidden", "url_forbidden", message),
+            Err(("invalid_request", message)) => {
+                fail("400 Bad Request", "invalid_request", message)
+            }
+            Err(("not_found", message)) => fail("404 Not Found", "not_found", message),
+            Err((code, message)) => fail("409 Conflict", code, message),
         }
     }
 

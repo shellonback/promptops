@@ -1,6 +1,7 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, HostListener, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { A11yClickDirective } from '@common/a11y-click.directive';
 import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import {
   VOICE_COMMANDS,
@@ -24,12 +25,12 @@ const SUPPORTED_PATTERN_LANGS: SupportedLang[] = ['it', 'en'];
 @Component({
   selector: 'app-voice-commands-guide-modal',
   standalone: true,
-  imports: [FormsModule, TranslateModule],
+  imports: [FormsModule, TranslateModule, A11yClickDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <div class="modal-header">
       <h4 class="modal-title">
-        <iconify-icon icon="solar:microphone-bold-duotone" width="22"></iconify-icon>
+        <iconify-icon icon="lucide:mic" width="22"></iconify-icon>
         {{ 'voice.guide.title' | translate }}
       </h4>
       <button type="button" class="btn-close" [attr.aria-label]="'COMMON.Close' | translate" (click)="activeModal.dismiss()"></button>
@@ -39,7 +40,7 @@ const SUPPORTED_PATTERN_LANGS: SupportedLang[] = ['it', 'en'];
       @if (shortcutChecked() && !shortcutEnabled()) {
         <div class="shortcut-banner">
           <div class="shortcut-banner-content">
-            <iconify-icon icon="solar:command-bold-duotone" width="22"></iconify-icon>
+            <iconify-icon icon="lucide:command" width="22"></iconify-icon>
             <div>
               <strong>{{ 'voice.guide.banner_title' | translate }}</strong>
               <p>{{ 'voice.guide.banner_body' | translate }}</p>
@@ -51,12 +52,12 @@ const SUPPORTED_PATTERN_LANGS: SupportedLang[] = ['it', 'en'];
         </div>
       } @else if (shortcutEnabled()) {
         <p class="hint">
-          <iconify-icon icon="solar:command-bold" width="14"></iconify-icon>
+          <iconify-icon icon="lucide:command" width="14"></iconify-icon>
           {{ 'voice.guide.shortcut_hint' | translate }}
         </p>
       } @else {
         <p class="hint">
-          <iconify-icon icon="solar:mouse-bold" width="14"></iconify-icon>
+          <iconify-icon icon="lucide:mouse" width="14"></iconify-icon>
           {{ 'voice.guide.click_hint' | translate }}
         </p>
       }
@@ -67,6 +68,7 @@ const SUPPORTED_PATTERN_LANGS: SupportedLang[] = ['it', 'en'];
         [ngModel]="search()"
         (ngModelChange)="search.set($event)"
         [placeholder]="'voice.guide.search_placeholder' | translate"
+        [attr.aria-label]="'voice.guide.search_placeholder' | translate"
         autofocus
       />
 
@@ -92,25 +94,25 @@ const SUPPORTED_PATTERN_LANGS: SupportedLang[] = ['it', 'en'];
             <div class="cmd-list">
               @for (cmd of filteredByCategory()[cat]; track cmd.id) {
                 <div class="cmd-row" [class.expanded]="expandedId() === cmd.id">
-                  <code class="cmd-example" (click)="copyExample(cmd)" [title]="'voice.guide.click_to_copy' | translate">
+                  <code class="cmd-example" appA11yClick (click)="copyExample(cmd)" [title]="'voice.guide.click_to_copy' | translate">
                     "{{ exampleFor(cmd) }}"
                   </code>
                   <span class="cmd-desc">{{ (cmd.i18nKey + '.description') | translate }}</span>
                   <span class="cmd-actions">
                     @if (cmd.requiresConfirmation) {
                       <span class="badge-confirm" [title]="'voice.guide.requires_confirmation' | translate">
-                        <iconify-icon icon="solar:shield-warning-bold" width="12"></iconify-icon>
+                        <iconify-icon icon="lucide:shield-alert" width="12"></iconify-icon>
                       </span>
                     }
                     <button class="cmd-expand" (click)="toggleExpand(cmd.id)" [title]="'voice.guide.all_phrases' | translate">
-                      <iconify-icon [icon]="expandedId() === cmd.id ? 'solar:alt-arrow-up-bold' : 'solar:alt-arrow-down-bold'" width="13"></iconify-icon>
+                      <iconify-icon [icon]="expandedId() === cmd.id ? 'lucide:chevron-up' : 'lucide:chevron-down'" width="13"></iconify-icon>
                     </button>
                   </span>
                 </div>
                 @if (expandedId() === cmd.id) {
                   <div class="cmd-variants">
                     @for (p of allPhrasesFor(cmd); track p) {
-                      <code class="cmd-variant" (click)="copyText(p)">"{{ p }}"</code>
+                      <code class="cmd-variant" appA11yClick (click)="copyText(p)">"{{ p }}"</code>
                     }
                   </div>
                 }
@@ -154,9 +156,9 @@ const SUPPORTED_PATTERN_LANGS: SupportedLang[] = ['it', 'en'];
       transition: background 0.15s, color 0.15s, border-color 0.15s;
       text-transform: capitalize;
     }
-    .cat-chip:hover { color: #8b9cf6; border-color: rgba(99,102,241,0.5); }
+    .cat-chip:hover { color: var(--po-accent-text); border-color: rgba(99,102,241,0.5); }
     .cat-chip.active {
-      background: rgba(99,102,241,0.18); color: #8b9cf6;
+      background: rgba(99,102,241,0.18); color: var(--po-accent-text);
       border-color: rgba(99,102,241,0.6);
     }
     .cmd-actions { display: inline-flex; align-items: center; gap: 0.3rem; justify-content: flex-end; }
@@ -166,7 +168,7 @@ const SUPPORTED_PATTERN_LANGS: SupportedLang[] = ['it', 'en'];
       border: none; background: transparent; color: var(--bs-secondary-color, #8b949e);
       cursor: pointer; padding: 0; transition: background 0.15s, color 0.15s;
     }
-    .cmd-expand:hover { background: rgba(99,102,241,0.15); color: #8b9cf6; }
+    .cmd-expand:hover { background: rgba(99,102,241,0.15); color: var(--po-accent-text); }
     .cmd-variants {
       display: flex; flex-wrap: wrap; gap: 0.3rem;
       padding: 0.3rem 0.3rem 0.55rem;
@@ -175,7 +177,7 @@ const SUPPORTED_PATTERN_LANGS: SupportedLang[] = ['it', 'en'];
     .cmd-variant {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.7rem; padding: 1px 6px; border-radius: 5px;
-      background: rgba(139,92,246,0.07); color: rgba(139,92,246,0.85);
+      background: var(--po-accent-muted-bg); color: var(--po-accent-text);
       cursor: pointer; transition: background 0.15s;
     }
     .cmd-variant:hover { background: rgba(139,92,246,0.2); }
@@ -187,10 +189,10 @@ const SUPPORTED_PATTERN_LANGS: SupportedLang[] = ['it', 'en'];
       display: flex; align-items: center; justify-content: space-between;
       font-weight: 600; font-size: 0.88rem;
     }
-    .cat-title { color: #6366f1; text-transform: capitalize; }
+    .cat-title { color: var(--po-accent-text); text-transform: capitalize; }
     .cat-count {
       font-size: 0.72rem; padding: 1px 7px; border-radius: 8px;
-      background: rgba(99,102,241,0.18); color: #6366f1; font-weight: 700;
+      background: rgba(99,102,241,0.18); color: var(--po-accent-text); font-weight: 700;
     }
     .cmd-list { padding: 0.4rem 0.6rem 0.6rem; }
     .cmd-row {
@@ -204,7 +206,7 @@ const SUPPORTED_PATTERN_LANGS: SupportedLang[] = ['it', 'en'];
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.78rem;
       padding: 2px 6px; border-radius: 5px;
-      background: rgba(139,92,246,0.1); color: #8b5cf6;
+      background: var(--po-accent-muted-bg); color: var(--po-accent-text);
       cursor: pointer; transition: background 0.15s;
     }
     .cmd-example:hover { background: rgba(139,92,246,0.2); }
@@ -212,7 +214,7 @@ const SUPPORTED_PATTERN_LANGS: SupportedLang[] = ['it', 'en'];
     .badge-confirm {
       display: inline-flex; align-items: center; justify-content: center;
       width: 22px; height: 22px; border-radius: 50%;
-      background: rgba(245,158,11,0.15); color: #f59e0b;
+      background: var(--po-warning-bg); color: var(--po-warning);
     }
     .empty {
       text-align: center; padding: 1.5rem; color: var(--bs-secondary-color, #8b949e);
@@ -224,22 +226,22 @@ const SUPPORTED_PATTERN_LANGS: SupportedLang[] = ['it', 'en'];
       border: 1px solid currentColor; border-radius: 4px; opacity: 0.85;
     }
     .modal-footer .btn-primary {
-      background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none;
+      background: var(--po-accent); color: var(--po-accent-on); border: none;
     }
     .shortcut-banner {
       display: flex; align-items: center; justify-content: space-between;
       gap: 0.75rem; padding: 0.75rem 1rem;
-      background: linear-gradient(135deg, rgba(99,102,241,0.12), rgba(139,92,246,0.12));
+      background: var(--po-accent-muted-bg);
       border: 1px solid rgba(99,102,241,0.25);
       border-radius: 10px;
       margin-bottom: 1rem;
     }
     .shortcut-banner-content { display: flex; align-items: center; gap: 0.6rem; }
-    .shortcut-banner-content iconify-icon { color: #6366f1; flex-shrink: 0; }
+    .shortcut-banner-content iconify-icon { color: var(--po-accent-text); flex-shrink: 0; }
     .shortcut-banner strong { display: block; font-size: 0.88rem; }
     .shortcut-banner p { margin: 0.15rem 0 0; font-size: 0.78rem; color: var(--bs-secondary-color, #8b949e); }
     .shortcut-banner .btn-primary {
-      background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none;
+      background: var(--po-accent); color: var(--po-accent-on); border: none;
       flex-shrink: 0;
     }
   `,
@@ -344,8 +346,10 @@ export class VoiceCommandsGuideModalComponent implements OnInit {
     return false;
   }
 
-  @HostListener('keydown.enter')
-  onEnter(): void {
+  @HostListener('keydown.enter', ['$event'])
+  onEnter(event?: KeyboardEvent): void {
+    // Enter on a focused copy chip already ran its action (appA11yClick): keep the guide open.
+    if (event?.defaultPrevented) return;
     this.activeModal.close();
   }
 }

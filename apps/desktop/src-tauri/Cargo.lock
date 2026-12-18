@@ -510,7 +510,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "144e573728da132683b9488acd528274c790e07fc06ff81ee29f9d8f8b1041e0"
 dependencies = [
  "blowfish",
- "pbkdf2",
+ "pbkdf2 0.13.0",
  "sha2 0.11.1",
 ]
 
@@ -4512,6 +4512,16 @@ checksum = "df94ce210e5bc13cb6651479fa48d14f601d9858cfe0467f43ae157023b938d3"
 
 [[package]]
 name = "pbkdf2"
+version = "0.12.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f8ed6a7761f76e3b9f92dfb0a60a6a6477c61024b775147ff0973a02653abaf2"
+dependencies = [
+ "digest 0.10.7",
+ "hmac 0.12.1",
+]
+
+[[package]]
+name = "pbkdf2"
 version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "112d82ceb8c5bf524d9af484d4e4970c9fd5a0cc15ba14ad93dccd28873b0629"
@@ -4642,7 +4652,7 @@ dependencies = [
  "aes-gcm",
  "cbc 0.2.1",
  "der",
- "pbkdf2",
+ "pbkdf2 0.13.0",
  "rand_core 0.10.1",
  "scrypt",
  "sha2 0.11.1",
@@ -4946,6 +4956,7 @@ dependencies = [
 name = "promptops-oss"
 version = "2.2.4"
 dependencies = [
+ "aes 0.8.4",
  "aes-gcm",
  "anyhow",
  "arboard",
@@ -4954,6 +4965,7 @@ dependencies = [
  "base64 0.23.1",
  "bigdecimal",
  "block2",
+ "cbc 0.1.2",
  "chrono",
  "core-foundation 0.10.1",
  "core-graphics",
@@ -4969,6 +4981,7 @@ dependencies = [
  "objc2-foundation",
  "objc2-user-notifications",
  "parking_lot 0.13.0",
+ "pbkdf2 0.12.2",
  "po-vt",
  "portable-pty 0.9.0",
  "promptops-termd",
@@ -4977,6 +4990,7 @@ dependencies = [
  "russh",
  "serde",
  "serde_json",
+ "sha1 0.10.6",
  "sha2 0.11.1",
  "sqlx",
  "sysinfo",
@@ -5527,7 +5541,7 @@ dependencies = [
  "p384",
  "p521",
  "pageant",
- "pbkdf2",
+ "pbkdf2 0.13.0",
  "pkcs1",
  "pkcs5",
  "pkcs8",
@@ -5792,7 +5806,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d87af57419b594aa23fa95f09f0e06d80d84ba01c26148c43844cad6ff4485f0"
 dependencies = [
  "cfg-if",
- "pbkdf2",
+ "pbkdf2 0.13.0",
  "salsa20",
  "sha2 0.11.1",
 ]

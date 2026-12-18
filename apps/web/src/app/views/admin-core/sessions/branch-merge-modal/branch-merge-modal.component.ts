@@ -60,7 +60,7 @@ interface MergeRow {
 
           <!-- Body: 2 columns (Source | Target & options) -->
           <div class="bm-body po-modal-body">
-            <!-- ── LEFT: Source picker ───────────────────────────────────────── -->
+            <!-- LEFT: Source picker -->
             <div class="bm-col bm-col-left">
               <div class="bm-section-label" id="bm-sources-label">
                 <iconify-icon icon="mdi:source-branch-plus" width="13" aria-hidden="true"></iconify-icon>
@@ -136,7 +136,7 @@ interface MergeRow {
               </div>
             </div>
 
-            <!-- ── RIGHT: Target + options ─────────────────────────────────── -->
+            <!-- RIGHT: Target + options -->
             <div class="bm-col bm-col-right">
               <!-- Target -->
               <div class="bm-section-label" id="bm-target-label">
@@ -144,7 +144,7 @@ interface MergeRow {
                 {{ 'SESSIONS.BRANCH_MERGE.Target branch' | translate }}
               </div>
               <div class="bm-target-pill">
-                <iconify-icon icon="mdi:source-branch-check" width="13" aria-hidden="true" style="color:#3fb950"></iconify-icon>
+                <iconify-icon icon="mdi:source-branch-check" width="13" aria-hidden="true" style="color:var(--po-success)"></iconify-icon>
                 <select class="bm-target-select" aria-labelledby="bm-target-label" [ngModel]="target()" (ngModelChange)="onTargetChange($event)">
                   @for (b of localBranches; track b) {
                     <option [value]="b">{{ b }}{{ b === currentBranch ? ' (' + ('SESSIONS.BRANCH_MERGE.Current' | translate) + ')' : '' }}</option>
@@ -223,7 +223,7 @@ interface MergeRow {
           <!-- Results / errors -->
           @if (git.merging()) {
             <div class="bm-status running" role="status">
-              <iconify-icon icon="mdi:refresh" width="14" class="spinning" aria-hidden="true"></iconify-icon>
+              <iconify-icon icon="lucide:refresh-cw" width="14" class="spinning" aria-hidden="true"></iconify-icon>
               {{ 'SESSIONS.BRANCH_MERGE.Merging' | translate }}
             </div>
           }
@@ -238,7 +238,7 @@ interface MergeRow {
               @for (r of results(); track r.source) {
                 <div class="bm-result-row" [class.ok]="r.ok" [class.fail]="!r.ok" [class.conflict]="r.conflict">
                   <iconify-icon
-                    [icon]="r.ok ? 'mdi:check-circle' : (r.conflict ? 'mdi:alert-octagon' : 'mdi:close-circle')"
+                    [icon]="r.ok ? 'lucide:circle-check' : (r.conflict ? 'mdi:alert-octagon' : 'mdi:close-circle')"
                     width="13"
                     aria-hidden="true"
                   ></iconify-icon>
@@ -288,7 +288,7 @@ interface MergeRow {
     .bm-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.55);
       display: flex; align-items: center; justify-content: center;
-      z-index: 1080; backdrop-filter: blur(2px);
+      z-index: 1080;
     }
     .bm-modal {
       background: var(--po-bg-3, #161b22);
@@ -303,7 +303,6 @@ interface MergeRow {
       display: flex; align-items: center; justify-content: space-between;
       padding: 0.75rem 1rem;
       border-bottom: 1px solid var(--po-border-subtle, #30363d);
-      background: linear-gradient(180deg, rgba(99,102,241,0.08), transparent);
     }
     .bm-title {
       display: flex; align-items: center; gap: 0.45rem;
@@ -417,7 +416,7 @@ interface MergeRow {
       padding: 0.05rem 0.35rem; border-radius: 3px;
       letter-spacing: 0.05em;
     }
-    .bm-tag.head { background: rgba(63, 185, 80, 0.18); color: #3fb950; }
+    .bm-tag.head { background: rgba(63, 185, 80, 0.18); color: var(--po-success); }
     .bm-empty {
       text-align: center; padding: 1.5rem 0;
       color: var(--po-text-secondary, #8b949e);
@@ -438,6 +437,7 @@ interface MergeRow {
       font-size: 0.8rem; color: var(--po-text-primary, #e6edf3);
       cursor: pointer;
     }
+    .bm-target-select:focus-visible { outline: 2px solid var(--po-accent-text, #6366F1); outline-offset: 2px; }
 
     .bm-strategy-list {
       display: flex; flex-direction: column; gap: 0.35rem;
@@ -519,7 +519,7 @@ interface MergeRow {
       padding: 0.35rem 1rem;
       font-size: 0.72rem;
     }
-    .bm-result-row.ok { color: #3fb950; }
+    .bm-result-row.ok { color: var(--po-success); }
     .bm-result-row.fail { color: var(--po-error, #f85149); }
     .bm-result-row.conflict { color: #f0883e; }
     .bm-result-source { font-weight: 600; color: var(--po-text-primary, #e6edf3); }
@@ -563,9 +563,8 @@ interface MergeRow {
     }
     .bm-btn.warning:hover:not(:disabled) { background: rgba(240, 136, 62, 0.2); }
     .bm-btn.primary {
-      background: linear-gradient(180deg, rgb(139, 92, 246), rgb(99, 102, 241));
-      color: white; border-color: rgba(99, 102, 241, 0.6);
-      box-shadow: 0 1px 3px rgba(99, 102, 241, 0.25);
+      background: var(--po-accent);
+      color: var(--po-accent-on); border-color: rgba(99, 102, 241, 0.6);
     }
     .bm-btn.primary:hover:not(:disabled) {
       filter: brightness(1.08);

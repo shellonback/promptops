@@ -12,9 +12,9 @@
   }
 
   <!-- Header -->
-  <div class="assets-header" (click)="togglePanel()">
+  <div appA11yClick class="assets-header" (click)="togglePanel()">
     <span class="assets-title">
-      <iconify-icon icon="solar:folder-bold-duotone" width="14"></iconify-icon>
+      <iconify-icon icon="lucide:folder" width="14"></iconify-icon>
       {{ 'ASSETS.Assets' | translate }}
       @if (assets().length > 0) {
         <span class="badge bg-info ms-1">{{ assets().length }}</span>
@@ -28,7 +28,7 @@
           [appTooltip]="'SESSIONS.TOOLTIPS.Open assets folder' | translate"
           [attr.aria-label]="'SESSIONS.TOOLTIPS.Open assets folder' | translate"
         >
-          <iconify-icon icon="solar:folder-open-bold" width="14"></iconify-icon>
+          <iconify-icon icon="lucide:folder-open" width="14"></iconify-icon>
         </button>
         <button
           class="btn-header-action"
@@ -36,9 +36,24 @@
           [appTooltip]="'SESSIONS.TOOLTIPS.Upload files' | translate"
           [attr.aria-label]="'SESSIONS.TOOLTIPS.Upload files' | translate"
         >
-          <iconify-icon icon="solar:upload-bold" width="14"></iconify-icon>
+          <iconify-icon icon="lucide:upload" width="14"></iconify-icon>
         </button>
         @if (assets().length > 0) {
+          <button
+            class="btn-header-action"
+            [class.active]="searchOpen()"
+            (click)="toggleSearch(); $event.stopPropagation()"
+            [appTooltip]="'ASSETS.Search' | translate"
+          >
+            <iconify-icon icon="lucide:search" width="14"></iconify-icon>
+          </button>
+          <button
+            class="btn-header-action"
+            (click)="toggleViewMode(); $event.stopPropagation()"
+            [appTooltip]="(viewMode() === 'grid' ? 'ASSETS.List view' : 'ASSETS.Grid view') | translate"
+          >
+            <iconify-icon [icon]="viewMode() === 'grid' ? 'lucide:list' : 'lucide:layout-dashboard'" width="14"></iconify-icon>
+          </button>
           <button
             class="btn-header-action"
             (click)="hasSelection() ? clearSelection() : selectAll(); $event.stopPropagation()"
@@ -46,14 +61,14 @@
             [attr.aria-label]="(hasSelection() ? 'SESSIONS.TOOLTIPS.Deselect all' : 'SESSIONS.TOOLTIPS.Select all') | translate"
           >
             <iconify-icon
-              [icon]="hasSelection() ? 'solar:check-square-bold' : 'solar:stop-bold'"
+              [icon]="hasSelection() ? 'lucide:square-check' : 'lucide:square'"
               width="14"
             ></iconify-icon>
           </button>
         }
       }
       <iconify-icon
-        [icon]="collapsed() ? 'solar:alt-arrow-up-bold' : 'solar:alt-arrow-down-bold'"
+        [icon]="collapsed() ? 'lucide:chevron-up' : 'lucide:chevron-down'"
         width="14"
         style="color: var(--bs-secondary-color, #8391a2);"
       ></iconify-icon>
@@ -64,10 +79,10 @@
     <div class="assets-body">
       @if (actionError(); as err) {
         <div class="assets-error" role="alert">
-          <iconify-icon icon="solar:danger-triangle-linear" width="13"></iconify-icon>
+          <iconify-icon icon="lucide:triangle-alert" width="13"></iconify-icon>
           <span class="assets-error-text">{{ err }}</span>
           <button class="assets-error-close" (click)="actionError.set(null)" [attr.aria-label]="'COMMON.Close' | translate">
-            <iconify-icon icon="solar:close-circle-bold" width="13"></iconify-icon>
+            <iconify-icon icon="lucide:circle-x" width="13"></iconify-icon>
           </button>
         </div>
       }
@@ -83,14 +98,14 @@
       <!-- Uploading indicator -->
       @if (uploading()) {
         <div class="uploading-overlay">
-          <iconify-icon icon="solar:refresh-bold" width="16" class="spinner" style="color: #58a6ff;"></iconify-icon>
+          <iconify-icon icon="lucide:refresh-cw" width="16" class="spinner" style="color: var(--po-info);"></iconify-icon>
           <span class="uploading-text">{{ 'ASSETS.Uploading' | translate }}@if (assetsService.uploadProgress() !== null) { {{ assetsService.uploadProgress() }}% }</span>
         </div>
       }
 
       <!-- Drop zone (shown when empty or always as compact) -->
       @if (assets().length === 0) {
-        <div
+        <div appA11yClick
           class="drop-zone"
           [class.drag-over]="dragOver()"
           appFileDropZone
@@ -99,14 +114,14 @@
           (click)="openFilePicker()"
         >
           <div class="drop-zone-icon">
-            <iconify-icon icon="solar:cloud-upload-bold-duotone" width="32"></iconify-icon>
+            <iconify-icon icon="lucide:cloud-upload" width="32"></iconify-icon>
           </div>
           <p class="drop-zone-text">{{ 'ASSETS.Drop text' | translate }}</p>
           <p class="drop-zone-hint">{{ 'ASSETS.Drop hint' | translate }}</p>
         </div>
       } @else {
         <!-- Compact drop area + grid -->
-        <div
+        <div appA11yClick
           class="drop-zone"
           [class.drag-over]="dragOver()"
           appFileDropZone
@@ -116,14 +131,38 @@
           style="padding: 0.4rem; margin-bottom: 0.5rem;"
         >
           <p class="drop-zone-text" style="margin: 0; font-size: 0.68rem;">
-            <iconify-icon icon="solar:add-circle-bold" width="13" style="vertical-align: -2px;"></iconify-icon>
+            <iconify-icon icon="lucide:circle-plus" width="13" style="vertical-align: -2px;"></iconify-icon>
             {{ 'ASSETS.Drop compact' | translate }}
           </p>
         </div>
 
-        <div class="assets-grid">
-          @for (asset of assets(); track asset.name) {
-            <div
+        @if (searchOpen()) {
+          <div class="assets-search">
+            <iconify-icon icon="lucide:search" width="13"></iconify-icon>
+            <input
+              #searchInput
+              type="text"
+              [attr.aria-label]="'ASSETS.Search' | translate"
+              [placeholder]="'ASSETS.Search placeholder' | translate"
+              [value]="searchQuery()"
+              (input)="searchQuery.set($any($event.target).value)"
+              (keydown.escape)="closeSearch(); $event.stopPropagation()"
+            />
+            @if (searchQuery()) {
+              <button class="assets-search-clear" (click)="searchQuery.set('')" [attr.aria-label]="'ASSETS.Clear search' | translate">
+                <iconify-icon icon="lucide:circle-x" width="13"></iconify-icon>
+              </button>
+            }
+          </div>
+        }
+
+        @if (visibleAssets().length === 0) {
+          <p class="assets-no-match">{{ 'ASSETS.No matching assets' | translate }}</p>
+        }
+
+        <div class="assets-grid" [class.list]="viewMode() === 'list'">
+          @for (asset of visibleAssets(); track asset.name) {
+            <div appA11yClick
               class="asset-card"
               [class.selected]="selectedAssets().has(asset.name)"
               [class.highlighted]="highlightedAssets().has(asset.name)"
@@ -161,10 +200,10 @@
                   <iconify-icon
                     [attr.icon]="
                       copyOutcome('card:' + asset.name) === 'ok'
-                        ? 'solar:check-circle-bold'
+                        ? 'lucide:circle-check'
                         : copyOutcome('card:' + asset.name) === 'ko'
-                          ? 'solar:close-circle-bold'
-                          : 'solar:copy-bold'
+                          ? 'lucide:circle-x'
+                          : 'lucide:copy'
                     "
                     width="10"
                   ></iconify-icon>
@@ -190,7 +229,7 @@
                 } @else {
                   <iconify-icon
                     [icon]="getFileIcon(asset)"
-                    width="28"
+                    [attr.width]="viewMode() === 'list' ? 16 : 28"
                     class="asset-preview-icon"
                   ></iconify-icon>
                 }
@@ -199,7 +238,7 @@
               <!-- Info -->
               <div class="asset-info">
                 @if (renamingAsset() === asset.name) {
-                  <input
+                  <input [attr.aria-label]="'CODE_EDITOR.Rename' | translate"
                     class="rename-input"
                     [attr.aria-label]="'SESSIONS.TOOLTIPS.Rename' | translate"
                     [value]="renameValue()"
@@ -212,7 +251,12 @@
                 } @else {
                   <div class="asset-name" [appTooltip]="asset.name">{{ asset.name }}</div>
                 }
-                <div class="asset-meta">{{ formatSize(asset.size) }}</div>
+                <div class="asset-meta">
+                  {{ formatSize(asset.size) }}
+                  @if (viewMode() === 'list') {
+                    <span class="asset-date">· {{ formatDate(asset.modifiedAt) }}</span>
+                  }
+                </div>
               </div>
             </div>
           }
@@ -232,7 +276,7 @@
             (click)="openComposer()"
             [appTooltip]="'ASSETS.Ask AI hint' | translate"
           >
-            <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="13"></iconify-icon>
+            <iconify-icon icon="lucide:wand-sparkles" width="13"></iconify-icon>
             {{ 'ASSETS.Ask AI' | translate }}
           </button>
           <button
@@ -253,10 +297,10 @@
             <iconify-icon
               [attr.icon]="
                 copyOutcome('selection') === 'ok'
-                  ? 'solar:check-circle-bold'
+                  ? 'lucide:circle-check'
                   : copyOutcome('selection') === 'ko'
-                    ? 'solar:close-circle-bold'
-                    : 'solar:copy-bold'
+                    ? 'lucide:circle-x'
+                    : 'lucide:copy'
               "
               width="13"
             ></iconify-icon>
@@ -267,7 +311,7 @@
             [appTooltip]="'ASSETS.Delete selected' | translate"
             [attr.aria-label]="'ASSETS.Delete selected' | translate"
           >
-            <iconify-icon icon="solar:trash-bin-minimalistic-bold" width="13"></iconify-icon>
+            <iconify-icon icon="lucide:trash-2" width="13"></iconify-icon>
           </button>
         </div>
         <button
@@ -276,7 +320,7 @@
           [appTooltip]="'ASSETS.Clear selection' | translate"
           [attr.aria-label]="'ASSETS.Clear selection' | translate"
         >
-          <iconify-icon icon="solar:close-circle-bold" width="15"></iconify-icon>
+          <iconify-icon icon="lucide:circle-x" width="15"></iconify-icon>
         </button>
       </div>
     }
@@ -286,7 +330,7 @@
       <div class="ai-composer">
         <div class="composer-head">
           <span class="composer-title">
-            <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="14"></iconify-icon>
+            <iconify-icon icon="lucide:wand-sparkles" width="14"></iconify-icon>
             {{ 'ASSETS.Ask AI' | translate }}
             <span class="composer-count">
               · {{ 'ASSETS.files selected' | translate: { count: composerAssets().length } }}
@@ -311,10 +355,10 @@
               <iconify-icon
                 [attr.icon]="
                   copyOutcome('composer') === 'ok'
-                    ? 'solar:check-circle-bold'
+                    ? 'lucide:circle-check'
                     : copyOutcome('composer') === 'ko'
-                      ? 'solar:close-circle-bold'
-                      : 'solar:copy-bold'
+                      ? 'lucide:circle-x'
+                      : 'lucide:copy'
                 "
                 width="13"
               ></iconify-icon>
@@ -325,7 +369,7 @@
               [appTooltip]="'ASSETS.Cancel' | translate"
               [attr.aria-label]="'ASSETS.Cancel' | translate"
             >
-              <iconify-icon icon="solar:close-circle-bold" width="14"></iconify-icon>
+              <iconify-icon icon="lucide:circle-x" width="14"></iconify-icon>
             </button>
           </div>
         </div>
@@ -345,7 +389,7 @@
         </div>
 
         <!-- Editable prompt preview -->
-        <textarea
+        <textarea [attr.aria-label]="'ASSETS.Write prompt' | translate"
           class="prompt-textarea"
           [value]="composerText()"
           (input)="composerText.set($any($event.target).value)"
@@ -363,7 +407,7 @@
             [appTooltip]="'ASSETS.Enhance hint' | translate"
           >
             <iconify-icon
-              [icon]="enhancing() ? 'solar:refresh-bold' : 'solar:magic-stick-3-bold'"
+              [icon]="enhancing() ? 'lucide:refresh-cw' : 'lucide:wand-sparkles'"
               [class.spinner]="enhancing()"
               width="13"
             ></iconify-icon>
@@ -390,7 +434,7 @@
               [class.active]="aiDestination() === 'session'"
               (click)="aiDestination.set('session')"
             >
-              <iconify-icon icon="solar:file-terminal-bold-duotone" width="12"></iconify-icon>
+              <iconify-icon icon="lucide:file-terminal" width="12"></iconify-icon>
               {{ 'ASSETS.Main session' | translate }}
             </button>
             <button
@@ -398,7 +442,7 @@
               [class.active]="aiDestination() === 'subagent'"
               (click)="aiDestination.set('subagent')"
             >
-              <iconify-icon icon="solar:cpu-bolt-bold-duotone" width="12"></iconify-icon>
+              <iconify-icon icon="lucide:cpu" width="12"></iconify-icon>
               {{ 'ASSETS.Sub-agent' | translate }}
             </button>
           </div>
@@ -407,7 +451,7 @@
             [disabled]="!composerText().trim()"
             (click)="sendDefault()"
           >
-            <iconify-icon icon="solar:plain-bold" width="13"></iconify-icon>
+            <iconify-icon icon="lucide:send" width="13"></iconify-icon>
             {{ 'ASSETS.Send' | translate }}
             <span class="kbd-hint">⌘⏎</span>
           </button>
@@ -427,7 +471,7 @@
       (click)="$event.stopPropagation()" appEscClose (escClose)="closePreview()">
       <button class="preview-close" (click)="closePreview()" [appTooltip]="'SESSIONS.TOOLTIPS.Close preview' | translate"
         [attr.aria-label]="'SESSIONS.TOOLTIPS.Close preview' | translate">
-        <iconify-icon icon="solar:close-circle-bold" width="16"></iconify-icon>
+        <iconify-icon icon="lucide:circle-x" width="16"></iconify-icon>
       </button>
       @if (previewDataUrl()) {
         <img [src]="previewDataUrl()" [alt]="preview.name" />

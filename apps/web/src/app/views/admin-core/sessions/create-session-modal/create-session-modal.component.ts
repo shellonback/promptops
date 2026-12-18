@@ -77,7 +77,6 @@ import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
     }
 
     .provider-section {
-      background: linear-gradient(180deg, rgba(99, 102, 241, 0.03), rgba(168, 85, 247, 0.02));
       border-color: rgba(99, 102, 241, 0.18);
     }
 
@@ -96,8 +95,8 @@ import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
       align-items: center;
       justify-content: center;
       border-radius: 8px;
-      background: linear-gradient(135deg, #6366f1, #a855f7);
-      color: #fff;
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
     }
 
     .section-head-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
@@ -127,13 +126,13 @@ import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
       align-items: center;
       gap: 4px;
       margin-top: 8px;
-      color: #6366f1;
+      color: var(--po-accent-text);
       text-decoration: none;
       font-weight: 500;
     }
     .advanced-toggle:hover { text-decoration: underline; }
 
-    /* ── Path mode toggle ── */
+    /* Path mode toggle */
     .path-mode-toggle {
       display: flex;
       gap: 0;
@@ -165,11 +164,11 @@ import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
       color: var(--bs-body-color, #1f2937);
     }
     .path-mode-btn.is-active {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(168, 85, 247, 0.06));
-      color: #6366f1;
+      background: var(--po-accent-muted-bg);
+      color: var(--po-accent-text);
     }
 
-    /* ── Clone form inside create modal ── */
+    /* Clone form inside create modal */
     .clone-inline-form {
       display: flex;
       flex-direction: column;
@@ -209,7 +208,7 @@ import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
       margin-top: 2px;
     }
 
-    /* ── Remote (SSH) folder picker — beta ── */
+    /* Remote (SSH) folder picker — beta */
     .remote-dir-list {
       display: flex;
       flex-direction: column;
@@ -272,7 +271,7 @@ import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
       gap: 4px;
       border: 1px solid rgba(99, 102, 241, 0.3);
       background: rgba(99, 102, 241, 0.06);
-      color: #6366f1;
+      color: var(--po-accent-text);
       border-radius: 999px;
       padding: 2px 10px;
       font-size: 11.5px;
@@ -308,9 +307,9 @@ import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
       border: 1px solid currentColor;
     }
     .remote-step.is-active .remote-step-num {
-      background: #6366f1;
-      border-color: #6366f1;
-      color: #fff;
+      background: var(--po-accent);
+      border-color: var(--po-accent);
+      color: var(--po-accent-on);
     }
     .remote-step-sep {
       flex: 0 0 24px;
@@ -408,7 +407,7 @@ import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
       .form-section { padding: 12px; }
     }
 
-    /* ── Wizard stepper ── */
+    /* Wizard stepper */
     .wizard-stepper {
       display: flex;
       align-items: center;
@@ -435,14 +434,13 @@ import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
       color: var(--bs-body-color, #1f2937);
     }
     .wizard-step.is-active {
-      background: linear-gradient(135deg, #6366f1, #a855f7);
+      background: var(--po-accent);
       border-color: transparent;
-      color: #fff;
-      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25);
+      color: var(--po-accent-on);
     }
     .wizard-step.is-done {
       border-color: rgba(99, 102, 241, 0.4);
-      color: #6366f1;
+      color: var(--po-accent-text);
     }
     .wizard-step[disabled] {
       cursor: not-allowed;
@@ -468,7 +466,7 @@ import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
     }
     .wizard-step.is-done .step-num {
       background: rgba(99, 102, 241, 0.12);
-      color: #6366f1;
+      color: var(--po-accent-text);
     }
     .wizard-step-divider {
       flex: 1 1 auto;
@@ -478,7 +476,7 @@ import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
       min-width: 16px;
     }
 
-    /* ── Provider read-only row (edit mode) ── */
+    /* Provider read-only row (edit mode) */
     .project-container-hint {
       display: flex;
       align-items: center;
@@ -489,7 +487,7 @@ import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
       border: 1px solid color-mix(in oklab, var(--po-accent, #6366F1) 35%, transparent);
       background: color-mix(in oklab, var(--po-accent, #6366F1) 8%, transparent);
     }
-    .project-container-hint iconify-icon { color: var(--po-accent, #6366F1); flex-shrink: 0; }
+    .project-container-hint iconify-icon { color: var(--po-accent-text, #6366F1); flex-shrink: 0; }
     .provider-readonly {
       display: flex;
       align-items: center;
@@ -534,7 +532,7 @@ import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
     }
 
     .context-file-prompt-text iconify-icon {
-      color: #f59e0b;
+      color: var(--po-warning);
       flex-shrink: 0;
       margin-top: 2px;
     }
@@ -742,7 +740,7 @@ import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
       background: var(--promptops-tertiary-bg, rgba(128, 128, 128, 0.08));
     }
     .host-row:focus-visible {
-      outline: 2px solid var(--po-accent, #6366F1);
+      outline: 2px solid var(--po-accent-text, #6366F1);
       outline-offset: 1px;
     }
     .host-row.is-active {
@@ -754,7 +752,7 @@ import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
     .host-add-wrap { margin-top: 4px; }
     .host-row-icon { flex-shrink: 0; color: var(--po-text-secondary, #6c757d); }
     .host-row.is-active .host-row-icon,
-    .host-row-check { color: var(--po-accent, #6366F1); }
+    .host-row-check { color: var(--po-accent-text, #6366F1); }
     .host-row-check { flex-shrink: 0; margin-left: auto; }
     .host-row-text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
     .host-row-name {
@@ -797,7 +795,7 @@ import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
       cursor: pointer;
     }
     .host-forget:hover:not(:disabled) { color: var(--po-error, #f85149); background: var(--promptops-tertiary-bg, rgba(128, 128, 128, 0.08)); }
-    .host-forget:focus-visible { outline: 2px solid var(--po-accent, #6366F1); }
+    .host-forget:focus-visible { outline: 2px solid var(--po-accent-text, #6366F1); }
     .host-detail { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
     .host-summary {
       display: flex;
@@ -969,7 +967,7 @@ export class CreateSessionModalComponent implements OnInit {
     return this.canLeaveStep(this.stepId);
   }
 
-  // ── Host (where the session runs) — Tauri only, create wizard only ────
+  // Host (where the session runs) — Tauri only, create wizard only
 
   readonly localHostKey = LOCAL_HOST_KEY;
   /** Selected host: `local`, or the key of a configured remote machine. */
@@ -1382,7 +1380,7 @@ export class CreateSessionModalComponent implements OnInit {
     this.auth.setPreferredProvider(id).subscribe({ error: () => { /* ignore */ } });
   }
 
-  // ── Windows terminal shell (PowerShell / pwsh / cmd / Git Bash / WSL) ──
+  // Windows terminal shell (PowerShell / pwsh / cmd / Git Bash / WSL)
 
   private async loadTerminalShells(): Promise<void> {
     try {
@@ -1428,7 +1426,7 @@ export class CreateSessionModalComponent implements OnInit {
     const probe = this.shellProbe();
     const installed = this.shellInstalled(shellId);
     if (!probe || installed === null) return '';
-    return installed ? ` — ${probe.command} ✓` : ` — ${probe.command} ✗`;
+    return installed ? ` (${probe.command} ✓)` : ` (${probe.command} ✗)`;
   }
 
   /**
@@ -1487,7 +1485,7 @@ export class CreateSessionModalComponent implements OnInit {
     if (mode === 'remote' && this.remoteType() === 'ssh') void this.loadRemoteConnections();
   }
 
-  // ── Remote Folder mode — beta (command PREFERRED, ssh secondary) ─────
+  // Remote Folder mode — beta (command PREFERRED, ssh secondary)
 
   /** The Remote Folder path mode is always offered in the Tauri desktop. */
   get remoteAvailable(): boolean {

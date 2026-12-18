@@ -36,7 +36,7 @@ import { SwalService } from '@core/services/swal.service';
       background: var(--bs-body-bg, #0d1117);
     }
 
-    /* ── Header ── */
+    /* Header */
     .terminal-header {
       display: flex;
       align-items: center;
@@ -75,7 +75,7 @@ import { SwalService } from '@core/services/swal.service';
       border-color: var(--bs-danger, #f85149);
     }
 
-    /* ── Empty state ── */
+    /* Empty state */
     .empty-state {
       flex: 1;
       display: flex;
@@ -99,7 +99,7 @@ import { SwalService } from '@core/services/swal.service';
       line-height: 1.4;
     }
 
-    /* ── Tab bar ── */
+    /* Tab bar */
     .terminal-tabs {
       display: flex;
       background: var(--bs-tertiary-bg, #161b22);
@@ -140,7 +140,7 @@ import { SwalService } from '@core/services/swal.service';
       color: var(--bs-danger, #f85149);
     }
 
-    /* ── Panels ── */
+    /* Panels */
     .terminal-panels {
       flex: 1;
       position: relative;

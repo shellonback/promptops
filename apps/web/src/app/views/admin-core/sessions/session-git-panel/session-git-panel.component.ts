@@ -21,27 +21,28 @@ import { GitSettingsService } from '../services/git-settings.service';
 import { getActiveSession } from '../../../../../store/sessions/session.selectors';
 import { TooltipDirective } from '../../../../common/tooltip.directive';
 import { EscCloseDirective } from '../../../../common/esc-close.directive';
+import { A11yClickDirective } from '@common/a11y-click.directive';
 
 @Component({
   selector: 'app-session-git-panel',
   standalone: true,
-  imports: [FormsModule, TranslateModule, TooltipDirective, GitSetupModalComponent, GitSettingsModalComponent, EscCloseDirective],
+  imports: [FormsModule, TranslateModule, TooltipDirective, GitSetupModalComponent, GitSettingsModalComponent, EscCloseDirective, A11yClickDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <div class="git-accordion" [class.expanded]="expanded()">
       <!-- Header -->
-      <div class="git-accordion-header" (click)="expanded.set(!expanded())">
+      <div appA11yClick class="git-accordion-header" (click)="expanded.set(!expanded())">
         <span class="git-accordion-title">
-          <iconify-icon icon="mdi:git" width="15"></iconify-icon>
+          <iconify-icon icon="lucide:git-branch" width="15"></iconify-icon>
           Git
           @if (git.totalChanges() > 0) {
             <span class="badge bg-info ms-1">{{ git.totalChanges() }}</span>
           }
           <!-- Branch selector -->
-          <span class="branch-badge" (click)="toggleBranches($event)" [appTooltip]="'SESSIONS.TOOLTIPS.Switch branch' | translate">
+          <span appA11yClick class="branch-badge" (click)="toggleBranches($event)" [appTooltip]="'SESSIONS.TOOLTIPS.Switch branch' | translate">
             <iconify-icon icon="mdi:source-branch" width="12"></iconify-icon>
             {{ git.branch() || '...' }}
-            <iconify-icon icon="solar:alt-arrow-down-linear" width="10"></iconify-icon>
+            <iconify-icon icon="lucide:chevron-down" width="10"></iconify-icon>
           </span>
         </span>
         <div class="git-header-actions">
@@ -49,16 +50,16 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
             <iconify-icon icon="mdi:arrow-down-bold" width="14" [class.spinning]="git.pulling()"></iconify-icon>
           </button>
           <button class="btn-git-icon" (click)="doPush($event)" [disabled]="git.pushing()" [appTooltip]="'SESSIONS.TOOLTIPS.Push' | translate" [attr.aria-label]="'SESSIONS.TOOLTIPS.Push' | translate">
-            <iconify-icon icon="mdi:arrow-up-bold" width="14" [class.spinning]="git.pushing()"></iconify-icon>
+            <iconify-icon icon="lucide:arrow-up" width="14" [class.spinning]="git.pushing()"></iconify-icon>
           </button>
           <button class="btn-git-icon" (click)="openGitSetup($event)" [appTooltip]="'SESSIONS.GIT_PANEL.Fix setup' | translate" [attr.aria-label]="'SESSIONS.GIT_PANEL.Fix setup' | translate">
             <iconify-icon icon="mdi:wrench" width="14"></iconify-icon>
           </button>
           <button class="btn-git-icon" (click)="onRefresh($event)" [appTooltip]="'SESSIONS.TOOLTIPS.Refresh' | translate" [attr.aria-label]="'SESSIONS.TOOLTIPS.Refresh' | translate">
-            <iconify-icon icon="mdi:refresh" width="14" [class.spinning]="git.loading()"></iconify-icon>
+            <iconify-icon icon="lucide:refresh-cw" width="14" [class.spinning]="git.loading()"></iconify-icon>
           </button>
           <iconify-icon
-            [icon]="expanded() ? 'solar:alt-arrow-down-bold' : 'solar:alt-arrow-up-bold'"
+            [icon]="expanded() ? 'lucide:chevron-down' : 'lucide:chevron-up'"
             width="14"
             class="accordion-chevron"
           ></iconify-icon>
@@ -72,7 +73,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
           @if (git.showBranchDropdown()) {
             <div class="branch-dropdown">
               <div class="branch-create">
-                <input
+                <input aria-label="New branch name"
                   class="branch-input"
                   [placeholder]="'SESSIONS.GIT_PANEL.New branch placeholder' | translate"
                   [attr.aria-label]="'SESSIONS.GIT_PANEL.New branch placeholder' | translate"
@@ -81,10 +82,10 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
                   (keydown.enter)="createBranch()"
                 />
                 <button class="btn-git-icon btn-ai-branch" (click)="generateBranchName()" [disabled]="git.generatingBranchName()" [appTooltip]="'SESSIONS.TOOLTIPS.AI branch name' | translate" [attr.aria-label]="'SESSIONS.TOOLTIPS.AI branch name' | translate">
-                  <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="14" [class.spinning]="git.generatingBranchName()"></iconify-icon>
+                  <iconify-icon icon="lucide:wand-sparkles" width="14" [class.spinning]="git.generatingBranchName()"></iconify-icon>
                 </button>
                 <button class="btn-git-action btn-stage" (click)="createBranch()" [disabled]="!git.newBranchName()" [appTooltip]="'SESSIONS.TOOLTIPS.Create checkout' | translate" [attr.aria-label]="'SESSIONS.TOOLTIPS.Create checkout' | translate">
-                  <iconify-icon icon="mdi:plus" width="13"></iconify-icon>
+                  <iconify-icon icon="lucide:plus" width="13"></iconify-icon>
                 </button>
               </div>
               <div class="branch-list">
@@ -92,8 +93,8 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
                   <div class="branch-item disabled">{{ 'SUBAGENTS.Loading' | translate }}</div>
                 } @else {
                   @for (b of git.branches(); track b.name) {
-                    <div class="branch-item" [class.active]="b.current" [class.remote]="b.remote" (click)="checkoutBranch(b.name)">
-                      <iconify-icon [icon]="b.current ? 'mdi:check-circle' : (b.remote ? 'mdi:cloud-outline' : 'mdi:source-branch')" width="13"></iconify-icon>
+                    <div appA11yClick class="branch-item" [class.active]="b.current" [class.remote]="b.remote" (click)="checkoutBranch(b.name)">
+                      <iconify-icon [icon]="b.current ? 'lucide:circle-check' : (b.remote ? 'mdi:cloud-outline' : 'mdi:source-branch')" width="13"></iconify-icon>
                       <span class="branch-item-name">{{ b.name }}</span>
                     </div>
                   }
@@ -107,7 +108,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
             <div class="git-feedback error">
               <span class="git-feedback-text">{{ git.syncError() }}</span>
               <button class="btn-ai-resolver" (click)="aiResolveSync()" [disabled]="git.aiResolving()" [appTooltip]="'SESSIONS.GIT_PANEL.AI resolver hint' | translate">
-                <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="12" [class.spinning]="git.aiResolving()"></iconify-icon>
+                <iconify-icon icon="lucide:wand-sparkles" width="12" [class.spinning]="git.aiResolving()"></iconify-icon>
                 {{ (git.aiResolving() ? 'SESSIONS.GIT_PANEL.Resolving' : 'SESSIONS.GIT_PANEL.AI resolver') | translate }}
               </button>
               @if (isSetupError(git.syncError())) {
@@ -164,14 +165,14 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
                   <div class="conflict-row">
                     <span class="conflict-file">{{ f }}</span>
                     <button class="btn-git-action btn-resolve" (click)="resolveConflict(f)" [disabled]="git.resolvingFile() === f">
-                      <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="12"></iconify-icon>
+                      <iconify-icon icon="lucide:wand-sparkles" width="12"></iconify-icon>
                       {{ (git.resolvingFile() === f ? 'SESSIONS.GIT_PANEL.Resolving' : 'SESSIONS.GIT_PANEL.AI resolve') | translate }}
                     </button>
                   </div>
                 }
               </div>
               <button class="btn-git-action btn-resolve-all" (click)="resolveAllConflicts()" [disabled]="git.resolvingFile()">
-                <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="13"></iconify-icon>
+                <iconify-icon icon="lucide:wand-sparkles" width="13"></iconify-icon>
                 {{ 'SESSIONS.GIT_PANEL.AI resolve all' | translate }}
               </button>
             </div>
@@ -179,18 +180,18 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
 
           @if (git.loading()) {
             <div class="git-loading">
-              <iconify-icon icon="mdi:refresh" width="16" class="spinning"></iconify-icon>
+              <iconify-icon icon="lucide:refresh-cw" width="16" class="spinning"></iconify-icon>
               {{ 'SUBAGENTS.Loading' | translate }}
             </div>
           } @else if (git.files().length === 0) {
             <div class="git-empty-section">
               <div class="git-empty">
-                <iconify-icon icon="mdi:check-circle" width="20" style="color: var(--po-success);"></iconify-icon>
+                <iconify-icon icon="lucide:circle-check" width="20" style="color: var(--po-success);"></iconify-icon>
                 <span>{{ 'SESSIONS.GIT_PANEL.Working tree clean' | translate }}</span>
               </div>
               <div class="git-empty-actions">
                 <button class="btn-git-action btn-push-big" (click)="doPushDirect()" [disabled]="git.pushing()">
-                  <iconify-icon icon="mdi:arrow-up-bold" width="14" [class.spinning]="git.pushing()"></iconify-icon>
+                  <iconify-icon icon="lucide:arrow-up" width="14" [class.spinning]="git.pushing()"></iconify-icon>
                   {{ (git.pushing() ? 'SESSIONS.GIT_PANEL.Pushing' : 'SESSIONS.TOOLTIPS.Push') | translate }}
                 </button>
                 <button class="btn-git-action btn-pull-big" (click)="doPullDirect()" [disabled]="git.pulling()">
@@ -206,10 +207,10 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
               @if (git.showCommitLog()) {
                 <div class="commit-log">
                   @if (git.commitLogLoading()) {
-                    <div class="git-loading"><iconify-icon icon="mdi:refresh" width="14" class="spinning"></iconify-icon> {{ 'SUBAGENTS.Loading' | translate }}</div>
+                    <div class="git-loading"><iconify-icon icon="lucide:refresh-cw" width="14" class="spinning"></iconify-icon> {{ 'SUBAGENTS.Loading' | translate }}</div>
                   } @else {
                     @for (c of git.commits(); track c.hash) {
-                      <div class="commit-row" (click)="viewCommit(c.hash)">
+                      <div appA11yClick class="commit-row" (click)="viewCommit(c.hash)">
                         <span class="commit-hash">{{ c.shortHash }}</span>
                         <span class="commit-msg">{{ c.message }}</span>
                         <span class="commit-meta">{{ c.author }} · {{ c.relativeDate }}</span>
@@ -247,15 +248,15 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
               ></textarea>
               <div class="commit-actions">
                 <button class="btn-git-action btn-git-settings" (click)="gitSettings.open()" [appTooltip]="'SESSIONS.GIT_SETTINGS.Title' | translate" [attr.aria-label]="'SESSIONS.GIT_SETTINGS.Title' | translate">
-                  <iconify-icon icon="mdi:cog-outline" width="13"></iconify-icon>
+                  <iconify-icon icon="lucide:settings" width="13"></iconify-icon>
                 </button>
                 <button class="btn-git-action btn-generate" (click)="generateMessage()"
                   [disabled]="git.generatingMessage() || !activeSession()"
                   [appTooltip]="'SESSIONS.TOOLTIPS.AI commit message' | translate">
                   @if (git.generatingMessage()) {
-                    <iconify-icon icon="mdi:refresh" width="13" class="spinning"></iconify-icon>
+                    <iconify-icon icon="lucide:refresh-cw" width="13" class="spinning"></iconify-icon>
                   } @else {
-                    <iconify-icon icon="solar:magic-stick-3-bold-duotone" width="13"></iconify-icon>
+                    <iconify-icon icon="lucide:wand-sparkles" width="13"></iconify-icon>
                   }
                   {{ 'SESSIONS.GIT_PANEL.AI message' | translate }}
                 </button>
@@ -263,9 +264,9 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
                   [disabled]="!git.commitMessage() || git.committing()"
                   [appTooltip]="'SESSIONS.TOOLTIPS.Stage commit' | translate">
                   @if (git.committing()) {
-                    <iconify-icon icon="mdi:refresh" width="13" class="spinning"></iconify-icon>
+                    <iconify-icon icon="lucide:refresh-cw" width="13" class="spinning"></iconify-icon>
                   } @else {
-                    <iconify-icon icon="mdi:check-circle" width="13"></iconify-icon>
+                    <iconify-icon icon="lucide:circle-check" width="13"></iconify-icon>
                   }
                   {{ 'SESSIONS.GIT_PANEL.Commit' | translate }}
                 </button>
@@ -298,7 +299,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
           <div class="diff-content">
             @if (git.diffViewLoading()) {
               <div class="git-loading">
-                <iconify-icon icon="mdi:refresh" width="16" class="spinning"></iconify-icon>
+                <iconify-icon icon="lucide:refresh-cw" width="16" class="spinning"></iconify-icon>
                 {{ 'SESSIONS.GIT_PANEL.Loading diff' | translate }}
               </div>
             } @else if (!git.diffViewContent()) {
@@ -327,7 +328,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
           </div>
           <div class="diff-content">
             @if (git.commitViewLoading()) {
-              <div class="git-loading"><iconify-icon icon="mdi:refresh" width="16" class="spinning"></iconify-icon> {{ 'SUBAGENTS.Loading' | translate }}</div>
+              <div class="git-loading"><iconify-icon icon="lucide:refresh-cw" width="16" class="spinning"></iconify-icon> {{ 'SUBAGENTS.Loading' | translate }}</div>
             } @else {
               <pre class="diff-pre">@for (line of commitDiffLines(); track $index) {<span [class]="diffLineClass(line)">{{ line }}
 </span>}</pre>
@@ -385,7 +386,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
     .spinning { animation: spin 1s linear infinite; }
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-    /* ── Branch dropdown ── */
+    /* Branch dropdown */
     .branch-dropdown {
       background: var(--po-bg-2);
       border-bottom: 1px solid var(--po-border-subtle);
@@ -403,7 +404,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
     .branch-input::placeholder { color: var(--po-text-secondary); }
     .branch-input:focus { outline: none; border-color: rgba(57,197,207,0.5); }
 
-    .btn-ai-branch { color: #bc8cff !important; }
+    .btn-ai-branch { color: var(--po-accent-text) !important; }
     .btn-ai-branch:hover:not(:disabled) { background: rgba(188,140,255,0.15) !important; }
 
     .branch-list { overflow-y: auto; flex: 1; }
@@ -418,7 +419,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
     .branch-item.disabled { color: var(--po-text-secondary); cursor: default; }
     .branch-item-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* ── Body ── */
+    /* Body */
     .git-body { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
 
     .git-loading, .git-empty {
@@ -432,10 +433,10 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
     .btn-push-big:hover:not(:disabled) { background: rgba(88,166,255,0.2); }
     .btn-pull-big { border-color: rgba(57,197,207,0.3); background: rgba(57,197,207,0.1); color: var(--po-info); }
     .btn-pull-big:hover:not(:disabled) { background: rgba(57,197,207,0.2); }
-    .btn-history { border-color: rgba(188,140,255,0.3); background: rgba(188,140,255,0.1); color: #bc8cff; }
+    .btn-history { border-color: rgba(188,140,255,0.3); background: rgba(188,140,255,0.1); color: var(--po-accent-text); }
     .btn-history:hover:not(:disabled) { background: rgba(188,140,255,0.2); }
 
-    /* ── Conflict banner ── */
+    /* Conflict banner */
     .conflict-banner {
       background: rgba(248,81,73,0.06); border-bottom: 1px solid rgba(248,81,73,0.2);
       padding: 0.4rem 0.5rem; flex-shrink: 0;
@@ -453,16 +454,16 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
       font-family: monospace; font-size: 0.68rem; color: var(--po-text-primary);
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0;
     }
-    .btn-resolve { border-color: rgba(188,140,255,0.3); background: rgba(188,140,255,0.1); color: #bc8cff; font-size: 0.6rem; padding: 1px 6px; }
+    .btn-resolve { border-color: rgba(188,140,255,0.3); background: rgba(188,140,255,0.1); color: var(--po-accent-text); font-size: 0.6rem; padding: 1px 6px; }
     .btn-resolve:hover:not(:disabled) { background: rgba(188,140,255,0.2); }
     .btn-resolve-all {
       margin-top: 0.3rem; width: 100%;
-      border-color: rgba(188,140,255,0.3); background: rgba(188,140,255,0.1); color: #bc8cff;
+      border-color: rgba(188,140,255,0.3); background: rgba(188,140,255,0.1); color: var(--po-accent-text);
       justify-content: center;
     }
     .btn-resolve-all:hover:not(:disabled) { background: rgba(188,140,255,0.2); }
 
-    /* ── Commit log ── */
+    /* Commit log */
     .commit-log {
       max-height: 160px; overflow-y: auto; border-top: 1px solid var(--po-border-subtle);
     }
@@ -497,15 +498,15 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
     .btn-dismiss-mini:hover { opacity: 1; }
     .btn-ai-resolver {
       display: flex; align-items: center; gap: 0.25rem;
-      background: linear-gradient(90deg, rgba(110,86,207,0.18), rgba(166,114,255,0.18));
+      background: var(--po-accent-muted-bg);
       border: 1px solid rgba(166,114,255,0.45);
-      color: #c9b6ff; border-radius: 3px; padding: 0.1rem 0.45rem;
+      color: var(--po-accent-text); border-radius: 3px; padding: 0.1rem 0.45rem;
       font-size: 0.6rem; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
-    .btn-ai-resolver:hover:not(:disabled) { background: linear-gradient(90deg, rgba(110,86,207,0.32), rgba(166,114,255,0.32)); }
+    .btn-ai-resolver:hover:not(:disabled) { background: color-mix(in srgb, var(--po-accent) 22%, transparent); }
     .btn-ai-resolver:disabled { opacity: 0.6; cursor: not-allowed; }
     .ai-resolver-log {
-      background: rgba(110,86,207,0.06); border-left: 2px solid rgba(166,114,255,0.5);
+      background: rgba(110,86,207,0.06); border: 1px solid rgba(166,114,255,0.5);
       padding: 0.3rem 0.5rem; font-size: 0.6rem; max-height: 110px; overflow-y: auto;
       display: flex; flex-direction: column; gap: 0.15rem; flex-shrink: 0;
     }
@@ -545,7 +546,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
     .btn-unstage { border-color: rgba(210,153,34,0.3); background: rgba(210,153,34,0.1); color: var(--po-warning); }
     .btn-unstage:hover:not(:disabled) { background: rgba(210,153,34,0.2); }
 
-    /* ── Compact summary ── */
+    /* Compact summary */
     .git-compact {
       display: flex; align-items: center; justify-content: space-between;
       padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--po-border-subtle);
@@ -579,13 +580,13 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
     .btn-git-settings { color: var(--po-text-muted); flex: 0 0 auto; padding: 4px 7px; }
     .btn-git-settings:hover { color: var(--po-text-primary); }
 
-    .btn-generate { border-color: rgba(188,140,255,0.3); background: rgba(188,140,255,0.1); color: #bc8cff; }
+    .btn-generate { border-color: rgba(188,140,255,0.3); background: rgba(188,140,255,0.1); color: var(--po-accent-text); }
     .btn-generate:hover:not(:disabled) { background: rgba(188,140,255,0.2); }
 
     .btn-commit { border-color: rgba(63,185,80,0.3); background: rgba(63,185,80,0.1); color: var(--po-success); flex: 1; }
     .btn-commit:hover:not(:disabled) { background: rgba(63,185,80,0.2); }
 
-    /* ── Eye button ── */
+    /* Eye button */
     .btn-diff-view {
       display: flex; align-items: center; justify-content: center;
       width: 20px; height: 20px; border: none; border-radius: 3px;
@@ -595,7 +596,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
     .git-file-row:hover .btn-diff-view { opacity: 1; }
     .btn-diff-view:hover { background: rgba(88,166,255,0.15); color: var(--po-info); opacity: 1; }
 
-    /* ── Diff overlay ── */
+    /* Diff overlay */
     .diff-overlay {
       position: fixed; inset: 0; z-index: 10000;
       background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center;
@@ -694,6 +695,7 @@ export class SessionGitPanelComponent implements OnInit, OnDestroy {
       // Windows "Safe terminal": pause the git-status poll (main-thread blocking
       // git status is the prime Windows-lag suspect). Only ever true on Windows.
       if ((window as any).__PO_SAFE_TERMINAL__) return;
+      if (document.hidden) return;
       if (this.expanded()) {
         const cwd = this.cwd;
         if (cwd) this.git.refresh(cwd);

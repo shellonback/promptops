@@ -12,6 +12,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
+import { A11yClickDirective } from '@common/a11y-click.directive';
 import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { Store } from '@ngrx/store';
 import { Subscription } from 'rxjs';
@@ -29,12 +30,12 @@ export type PromptInjectTarget =
 @Component({
   selector: 'app-prompt-inject-session-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslateModule, A11yClickDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <div class="modal-header">
       <h5 class="modal-title">
-        <iconify-icon icon="solar:play-bold" width="16"></iconify-icon>
+        <iconify-icon icon="lucide:play" width="16"></iconify-icon>
         {{ 'PROMPTS.Send to Session' | translate }}
       </h5>
       <button type="button" class="btn-close" (click)="modal.dismiss()" [attr.aria-label]="'BUTTONS.Close' | translate"></button>
@@ -43,7 +44,7 @@ export type PromptInjectTarget =
       <!-- Prompt preview -->
       <div class="prompt-preview">
         <div class="prompt-preview-title">
-          <iconify-icon icon="solar:document-text-bold" width="15"></iconify-icon>
+          <iconify-icon icon="lucide:file-text" width="15"></iconify-icon>
           {{ promptTitle }}
         </div>
         @if (promptBody) {
@@ -55,11 +56,11 @@ export type PromptInjectTarget =
       <label class="form-label">{{ 'PROMPTS.Select target' | translate }}</label>
       <div class="target-tabs">
         <button class="target-tab" [class.active]="selectedType === 'session'" [attr.aria-pressed]="selectedType === 'session'" (click)="selectType('session')">
-          <iconify-icon icon="solar:monitor-bold" width="15"></iconify-icon>
+          <iconify-icon icon="lucide:monitor" width="15"></iconify-icon>
           {{ 'BOARD.Session' | translate }}
         </button>
         <button class="target-tab" [class.active]="selectedType === 'new'" [attr.aria-pressed]="selectedType === 'new'" (click)="selectType('new')">
-          <iconify-icon icon="solar:add-circle-bold" width="15"></iconify-icon>
+          <iconify-icon icon="lucide:circle-plus" width="15"></iconify-icon>
           {{ 'BOARD.New Session' | translate }}
         </button>
       </div>
@@ -77,6 +78,9 @@ export type PromptInjectTarget =
                   tabindex="0"
                   [attr.aria-checked]="selectedSessionId === s.id"
                   [class.selected]="selectedSessionId === s.id"
+                  appA11yClick
+                  a11yRole="option"
+                  [attr.aria-selected]="selectedSessionId === s.id"
                   (click)="selectSession(s.id)"
                   (keydown.space)="selectSession(s.id); $event.preventDefault()"
                   (keydown.enter)="selectSession(s.id)"
@@ -105,7 +109,7 @@ export type PromptInjectTarget =
     <div class="modal-footer">
       <button class="btn btn-outline-secondary btn-sm" (click)="modal.dismiss()">{{ 'SESSIONS.Cancel' | translate }}</button>
       <button class="btn btn-primary btn-sm" [disabled]="!canConfirm()" (click)="confirm()">
-        <iconify-icon icon="solar:play-bold" width="14" class="me-1"></iconify-icon>
+        <iconify-icon icon="lucide:play" width="14" class="me-1"></iconify-icon>
         {{ 'PROMPTS.Inject Prompt' | translate }}
       </button>
     </div>
@@ -138,10 +142,10 @@ export type PromptInjectTarget =
       background: transparent; color: rgba(100,116,139,0.6);
       cursor: pointer; transition: all 0.15s;
     }
-    .target-tab:hover { background: rgba(99,102,241,0.04); border-color: rgba(99,102,241,0.15); color: #6366f1; }
+    .target-tab:hover { background: rgba(99,102,241,0.04); border-color: rgba(99,102,241,0.15); color: var(--po-accent-text); }
     .target-tab.active {
       background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.3);
-      color: #6366f1;
+      color: var(--po-accent-text);
     }
 
     .select-section { margin-top: 0.25rem; }
@@ -169,9 +173,9 @@ export type PromptInjectTarget =
       font-size: 0.65rem; font-weight: 600; padding: 0.1rem 0.4rem;
       border-radius: 4px;
     }
-    .status-running { background: rgba(34,197,94,0.1); color: #15803d; }
-    .status-in_progress { background: rgba(139,92,246,0.12); color: #7c3aed; }
-    .status-waiting_input { background: rgba(234,179,8,0.1); color: #b45309; }
+    .status-running { background: var(--po-success-bg); color: var(--po-success); }
+    .status-in_progress { background: var(--po-accent-muted-bg); color: var(--po-accent-text); }
+    .status-waiting_input { background: var(--po-warning-bg); color: var(--po-warning); }
     .status-idle, .status-standby, .status-exited, .status-completed { background: rgba(var(--bs-secondary-rgb),0.1); color: var(--bs-secondary-color); }
 
     .empty-hint {

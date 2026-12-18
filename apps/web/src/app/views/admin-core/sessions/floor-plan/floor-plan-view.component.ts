@@ -79,7 +79,7 @@ import { canDetach } from '@/app/detached/detached-window';
     .fpv-stats > div { border: 1px solid var(--promptops-border-color, rgba(127,127,127,.25)); border-radius: 9px; padding: 7px 10px; display: flex; flex-direction: column; }
     .fpv-stats small { font-size: 11px; opacity: .65; }
     .fpv-stats strong { font-size: 18px; }
-    .fpv-stats .working strong { color: #16a34a; }
+    .fpv-stats .working strong { color: var(--po-success); }
     .fpv-stats .waiting strong { color: #d97706; }
     .fpv-toggle { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; cursor: pointer; align-self: flex-start; }
     .fpv-toggle small { font-size: 10.5px; padding: 0 6px; border-radius: 8px; background: rgba(127,127,127,.18); }

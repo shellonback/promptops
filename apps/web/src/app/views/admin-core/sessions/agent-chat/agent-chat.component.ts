@@ -78,17 +78,17 @@ export function formatElapsed(ms: number): string {
     :host(:hover) .ac-msg-copy, .ac-msg-copy:focus-visible, .ac-msg-copy.done { opacity: 1; }
     .ac-msg-copy:hover { background: var(--po-bg-2); color: var(--po-text-primary); }
     .ac-msg-copy.done { color: var(--po-success, #3fb950); }
-    .ac-msg-copy:focus-visible { outline: 2px solid var(--po-accent, #6366F1); outline-offset: 1px; }
+    .ac-msg-copy:focus-visible { outline: 2px solid var(--po-accent-text, #6366F1); outline-offset: 1px; }
     @media (hover: none) { .ac-msg-copy { opacity: 1; } }
     .ac-md ::ng-deep a {
-      color: var(--po-accent, #6366F1);
+      color: var(--po-accent-text, #6366F1);
       text-decoration: underline;
       text-decoration-color: color-mix(in srgb, var(--po-accent, #6366F1) 45%, transparent);
       text-underline-offset: 2px;
       cursor: pointer;
     }
     .ac-md ::ng-deep a:hover { text-decoration-color: currentColor; }
-    .ac-md ::ng-deep a:focus-visible { outline: 2px solid var(--po-accent, #6366F1); outline-offset: 1px; border-radius: 2px; }
+    .ac-md ::ng-deep a:focus-visible { outline: 2px solid var(--po-accent-text, #6366F1); outline-offset: 1px; border-radius: 2px; }
     .ac-md ::ng-deep blockquote {
       margin: 0 0 var(--po-space-2, 8px);
       padding: 2px var(--po-space-3, 12px);
@@ -154,7 +154,7 @@ export function formatElapsed(ms: number): string {
       cursor: pointer;
     }
     .ac-md ::ng-deep .md-copy:hover { background: var(--po-bg-1); color: var(--po-text-primary); }
-    .ac-md ::ng-deep .md-copy:focus-visible { outline: 2px solid var(--po-accent, #6366F1); outline-offset: -1px; }
+    .ac-md ::ng-deep .md-copy:focus-visible { outline: 2px solid var(--po-accent-text, #6366F1); outline-offset: -1px; }
     .ac-md ::ng-deep .md-copy.done { color: var(--po-success, #3fb950); }
     .ac-md ::ng-deep .md-table { margin: 0 0 var(--po-space-2, 8px); overflow-x: auto; }
     .ac-md ::ng-deep table { border-collapse: collapse; font-size: var(--po-text-sm, 12px); }
@@ -243,7 +243,7 @@ async function copyText(text: string): Promise<boolean> {
         <div class="ac-content" #content>
           @if (timeline.items().length === 0 && !timeline.turnActive()) {
             <div class="ac-empty">
-              <iconify-icon icon="solar:chat-round-line-bold-duotone" width="22"></iconify-icon>
+              <iconify-icon icon="lucide:message-circle" width="22"></iconify-icon>
               <span>{{ 'AGENT_CHAT.Empty' | translate }}</span>
             </div>
           }
@@ -264,13 +264,13 @@ async function copyText(text: string): Promise<boolean> {
                       @if (tool.status === 'running') {
                         <span class="ac-spinner"></span>
                       } @else {
-                        <iconify-icon [icon]="tool.status === 'error' ? 'solar:close-circle-bold' : 'solar:check-circle-bold'" width="13"></iconify-icon>
+                        <iconify-icon [icon]="tool.status === 'error' ? 'lucide:circle-x' : 'lucide:circle-check'" width="13"></iconify-icon>
                       }
                     </span>
                     <span class="ac-tool-name">{{ tool.name }}</span>
                     <span class="ac-tool-detail">{{ tool.detail }}</span>
                     @if (tool.output) {
-                      <iconify-icon class="ac-tool-chevron" [icon]="openOutputs().has(item.id) ? 'solar:alt-arrow-up-linear' : 'solar:alt-arrow-down-linear'" width="12"></iconify-icon>
+                      <iconify-icon class="ac-tool-chevron" [icon]="openOutputs().has(item.id) ? 'lucide:chevron-up' : 'lucide:chevron-down'" width="12"></iconify-icon>
                     }
                   </button>
                   @if (tool.output && openOutputs().has(item.id)) {
@@ -282,7 +282,7 @@ async function copyText(text: string): Promise<boolean> {
                 @let perm = item.permission();
                 <div class="ac-permission" [class.ac-permission-open]="!perm.decision">
                   <div class="ac-permission-head">
-                    <iconify-icon icon="solar:shield-keyhole-bold-duotone" width="15"></iconify-icon>
+                    <iconify-icon icon="lucide:shield-ellipsis" width="15"></iconify-icon>
                     <span class="ac-permission-label">{{ 'AGENT_CHAT.Permission needed' | translate }}</span>
                     <span class="ac-permission-tool">{{ perm.toolName }}</span>
                   </div>
@@ -335,7 +335,7 @@ async function copyText(text: string): Promise<boolean> {
 
       @if (!pinned()) {
         <button type="button" class="ac-jump" (click)="jumpToBottom()" [appTooltip]="'AGENT_CHAT.Jump to latest' | translate">
-          <iconify-icon icon="solar:arrow-down-linear" width="14"></iconify-icon>
+          <iconify-icon icon="lucide:arrow-down" width="14"></iconify-icon>
         </button>
       }
 
@@ -364,7 +364,7 @@ async function copyText(text: string): Promise<boolean> {
 
       <div class="ac-composer" [class.ac-drop]="dragging()"
            (dragover)="onDragOver($event)" (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
-        <textarea #input class="ac-input" rows="1"
+        <textarea [attr.aria-label]="'AGENT_CHAT.Placeholder' | translate" #input class="ac-input" rows="1"
                   [value]="draft()"
                   (input)="onDraft($event)"
                   (paste)="onPaste($event)"
@@ -388,13 +388,13 @@ async function copyText(text: string): Promise<boolean> {
           @if (timeline.turnActive()) {
             <button type="button" class="ac-send ac-stop" (click)="stop()" [disabled]="stopping()"
                     [appTooltip]="'AGENT_CHAT.Stop' | translate" [attr.aria-label]="'AGENT_CHAT.Stop' | translate">
-              <iconify-icon icon="solar:stop-bold" width="13"></iconify-icon>
+              <iconify-icon icon="lucide:square" width="13"></iconify-icon>
             </button>
           }
           <button type="button" class="ac-send" (click)="send()" [disabled]="!draft().trim() || sending()"
                   [appTooltip]="(timeline.turnActive() ? 'AGENT_CHAT.Queue' : 'AGENT_CHAT.Send') | translate"
                   [attr.aria-label]="(timeline.turnActive() ? 'AGENT_CHAT.Queue' : 'AGENT_CHAT.Send') | translate">
-            <iconify-icon icon="solar:arrow-up-linear" width="15"></iconify-icon>
+            <iconify-icon icon="lucide:arrow-up" width="15"></iconify-icon>
           </button>
         </div>
       </div>
@@ -466,7 +466,7 @@ async function copyText(text: string): Promise<boolean> {
     .ac-tool-row:disabled { cursor: default; }
     .ac-tool-row:not(:disabled):hover { border-color: var(--po-border-strong, var(--po-text-tertiary)); }
     .ac-tool-row:focus-visible, .ac-btn:focus-visible, .ac-send:focus-visible, .ac-jump:focus-visible {
-      outline: 2px solid var(--po-accent, #6366F1); outline-offset: 1px;
+      outline: 2px solid var(--po-accent-text, #6366F1); outline-offset: 1px;
     }
     .ac-tool-state { display: inline-flex; align-items: center; justify-content: center; width: 14px; flex: none; }
     .ac-tool-state[data-status='done'] { color: var(--po-success, #3fb950); }
@@ -635,7 +635,7 @@ async function copyText(text: string): Promise<boolean> {
     }
     .ac-icon-btn:hover:not(:disabled) { background: var(--po-bg-2); color: var(--po-text-primary); }
     .ac-icon-btn:disabled { opacity: 0.4; cursor: default; }
-    .ac-icon-btn:focus-visible { outline: 2px solid var(--po-accent, #6366F1); outline-offset: 1px; }
+    .ac-icon-btn:focus-visible { outline: 2px solid var(--po-accent-text, #6366F1); outline-offset: 1px; }
     .ac-icon-btn.ac-listening { color: var(--po-error, #f85149); }
     .ac-send {
       display: inline-flex; align-items: center; justify-content: center;
@@ -918,6 +918,7 @@ export class AgentChatComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.voiceState() !== 'idle') return;
     const res = await this.voice.captureAndTranscribe({
       trailingSilenceMs: 1500,
+      mode: 'dictation',
       onState: (st) => this.voiceState.set(st),
     });
     this.voiceState.set('idle');

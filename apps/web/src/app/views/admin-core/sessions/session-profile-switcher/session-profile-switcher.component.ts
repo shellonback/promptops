@@ -43,7 +43,7 @@ import { SessionProfilesService } from '../services/session-profiles.service';
         @if (switching()) {
           <iconify-icon icon="svg-spinners:90-ring-with-bg" width="15"></iconify-icon>
         } @else {
-          <iconify-icon icon="solar:user-rounded-linear" width="15"></iconify-icon>
+          <iconify-icon icon="lucide:user-round" width="15"></iconify-icon>
         }
       </button>
 
@@ -57,10 +57,10 @@ import { SessionProfilesService } from '../services/session-profiles.service';
             [class.active]="activeId() === null"
             (click)="select(null)"
           >
-            <iconify-icon icon="solar:home-2-linear" width="13"></iconify-icon>
+            <iconify-icon icon="lucide:house" width="13"></iconify-icon>
             <span class="ps-name">{{ 'SESSIONS.PROFILES.Standard' | translate }}</span>
             @if (activeId() === null) {
-              <iconify-icon class="ps-check" icon="solar:check-circle-bold" width="13"></iconify-icon>
+              <iconify-icon class="ps-check" icon="lucide:circle-check" width="13"></iconify-icon>
             }
           </button>
 
@@ -71,10 +71,10 @@ import { SessionProfilesService } from '../services/session-profiles.service';
                 [class.active]="activeId() === p.id"
                 (click)="select(p.id)"
               >
-                <iconify-icon icon="solar:folder-linear" width="13"></iconify-icon>
+                <iconify-icon icon="lucide:folder" width="13"></iconify-icon>
                 <span class="ps-name">{{ p.name }}</span>
                 @if (activeId() === p.id) {
-                  <iconify-icon class="ps-check" icon="solar:check-circle-bold" width="13"></iconify-icon>
+                  <iconify-icon class="ps-check" icon="lucide:circle-check" width="13"></iconify-icon>
                 }
               </button>
               @if (pendingDeleteId() === p.id) {
@@ -84,7 +84,7 @@ import { SessionProfilesService } from '../services/session-profiles.service';
                   [appTooltip]="'SESSIONS.PROFILES.ConfirmDelete' | translate"
                   [attr.aria-label]="'SESSIONS.PROFILES.ConfirmDelete' | translate"
                 >
-                  <iconify-icon icon="solar:trash-bin-trash-bold" width="12"></iconify-icon>
+                  <iconify-icon icon="lucide:trash-2" width="12"></iconify-icon>
                 </button>
               } @else {
                 <button
@@ -93,7 +93,7 @@ import { SessionProfilesService } from '../services/session-profiles.service';
                   [appTooltip]="'SESSIONS.PROFILES.Delete' | translate"
                   [attr.aria-label]="'SESSIONS.PROFILES.Delete' | translate"
                 >
-                  <iconify-icon icon="solar:trash-bin-minimalistic-linear" width="12"></iconify-icon>
+                  <iconify-icon icon="lucide:trash-2" width="12"></iconify-icon>
                 </button>
               }
             </div>
@@ -107,7 +107,7 @@ import { SessionProfilesService } from '../services/session-profiles.service';
 
           @if (creating()) {
             <div class="ps-create">
-              <input
+              <input [attr.aria-label]="'SESSIONS.PROFILES.NamePlaceholder' | translate"
                 [(ngModel)]="newName"
                 (keydown.enter)="confirmCreate()"
                 (keydown.escape)="$event.stopPropagation(); creating.set(false)"
@@ -117,12 +117,12 @@ import { SessionProfilesService } from '../services/session-profiles.service';
                 autofocus
               />
               <button (click)="confirmCreate()" [disabled]="busy()" [appTooltip]="'SESSIONS.PROFILES.Create' | translate" [attr.aria-label]="'SESSIONS.PROFILES.Create' | translate">
-                <iconify-icon icon="solar:check-circle-bold" width="15"></iconify-icon>
+                <iconify-icon icon="lucide:circle-check" width="15"></iconify-icon>
               </button>
             </div>
           } @else {
             <button class="ps-item ps-new" (click)="startCreate()">
-              <iconify-icon icon="solar:add-circle-linear" width="13"></iconify-icon>
+              <iconify-icon icon="lucide:circle-plus" width="13"></iconify-icon>
               <span class="ps-name">{{ 'SESSIONS.PROFILES.New' | translate }}</span>
             </button>
           }
@@ -146,7 +146,7 @@ import { SessionProfilesService } from '../services/session-profiles.service';
       background: rgba(255, 255, 255, 0.06); color: var(--po-text-primary);
       border-color: rgba(255, 255, 255, 0.35);
     }
-    .ps-trigger.active { color: var(--po-accent); border-color: var(--po-accent); }
+    .ps-trigger.active { color: var(--po-accent-text); border-color: var(--po-accent); }
     .ps-trigger:disabled { opacity: 0.6; cursor: default; }
 
     .ps-backdrop { position: fixed; inset: 0; z-index: 40; }
@@ -169,8 +169,8 @@ import { SessionProfilesService } from '../services/session-profiles.service';
     .ps-item:hover { background: rgba(255, 255, 255, 0.05); }
     .ps-item.active { color: var(--po-text-primary); }
     .ps-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .ps-check { color: var(--po-accent); }
-    .ps-new { color: var(--po-accent); }
+    .ps-check { color: var(--po-accent-text); }
+    .ps-new { color: var(--po-accent-text); }
     .ps-del {
       display: flex; align-items: center; justify-content: center;
       width: 26px; height: 26px; border: none; border-radius: 6px;
@@ -189,7 +189,7 @@ import { SessionProfilesService } from '../services/session-profiles.service';
     .ps-create button {
       display: flex; align-items: center; justify-content: center;
       width: 28px; height: 28px; border: none; border-radius: 6px;
-      background: transparent; color: var(--po-accent); cursor: pointer;
+      background: transparent; color: var(--po-accent-text); cursor: pointer;
     }
   `,
 })

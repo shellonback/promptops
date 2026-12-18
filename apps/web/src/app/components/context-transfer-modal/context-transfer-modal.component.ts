@@ -25,11 +25,11 @@ export interface ContextTransferModalResult {
     <div class="ctx-transfer-modal">
       <div class="modal-header-custom">
         <h4 class="modal-title-custom">
-          <iconify-icon icon="solar:copy-bold-duotone" width="20"></iconify-icon>
+          <iconify-icon icon="lucide:copy" width="20"></iconify-icon>
           {{ 'CONTEXT_TRANSFER.Title' | translate:{ from: fromLabel(), to: toLabel() } }}
         </h4>
         <button class="close-btn" (click)="onCancel()" [disabled]="busy()" [attr.aria-label]="'CONTEXT_TRANSFER.Cancel' | translate">
-          <iconify-icon icon="solar:close-circle-bold" width="18"></iconify-icon>
+          <iconify-icon icon="lucide:circle-x" width="18"></iconify-icon>
         </button>
       </div>
 
@@ -43,7 +43,7 @@ export interface ContextTransferModalResult {
             <iconify-icon [icon]="fromIcon()" width="18"></iconify-icon>
             <span>{{ fromLabel() }}</span>
           </div>
-          <iconify-icon icon="solar:arrow-right-linear" width="18" class="arrow"></iconify-icon>
+          <iconify-icon icon="lucide:arrow-right" width="18" class="arrow"></iconify-icon>
           <div class="provider-chip to">
             <iconify-icon [icon]="toIcon()" width="18"></iconify-icon>
             <span>{{ toLabel() }}</span>
@@ -102,7 +102,7 @@ export interface ContextTransferModalResult {
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      color: #6366F1;
+      color: var(--po-accent-text);
     }
     .close-btn {
       background: none;
@@ -142,14 +142,14 @@ export interface ContextTransferModalResult {
       background: rgba(99, 102, 241, 0.08);
       font-size: 0.82rem;
       font-weight: 600;
-      color: #4F46E5;
+      color: var(--po-accent-text);
     }
     .provider-chip.from { opacity: 0.85; }
     .provider-chip.to {
       background: rgba(99, 102, 241, 0.18);
       border-color: rgba(99, 102, 241, 0.45);
     }
-    .arrow { color: #6366F1; }
+    .arrow { color: var(--po-accent-text); }
 
     .prompt-preview {
       background: rgba(100, 116, 139, 0.06);
@@ -192,7 +192,7 @@ export interface ContextTransferModalResult {
     .remember-row input[type="checkbox"] {
       width: 14px;
       height: 14px;
-      accent-color: #6366F1;
+      accent-color: var(--po-accent);
       cursor: pointer;
     }
 
@@ -202,7 +202,7 @@ export interface ContextTransferModalResult {
       gap: 0.5rem;
       margin-top: 0.9rem;
       font-size: 0.82rem;
-      color: #6366F1;
+      color: var(--po-accent-text);
       font-weight: 600;
     }
 
@@ -225,24 +225,24 @@ export interface ContextTransferModalResult {
     .btn-cancel {
       background: rgba(100, 116, 139, 0.08);
       border-color: rgba(100, 116, 139, 0.15);
-      color: #475569;
+      color: var(--po-text-secondary);
     }
     .btn-cancel:hover:not(:disabled) { background: rgba(100, 116, 139, 0.15); }
     .btn-secondary {
       background: transparent;
       border-color: rgba(99, 102, 241, 0.35);
-      color: #4F46E5;
+      color: var(--po-accent-text);
     }
     .btn-secondary:hover:not(:disabled) {
       background: rgba(99, 102, 241, 0.08);
       border-color: rgba(99, 102, 241, 0.55);
     }
     .btn-confirm {
-      background: #6366F1;
-      color: #fff;
+      background: var(--po-accent);
+      color: var(--po-accent-on);
     }
     .btn-confirm:hover:not(:disabled) {
-      background: #4F46E5;
+      background: var(--po-accent-hover);
       box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
     }
     .btn-cancel:disabled, .btn-secondary:disabled, .btn-confirm:disabled {
@@ -360,6 +360,6 @@ function providerIcon(id: string): string {
     case "cursor":
       return "simple-icons:cursor";
     default:
-      return "solar:file-terminal-bold";
+      return "lucide:file-terminal";
   }
 }

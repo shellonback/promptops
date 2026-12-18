@@ -123,7 +123,7 @@ export class ContextTransferService {
     this.openModals.clear();
   }
 
-  // ── Private ──────────────────────────────────────────────────────
+  // Private
 
   private openModalFor(data: {
     pendingSpawnId: string;

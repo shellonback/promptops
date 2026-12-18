@@ -36,7 +36,7 @@ function detectPlatform(): Platform {
   template: `
     <div class="modal-header">
       <h4 class="modal-title">
-        <iconify-icon icon="solar:keyboard-bold-duotone" width="22"></iconify-icon>
+        <iconify-icon icon="lucide:keyboard" width="22"></iconify-icon>
         {{ 'SESSIONS.SHORTCUTS.Title' | translate }}
       </h4>
       <button type="button" class="btn-close" [attr.aria-label]="'COMMON.Close' | translate" (click)="activeModal.dismiss()"></button>
@@ -76,10 +76,10 @@ function detectPlatform(): Platform {
                       }
                     }
                     @if (s.conflict && recording() !== s.action) {
-                      <iconify-icon icon="solar:danger-triangle-bold" width="14" class="ss-conflict"
+                      <iconify-icon icon="lucide:triangle-alert" width="14" class="ss-conflict"
                                     [attr.title]="s.conflict"></iconify-icon>
                     }
-                    <iconify-icon icon="solar:pen-2-linear" width="13" class="ss-pen"></iconify-icon>
+                    <iconify-icon icon="lucide:pencil" width="13" class="ss-pen"></iconify-icon>
                   </button>
                 } @else {
                   <span class="ss-keys">
@@ -132,7 +132,7 @@ function detectPlatform(): Platform {
     }
     .ss-platform:hover { color: var(--po-text-primary); background: var(--po-bg-3); }
     .ss-platform.active {
-      background: var(--po-accent-muted-bg); color: var(--po-accent-hover);
+      background: var(--po-accent-muted-bg); color: var(--po-accent-text);
       border-color: color-mix(in oklch, var(--po-accent) 40%, transparent);
     }
     .ss-yours {
@@ -171,7 +171,7 @@ function detectPlatform(): Platform {
     .ss-pen { color: var(--po-text-tertiary); opacity: 0; transition: opacity .15s; }
     .ss-edit:hover .ss-pen, .ss-edit:focus-visible .ss-pen { opacity: 1; }
     li.recording .ss-edit { border-color: var(--po-accent); background: var(--po-accent-muted-bg); }
-    .ss-press { font-size: 12px; font-weight: 600; color: var(--po-accent-hover); padding: 2px 4px; }
+    .ss-press { font-size: 12px; font-weight: 600; color: var(--po-accent-text); padding: 2px 4px; }
     .ss-notice {
       margin: 12px 0 0; padding: 6px 10px; font-size: 12px; border-radius: 6px;
       background: var(--po-accent-muted-bg); color: var(--po-text-primary);
@@ -219,7 +219,7 @@ export class SessionShortcutsModalComponent implements OnDestroy {
     return [
       {
         title: this.t('GroupMove'),
-        icon: 'solar:transfer-horizontal-bold',
+        icon: 'lucide:arrow-left-right',
         items: withConflicts([
           { keys: k(key('focusMain')), label: this.t('FocusMain'), action: 'focusMain' },
           { keys: k('1 … 9'), label: this.t('FocusByPosition'), hint: this.t('FocusByPositionHint') },
@@ -230,7 +230,7 @@ export class SessionShortcutsModalComponent implements OnDestroy {
       },
       {
         title: this.t('GroupSingle'),
-        icon: 'solar:maximize-square-bold',
+        icon: 'lucide:maximize-2',
         items: withConflicts([
           { keys: k(key('expandAgent')), label: this.t('ExpandFocused'), action: 'expandAgent' },
           { keys: ['Esc'], label: this.t('CloseExpanded') },
@@ -239,7 +239,7 @@ export class SessionShortcutsModalComponent implements OnDestroy {
       },
       {
         title: this.t('GroupLayout'),
-        icon: 'solar:widget-bold',
+        icon: 'lucide:layout-grid',
         items: withConflicts([
           { keys: k(key('focusMode')), label: this.t('ToggleFocusMode'), hint: this.t('FocusModeHint'), action: 'focusMode' },
           { keys: ['Esc'], label: this.t('ExitFocusMode') },

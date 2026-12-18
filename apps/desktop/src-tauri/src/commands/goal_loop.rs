@@ -421,18 +421,29 @@ fn spawn_evaluator(
         entry.cwd.clone()
     };
 
+    // The evaluator runs on the same provider and the same account as the worker: those who use
+    // only Codex or Gemini have no Claude installed, and the loop ended in "Evaluator failed".
+    let (provider, env) = crate::commands::subagent::worker_runtime_of(manager, sub_agent_id)
+        .filter(|(provider, _)| crate::commands::turn_runner::is_stream_capable(provider))
+        .unwrap_or_else(|| {
+            (
+                "claude-code-cli".to_string(),
+                crate::commands::provider_account::utility_account_vars("claude-code-cli")
+                    .into_iter()
+                    .collect(),
+            )
+        });
+
     let opts = crate::commands::turn_runner::TurnSpawnOptions {
         run_id,
-        provider: "claude-code-cli".into(),
+        provider,
         cwd,
         prompt,
+        // Read-only: `plan` on Claude, read-only sandbox on Codex.
         permission_mode: Some("plan".into()),
         no_session_persistence: true,
         timeout_ms: Some(EVAL_TIMEOUT_MS),
-        // Active AI Accounts login: the same one new sessions use.
-        env: crate::commands::provider_account::utility_account_vars("claude-code-cli")
-            .into_iter()
-            .collect(),
+        env,
         ..Default::default()
     };
 
@@ -798,7 +809,7 @@ pub fn parse_goal_eval_response(raw: &str) -> Option<(String, u8, String)> {
 fn find_section_body(raw: &str, name: &str) -> Option<String> {
     let lower = raw.to_lowercase();
     let needle = format!("## {}", name.to_lowercase());
-    let start = lower.find(&needle)?;
+    let start = lower.rfind(&needle)?;
     let after_header = raw[start..].find('\n').map(|i| start + i + 1)?;
     Some(raw[after_header..].to_string())
 }
@@ -916,6 +927,14 @@ pub fn subagent_goal_stop(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn parse_takes_the_final_verdict_when_the_template_is_quoted_first() {
+        let raw = "The format asks for:\n## Verdict\nCONTINUE\n\nMy report:\n## Verdict\nGOAL_REACHED\n\n## Progress\n100\n\n## Feedback\n- done";
+        let (verdict, progress, _) = parse_goal_eval_response(raw).unwrap();
+        assert_eq!(verdict, "GOAL_REACHED");
+        assert_eq!(progress, 100);
+    }
 
     #[test]
     fn parse_valid_continue() {

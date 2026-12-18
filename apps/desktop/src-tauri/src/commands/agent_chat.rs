@@ -868,6 +868,20 @@ impl Chat {
     }
 }
 
+/// Auto Approve on for the agent or for its session (same flags as the
+/// terminal's PreToolUse hook).
+fn auto_approve_on(app: &tauri::AppHandle, sub_agent_id: &str) -> bool {
+    let Some(ia) = app.try_state::<Arc<crate::commands::interaction::InteractionManager>>() else {
+        return false;
+    };
+    if ia.auto_approve_enabled(sub_agent_id) {
+        return true;
+    }
+    app.try_state::<Arc<SubAgentManager>>()
+        .and_then(|m| m.parent_of(sub_agent_id))
+        .is_some_and(|parent| ia.auto_approve_enabled(&parent))
+}
+
 impl AgentChatManager {
     fn get(&self, sub_agent_id: &str) -> Result<Arc<Chat>, String> {
         self.chats
@@ -966,7 +980,29 @@ impl AgentChatManager {
                     let _ = chat.write_lines(&parsed.replies);
                 }
                 for event in parsed.events {
+                    let auto = match &event {
+                        ChatEvent::PermissionRequest { request_id, .. }
+                            if auto_approve_on(&app, &chat.sub_agent_id) =>
+                        {
+                            Some(request_id.clone())
+                        }
+                        _ => None,
+                    };
                     chat.publish(&app, event);
+                    // Auto Approve on (agent or session): same rule as the
+                    // terminal, where the PreToolUse hook answers "allow".
+                    if let Some(request_id) = auto {
+                        let lines = chat.adapter.lock().permission(&request_id, Decision::Allow);
+                        if !lines.is_empty() && chat.write_lines(&lines).is_ok() {
+                            chat.publish(
+                                &app,
+                                ChatEvent::PermissionResolved {
+                                    request_id,
+                                    decision: "auto".into(),
+                                },
+                            );
+                        }
+                    }
                 }
             }
             if chat.generation.load(Ordering::SeqCst) != generation {

@@ -7,7 +7,7 @@
 //! macOS: the system asks the user for consent) and handed to the browser
 //! over CDP. The values are never written to disk or to the logs.
 
-use aes::cipher::{block_padding::Pkcs7, BlockDecryptMut, KeyIvInit};
+use aes::cipher::{block_padding::Pkcs7, BlockModeDecrypt, KeyIvInit};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use sqlx::{ConnectOptions, Row};
@@ -77,7 +77,7 @@ pub fn decrypt_value(encrypted: &[u8], keys: &Keys, host: &str, schema: i64) -> 
     };
     let mut buf = encrypted[3..].to_vec();
     let plain = Aes128CbcDec::new(&key.into(), &[b' '; 16].into())
-        .decrypt_padded_mut::<Pkcs7>(&mut buf)
+        .decrypt_padded::<Pkcs7>(&mut buf)
         .ok()?;
     let plain = if schema >= HOST_HASH_SCHEMA {
         if plain.len() < 32 || plain[..32] != Sha256::digest(host.as_bytes())[..] {
@@ -214,13 +214,13 @@ async fn read_database(db: &Path, keys: &Keys) -> Result<Decrypted, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use aes::cipher::BlockEncryptMut;
+    use aes::cipher::BlockModeEncrypt;
 
     fn encrypt(key: [u8; 16], plain: &[u8]) -> Vec<u8> {
         let mut out = b"v10".to_vec();
         out.extend(
             cbc::Encryptor::<aes::Aes128>::new(&key.into(), &[b' '; 16].into())
-                .encrypt_padded_vec_mut::<Pkcs7>(plain),
+                .encrypt_padded_vec::<Pkcs7>(plain),
         );
         out
     }

@@ -4448,7 +4448,11 @@
     "Close esc": "Закрыть (Esc)",
     "Connecting chrome cap": "Подключение к Chrome…",
     "Asked answer here": "Подключено к Chrome — задан вопрос «{{question}}», отвечайте здесь",
-    "Connecting": "Подключение…"
+    "Connecting": "Подключение…",
+    "Loading page": "Загрузка страницы",
+    "Page blocked": "Chrome заблокировал эту страницу (ненадёжный сертификат или ошибка соединения).",
+    "Proceed unsafe": "Всё равно продолжить (небезопасно)",
+    "Proceed unsafe tooltip": "Игнорировать ошибки сертификата в этой вкладке и загрузить страницу"
   },
   "FCC_SETUP": {
     "Checking": "Проверка…",

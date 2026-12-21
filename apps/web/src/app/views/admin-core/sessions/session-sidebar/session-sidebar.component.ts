@@ -713,7 +713,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       border-radius: 50%;
       background: var(--po-warning);
       flex-shrink: 0;
-      animation: pulse-attention 1.5s ease-in-out infinite;
+      animation: pulse-attention 1.5s steps(4) infinite;
       box-shadow: 0 0 4px var(--po-warning);
     }
 
@@ -929,7 +929,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       border-radius: 50%;
       background: var(--po-warning);
       box-shadow: 0 0 4px var(--po-warning);
-      animation: pulse-attention 1.5s ease-in-out infinite;
+      animation: pulse-attention 1.5s steps(4) infinite;
     }
 
     /* Collapsed rail: workspace groups & monogram avatars */
@@ -1068,7 +1068,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       justify-content: center;
       flex-shrink: 0;
       color: var(--po-error);
-      animation: aa-indicator-pulse 1.6s ease-in-out infinite;
+      animation: aa-indicator-pulse 1.6s steps(4) infinite;
     }
     .aa-indicator.small {
       font-size: 0;
@@ -1123,7 +1123,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       border-radius: 50%;
       background: var(--po-error);
       box-shadow: 0 0 5px rgba(248, 81, 73, 0.8);
-      animation: aa-indicator-pulse 1.6s ease-in-out infinite;
+      animation: aa-indicator-pulse 1.6s steps(4) infinite;
     }
 
     /* Context menu */

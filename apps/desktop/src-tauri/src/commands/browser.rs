@@ -187,6 +187,8 @@ pub enum MirrorEvent {
     },
     /// Main frame navigation (address bar URL).
     Nav { url: String },
+    /// The main frame started / finished loading (progress bar).
+    Loading { loading: bool },
     /// Reply to a command sent with `browser_mirror_send` (same id).
     Result { id: u64, result: Value },
     /// Window mirror status (no Chrome window, missing permission…).
@@ -638,19 +640,17 @@ pub async fn browser_chrome_launch(
     })?;
     let profile = agent_profile_dir(&app);
     std::fs::create_dir_all(&profile).map_err(|e| e.to_string())?;
-    let mut cmd = std::process::Command::new(&binary);
+    let mut cmd = crate::commands::util_cmd::cmd(&binary);
     cmd.arg(format!("--remote-debugging-port={port}"))
         .arg(format!("--user-data-dir={}", profile.display()))
         .arg("--no-first-run")
         .arg("--no-default-browser-check")
         // No --remote-allow-origins: the mirror connects from Rust without an
         // Origin header, so web pages stay unable to open the DevTools socket.
-        // The Chrome window sits behind PromptOps: without these flags Chrome
-        // stops painting occluded/background windows and the
-        // screencast freezes on the last frame ("blurry" and frozen mirror).
-        .arg("--disable-backgrounding-occluded-windows")
-        .arg("--disable-renderer-backgrounding")
-        .arg("--disable-background-timer-throttling")
+        // No keep-awake flags (`--disable-backgrounding-occluded-windows` and
+        // the like): they kept every tab painting nonstop with nobody watching.
+        // Covered windows sleep; whoever watches or drives a tab keeps it awake
+        // with `WAKE_METHOD` for as long as it stays attached.
         // End of switches: whatever follows is a URL, never an option.
         .arg("--")
         .arg(&url)
@@ -699,6 +699,10 @@ pub async fn browser_chrome_launch(
 // edge of the screen (Chrome leaves ~40 px of it visible) and never
 // activated. The viewport is set by the mirror (Emulation.setDeviceMetricsOverride),
 // so the window can be small.
+
+/// Keeps the tab visible and painted even when its window is covered. It holds
+/// while the CDP socket that asked for it is open: on detach the tab rests again.
+pub(crate) const WAKE_METHOD: &str = "Emulation.setFocusEmulationEnabled";
 
 const PARK_BOUNDS: (i64, i64, i64, i64) = (-30000, 200, 500, 375);
 const QUIET_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(4);
@@ -830,13 +834,28 @@ async fn tab_is_visible(port: u16, target_id: &str) -> bool {
     else {
         return false;
     };
-    let state = cdp
-        .call(
-            "Runtime.evaluate",
-            json!({ "expression": "document.visibilityState", "returnByValue": true }),
-        )
-        .await;
-    state.is_some_and(|v| v["result"]["value"].as_str() == Some("visible"))
+    // A resting tab wakes up by itself when someone attaches: it counts as
+    // visible, activating it would bring Chrome to the front for nothing.
+    if cdp
+        .call(WAKE_METHOD, json!({ "enabled": true }))
+        .await
+        .is_none()
+    {
+        return false;
+    }
+    for _ in 0..5 {
+        let state = cdp
+            .call(
+                "Runtime.evaluate",
+                json!({ "expression": "document.visibilityState", "returnByValue": true }),
+            )
+            .await;
+        if state.is_some_and(|v| v["result"]["value"].as_str() == Some("visible")) {
+            return true;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+    false
 }
 
 /// browser_chrome_open_tab — `PUT /json/new?url` (Chrome ≥ 100 requires PUT).
@@ -962,6 +981,9 @@ pub async fn browser_chrome_activate_tab(
 // Mirror (screencast CDP)
 // ─────────────────────────────────────────────────────────────────────────
 
+/// Minimum distance between two mirror frames (~30 per second).
+const MIRROR_FRAME_GAP: std::time::Duration = std::time::Duration::from_millis(33);
+
 static NEXT_CMD_ID: AtomicU64 = AtomicU64::new(1);
 
 fn cdp_msg(id: u64, method: &str, params: Value) -> String {
@@ -993,8 +1015,13 @@ pub async fn browser_mirror_start(
     let (mut write, mut read) = ws.split();
     let (tx, mut rx) = mpsc::unbounded_channel::<String>();
 
-    // Setup: Page.enable + screencast.
+    // Setup: awake tab + Page.enable + screencast.
     let setup = [
+        cdp_msg(
+            NEXT_CMD_ID.fetch_add(1, Ordering::Relaxed),
+            WAKE_METHOD,
+            json!({ "enabled": true }),
+        ),
         cdp_msg(
             NEXT_CMD_ID.fetch_add(1, Ordering::Relaxed),
             "Page.enable",
@@ -1020,8 +1047,23 @@ pub async fn browser_mirror_start(
     }
 
     let task = tokio::spawn(async move {
+        // Main frame id (from the first frameNavigated without a parent): iframe
+        // loads do not turn the progress bar on.
+        let mut main_frame: Option<String> = None;
+        // Chrome sends the next frame only once the previous one is acknowledged:
+        // delaying the ack caps the frame rate (otherwise it follows the display,
+        // 90+ per second).
+        let mut acks: std::collections::VecDeque<(tokio::time::Instant, String)> =
+            Default::default();
+        let mut next_ack = tokio::time::Instant::now();
         let reason = loop {
+            let ack_at = acks.front().map_or(next_ack, |(at, _)| *at);
             tokio::select! {
+                _ = tokio::time::sleep_until(ack_at), if !acks.is_empty() => {
+                    if let Some((_, ack)) = acks.pop_front() {
+                        if write.send(Message::Text(ack.into())).await.is_err() { break "ack failed".to_string(); }
+                    }
+                }
                 out = rx.recv() => match out {
                     Some(text) => {
                         if write.send(Message::Text(text.into())).await.is_err() {
@@ -1057,14 +1099,23 @@ pub async fn browser_mirror_start(
                                 "Page.screencastFrameAck",
                                 json!({ "sessionId": session_id }),
                             );
-                            if write.send(Message::Text(ack.into())).await.is_err() { break "ack failed".to_string(); }
+                            next_ack = tokio::time::Instant::now().max(next_ack + MIRROR_FRAME_GAP);
+                            acks.push_back((next_ack, ack));
                         }
                         Some("Page.frameNavigated") => {
                             let f = &v["params"]["frame"];
                             if f.get("parentId").is_none() {
+                                if let Some(fid) = f["id"].as_str() { main_frame = Some(fid.to_string()); }
                                 if let Some(url) = f["url"].as_str() {
                                     let _ = on_event.send(MirrorEvent::Nav { url: url.to_string() });
                                 }
+                            }
+                        }
+                        Some(m @ ("Page.frameStartedLoading" | "Page.frameStoppedLoading")) => {
+                            let fid = v["params"]["frameId"].as_str().unwrap_or("");
+                            if main_frame.as_deref().is_none_or(|mf| mf == fid) {
+                                let loading = m == "Page.frameStartedLoading";
+                                let _ = on_event.send(MirrorEvent::Loading { loading });
                             }
                         }
                         Some("Page.navigatedWithinDocument") => {

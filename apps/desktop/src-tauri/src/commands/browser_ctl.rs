@@ -93,7 +93,12 @@ impl Cdp {
                     format!("cannot attach to the tab: {e}"),
                 )
             })?;
-        Ok(Self { ws, next: 1 })
+        let mut cdp = Self { ws, next: 1 };
+        // The tab may be resting (covered window): awake while the agent works on it.
+        let _ = cdp
+            .call(browser::WAKE_METHOD, json!({ "enabled": true }))
+            .await;
+        Ok(cdp)
     }
 
     async fn call(&mut self, method: &str, params: Value) -> Result<Value, BrowserError> {

@@ -2,6 +2,7 @@ import { Injectable, inject, signal, computed, effect } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { SessionService } from '@/app/views/admin-core/sessions/services/session.service';
 import { VoiceCommandRouterService, RouteResult } from '@/app/core/services/voice-command-router.service';
+import { isLinux } from '@/app/common/file-drop-zone.directive';
 import { SupportedLang } from '@/app/components/voice-agent/voice-commands-data';
 
 export type VoiceState = 'idle' | 'listening' | 'processing';
@@ -539,7 +540,8 @@ export class VoiceAgentService {
   /** Title and steps are translation keys; the mic modal renders them with the translate pipe. */
   private showMicGuideForPlatform(): void {
     const isWin = navigator.userAgent.includes('Windows');
-    const isMac = navigator.userAgent.includes('Macintosh');
+    // The WebKitGTK user agent claims to be Safari on macOS.
+    const isMac = !isLinux() && navigator.userAgent.includes('Macintosh');
 
     const guide: MicPermissionGuide = isMac ? {
       title: 'VOICE.Mic access title',

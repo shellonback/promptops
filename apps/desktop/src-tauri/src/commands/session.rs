@@ -356,6 +356,19 @@ impl OutputBuffer {
         }
     }
 
+    /// Snapshot of a PTY that is already alive (termd reattach), drawn for
+    /// `cols`×`rows`: read on another grid it would wrap mid-line, and a full
+    /// screen TUI does not redraw it until the PTY really changes size.
+    /// At the end the screen goes back to the grid the PTY has now.
+    fn push_replay(&mut self, cols: u16, rows: u16, data: &[u8]) {
+        let (cur_cols, cur_rows) = self.vt.dims();
+        if cols > 0 && rows > 0 {
+            self.vt.resize(cols, rows);
+        }
+        self.push(data);
+        self.vt.resize(cur_cols, cur_rows);
+    }
+
     /// getRawBuffer.
     fn raw(&self) -> String {
         String::from_utf8_lossy(&self.data).into_owned()
@@ -4824,6 +4837,11 @@ impl SessionOutputSink {
     /// (handleOutput → session:output event).
     fn chunk(&self, chunk: &[u8]) {
         self.buffer.lock().push(chunk);
+        self.forward(chunk);
+    }
+
+    /// Everything after the buffer: pump, tap, clock.
+    fn forward(&self, chunk: &[u8]) {
         self.last_output_ms
             .store(epoch_ms(), std::sync::atomic::Ordering::Relaxed);
         // Dead channel (webview reload): silent drop toward the
@@ -4872,6 +4890,10 @@ impl SessionOutputSink {
 impl crate::commands::termd_link::TermdSink for SessionOutputSink {
     fn output(&self, data: &[u8]) {
         self.chunk(data);
+    }
+    fn replay(&self, cols: u16, rows: u16, data: &[u8]) {
+        self.buffer.lock().push_replay(cols, rows, data);
+        self.forward(data);
     }
     fn exited(&self, code: Option<u32>) {
         self.pump.mark_eof();
@@ -5262,7 +5284,19 @@ fn spawn_session_pty(
             .into_iter()
             .find(|p| p.id == key && p.alive);
         let root_pid = if let Some(info) = live {
+            // The live PTY already has its grid, not the 120×30 default: without a
+            // size asked by the renderer that one stays; if it differs, a real
+            // resize follows the attach (SIGWINCH → the TUI redraws).
+            let wanted = config
+                .cols
+                .zip(config.rows)
+                .filter(|(c, r)| *c > 0 && *r > 0);
+            let (pty_cols, pty_rows) = wanted.unwrap_or((info.cols, info.rows));
+            buffer.lock().vt.resize(pty_cols, pty_rows);
             crate::commands::termd_link::attach(&key, sink.clone())?;
+            if (pty_cols, pty_rows) != (info.cols, info.rows) {
+                crate::commands::termd_link::resize(&key, pty_cols, pty_rows);
+            }
             reattached = true;
             eprintln!("[termd] re-attached to live session {key}");
             info.pid
@@ -7947,20 +7981,41 @@ pub(crate) fn strip_inherited_agent_env(cmd: &mut portable_pty::CommandBuilder) 
     }
 }
 
-/// "Real" terminal env for PTYs: GUI apps launched from Finder/Dock don't
-/// have TERM/COLORTERM, and CLIs (claude included) degrade to output without
-/// colors, so TERM is set by default.
-pub(crate) fn apply_terminal_env(cmd: &mut portable_pty::CommandBuilder) {
-    // Linux AppImage: the bundle's GTK/GIO/library environment (and the
-    // WebKit tweaks we set for ourselves) must not reach the user's shell,
-    // agents or the programs they start.
+/// Linux AppImage: the bundle's GTK/GIO/library environment (and the WebKit
+/// tweaks we set for ourselves) must not reach the user's shell, agents or the
+/// programs they start. PTYs copy the app's environment and then customize it:
+/// only values still equal to the inherited ones change.
+pub(crate) fn restore_user_env(cmd: &mut portable_pty::CommandBuilder) {
     #[cfg(target_os = "linux")]
-    for (key, value) in crate::linux_env::child_env_overrides() {
+    apply_env_overrides(cmd, crate::linux_env::child_env_overrides(), |key| {
+        std::env::var_os(key)
+    });
+    #[cfg(not(target_os = "linux"))]
+    let _ = cmd;
+}
+
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn apply_env_overrides(
+    cmd: &mut portable_pty::CommandBuilder,
+    overrides: Vec<(String, Option<String>)>,
+    inherited: impl Fn(&str) -> Option<std::ffi::OsString>,
+) {
+    for (key, value) in overrides {
+        if cmd.get_env(&key) != inherited(&key).as_deref() {
+            continue;
+        }
         match value {
             Some(v) => cmd.env(key, v),
             None => cmd.env_remove(key),
         }
     }
+}
+
+/// "Real" terminal env for PTYs: GUI apps launched from Finder/Dock don't
+/// have TERM/COLORTERM, and CLIs (claude included) degrade to output without
+/// colors, so TERM is set by default.
+pub(crate) fn apply_terminal_env(cmd: &mut portable_pty::CommandBuilder) {
+    restore_user_env(cmd);
     crate::commands::promptops_cli::apply_env(cmd);
     // Windows: the Claude Code native installer puts the CLI in ~\.local\bin
     // without touching the user PATH, and a PATH changed by an installer does
@@ -9378,6 +9433,40 @@ mod tests {
     }
 
     #[test]
+    fn appimage_cleanup_keeps_values_set_for_the_session() {
+        let mount = "/tmp/.mount_PromptX/usr/";
+        let inherited: Vec<(String, String)> = [
+            ("PYTHONHOME", mount),
+            ("GTK_PATH", mount),
+            (
+                "LD_LIBRARY_PATH",
+                "/tmp/.mount_PromptX/usr/lib/:/opt/cuda/lib",
+            ),
+        ]
+        .map(|(k, v)| (k.to_string(), v.to_string()))
+        .to_vec();
+        let mut cmd = portable_pty::CommandBuilder::new("sh");
+        for (k, v) in &inherited {
+            cmd.env(k, v);
+        }
+        // Set on purpose for this session: no longer the inherited value.
+        cmd.env("GTK_PATH", "/custom");
+        let overrides = super::appimage_env_overrides(&inherited, Some("/tmp/.mount_PromptX"), &[]);
+        super::apply_env_overrides(&mut cmd, overrides, |key| {
+            inherited
+                .iter()
+                .find(|(k, _)| k == key)
+                .map(|(_, v)| v.into())
+        });
+        assert_eq!(cmd.get_env("PYTHONHOME"), None);
+        assert_eq!(cmd.get_env("GTK_PATH"), Some("/custom".as_ref()));
+        assert_eq!(
+            cmd.get_env("LD_LIBRARY_PATH"),
+            Some("/opt/cuda/lib".as_ref())
+        );
+    }
+
+    #[test]
     fn appimage_environment_does_not_reach_child_processes() {
         use super::appimage_env_overrides as overrides;
         let v = |pairs: &[(&str, &str)]| -> Vec<(String, String)> {
@@ -9514,7 +9603,27 @@ mod tests {
 
 #[cfg(test)]
 mod pty_size_guard_tests {
-    use super::pty_size_is_usable;
+    use super::{pty_size_is_usable, OutputBuffer};
+
+    /// The snapshot of a 156-column PTY read by a 120-column screen wrapped
+    /// mid-line and stayed that way.
+    #[test]
+    fn reattach_snapshot_is_read_at_the_pty_grid() {
+        let line = "x".repeat(150);
+        let mut pty = OutputBuffer::new(156, 28);
+        pty.push(format!("\x1b[?1049h\x1b[H{line}\x1b[2;1Hend").as_bytes());
+        let snapshot = pty.vt.snapshot();
+
+        let mut same = OutputBuffer::new(156, 28);
+        same.push_replay(156, 28, &snapshot);
+        assert_eq!(same.vt.snapshot(), snapshot);
+
+        // A different grid was asked for: the screen keeps the new PTY's size.
+        let mut other = OutputBuffer::new(180, 40);
+        other.push_replay(156, 28, &snapshot);
+        assert_eq!(other.vt.dims(), (180, 40));
+        assert!(String::from_utf8_lossy(&other.vt.snapshot()).contains(&line));
+    }
 
     #[test]
     fn tiny_grids_never_reach_the_pty() {

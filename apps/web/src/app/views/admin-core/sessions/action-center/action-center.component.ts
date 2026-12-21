@@ -471,7 +471,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     .usage-badge-crit {
       background: rgba(248, 81, 73, 0.15);
       color: var(--po-error);
-      animation: badge-pulse 2s ease-in-out infinite;
+      animation: badge-pulse 2s steps(4) infinite;
     }
     .usage-badge-loading {
       background: rgba(88, 166, 255, 0.1);
@@ -2440,7 +2440,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       color: var(--po-warning);
       white-space: nowrap;
       flex-shrink: 0;
-      animation: badge-pulse 1.2s ease-in-out infinite;
+      animation: badge-pulse 1.2s steps(4) infinite;
     }
 
     .agent-attention-dot {
@@ -2449,7 +2449,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       border-radius: 50%;
       background: var(--po-warning);
       box-shadow: 0 0 4px var(--po-warning);
-      animation: dot-blink 1s ease-in-out infinite;
+      animation: dot-blink 1s steps(4) infinite;
     }
 
     @keyframes badge-pulse {
@@ -2762,7 +2762,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     .aa-status-bar.active {
       color: var(--po-error);
       background: var(--po-error-bg);
-      animation: aa-pulse 2s ease-in-out infinite;
+      animation: aa-pulse 2s steps(4) infinite;
     }
     .aa-status-bar.thinking {
       color: var(--po-accent-text);
@@ -2776,7 +2776,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       height: 6px;
       border-radius: 50%;
       background: var(--po-error);
-      animation: aa-dot-blink 1.5s ease-in-out infinite;
+      animation: aa-dot-blink 1.5s steps(4) infinite;
     }
     @keyframes aa-pulse {
       0%, 100% { opacity: 1; }

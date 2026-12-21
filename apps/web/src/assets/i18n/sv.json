@@ -4448,7 +4448,11 @@
     "Close esc": "Stäng (Esc)",
     "Connecting chrome cap": "Ansluter Chrome…",
     "Asked answer here": "Ansluten till Chrome — frågade ”{{question}}”, svara här",
-    "Connecting": "Ansluter…"
+    "Connecting": "Ansluter…",
+    "Loading page": "Läser in sidan",
+    "Page blocked": "Chrome blockerade den här sidan (ej betrott certifikat eller anslutningsfel).",
+    "Proceed unsafe": "Fortsätt ändå (osäkert)",
+    "Proceed unsafe tooltip": "Ignorera certifikatfel på den här fliken och läs in sidan"
   },
   "FCC_SETUP": {
     "Checking": "Kontrollerar…",

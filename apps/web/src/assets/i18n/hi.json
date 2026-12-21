@@ -4448,7 +4448,11 @@
     "Close esc": "बंद करें (Esc)",
     "Connecting chrome cap": "Chrome से जुड़ रहा है…",
     "Asked answer here": "Chrome से जुड़ा — \"{{question}}\" पूछा गया, यहाँ जवाब दें",
-    "Connecting": "कनेक्ट हो रहा है…"
+    "Connecting": "कनेक्ट हो रहा है…",
+    "Loading page": "पेज लोड हो रहा है",
+    "Page blocked": "Chrome ने इस पेज को ब्लॉक किया (अविश्वसनीय प्रमाणपत्र या कनेक्शन त्रुटि)।",
+    "Proceed unsafe": "फिर भी आगे बढ़ें (असुरक्षित)",
+    "Proceed unsafe tooltip": "इस टैब में प्रमाणपत्र त्रुटियों को अनदेखा करें और पेज लोड करें"
   },
   "FCC_SETUP": {
     "Checking": "जाँच हो रही है…",

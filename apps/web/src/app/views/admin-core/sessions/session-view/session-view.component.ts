@@ -507,7 +507,7 @@ function safeSetItem(key: string, value: string): void {
     .sa-panel-tab-live {
       width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto;
       background: var(--po-accent, currentColor);
-      animation: sa-tab-live 1.2s ease-in-out infinite;
+      animation: sa-tab-live 1.2s steps(4) infinite;
     }
     @keyframes sa-tab-live { 50% { opacity: 0.3; } }
     @media (prefers-reduced-motion: reduce) { .sa-panel-tab-live { animation: none; } }
@@ -756,7 +756,9 @@ function safeSetItem(key: string, value: string): void {
     .subagent-pane-header:has(.sa-actions-flyout) {
       overflow: visible;
       position: relative;
-      z-index: 20;
+      /* Above the terminal's spawn veil (.spawn-overlay, z-index 50), otherwise
+         the menu ends up under it while the agent starts. */
+      z-index: 51;
     }
     .sa-actions-flyout {
       position: relative;
@@ -1017,7 +1019,7 @@ function safeSetItem(key: string, value: string): void {
     .tb-model.tb-model-switching {
       opacity: 1;
       color: var(--po-warning);
-      animation: tb-model-pulse 1.1s ease-in-out infinite;
+      animation: tb-model-pulse 1.1s steps(4) infinite;
     }
     @keyframes tb-model-pulse {
       0%, 100% { opacity: 1; }
@@ -1633,7 +1635,7 @@ function safeSetItem(key: string, value: string): void {
       border-radius: 4px;
       background: rgba(210, 153, 34, 0.2);
       color: var(--po-warning);
-      animation: badge-pulse 1.2s ease-in-out infinite;
+      animation: badge-pulse 1.2s steps(4) infinite;
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -1644,7 +1646,7 @@ function safeSetItem(key: string, value: string): void {
       border-radius: 50%;
       background: var(--po-warning);
       box-shadow: 0 0 4px var(--po-warning);
-      animation: dot-blink 1s ease-in-out infinite;
+      animation: dot-blink 1s steps(4) infinite;
     }
 
     @keyframes badge-pulse {
@@ -1667,7 +1669,7 @@ function safeSetItem(key: string, value: string): void {
     }
     .sadc-running, .sadc-spawning { background: var(--po-success); box-shadow: 0 0 4px rgba(63, 185, 80, 0.4); }
     .sadc-in_progress { background: #8b5cf6; box-shadow: 0 0 4px rgba(139, 92, 246, 0.4); }
-    .sadc-waiting_input { background: var(--po-warning); box-shadow: 0 0 4px rgba(210, 153, 34, 0.4); animation: dot-blink 1s ease-in-out infinite; }
+    .sadc-waiting_input { background: var(--po-warning); box-shadow: 0 0 4px rgba(210, 153, 34, 0.4); animation: dot-blink 1s steps(4) infinite; }
     .sadc-completed { background: var(--po-info); }
     .sadc-error { background: var(--po-error); box-shadow: 0 0 4px rgba(248, 81, 73, 0.4); }
     .sadc-exited { background: var(--po-text-tertiary); }
@@ -1858,6 +1860,18 @@ function safeSetItem(key: string, value: string): void {
         pointer-events: none;
       }
     }
+    /* Narrow pane (browser open, 14" screens): on header hover the actions took
+       all the room from the name. The status shrinks to its dot while the actions
+       are in view, so the agent's name stays readable. */
+    .subagent-pane-header { container: sa-pane-head / inline-size; }
+    @container sa-pane-head (max-width: 420px) {
+      .subagent-pane-header:is(:hover, :focus-within) .sa-attention-badge {
+        font-size: 0; gap: 0; padding: 4px;
+      }
+      .subagent-pane-header:is(:hover, :focus-within) .subagent-status { display: none; }
+      .subagent-pane-header:is(:hover, :focus-within) .subagent-pane-actions { gap: 0.1rem; }
+      .subagent-pane-header .subagent-pane-title { min-width: 64px; }
+    }
     .btn-expand-subagent.sa-btn-locked {
       color: var(--po-warning);
     }
@@ -1964,7 +1978,7 @@ function safeSetItem(key: string, value: string): void {
       pointer-events: none;
     }
     .sa-tab.sa-tab-needs-input {
-      animation: sa-tab-glow 1.5s ease-in-out infinite;
+      animation: sa-tab-glow 1.5s steps(4) infinite;
       box-shadow: 0 0 0 1px rgba(210, 153, 34, 0.5);
       border-color: rgba(210, 153, 34, 0.5) !important;
       opacity: 1 !important;
@@ -1994,7 +2008,7 @@ function safeSetItem(key: string, value: string): void {
     }
     .sa-tab-dot.dot-running { background: var(--po-success); }
     .sa-tab-dot.dot-spawning { background: var(--po-warning); }
-    .sa-tab-dot.dot-waiting_input { background: var(--po-warning); animation: dot-blink 1s ease-in-out infinite; }
+    .sa-tab-dot.dot-waiting_input { background: var(--po-warning); animation: dot-blink 1s steps(4) infinite; }
     .sa-tab-dot.dot-completed { background: var(--po-info); }
     .sa-tab-dot.dot-error { background: var(--po-error); }
 
@@ -2100,7 +2114,7 @@ function safeSetItem(key: string, value: string): void {
       border-color: rgba(99, 102, 241, 0.35);
     }
     .sa-minimized-chip.chip-needs-input {
-      animation: sa-tab-glow 1.5s ease-in-out infinite;
+      animation: sa-tab-glow 1.5s steps(4) infinite;
       border-color: rgba(210, 153, 34, 0.5);
       color: var(--po-warning);
     }
@@ -4725,9 +4739,13 @@ export class SessionViewComponent implements OnInit, OnDestroy {
   /** An agent of the session opened a page, or the user a local link from the terminal: the panel shows up by itself. */
   private readonly browserPaneRequestEffect = effect(() => {
     const req = this.browserSvc.paneRequest();
-    if (!req) return;
+    const id = this.activeSession()?.id;
+    // Request of another session: it waits until that one is back on screen.
+    if (!req || !id || (req.sessionId && req.sessionId !== id)) return;
     untracked(() => {
-      if (req.sessionId && req.sessionId !== this.activeSession()?.id) return;
+      // Good for one time only: the service outlives the view, and on coming back
+      // to the session the same request reopened a panel closed with the X.
+      this.browserSvc.paneRequest.set(null);
       if (this.browserPaneOpen() || !this.browserTabAvailable()) return;
       this.setBrowserPaneOpen(true);
       this.nudgeLayoutForRefit(250);
@@ -4747,6 +4765,14 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     const closedId = this.activeSession()?.id;
     if (!this.browserPaneOpen() && closedId) void this.browserSvc.chromeRelease(closedId, this.browserPaneSessions());
     this.nudgeLayoutForRefit(250);
+  }
+
+  /** Deleted sessions: they leave the list of open panels and close their Chrome tabs. */
+  private releaseBrowserOf(sessionIds: string[]): void {
+    const next = this.browserPaneSessions().filter((s) => !sessionIds.includes(s));
+    this.browserPaneSessions.set(next);
+    try { localStorage.setItem('po.browserPaneSessions', JSON.stringify(next)); } catch { /* storage blocked */ }
+    void this.browserSvc.releaseDestroyedSessions(sessionIds);
   }
 
   startBrowserResize(ev: PointerEvent): void {
@@ -6917,6 +6943,7 @@ export class SessionViewComponent implements OnInit, OnDestroy {
     // Terminate every terminal owned by this session so no shell process is
     // left orphan when the session is gone.
     this.terminalManager.closeSession(sessionId).catch(() => {});
+    this.releaseBrowserOf([sessionId]);
 
     // Last-moment guard: the workspace goes away only if NO other session still
     // belongs to it (same rule as the sidebar). Otherwise the survivors would
@@ -8257,12 +8284,14 @@ export class SessionViewComponent implements OnInit, OnDestroy {
       }),
       () => {
         // Destroy all sessions in this workspace, with their terminals.
-        for (const s of members()) {
+        const destroyed = members();
+        for (const s of destroyed) {
           this.historyService.setCategory(s.categoryId ?? null, s.name, s.id);
           this.historyService.logClose();
           this.terminalManager.closeSession(s.id).catch(() => {});
           this.store.dispatch(destroySession({ sessionId: s.id }));
         }
+        this.releaseBrowserOf(destroyed.map((s) => s.id));
         // Destroy the workspace
         this.workspaceApiService.destroy(workspaceId).subscribe({
           // Store handles session selection via destroySessionSuccess — no reload needed.

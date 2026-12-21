@@ -122,6 +122,23 @@ jobs:
         working-directory: apps/desktop
         run: npm run build -- --bundles ${{ matrix.bundles }}
 
+      # Without the SVG loader the window buttons lose their icons on Wayland;
+      # without the GStreamer plugins WebKitGTK finds no microphone.
+      - name: Check the AppImage contents
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          lib="$(find apps/desktop/src-tauri/target/release/bundle/appimage -maxdepth 1 -type d -name '*.AppDir' | head -n 1)/usr/lib"
+          cache="$lib/gdk-pixbuf-2.0/2.10.0/loaders.cache"
+          # Absolute paths would point to the build machine.
+          if grep -q '^"/usr/' "$cache" || ! grep -q 'libpixbufloader-svg.so"' "$cache"; then
+            echo "::error::loaders.cache has absolute paths or no SVG loader"; cat "$cache"; exit 1
+          fi
+          for f in "$lib/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner" \
+            "$lib"/gstreamer-1.0/libgst{coreelements,app,audioconvert,audioresample,autodetect,pulseaudio,volume}.so; do
+            [ -s "$f" ] || { echo "::error::Missing from the AppImage: $f"; exit 1; }
+          done
+
       # The built app must start and keep running: a missing system library,
       # a panic in setup or a broken bundle fails here instead of on a user's
       # machine. Each run gets an empty home folder.

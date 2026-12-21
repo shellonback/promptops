@@ -3131,11 +3131,17 @@ pub(crate) fn do_spawn(
                 .or_else(|| fresh_claude_session_id.clone())
                 .unwrap_or_else(|| sub_agent_id.clone());
             let (sink, termd_reader) = crate::commands::termd_link::reader_pair();
-            let alive = request.claude_session_id.is_some()
-                && crate::commands::termd_link::list()
-                    .iter()
-                    .any(|p| p.id == key && p.alive);
-            if alive {
+            let alive = request.claude_session_id.as_ref().and_then(|_| {
+                crate::commands::termd_link::list()
+                    .into_iter()
+                    .find(|p| p.id == key && p.alive)
+            });
+            // A live PTY keeps the grid it had: the snapshot is drawn for that
+            // one, and the host screen starts from pty.size().
+            let size = alive
+                .as_ref()
+                .map_or((DEFAULT_COLS, DEFAULT_ROWS), |p| (p.cols, p.rows));
+            if alive.is_some() {
                 crate::commands::termd_link::attach(&key, sink)?;
                 reattached = true;
                 eprintln!("[termd] re-attached to live agent {key}");
@@ -3178,7 +3184,7 @@ pub(crate) fn do_spawn(
             shell = local_shell;
             pty = AgentPty::Termd {
                 key,
-                size: Mutex::new((DEFAULT_COLS, DEFAULT_ROWS)),
+                size: Mutex::new(size),
             };
         } else {
             let spawned = pair.slave.spawn_command(cmd).map_err(|e| e.to_string())?;

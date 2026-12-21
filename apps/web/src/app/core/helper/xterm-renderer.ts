@@ -1,4 +1,4 @@
-import type { Terminal } from '@xterm/xterm';
+import type { IDisposable, Terminal } from '@xterm/xterm';
 import { WebglAddon } from '@xterm/addon-webgl';
 import { Unicode11Addon } from '@xterm/addon-unicode11';
 
@@ -93,7 +93,9 @@ export function attachUnicode11(xterm: Terminal): void {
 function tryAttachWebgl(xterm: Terminal, retriesLeft: number): void {
   try {
     const webgl = new WebglAddon();
+    let trailing: IDisposable | null = null;
     webgl.onContextLoss(() => {
+      trailing?.dispose();
       try { webgl.dispose(); } catch { /* already gone */ }
       if (retriesLeft > 0) {
         setTimeout(() => tryAttachWebgl(xterm, retriesLeft - 1), 250);
@@ -106,9 +108,36 @@ function tryAttachWebgl(xterm: Terminal, retriesLeft: number): void {
     webgl.onAddTextureAtlasCanvas(() => scheduleRepaintAllWebgl());
     webgl.onRemoveTextureAtlasCanvas(() => scheduleRepaintAllWebgl());
     xterm.loadAddon(webgl);
+    if (isLinuxDesktop()) trailing = attachTrailingRedraw(xterm);
   } catch {
     /* WebGL unavailable or terminal disposed — xterm keeps its DOM renderer */
   }
+}
+
+/** OS injected by Rust: the WebKitGTK user agent claims to be Safari on macOS. */
+function isLinuxDesktop(): boolean {
+  return (window as { __PROMPTOPS_OS__?: string }).__PROMPTOPS_OS__ === 'linux';
+}
+
+/**
+ * Linux (reported on WebKitGTK + NVIDIA): the last WebGL frame can stay
+ * unpresented until the canvas is redrawn, so the last typed character only
+ * shows up when the cursor blinks (~0.6 s). After every render we queue an
+ * identical one, which pushes out the frame left behind.
+ *
+ * It does not loop: xterm emits no `onRender` for a refresh requested from
+ * inside `onRender`, unless more content arrives in the meantime (and then the
+ * trailing frame is needed again). The spec checks it: mind xterm upgrades.
+ *
+ * The addon redraws the whole canvas even for a single row, but drops the cursor
+ * when its row is outside the range: that is why exactly that row is refreshed.
+ */
+export function attachTrailingRedraw(xterm: Terminal): IDisposable {
+  return xterm.onRender(() => {
+    const buf = xterm.buffer.active;
+    const row = Math.min(buf.baseY + buf.cursorY - buf.viewportY, xterm.rows - 1);
+    xterm.refresh(row, row);
+  });
 }
 
 let repaintAllRaf: number | null = null;

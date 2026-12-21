@@ -137,6 +137,9 @@
         @if (svc.launchInfo(); as dir) { <p class="cm-setup-hint">{{ 'BROWSER_PAGE.Profile' | translate }} <code>{{ dir }}</code></p> }
       </div>
     } @else {
+      @if (loading() && mirrorId()) {
+        <div class="cm-progress" role="progressbar" [attr.aria-label]="'BROWSER_PAGE.Loading page' | translate"></div>
+      }
       <div #mirrorHost class="cm-host" tabindex="0" [class.cm-host-grab]="grabMode()"
            (mousemove)="onMouseMove($event)" (mousedown)="onMouseDown($event)" (mouseup)="onMouseUp($event)"
            (wheel)="onWheel($event)" (contextmenu)="onContextMenu($event)"
@@ -151,6 +154,16 @@
             <button type="button" class="btn btn-outline-light btn-sm" (click)="newTab()"><i class="ti ti-plus"></i> Open a tab</button>
           </div>
         }
+      </div>
+    }
+    @if (certError() && mirrorId()) {
+      <div class="cm-cert">
+        <i class="ti ti-shield-x"></i>
+        <span>{{ 'BROWSER_PAGE.Page blocked' | translate }}</span>
+        <button type="button" class="btn btn-outline-light btn-sm" (click)="proceedUnsafe()" [disabled]="proceeding()"
+                [title]="'BROWSER_PAGE.Proceed unsafe tooltip' | translate">
+          @if (proceeding()) { <i class="ti ti-loader-2 cm-spin"></i> } {{ 'BROWSER_PAGE.Proceed unsafe' | translate }}
+        </button>
       </div>
     }
     @if (error(); as err) {

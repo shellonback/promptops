@@ -4448,7 +4448,11 @@
     "Close esc": "Schließen (Esc)",
     "Connecting chrome cap": "Chrome wird verbunden…",
     "Asked answer here": "Mit Chrome verbunden — „{{question}}“ gefragt, antworte hier",
-    "Connecting": "Verbindung wird hergestellt…"
+    "Connecting": "Verbindung wird hergestellt…",
+    "Loading page": "Seite wird geladen",
+    "Page blocked": "Chrome hat diese Seite blockiert (nicht vertrauenswürdiges Zertifikat oder Verbindungsfehler).",
+    "Proceed unsafe": "Trotzdem fortfahren (unsicher)",
+    "Proceed unsafe tooltip": "Zertifikatsfehler in diesem Tab ignorieren und die Seite laden"
   },
   "FCC_SETUP": {
     "Checking": "Wird geprüft…",

@@ -887,6 +887,11 @@ img[src*="shellonback"] {
 // animations of indicators, spinners and borders stay still instead of
 // compositing a frame 60 times a second for nothing. They resume on the
 // first input.
+//
+// Indicators that are always in view (status dots, waiting badges): use
+// `steps(4)`, not `ease-in-out`. A single 7px dot with a smooth curve makes the
+// browser compose a frame at every display refresh (60/s measured against 5/s
+// with steps) for as long as an agent works.
 html.po-anim-idle *,
 html.po-anim-idle *::before,
 html.po-anim-idle *::after {

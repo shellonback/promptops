@@ -50,6 +50,11 @@
     "macOS": {
       "minimumSystemVersion": "10.15"
     },
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": true
+      }
+    },
     "license": "Apache-2.0",
     "copyright": "Copyright 2026 Shellonback S.r.l.",
     "publisher": "Shellonback S.r.l."

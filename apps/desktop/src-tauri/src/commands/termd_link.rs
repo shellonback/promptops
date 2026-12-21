@@ -71,6 +71,11 @@ pub fn termd_set_enabled(enabled: bool) -> Result<bool, String> {
 /// Receiver of a termd PTY's output (the app session).
 pub(crate) trait TermdSink: Send + Sync {
     fn output(&self, data: &[u8]);
+    /// Screen snapshot after a reattach, drawn for the PTY's `cols`×`rows` grid.
+    /// Whoever keeps a host screen must read it at THAT grid.
+    fn replay(&self, _cols: u16, _rows: u16, data: &[u8]) {
+        self.output(data);
+    }
     fn exited(&self, code: Option<u32>);
 }
 
@@ -229,12 +234,18 @@ fn route(events: mpsc::Receiver<Event>) {
             }
             // The snapshot only arrives after an Attach (reattach): it enters as
             // output, preceded by a screen clear so it does not stack on the old one.
-            Event::Replay { id, snapshot, .. } => {
+            Event::Replay {
+                id,
+                cols,
+                rows,
+                snapshot,
+                ..
+            } => {
                 let sink = l.sinks.lock().get(&id).cloned();
                 if let Some(sink) = sink {
                     let mut data = b"\x1b[0m\x1b[H\x1b[2J".to_vec();
                     data.extend_from_slice(&snapshot);
-                    sink.output(&data);
+                    sink.replay(cols, rows, &data);
                 }
             }
             Event::Reply(Reply::Exited { id, code }) => {

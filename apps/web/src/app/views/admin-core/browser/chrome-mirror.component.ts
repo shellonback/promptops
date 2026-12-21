@@ -95,6 +95,12 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
   readonly urlInput = signal('');
   readonly urlFocused = signal(false);
   readonly fps = signal(0);
+  /** Main frame loading: thin progress bar under the toolbar. */
+  readonly loading = signal(false);
+  private loadingTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Chrome error page (cert not trusted, DNS…): `certError` offers the proceed bar. */
+  readonly certError = computed(() => this.pageUrl().startsWith('chrome-error://'));
+  readonly proceeding = signal(false);
   readonly error = signal<string | null>(null);
   /** Element picker armed: hover outlines, click picks, Esc cancels. */
   readonly grabMode = signal(false);
@@ -159,6 +165,7 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
     this.destroyed = true;
     document.removeEventListener('visibilitychange', this.onVisibility);
     if (this.fpsTimer) clearInterval(this.fpsTimer);
+    if (this.loadingTimer) clearTimeout(this.loadingTimer);
     this.hostObserver?.disconnect();
     if (this.resizeTimer) clearTimeout(this.resizeTimer);
     void this.stopMirror();
@@ -276,6 +283,7 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
     try {
       await this.stopMirror();
       this.activeTargetId.set(t.id);
+      this.setLoading(false);
       this.setUrl(t.url);
       this.frameSrc.set(null);
       // Frame at the pane's device-pixel size (retina): a smaller JPEG scaled
@@ -329,6 +337,9 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
       case 'nav':
         this.setUrl(ev.url);
         break;
+      case 'loading':
+        this.setLoading(ev.loading);
+        break;
       case 'closed':
         this.mirrorId.set(null);
         this.frameSrc.set(null);
@@ -341,6 +352,37 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
         if (this.early.size > 20) this.early.delete(this.early.keys().next().value as number);
         break;
       }
+    }
+  }
+
+  /** Loading indicator capped at 30 s: a lost stop event does not leave it on. */
+  private setLoading(on: boolean): void {
+    if (this.loadingTimer) { clearTimeout(this.loadingTimer); this.loadingTimer = null; }
+    this.loading.set(on);
+    if (on) this.loadingTimer = setTimeout(() => this.loading.set(false), 30_000);
+  }
+
+  /**
+   * "Proceed anyway" for the certificate error page: a click forwarded to
+   * Chrome's own link does not go through. Certificate errors are ignored on
+   * this tab only (the mirror's CDP session, while it stays attached) and the
+   * URL that failed is loaded again.
+   */
+  async proceedUnsafe(): Promise<void> {
+    if (!this.mirrorId() || this.proceeding()) return;
+    this.proceeding.set(true);
+    try {
+      const hist = await this.call('Page.getNavigationHistory', {});
+      const entry = hist?.entries?.[hist.currentIndex];
+      const url: string | undefined = entry?.userTypedURL || entry?.url;
+      await this.call('Security.setIgnoreCertificateErrors', { ignore: true });
+      this.setLoading(true);
+      if (url && !url.startsWith('chrome-error://')) this.send('Page.navigate', { url });
+      else this.send('Page.reload', {});
+    } catch (e: any) {
+      this.error.set(e?.message ?? String(e));
+    } finally {
+      this.proceeding.set(false);
     }
   }
 
@@ -502,6 +544,7 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
     if (!/^[a-z]+:\/\//i.test(raw)) {
       url = looksLikeUrl ? `https://${raw}` : `https://www.google.com/search?q=${encodeURIComponent(raw)}`;
     }
+    this.setLoading(true);
     this.send('Page.navigate', { url });
     this.urlFocused.set(false);
     this.mirrorHost?.nativeElement.focus();
@@ -509,7 +552,7 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
 
   goBack(): void { this.send('Runtime.evaluate', { expression: 'history.back()' }); }
   goForward(): void { this.send('Runtime.evaluate', { expression: 'history.forward()' }); }
-  reload(): void { this.send('Page.reload', {}); }
+  reload(): void { this.setLoading(true); this.send('Page.reload', {}); }
 
   // Input forwarding
 

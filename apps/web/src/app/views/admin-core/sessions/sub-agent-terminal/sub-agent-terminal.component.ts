@@ -923,8 +923,9 @@ export class SubAgentTerminalComponent implements OnInit, AfterViewInit, OnDestr
     const { data: buffer, vtSnapshot } = replay;
     // The 3 s retry can land after live output already queued: keep it first.
     this.writeBatcher?.flush();
-    // The VT snapshot carries the PTY grid: no blind replay on first attach.
-    if (vtSnapshot && replay.cols && replay.rows && !this.dimsRegistry.get(`sa:${this.subAgentId}`)) {
+    // The VT snapshot is drawn for the grid it carries: it always beats the
+    // remembered dims, which can be stale after a restart.
+    if (vtSnapshot && replay.cols && replay.rows) {
       this.dimsRegistry.set(`sa:${this.subAgentId}`, replay.cols, replay.rows);
     }
     const known = this.dimsRegistry.get(`sa:${this.subAgentId}`);

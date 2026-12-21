@@ -4448,7 +4448,11 @@
     "Close esc": "Zamknij (Esc)",
     "Connecting chrome cap": "Łączenie z Chrome…",
     "Asked answer here": "Połączono z Chrome — zadano pytanie „{{question}}”, odpowiedz tutaj",
-    "Connecting": "Łączenie…"
+    "Connecting": "Łączenie…",
+    "Loading page": "Ładowanie strony",
+    "Page blocked": "Chrome zablokował tę stronę (niezaufany certyfikat lub błąd połączenia).",
+    "Proceed unsafe": "Kontynuuj mimo to (niebezpieczne)",
+    "Proceed unsafe tooltip": "Ignoruj błędy certyfikatu w tej karcie i załaduj stronę"
   },
   "FCC_SETUP": {
     "Checking": "Sprawdzanie…",

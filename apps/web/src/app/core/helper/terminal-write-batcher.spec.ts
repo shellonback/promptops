@@ -65,6 +65,56 @@ describe('terminal-write-batcher', () => {
     }
   });
 
+  describe('write pacing', () => {
+    beforeEach(() => jasmine.clock().mockDate(new Date(2026, 11, 21)));
+
+    /** One chunk every 20 ms for a second, like an agent's spinner. */
+    const feed = (b: { write(d: string): void }, chunk: string) => {
+      for (let i = 0; i < 50; i++) { b.write(chunk); jasmine.clock().tick(20); }
+      jasmine.clock().tick(300);
+    };
+
+    it('draws a trickle of small updates about ten times a second at most', () => {
+      const { writes, xterm } = fakeXterm();
+      const b = createTerminalWriteBatcher(xterm);
+      feed(b, 'x'.repeat(80));
+      expect(writes.length).toBeGreaterThan(4);
+      expect(writes.length).toBeLessThanOrEqual(12);
+      expect(writes.join('').length).toBe(80 * 50);
+      b.dispose();
+    });
+
+    it('draws bulk output more often than a trickle', () => {
+      const { writes, xterm } = fakeXterm();
+      const b = createTerminalWriteBatcher(xterm);
+      feed(b, 'x'.repeat(4096));
+      expect(writes.length).toBeGreaterThan(12);
+      expect(writes.join('').length).toBe(4096 * 50);
+      b.dispose();
+    });
+
+    it('releases waiting output right after user input', () => {
+      const { writes, xterm } = fakeXterm();
+      let input: () => void = () => {};
+      (xterm as unknown as { onData: unknown }).onData = (cb: () => void) => {
+        input = cb;
+        return { dispose() {} };
+      };
+      // Only the fake timers count: the real frame must not fire.
+      spyOn(window, 'requestAnimationFrame').and.returnValue(1);
+      const b = createTerminalWriteBatcher(xterm);
+      b.write('a');
+      jasmine.clock().tick(50);
+      expect(writes).toEqual(['a']);
+      b.write('b');
+      jasmine.clock().tick(10);
+      input();
+      jasmine.clock().tick(50);
+      expect(writes).toEqual(['a', 'b']);
+      b.dispose();
+    });
+  });
+
   it('drops everything after dispose', () => {
     const { writes, xterm } = fakeXterm();
     const b = createTerminalWriteBatcher(xterm);

@@ -77,6 +77,7 @@ export interface GuideStep {
 export type MirrorEvent =
   | { kind: 'frame'; data: string; deviceWidth: number; deviceHeight: number; pageScale: number; scrollX: number; scrollY: number }
   | { kind: 'nav'; url: string }
+  | { kind: 'loading'; loading: boolean }
   | { kind: 'result'; id: number; result: unknown }
   | { kind: 'status'; message: string; permission: boolean }
   | { kind: 'closed'; reason: string };
@@ -384,6 +385,17 @@ export class BrowserAgentService {
       await this.p.browserChromeRelease(sessionId, keep, this.port);
       await this.refreshStatus();
     } catch { /* Chrome already closed */ }
+  }
+
+  /** Deleted sessions: their tabs go away; Chrome quits if none is left. */
+  async releaseDestroyedSessions(sessionIds: string[]): Promise<void> {
+    const st = await this.refreshStatus();
+    const mine = (st?.targets ?? []).filter((t) => !!t.sessionId && sessionIds.includes(t.sessionId));
+    if (!st?.reachable || !mine.length) return;
+    await Promise.allSettled(mine.map((t) => this.chromeCloseTab(t.id)));
+    // Chrome drops the tab from the list a moment after the reply.
+    await new Promise((r) => setTimeout(r, 500));
+    await this.chromeRelease(null);
   }
 
   chromeActivateTab(targetId: string): Promise<void> {

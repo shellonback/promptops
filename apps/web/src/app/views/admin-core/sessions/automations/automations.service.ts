@@ -39,8 +39,8 @@ export interface AutomationRun {
   finishedAt?: number | null;
 }
 
-/** Automation proposed by an agent via MCP (`promptops_automation_create`): the user confirms it in the panel. */
-export interface AutomationProposal { requestId: string; sessionId: string; name: string; prompt: string; schedule: AutomationSchedule }
+/** Automation requested by an agent via MCP (`promptops_automation_create`). `direct` = the user already picked "Create it now" in the terminal; otherwise they confirm it in the panel. */
+export interface AutomationProposal { requestId: string; direct?: boolean; sessionId: string; name: string; prompt: string; schedule: AutomationSchedule }
 
 interface AutomationStore { automations?: Automation[]; runs?: AutomationRun[] }
 interface DuePayload { automation?: Automation; scheduledFor?: number; manual?: boolean }
@@ -149,15 +149,43 @@ export class AutomationsService {
   }
   close(): void { this.resolveProposal({ created: false, canceled: true, reason: 'The user closed the Automations panel: nothing was scheduled.' }); this.mode.set('off'); }
 
-  /** An agent proposes an automation: the panel opens with the form filled in, and the user decides. */
+  /** An agent asks for an automation: created right away if the user picked that in the terminal, otherwise the panel opens with the form filled in. */
   private propose(request: AutomationProposal): void {
     if (!request?.requestId) return;
     const refuse = (error: string, code: string) => { void this.api.ctlAutomationReply?.(request.requestId, { error, code }); };
     if (!this.builtins.isOn('automations')) return refuse('The Automations plugin is off: the user can turn it on in Plugins.', 'plugin_off');
+    if (request.direct) { void this.createDirect(request); return; }
     if (this.proposal()) return refuse('Another proposed automation is waiting for the user.', 'busy');
     if (!this.floor.snapshot().sessions.some((s) => s.id === request.sessionId)) return refuse('The session is not open in the app.', 'session_not_found');
     this.proposal.set(request);
     this.open();
+  }
+
+  /** Creation confirmed in the terminal: saved without changing view, and the user gets a notification. */
+  private async createDirect(request: AutomationProposal): Promise<void> {
+    const reply = (result: Record<string, unknown>) => { void this.api.ctlAutomationReply?.(request.requestId, result); };
+    const session = this.floor.snapshot().sessions.find((s) => s.id === request.sessionId);
+    if (!session) return reply({ error: 'The session is not open in the app.', code: 'session_not_found' });
+    let made: Automation | undefined;
+    try {
+      const store: AutomationStore = await this.api.automationsSave({
+        id: '', name: request.name, prompt: request.prompt, sessionId: session.id, sessionName: session.name,
+        provider: null, enabled: true, schedule: request.schedule,
+      });
+      this.apply(store);
+      // The registry appends: the last one is the one just created.
+      made = store?.automations?.at(-1);
+    } catch (err: any) {
+      return reply({ error: String(err?.message || err || 'Could not save the automation.'), code: 'automation_failed' });
+    }
+    const name = made?.name ?? request.name;
+    const schedule = describeSchedule(request.schedule);
+    reply({ created: true, id: made?.id ?? null, name, session: session.name, schedule,
+      nextRunAt: made?.nextRunAt ? new Date(made.nextRunAt).toISOString() : null, note: 'It runs only while PromptOps is open and the session is awake.' });
+    this.injector.get(ClaudeHookService).notify({
+      type: 'automation-created', sessionId: session.id, workspace: '', timestamp: new Date().toISOString(),
+      title: `Automation created: ${name}`, message: `${schedule}. Edit or pause it in Automations.`, notificationType: 'automation-created',
+    });
   }
 
   /** Outcome of the pending proposal (if any), sent to the agent that made it. */

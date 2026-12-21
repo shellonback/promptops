@@ -5,6 +5,35 @@ PromptOps Desktop, the hosted edition, have their own release notes.
 
 ## Unreleased
 
+### Added
+
+- Browser tab: a progress bar while a page loads, and a "Proceed anyway"
+  button when Chrome blocks a page for an untrusted certificate. It applies to
+  that tab only.
+- Automations: when an agent proposes one, you choose in the terminal whether
+  to create it right away or to review it in the Automations panel.
+
+### Changed
+
+- Less GPU work while agents run: terminal output is drawn at a steady pace
+  (your own typing stays immediate) and the status dots pulse in steps.
+- The agent Chrome no longer keeps every tab painting in the background, the
+  mirror is capped at about 30 frames per second, and deleting a session closes
+  its browser tabs.
+
+### Fixed
+
+- Sessions reattached after a restart no longer show lines broken at the wrong
+  width.
+- Linux: voice input works. The microphone permission is granted to the app's
+  own pages, for audio only, and the AppImage ships the GStreamer plugins.
+- Linux AppImage: programs started by the app, usage probes included, get your
+  own `PATH` and Python environment.
+- Linux with WebGL: the last typed character shows up right away.
+- A browser panel you closed no longer reopens when you go back to its session.
+- Narrow agent panes keep the agent name readable, and the actions menu opens
+  above the startup overlay.
+
 ## 2.3.0 — 2026-12-18
 
 ### Added

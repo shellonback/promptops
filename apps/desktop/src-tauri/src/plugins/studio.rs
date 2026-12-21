@@ -11,13 +11,13 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::{slug_ok, write_atomic};
+use crate::commands::util_cmd::cmd;
 
 /// Templates bundled in the app: a copy of `promptops-plugin-templates` (alignment test below).
 struct Template {
@@ -222,11 +222,7 @@ pub fn plugin_studio_prepare(request: PrepareRequest) -> Result<PreparedPlugin, 
         b"node_modules/\n.DS_Store\n",
         false,
     )?;
-    let _ = Command::new("git")
-        .arg("init")
-        .arg("-q")
-        .current_dir(&dir)
-        .status();
+    let _ = cmd("git").arg("init").arg("-q").current_dir(&dir).status();
     crate::commands::browser::trust_claude_project(&dir.to_string_lossy());
 
     Ok(PreparedPlugin {
@@ -269,7 +265,7 @@ pub struct Change {
 #[tauri::command]
 pub fn plugin_studio_changes(path: String) -> Result<Vec<Change>, String> {
     let dir = studio_dir(&path)?;
-    let out = Command::new("git")
+    let out = cmd("git")
         .args(["status", "--porcelain", "--untracked-files=all"])
         .current_dir(&dir)
         .output()
@@ -324,7 +320,7 @@ fn run_tests_with(
     limit: Duration,
 ) -> Result<TestRun, String> {
     use std::io::Read;
-    let mut child = Command::new(program)
+    let mut child = cmd(program)
         .args(args)
         .current_dir(dir)
         .stdin(std::process::Stdio::null())

@@ -1363,6 +1363,8 @@ pub fn run() {
             // Real paths of files dragged from the file manager (see drag_drop_paths).
             #[cfg(target_os = "linux")]
             linux_env::track_drag_paths(&_win);
+            #[cfg(target_os = "linux")]
+            linux_env::allow_microphone(&_win);
             #[cfg(target_os = "macos")]
             {
                 ensure_webview_first_responder(&_win);

@@ -4448,7 +4448,11 @@
     "Close esc": "Sluiten (Esc)",
     "Connecting chrome cap": "Chrome verbinden…",
     "Asked answer here": "Verbonden met Chrome — gevraagd \"{{question}}\", antwoord hier",
-    "Connecting": "Verbinden…"
+    "Connecting": "Verbinden…",
+    "Loading page": "Pagina laden",
+    "Page blocked": "Chrome heeft deze pagina geblokkeerd (niet-vertrouwd certificaat of verbindingsfout).",
+    "Proceed unsafe": "Toch doorgaan (onveilig)",
+    "Proceed unsafe tooltip": "Certificaatfouten in dit tabblad negeren en de pagina laden"
   },
   "FCC_SETUP": {
     "Checking": "Controleren…",

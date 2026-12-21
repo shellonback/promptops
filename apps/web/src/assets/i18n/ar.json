@@ -4448,7 +4448,11 @@
     "Close esc": "إغلاق (Esc)",
     "Connecting chrome cap": "جارٍ الاتصال بـ Chrome…",
     "Asked answer here": "متصل بـ Chrome — طُرح السؤال \"{{question}}\"، أجب هنا",
-    "Connecting": "جارٍ الاتصال…"
+    "Connecting": "جارٍ الاتصال…",
+    "Loading page": "جارٍ تحميل الصفحة",
+    "Page blocked": "حظر Chrome هذه الصفحة (شهادة غير موثوقة أو خطأ في الاتصال).",
+    "Proceed unsafe": "المتابعة على أي حال (غير آمن)",
+    "Proceed unsafe tooltip": "تجاهل أخطاء الشهادة في علامة التبويب هذه وتحميل الصفحة"
   },
   "FCC_SETUP": {
     "Checking": "جارٍ التحقق…",

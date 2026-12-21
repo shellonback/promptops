@@ -798,7 +798,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
     .update-dot {
       width: 5px; height: 5px; border-radius: var(--po-radius-pill);
       background: var(--po-accent);
-      animation: pulse-dot 2s var(--po-ease-in-out) infinite;
+      animation: pulse-dot 2s steps(4) infinite;
     }
     @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 

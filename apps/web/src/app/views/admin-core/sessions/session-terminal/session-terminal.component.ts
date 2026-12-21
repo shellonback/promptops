@@ -807,8 +807,9 @@ export class SessionTerminalComponent implements AfterViewInit, OnChanges, OnDes
   ): void {
     if (!this.xterm) return;
     // A VT snapshot carries the PTY grid itself: first attach after a start or
-    // reload replays at the right size instead of blind.
-    if (vtDims && !this.dimsRegistry.get(`session:${sessionId}`)) {
+    // reload replays at the right size instead of blind. It always beats the
+    // remembered dims, which can be stale after a restart.
+    if (vtDims) {
       this.dimsRegistry.set(`session:${sessionId}`, vtDims.cols, vtDims.rows);
     }
     const known = this.dimsRegistry.get(`session:${sessionId}`);

@@ -4448,7 +4448,11 @@
     "Close esc": "Close (Esc)",
     "Connecting chrome cap": "Connecting Chrome…",
     "Asked answer here": "Connected to Chrome — asked \"{{question}}\", answer here",
-    "Connecting": "Connecting…"
+    "Connecting": "Connecting…",
+    "Loading page": "Loading page",
+    "Page blocked": "Chrome blocked this page (untrusted certificate or connection error).",
+    "Proceed unsafe": "Proceed anyway (unsafe)",
+    "Proceed unsafe tooltip": "Ignore certificate errors in this tab and load the page"
   },
   "FCC_SETUP": {
     "Checking": "Checking…",

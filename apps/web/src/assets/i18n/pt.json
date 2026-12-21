@@ -4448,7 +4448,11 @@
     "Close esc": "Fechar (Esc)",
     "Connecting chrome cap": "Conectando ao Chrome…",
     "Asked answer here": "Conectado ao Chrome — perguntado \"{{question}}\", responda aqui",
-    "Connecting": "Conectando…"
+    "Connecting": "Conectando…",
+    "Loading page": "Carregando a página",
+    "Page blocked": "O Chrome bloqueou esta página (certificado não confiável ou erro de conexão).",
+    "Proceed unsafe": "Continuar mesmo assim (não seguro)",
+    "Proceed unsafe tooltip": "Ignorar erros de certificado nesta aba e carregar a página"
   },
   "FCC_SETUP": {
     "Checking": "Verificando…",

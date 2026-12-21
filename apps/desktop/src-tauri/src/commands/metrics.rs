@@ -4317,6 +4317,7 @@ fn spawn_ephemeral_probe(session_id: &str, strategy: &ProbeStrategy) -> ProbeOut
     for (k, v) in std::env::vars() {
         cmd.env(k, v);
     }
+    crate::commands::session::restore_user_env(&mut cmd);
     cmd.env("PATH", path);
     // Launched from Finder/installer the app doesn't inherit TERM: without it, the TUI
     // (ink) draws spaces as cursor-forward `ESC[nC` and the `/usage` labels

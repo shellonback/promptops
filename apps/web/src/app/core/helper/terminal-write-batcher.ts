@@ -18,6 +18,13 @@ import type { Terminal } from '@xterm/xterm';
  * view (`visibilitychange`), which flushes the queue right away without
  * waiting for the timer, throttled by the browser while the window is hidden.
  *
+ * Pacing: the WebGL renderer redraws and presents the WHOLE canvas at every
+ * write, even for the few bytes of a working agent's spinner. GPU cost follows
+ * the number of writes, not the bytes. After a pause the first chunk goes out on
+ * the next frame; the following ones keep a minimum distance: wide for tiny
+ * updates, narrow for bulk output, none while the user is typing or scrolling in
+ * the terminal (the echo stays immediate).
+ *
  * Schedulers run outside the Angular zone (`runOutside`): a rAF inside the
  * zone would trigger change detection on every frame of output.
  */
@@ -25,6 +32,14 @@ const MAX_PENDING = 2 * 1024 * 1024;
 const HIDDEN_RECHECK_MS = 250;
 /** rAF does not run while the window is minimized: a timer guarantees the flush. */
 const FALLBACK_MS = 50;
+/** Minimum distance between two writes when only a few bytes arrive (spinner). */
+const SMALL_GAP_MS = 100;
+/** Minimum distance between two writes with bulk output (~30 per second). */
+const BULK_GAP_MS = 33;
+/** From this queued size on, output counts as bulk. */
+const BULK_SIZE = 2048;
+/** For this long after user input no distance applies. */
+const INPUT_GRACE_MS = 500;
 
 export interface TerminalWriteBatcher {
   write(data: string): void;
@@ -49,10 +64,16 @@ export function createTerminalWriteBatcher(
   let raf: number | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let disposed = false;
+  /** Wait for the minimum distance: kept apart so it can be cut short. */
+  let gapTimer: ReturnType<typeof setTimeout> | null = null;
+  let gapIsSmall = false;
+  let lastWriteAt = -Infinity;
+  let lastInputAt = -Infinity;
 
   const cancel = () => {
     if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
     if (timer !== null) { clearTimeout(timer); timer = null; }
+    if (gapTimer !== null) { clearTimeout(gapTimer); gapTimer = null; }
   };
 
   const isHidden = (): boolean => {
@@ -72,6 +93,7 @@ export function createTerminalWriteBatcher(
     const data = pending.length === 1 ? pending[0] : pending.join('');
     pending = [];
     pendingSize = 0;
+    lastWriteAt = Date.now();
     try { xterm.write(data); } catch { /* terminal already disposed */ }
   };
 
@@ -85,13 +107,38 @@ export function createTerminalWriteBatcher(
     flush();
   };
 
+  const nextFrame = () => {
+    raf = requestAnimationFrame(tick);
+    timer = setTimeout(tick, FALLBACK_MS);
+  };
+
   const schedule = () => {
     if (raf !== null || timer !== null) return;
+    const now = Date.now();
+    const small = pendingSize < BULK_SIZE;
+    const typing = now - lastInputAt < INPUT_GRACE_MS;
+    if (gapTimer !== null) {
+      // Already waiting: reschedule only if it now has to go out sooner.
+      if (!typing && !(gapIsSmall && !small)) return;
+      clearTimeout(gapTimer);
+      gapTimer = null;
+    }
+    const gap = typing ? 0 : small ? SMALL_GAP_MS : BULK_GAP_MS;
+    const wait = Math.min(gap, lastWriteAt + gap - now);
     run(() => {
-      raf = requestAnimationFrame(tick);
-      timer = setTimeout(tick, FALLBACK_MS);
+      if (wait <= 0) { nextFrame(); return; }
+      gapIsSmall = small;
+      gapTimer = setTimeout(() => { gapTimer = null; nextFrame(); }, wait);
     });
   };
+
+  // Keys, paste, wheel and mouse forwarded to the PTY: what comes back right
+  // after is the reply to the user. The waiting queue goes out right away too.
+  const onInput = () => {
+    lastInputAt = Date.now();
+    if (gapTimer !== null) schedule();
+  };
+  const inputSubs = opts.passthrough ? [] : [xterm.onData?.(onInput), xterm.onBinary?.(onInput)];
 
   const onVisibility = () => {
     if (!document.hidden && pending.length > 0) tick();
@@ -112,6 +159,7 @@ export function createTerminalWriteBatcher(
     flush,
     dispose() {
       cancel();
+      for (const sub of inputSubs) sub?.dispose();
       if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility);
       disposed = true;
       pending = [];

@@ -115,6 +115,8 @@ fn open(
         }
     }
     let win = builder.build().map_err(|e| e.to_string())?;
+    #[cfg(target_os = "linux")]
+    crate::linux_env::allow_microphone(&win);
     // Closed: no more output copies for it, and the main window knows (it resumes the session).
     let closed_label = label.to_string();
     let app_for_close = app.clone();

@@ -42,9 +42,10 @@ pub fn apply() {
         let _ = SET_FOR_WEBVIEW.set(Vec::new());
         return;
     }
+    clean_process_env();
     // The AppImage GTK hook forces GDK_BACKEND for the bundled GTK: never a
-    // user choice, so it is not passed on either.
-    let mut ours = vec!["GDK_BACKEND"];
+    // user choice, so it is not passed on either. Same for the GStreamer hook.
+    let mut ours = vec!["GDK_BACKEND", "GST_REGISTRY_REUSE_PLUGIN_SCANNER"];
     if want_wayland() {
         env::set_var("GDK_BACKEND", "wayland");
     }
@@ -60,7 +61,79 @@ pub fn apply() {
             ours.push("FONTCONFIG_FILE");
         }
     }
+    // The AppImage has its own GStreamer plugins, older than the distro's: with
+    // the shared registry (~/.cache/gstreamer-1.0) the two versions would
+    // rewrite it over each other at every start.
+    if env::var_os("GST_REGISTRY_1_0").is_none() && env::var_os("GST_REGISTRY").is_none() {
+        if let Some(dir) = cache_dir() {
+            env::set_var("GST_REGISTRY_1_0", dir.join("gstreamer-registry.bin"));
+            ours.push("GST_REGISTRY_1_0");
+        }
+    }
     let _ = SET_FOR_WEBVIEW.set(ours);
+}
+
+/// Variables the app itself does not need: cleaned for the whole process, so
+/// that a PATH built from the app's own does not bring the mount back.
+const PROCESS_WIDE: [&str; 4] = ["PATH", "PYTHONHOME", "PYTHONPATH", "PERLLIB"];
+
+/// GTK, GIO and library paths stay: the bundled WebKitGTK still needs them.
+fn clean_process_env() {
+    for (key, value) in child_env_overrides() {
+        if PROCESS_WIDE.contains(&key.as_str()) {
+            match value {
+                Some(v) => env::set_var(key, v),
+                None => env::remove_var(key),
+            }
+        }
+    }
+}
+
+fn cache_dir() -> Option<PathBuf> {
+    let dir = env::var_os("XDG_CACHE_HOME")
+        .map(PathBuf::from)
+        .or_else(|| env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))?
+        .join(crate::APP_DIR_NAME);
+    fs::create_dir_all(&dir).ok()?;
+    Some(dir)
+}
+
+/// Microphone for voice input (.deb too). WebKitGTK denies every permission
+/// request the app does not handle, and wry does not handle it: getUserMedia
+/// always failed with NotAllowedError. Only audio is granted, and only to the
+/// app's own pages; the rest (camera, location, notifications…) stays denied by
+/// WebKit as before.
+pub fn allow_microphone(win: &tauri::WebviewWindow) {
+    use gtk::glib::Cast;
+    use webkit2gtk::{
+        PermissionRequestExt, SettingsExt, UserMediaPermissionRequest,
+        UserMediaPermissionRequestExt, WebViewExt,
+    };
+    let _ = win.with_webview(|pw| {
+        let webview = pw.inner();
+        if let Some(settings) = webview.settings() {
+            // Off by default in older WebKitGTK versions.
+            settings.set_enable_media_stream(true);
+        }
+        webview.connect_permission_request(|webview, request| {
+            let Some(media) = request.downcast_ref::<UserMediaPermissionRequest>() else {
+                return false;
+            };
+            let app_page = webview.uri().is_some_and(|u| is_app_page(&u));
+            if !app_page || !media.is_for_audio_device() || media.is_for_video_device() {
+                return false;
+            }
+            request.allow();
+            true
+        });
+    });
+}
+
+/// Pages served by the app: Tauri's protocol, or the dev server in debug.
+fn is_app_page(uri: &str) -> bool {
+    uri.starts_with("tauri://localhost/")
+        || uri == "tauri://localhost"
+        || (cfg!(debug_assertions) && uri.starts_with("http://localhost:4200/"))
 }
 
 /// What a child process (PTY shell, agent, opener) must change in the
@@ -154,12 +227,7 @@ fn write_reject_colrv1_conf() -> Option<PathBuf> {
     if colrv1.is_empty() {
         return None;
     }
-    let dir = env::var_os("XDG_CACHE_HOME")
-        .map(PathBuf::from)
-        .or_else(|| env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))?
-        .join(crate::APP_DIR_NAME);
-    fs::create_dir_all(&dir).ok()?;
-    let path = dir.join("fonts-no-colrv1.conf");
+    let path = cache_dir()?.join("fonts-no-colrv1.conf");
     let system = ["/etc/fonts/fonts.conf", "/usr/share/fontconfig/fonts.conf"]
         .into_iter()
         .find(|p| Path::new(p).exists())?;
@@ -301,6 +369,14 @@ mod tests {
         v.extend_from_slice(&2u32.to_be_bytes()); // length
         v.extend_from_slice(&version.to_be_bytes());
         v
+    }
+
+    #[test]
+    fn microphone_only_for_app_pages() {
+        assert!(is_app_page("tauri://localhost/admin/sessions"));
+        assert!(is_app_page("tauri://localhost"));
+        assert!(!is_app_page("tauri://localhost.evil.com/"));
+        assert!(!is_app_page("https://meet.google.com/abc-defg-hij"));
     }
 
     #[test]

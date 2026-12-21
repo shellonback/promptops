@@ -4448,7 +4448,11 @@
     "Close esc": "关闭 (Esc)",
     "Connecting chrome cap": "正在连接 Chrome…",
     "Asked answer here": "已连接 Chrome — 已询问“{{question}}”，请在此回答",
-    "Connecting": "正在连接…"
+    "Connecting": "正在连接…",
+    "Loading page": "正在加载页面",
+    "Page blocked": "Chrome 已阻止此页面（证书不受信任或连接错误）。",
+    "Proceed unsafe": "仍然继续（不安全）",
+    "Proceed unsafe tooltip": "忽略此标签页中的证书错误并加载页面"
   },
   "FCC_SETUP": {
     "Checking": "检查中…",

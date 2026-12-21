@@ -1196,10 +1196,11 @@ impl Ctx<'_> {
         }))
     }
 
-    /// Proposes a scheduled automation on the caller's session. Nothing is
-    /// saved: the UI opens the Automations panel with the form filled in and
-    /// the user confirms (Create) or cancels; the answer comes back through
-    /// `ctl_automation_reply` (same reply registry, keyed by requestId).
+    /// Scheduled automation on the caller's session. With `direct` (the user's
+    /// choice in the terminal, asked by mcp.mjs) the UI saves it right away
+    /// without changing view; otherwise it opens the Automations panel with the
+    /// form filled in and the user confirms or cancels. The answer comes back
+    /// through `ctl_automation_reply` (same reply registry, keyed by requestId).
     fn automation_create(&self, payload: &Value) -> Reply {
         let name = clean_label(&text(payload, "name"));
         let prompt: String = clean_text(&text(payload, "prompt"))
@@ -1276,6 +1277,7 @@ impl Ctx<'_> {
             "sessionId": self.parent,
             "name": name,
             "prompt": prompt,
+            "direct": payload.get("direct").and_then(|v| v.as_bool()).unwrap_or(false),
             "schedule": { "kind": repeat, "time": time, "weekday": weekday, "minutes": minutes },
         });
         use tauri::Emitter;
@@ -1302,7 +1304,7 @@ impl Ctx<'_> {
             Err(_) => fail(
                 "504 Gateway Timeout",
                 "timeout",
-                "the user has not confirmed yet: the filled form is still open in the Automations panel, nothing is scheduled until they press Create. Do not call again: tell the user",
+                "no confirmation from the app: if the filled form is open in the Automations panel, nothing is scheduled until the user presses Create. Do not call again: tell the user to check the Automations panel",
             ),
         }
     }

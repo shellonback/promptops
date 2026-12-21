@@ -4,7 +4,7 @@ import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { Readable } from 'node:stream';
-import { createServer, readLines, resolveContext, runTool, TOOLS, PROTOCOL_VERSIONS, MAX_WAIT_MS, INSTRUCTIONS } from '../mcp.mjs';
+import { AUTOMATION_CREATE_NOW, AUTOMATION_REVIEW, createServer, readLines, resolveContext, runTool, TOOLS, PROTOCOL_VERSIONS, MAX_WAIT_MS, INSTRUCTIONS } from '../mcp.mjs';
 import { call } from '../ctl.mjs';
 const main = fileURLToPath(new URL('../main.mjs', import.meta.url));
 const ctx = { port: 5123, token: 'secret', caller: 'parent-1' };
@@ -199,7 +199,25 @@ test('automation_create validates the schedule and forwards only known fields', 
   const good = await server.handle(request(3, 'tools/call', { name: 'promptops_automation_create', arguments: { name: ' Weekly triage ', prompt: 'Triage the open issues.', repeat: 'weekly', weekday: 'friday', time: '08:30', extra: 'x' } }));
   assert.equal(good.result.structuredContent.created, true);
   assert.equal(calls[0].url, 'automation/create');
-  assert.deepEqual(calls[0].body, { name: 'Weekly triage', prompt: 'Triage the open issues.', repeat: 'weekly', time: '08:30', weekday: 4, minutes: 60, caller: 'parent-1' });
+  assert.deepEqual(calls[0].body, { name: 'Weekly triage', prompt: 'Triage the open issues.', repeat: 'weekly', time: '08:30', weekday: 4, minutes: 60, direct: false, caller: 'parent-1' });
+});
+
+test('automation_create asks where to create it: now, in the section, or not at all', async () => {
+  for (const [answer, direct] of [
+    [{ action: 'accept', content: { choice: AUTOMATION_CREATE_NOW } }, true],
+    [{ action: 'accept', content: { choice: AUTOMATION_REVIEW } }, false],
+    [{ action: 'decline' }, null],
+    [{ action: 'accept', content: { choice: 'other' } }, null],
+  ]) {
+    const { calls, fetchImpl } = recorder([reply({ created: true, id: 'a1' })]);
+    let asked;
+    const elicit = async params => { asked = params; return answer; };
+    const out = await runTool(ctx, 'promptops_automation_create', { name: 'N', prompt: 'P', time: '15:45' }, { fetchImpl, elicit });
+    assert.match(asked.message, /"N", daily at 15:45/);
+    assert.deepEqual(asked.requestedSchema.properties.choice.enum, [AUTOMATION_CREATE_NOW, AUTOMATION_REVIEW]);
+    if (direct === null) { assert.equal(out.canceled, true); assert.equal(calls.length, 0); }
+    else assert.equal(calls[0].body.direct, direct);
+  }
 });
 
 test('browser tools forward only typed fields to /ctl/browser and refuse malformed ones', async () => {

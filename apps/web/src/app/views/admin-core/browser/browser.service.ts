@@ -264,6 +264,48 @@ export class BrowserAgentService {
     });
   }
 
+  /**
+   * Tab shown in each session's pane ('' = Browser page). Chrome's own order can't
+   * tell it: a tab that is already visible is never re-activated, so it stays where it was.
+   */
+  private readonly activeTabs = this.readActiveTabs();
+  /** Tabs already listed per session: one missing from here has just been opened. */
+  private readonly knownTabs = new Map<string, Set<string>>();
+  /** Last tab on top of Chrome's list (Browser page only). */
+  private lastTop: string | null = null;
+
+  rememberTab(sessionId: string | null, tabId: string, listed: ChromeTarget[]): void {
+    const key = sessionId ?? '';
+    this.knownTabs.set(key, new Set([...listed.map((t) => t.id), tabId]));
+    if (this.activeTabs[key] === tabId) return;
+    this.activeTabs[key] = tabId;
+    try { localStorage.setItem('po.browser.activeTabs', JSON.stringify(this.activeTabs)); } catch { /* storage blocked */ }
+  }
+
+  /** Tab to show: one just opened, else the session's last one, else the first. */
+  tabToShow(sessionId: string | null, listed: ChromeTarget[]): ChromeTarget | null {
+    if (!listed.length) return null;
+    const key = sessionId ?? '';
+    const known = this.knownTabs.get(key);
+    const opened = known ? listed.find((t) => !known.has(t.id)) : undefined;
+    this.knownTabs.set(key, new Set(listed.map((t) => t.id)));
+    if (opened) return opened;
+    if (!sessionId) {
+      // Browser page: the agent there switches tab in Chrome itself, which moves it on top.
+      const moved = this.lastTop !== null && this.lastTop !== listed[0].id;
+      this.lastTop = listed[0].id;
+      if (moved) return listed[0];
+    }
+    return listed.find((t) => t.id === this.activeTabs[key]) ?? listed[0];
+  }
+
+  private readActiveTabs(): Record<string, string> {
+    try {
+      const saved = JSON.parse(localStorage.getItem('po.browser.activeTabs') ?? '{}');
+      return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+    } catch { return {}; }
+  }
+
   /** Provider whose CLI is running in the page terminal (survives route changes). */
   readonly runningProvider = signal<BrowserProvider | null>(null);
 

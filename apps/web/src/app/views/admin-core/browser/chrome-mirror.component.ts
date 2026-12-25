@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { FramePainter } from './frame-painter';
 import { CLEAR_SCRIPT, GrabbedElement, hoverScript, pickScript } from './element-grab';
 import { BROWSER_HOME_URL, BrowserAgentService, BrowserProvider, ChromeProfileHit, ChromeTarget, MirrorEvent } from './browser.service';
 
@@ -78,7 +79,11 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
   /** The setup card asks the host to show the provider guide. */
   @Output() openGuide = new EventEmitter<void>();
 
-  @ViewChild('mirrorImg') mirrorImg?: ElementRef<HTMLImageElement>;
+  mirrorImg?: ElementRef<HTMLImageElement>;
+  @ViewChild('mirrorImg') set mirrorImgRef(ref: ElementRef<HTMLImageElement> | undefined) {
+    this.mirrorImg = ref;
+    this.painter.attach(ref?.nativeElement ?? null);
+  }
   @ViewChild('mirrorHost') mirrorHost?: ElementRef<HTMLDivElement>;
 
   readonly status = this.svc.status;
@@ -88,9 +93,10 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
     return id ? all.filter((t) => t.sessionId === id) : all;
   });
   readonly activeTargetId = signal<string | null>(null);
-  readonly activeTarget = computed(() => this.targets().find((t) => t.id === this.activeTargetId()) ?? null);
   readonly mirrorId = signal<string | null>(null);
-  readonly frameSrc = signal<string | null>(null);
+  /** There is a frame to show. Images go straight to the <img> (see FramePainter). */
+  readonly hasFrame = signal(false);
+  private readonly painter = new FramePainter();
   readonly pageUrl = signal('');
   readonly urlInput = signal('');
   readonly urlFocused = signal(false);
@@ -170,12 +176,13 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
     if (this.resizeTimer) clearTimeout(this.resizeTimer);
     void this.stopMirror();
     void this.stopWindowMirror();
+    this.painter.clear();
     this.svc.stopPolling();
   }
 
   private async startWindowMirror(): Promise<void> {
     if (this.windowMirrorId() || this.destroyed || document.hidden || !this.svc.isDesktop()) return;
-    this.frameSrc.set(null);
+    this.clearFrame();
     this.windowStatus.set(null);
     try {
       const id = await this.svc.windowMirrorStart({ fps: 4 }, (ev) => this.onWindowEvent(ev));
@@ -189,7 +196,7 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
     const id = this.windowMirrorId();
     if (!id) return;
     this.windowMirrorId.set(null);
-    this.frameSrc.set(null);
+    this.clearFrame();
     try { await this.svc.windowMirrorStop(id); } catch { /* already gone */ }
   }
 
@@ -197,7 +204,7 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
     if (this.destroyed || !this.liveView()) return;
     switch (ev.kind) {
       case 'frame':
-        this.frameSrc.set(`data:image/jpeg;base64,${ev.data}`);
+        this.showFrame(ev.data);
         this.windowStatus.set(null);
         this.fpsCount++;
         break;
@@ -210,6 +217,16 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
       default:
         break;
     }
+  }
+
+  private showFrame(base64: string): void {
+    this.painter.paint(base64);
+    this.hasFrame.set(true);
+  }
+
+  private clearFrame(): void {
+    this.hasFrame.set(false);
+    this.painter.clear();
   }
 
   focusChrome(): void { void this.svc.chromeFocus().catch(() => {}); }
@@ -233,10 +250,10 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
       this.activeTargetId.set(null);
       if (this.mirrorId()) await this.stopMirror();
     }
-    // Follow the ACTIVE tab: Chrome lists targets by last activity, so the
-    // tab the agent just opened or focused comes first. A manual pick in the
-    // strip activates that tab in Chrome too, so it also ends up first.
-    if (targets.length > 0 && targets[0].id !== this.activeTargetId()) await this.attach(targets[0]);
+    // The session's own tab, not Chrome's first one: resizing, polling or
+    // switching session must not move the user to another tab.
+    const next = this.svc.tabToShow(this.session(), targets);
+    if (next && next.id !== this.activeTargetId()) await this.attach(next);
   }
 
   async newTab(url = BROWSER_HOME_URL): Promise<void> {
@@ -280,12 +297,15 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
   private async attach(t: ChromeTarget): Promise<void> {
     if (!t.webSocketDebuggerUrl) { this.error.set(this.translate.instant('BROWSER_PAGE.No devtools socket')); return; }
     this.attaching = true;
+    const session = this.session();
+    const listed = this.targets();
     try {
       await this.stopMirror();
       this.activeTargetId.set(t.id);
+      this.svc.rememberTab(session, t.id, listed);
       this.setLoading(false);
       this.setUrl(t.url);
-      this.frameSrc.set(null);
+      this.clearFrame();
       // Frame at the pane's device-pixel size (retina): a smaller JPEG scaled
       // up reads as blur. The host may not be laid out yet → generous fallback.
       const host = this.mirrorHost?.nativeElement;
@@ -319,7 +339,10 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
       this.attaching = false;
       // The reconcile of the new list arrived while `attaching` was true: run it again.
       const st = this.status();
-      if (st && !this.destroyed && !this.activeTargetId()) {
+      if (st && !this.destroyed && this.session() !== session) {
+        // Session changed while attaching: move to its tab right away.
+        void this.reconcile(st.reachable, this.targets());
+      } else if (st && !this.destroyed && !this.activeTargetId()) {
         const next = this.targets();
         if (!st.reachable || !next.some((x) => x.id === t.id)) void this.reconcile(st.reachable, next);
       }
@@ -331,7 +354,7 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
     switch (ev.kind) {
       case 'frame':
         this.frameMeta = { deviceWidth: ev.deviceWidth, deviceHeight: ev.deviceHeight };
-        this.frameSrc.set(`data:image/jpeg;base64,${ev.data}`);
+        this.showFrame(ev.data);
         this.fpsCount++;
         break;
       case 'nav':
@@ -342,7 +365,7 @@ export class ChromeMirrorComponent implements OnInit, OnDestroy {
         break;
       case 'closed':
         this.mirrorId.set(null);
-        this.frameSrc.set(null);
+        this.clearFrame();
         this.grabMode.set(false);
         break;
       case 'result': {

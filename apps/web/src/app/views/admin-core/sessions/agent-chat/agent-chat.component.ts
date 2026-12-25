@@ -1,6 +1,7 @@
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
@@ -9,13 +10,16 @@ import {
   OnDestroy,
   OnInit,
   Signal,
+  TemplateRef,
   ViewChild,
   computed,
   effect,
   inject,
+  linkedSignal,
   signal,
   untracked,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TooltipDirective } from '@/app/common/tooltip.directive';
 import { MentionAutocompleteComponent } from '@/app/components/mention-autocomplete/mention-autocomplete.component';
@@ -226,6 +230,22 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
+/** Rows of the conversation drawn at first, and added each time the user scrolls back. */
+export const CHAT_WINDOW = 80;
+
+/**
+ * First row to draw. A long conversation is thousands of DOM nodes, and the
+ * browser pays for all of them at every new word, on open and on close
+ * (measured with 3 agents × 300 messages: 55% CPU while streaming, 4 s to leave
+ * the session). Following the output, only the latest rows stay drawn; reading
+ * back, nothing is ever taken away.
+ */
+export function chatWindowStart(count: number, previous: number | null, canTrim: boolean): number {
+  const latest = Math.max(0, count - CHAT_WINDOW);
+  if (previous === null || previous > count) return latest;
+  return canTrim && count - previous > CHAT_WINDOW * 2 ? latest : previous;
+}
+
 /**
  * Chat view of an agent: the same conversation as its terminal, shown as
  * messages. Markdown prose streams in place, tool calls are compact rows with
@@ -234,7 +254,7 @@ async function copyText(text: string): Promise<boolean> {
 @Component({
   selector: 'app-agent-chat',
   standalone: true,
-  imports: [TranslateModule, TooltipDirective, AgentChatMessageComponent, MentionAutocompleteComponent, CommandAutocompleteComponent],
+  imports: [NgTemplateOutlet, TranslateModule, TooltipDirective, AgentChatMessageComponent, MentionAutocompleteComponent, CommandAutocompleteComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -247,7 +267,7 @@ async function copyText(text: string): Promise<boolean> {
               <span>{{ 'AGENT_CHAT.Empty' | translate }}</span>
             </div>
           }
-          @for (item of timeline.items(); track item.id) {
+          @for (item of shownItems(); track item.id) {
             @switch (item.kind) {
               @case ('user') {
                 <div class="ac-user"><div class="ac-user-bubble">{{ item.text }}</div></div>
@@ -369,7 +389,7 @@ async function copyText(text: string): Promise<boolean> {
                   (input)="onDraft($event)"
                   (paste)="onPaste($event)"
                   (keydown.enter)="onEnter($event)"
-                  [placeholder]="'AGENT_CHAT.Placeholder' | translate"></textarea>
+                  [placeholder]="('AGENT_CHAT.Placeholder' | translate) + (toolbar ? '  ' + ((timeline.turnActive() ? 'AGENT_CHAT.Hint queue' : 'AGENT_CHAT.Hint') | translate) : '')"></textarea>
         <app-mention-autocomplete [textareaRef]="inputEl()" [workspacePath]="workspacePath || undefined"></app-mention-autocomplete>
         <app-command-autocomplete [textareaRef]="inputEl()" [workspacePath]="workspacePath || undefined" [enabled]="true"></app-command-autocomplete>
         <div class="ac-tools">
@@ -384,7 +404,18 @@ async function copyText(text: string): Promise<boolean> {
                   [attr.aria-label]="'AGENT_CHAT.Dictate' | translate">
             @if (voiceState() === 'processing') { <span class="ac-spinner"></span> } @else { <iconify-icon icon="tabler:microphone" width="15"></iconify-icon> }
           </button>
+          @if (toolbar) {
+            <ng-container *ngTemplateOutlet="toolbar; context: toolbarContext"></ng-container>
+          } @else {
+            @if (timeline.autoMode() !== null) {
+            <button type="button" class="ac-auto" [class.on]="timeline.autoMode()" (click)="toggleAutoMode()"
+                    [attr.aria-pressed]="timeline.autoMode()" [appTooltip]="'AGENT_CHAT.Auto mode tip' | translate">
+              <iconify-icon [icon]="timeline.autoMode() ? 'lucide:fast-forward' : 'lucide:hand'" width="13"></iconify-icon>
+              <span>{{ (timeline.autoMode() ? 'AGENT_CHAT.Auto mode on' : 'AGENT_CHAT.Auto mode off') | translate }}</span>
+            </button>
+          }
           <span class="ac-hint">{{ (timeline.turnActive() ? 'AGENT_CHAT.Hint queue' : 'AGENT_CHAT.Hint') | translate }}</span>
+          }
           @if (timeline.turnActive()) {
             <button type="button" class="ac-send ac-stop" (click)="stop()" [disabled]="stopping()"
                     [appTooltip]="'AGENT_CHAT.Stop' | translate" [attr.aria-label]="'AGENT_CHAT.Stop' | translate">
@@ -612,7 +643,7 @@ async function copyText(text: string): Promise<boolean> {
       resize: none;
       outline: none;
     }
-    .ac-input::placeholder { color: var(--po-text-tertiary); }
+    .ac-input::placeholder { color: var(--po-text-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ac-tools {
       display: flex; align-items: center; gap: 2px;
       padding: 2px var(--po-space-1, 4px) var(--po-space-1, 4px);
@@ -637,6 +668,20 @@ async function copyText(text: string): Promise<boolean> {
     .ac-icon-btn:disabled { opacity: 0.4; cursor: default; }
     .ac-icon-btn:focus-visible { outline: 2px solid var(--po-accent-text, #6366F1); outline-offset: 1px; }
     .ac-icon-btn.ac-listening { color: var(--po-error, #f85149); }
+    .ac-auto {
+      display: inline-flex; align-items: center; gap: 5px;
+      height: 26px; flex: none;
+      padding: 0 var(--po-space-2, 8px);
+      border: none; border-radius: var(--po-radius-md, 6px);
+      background: transparent;
+      color: var(--po-text-secondary);
+      font-size: var(--po-text-xs, 11px);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .ac-auto.on { color: var(--po-warning, #d29922); }
+    .ac-auto:hover { background: var(--po-bg-2); }
+    .ac-auto:focus-visible { outline: 2px solid var(--po-accent-text, #6366F1); outline-offset: 1px; }
     .ac-send {
       display: inline-flex; align-items: center; justify-content: center;
       width: 28px; height: 28px; flex: none;
@@ -656,6 +701,9 @@ export class AgentChatComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input({ required: true }) subAgentId!: string;
   /** Folder the agent works in: file mentions, commands and attachments resolve against it. */
   @Input() workspacePath: string | null = null;
+  /** The pane's controls (model, effort, eco…), shown inside the composer so there is one bar, not two. */
+  @Input() toolbar: TemplateRef<unknown> | null = null;
+  @Input() toolbarContext: Record<string, unknown> | null = null;
 
   @ViewChild('scroller') private scroller?: ElementRef<HTMLElement>;
   @ViewChild('content') private content?: ElementRef<HTMLElement>;
@@ -663,6 +711,7 @@ export class AgentChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private readonly chat = inject(AgentChatService);
   private readonly zone = inject(NgZone);
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly assets = inject(SessionAssetsService);
   private readonly voice = inject(VoiceAgentService);
 
@@ -680,6 +729,20 @@ export class AgentChatComponent implements OnInit, AfterViewInit, OnDestroy {
   /** The view follows new output only while the user is at the bottom. */
   protected readonly pinned = signal(true);
   private readonly mounted = signal<ChatTimeline | null>(null);
+  /** Index of the first drawn row, see `chatWindowStart`. An open request is never trimmed. */
+  private readonly from = linkedSignal<{ count: number; canTrim: boolean }, number>({
+    source: () => {
+      const t = this.mounted();
+      return { count: t?.items().length ?? 0, canTrim: this.pinned() && !t?.pendingPermissions() };
+    },
+    computation: ({ count, canTrim }, previous) =>
+      chatWindowStart(count, previous && previous.source.count > 0 ? previous.value : null, canTrim),
+  });
+  protected readonly shownItems = computed(() => {
+    const items = this.mounted()?.items() ?? [];
+    return this.from() > 0 ? items.slice(this.from()) : items;
+  });
+  private loadingOlder = false;
   private readonly now = signal(performance.now());
   protected readonly workingFor = computed(() => formatElapsed(this.now() - (this.timeline.turnStartedAt() ?? this.now())));
   protected readonly error = computed(() => {
@@ -691,6 +754,10 @@ export class AgentChatComponent implements OnInit, AfterViewInit, OnDestroy {
   private lastTop = 0;
   private lastAutoScroll = 0;
   private clock?: ReturnType<typeof setInterval>;
+
+  protected toggleAutoMode(): void {
+    void this.chat.setAutoMode(this.subAgentId, !this.timeline.autoMode());
+  }
 
   constructor() {
     // The "Working for Ns" clock ticks only while a turn is running.
@@ -723,6 +790,7 @@ export class AgentChatComponent implements OnInit, AfterViewInit, OnDestroy {
     // content height, not the item count.
     this.resizeObserver = new ResizeObserver(() => {
       if (this.pinned()) this.scrollToBottom();
+      this.loadOlder();
     });
     if (this.content) this.resizeObserver.observe(this.content.nativeElement);
     // The composer growing shrinks the transcript: same rule.
@@ -758,6 +826,32 @@ export class AgentChatComponent implements OnInit, AfterViewInit, OnDestroy {
     if (atBottom) this.pinned.set(true);
     else if (top < this.lastTop - 2 && performance.now() - this.lastAutoScroll > 250) this.pinned.set(false);
     this.lastTop = top;
+    this.loadOlder();
+  }
+
+  /**
+   * Draw the previous rows a couple of screens before the user gets there,
+   * keeping what is on screen where it is.
+   */
+  private loadOlder(): void {
+    const el = this.scroller?.nativeElement;
+    const start = this.from();
+    if (!el || !start || this.loadingOlder || !el.clientHeight) return;
+    const fits = el.scrollHeight <= el.clientHeight;
+    if (!fits && (this.pinned() || el.scrollTop > Math.max(1000, el.clientHeight * 2))) return;
+    const anchor = this.content?.nativeElement.firstElementChild;
+    const before = anchor?.getBoundingClientRect().top ?? 0;
+    this.loadingOlder = true;
+    try {
+      this.from.set(Math.max(0, start - CHAT_WINDOW));
+      // Drawn right here, not at the next tick: the shift is corrected in the same frame.
+      this.cdr.detectChanges();
+    } finally {
+      this.loadingOlder = false;
+    }
+    if (this.pinned()) return this.scrollToBottom();
+    if (anchor?.isConnected) el.scrollTop += anchor.getBoundingClientRect().top - before;
+    this.lastTop = el.scrollTop;
   }
 
   /** Wheel or trackpad upwards: the user wants to read back, right now. */

@@ -94,7 +94,7 @@
           <div class="agent-card-left">
             <img [src]="getProviderLogo(lead.provider)" width="14" height="14" alt="" class="provider-logo" [appTooltip]="getProviderLabel(lead.provider)" />
             <div class="agent-card-info">
-              <span class="agent-card-title">{{ lead.title }}</span>
+              <span class="agent-card-title" [appAgentRename]="lead">{{ lead.title }}</span>
             </div>
           </div>
           <div class="agent-card-actions">
@@ -131,7 +131,7 @@
             <div class="agent-card-left">
               <img [src]="getProviderLogo(sa.provider)" width="14" height="14" alt="" class="provider-logo" [appTooltip]="getProviderLabel(sa.provider)" />
               <div class="agent-card-info">
-                <span class="agent-card-title" [appTooltip]="sa.userPrompt || sa.autoPrompt">{{ sa.title }}</span>
+                <span class="agent-card-title" [appAgentRename]="sa" [appTooltip]="sa.userPrompt || sa.autoPrompt">{{ sa.title }}</span>
                 @if (sa.status === 'waiting_input') {
                   <span class="agent-attention-badge">
                     <span class="agent-attention-dot" aria-hidden="true"></span>
@@ -207,7 +207,7 @@
             <div class="agent-card-left">
               <img [src]="getProviderLogo(sa.provider)" width="14" height="14" alt="" class="provider-logo" [appTooltip]="getProviderLabel(sa.provider)" />
               <div class="agent-card-info">
-                <span class="agent-card-title" [appTooltip]="sa.userPrompt || sa.autoPrompt">{{ sa.title }}</span>
+                <span class="agent-card-title" [appAgentRename]="sa" [appTooltip]="sa.userPrompt || sa.autoPrompt">{{ sa.title }}</span>
                 @if (sa.status === 'waiting_input') {
                   <span class="agent-attention-badge">
                     <span class="agent-attention-dot" aria-hidden="true"></span>

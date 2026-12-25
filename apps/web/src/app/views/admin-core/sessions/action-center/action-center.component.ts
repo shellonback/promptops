@@ -1,3 +1,4 @@
+import { AgentRenameDirective } from '../agents/agent-rename.directive';
 import { AgentWorktreePickerComponent } from './agent-worktree-picker.component';
 import { WorktreeCreateFormComponent } from './worktree-create-form.component';
 import { AgentWorktreeService } from '../services/agent-worktree.service';
@@ -20,14 +21,12 @@ import { Store } from '@ngrx/store';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Interaction, ProviderType } from '../../../../../store/sessions/session.state';
 import { getActiveSessionId, getActiveSession } from '../../../../../store/sessions/session.selectors';
-import { updateSessionSuccess } from '../../../../../store/sessions/session.actions';
 import { DesktopSessionApiService } from '../services/desktop-session-api.service';
 import { ProviderSwitchService } from '../services/provider-switch.service';
 import { ProviderLimitService } from '../services/provider-limit.service';
 import { SPAWN_PROVIDERS } from '../services/spawn-providers.const';
 import { spawnModels } from '../services/model-labels';
 import { effortOptions, validEffort } from '../services/reasoning-effort';
-import { firstValueFrom } from 'rxjs';
 import { ActionSlotService, ActionSlot } from '../services/action-slot.service';
 import { InteractionService } from '../services/interaction.service';
 import { EcoModeService } from '../services/eco-mode.service';
@@ -56,7 +55,7 @@ import { getActiveWorkspace } from '../../../../../store/workspaces/workspace.se
 import { ProviderAccountsService, type ProviderId } from '../../provider-accounts/services/provider-accounts.service';
 import { FeatureFlagService } from '@core/services/feature-flag.service';
 import { getProviderUsage, getProviderUsageError } from '../../../../../store/token-efficiency/token-efficiency.selectors';
-import { probeProviderUsage, clearProviderUsageProbeError } from '../../../../../store/token-efficiency/token-efficiency.actions';
+import { probeProviderUsage } from '../../../../../store/token-efficiency/token-efficiency.actions';
 import { getLatestProviderUsageForProvider } from '../../../../../store/token-efficiency/token-efficiency.selectors';
 import { ActivityMetrics, ProviderUsageSnapshot, ProviderUsageProbeError } from '../../../../../store/token-efficiency/token-efficiency.state';
 
@@ -77,10 +76,13 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
 @Component({
   selector: 'app-action-center',
   standalone: true,
+  // Only signals in the template: it redraws when its data changes, not on every app event.
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslateModule,
     PluginSessionButtonsComponent,
     AgentWorktreePickerComponent,
+    AgentRenameDirective,
     WorktreeCreateFormComponent,
     CdkDropList,
     CdkDrag,
@@ -95,7 +97,6 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
   ],
   templateUrl: './action-center.component.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     .action-center {
       display: flex;
@@ -471,7 +472,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     .usage-badge-crit {
       background: rgba(248, 81, 73, 0.15);
       color: var(--po-error);
-      animation: badge-pulse 2s steps(4) infinite;
+      animation: badge-pulse 2s var(--po-blink-easing, steps(4)) infinite;
     }
     .usage-badge-loading {
       background: rgba(88, 166, 255, 0.1);
@@ -2440,7 +2441,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       color: var(--po-warning);
       white-space: nowrap;
       flex-shrink: 0;
-      animation: badge-pulse 1.2s steps(4) infinite;
+      animation: badge-pulse 1.2s var(--po-blink-easing, steps(4)) infinite;
     }
 
     .agent-attention-dot {
@@ -2449,7 +2450,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       border-radius: 50%;
       background: var(--po-warning);
       box-shadow: 0 0 4px var(--po-warning);
-      animation: dot-blink 1s steps(4) infinite;
+      animation: dot-blink 1s var(--po-blink-easing, steps(4)) infinite;
     }
 
     @keyframes badge-pulse {
@@ -2762,7 +2763,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
     .aa-status-bar.active {
       color: var(--po-error);
       background: var(--po-error-bg);
-      animation: aa-pulse 2s steps(4) infinite;
+      animation: aa-pulse 2s var(--po-blink-easing, steps(4)) infinite;
     }
     .aa-status-bar.thinking {
       color: var(--po-accent-text);
@@ -2776,7 +2777,7 @@ type SpawnProviderId = 'claude-code-cli' | 'codex' | 'gemini-cli' | 'antigravity
       height: 6px;
       border-radius: 50%;
       background: var(--po-error);
-      animation: aa-dot-blink 1.5s steps(4) infinite;
+      animation: aa-dot-blink 1.5s var(--po-blink-easing, steps(4)) infinite;
     }
     @keyframes aa-pulse {
       0%, 100% { opacity: 1; }
@@ -3218,7 +3219,6 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
    */
   panelWidth = input<number>(320);
   private readonly NARROW_PANEL_PX = 300;
-  narrowPanel = computed(() => this.panelWidth() < this.NARROW_PANEL_PX);
   editMode = signal(false);
   slotsHeight = signal(240);
   slotsCollapsed = signal(true);
@@ -3227,18 +3227,10 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
   private slotsExpandedHeight = 240;
   private qaExpandedHeight = 260;
 
-  // Provider Usage
-  usageOpen = signal(false);
   usageLoading = signal(false);
   providerUsage = signal<ProviderUsageSnapshot | null>(null);
   usageError = signal<ProviderUsageProbeError | null>(null);
   private usageSub: { unsubscribe: () => void } | null = null;
-
-  /** Usage accordion only for claude-code-cli sessions. */
-  isClaudeCodeSession = computed(() => this.activeSession()?.provider === 'claude-code-cli');
-
-  /** Gemini renders session-activity metrics instead of quota bars. */
-  isGeminiSession = computed(() => this.activeSession()?.provider === 'gemini-cli');
 
   /**
    * Providers whose usage/activity can be surfaced. Claude/Codex/Gemini
@@ -3260,133 +3252,6 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
     const pu = this.providerUsage();
     return pu?.activityMetrics ?? null;
   });
-
-  /**
-   * True when the snapshot carries token fields populated by the backend's
-   * token-based fallback (Copilot/Cursor/OpenCode). Used by the template
-   * to render a token-stats card instead of Gemini's timing card.
-   */
-  hasTokenActivity = computed(() => {
-    const m = this.activityMetrics();
-    return !!m && m.source === 'token-tracker';
-  });
-
-  /** Sanitized usage sections — strips TUI block chars and formats dates. */
-  usageSections = computed(() => {
-    const pu = this.providerUsage();
-    if (!pu?.sections?.length) return [];
-    return pu.sections.map(s => ({
-      label: this.sanitizeUsageText(s.label),
-      pct: s.percentUsed,
-      resets: this.formatUsageResets(s.resetsLabel),
-    }));
-  });
-
-  /**
-   * Compact token counts for the bar/cards. 1234 → "1.2K", 1_500_000 → "1.5M".
-   * Same shape as the dashboard's existing token formatter.
-   */
-  formatTokenCount(n: number | null | undefined): string {
-    if (n == null || isNaN(n)) return '0';
-    const abs = Math.abs(n);
-    if (abs >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-    if (abs >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
-    return String(Math.round(n));
-  }
-
-  private sanitizeUsageText(text: string): string {
-    if (!text) return '';
-    return text
-      .replace(/[█▌▐░▒▓▏▎▍▋▊▉■□▪▫─│┌┐└┘├┤┬┴┼╭╮╯╰]+/g, '')
-      .replace(/\s{2,}/g, ' ')
-      .trim();
-  }
-
-  private formatUsageResets(text: string): string {
-    if (!text) return '';
-    let r = this.sanitizeUsageText(text);
-    // Remove timezone "(Europe/Rome)" etc.
-    r = r.replace(/\s*\([^)]*\)\s*/g, '');
-    // "Apr 19 at 10pm" → "Apr 19, 10pm"
-    r = r.replace(/\s+at\s+/i, ', ');
-    // Strip trailing noise from other sections
-    r = r.split(/(?:Current|Extra|Esc)/i)[0].trim();
-    if (!r) return '';
-
-    const countdown = this.computeResetCountdown(r);
-    return countdown ? `Resets ${r} (${countdown})` : `Resets ${r}`;
-  }
-
-  /**
-   * Parse a formatted reset date/time into a Date object.
-   * Handles both full dates ("Apr 19, 10pm") and time-only ("10pm", "10:30pm")
-   * for current-session resets that happen within the same day.
-   */
-  private parseResetDate(dateStr: string): Date | null {
-    const months: Record<string, number> = {
-      jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
-      jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11,
-    };
-
-    const now = new Date();
-
-    // Try full date+time: "Apr 19, 10pm" / "Apr 19, 10:30pm" / "Apr 19"
-    const fullMatch = dateStr.match(/([A-Za-z]{3})\s+(\d{1,2})(?:,?\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm))?/i);
-    if (fullMatch) {
-      const month = months[fullMatch[1].toLowerCase()];
-      if (month !== undefined) {
-        const day = parseInt(fullMatch[2], 10);
-        let hour = fullMatch[3] ? parseInt(fullMatch[3], 10) : 0;
-        const minute = fullMatch[4] ? parseInt(fullMatch[4], 10) : 0;
-        const ampm = fullMatch[5]?.toLowerCase();
-        if (ampm === 'pm' && hour < 12) hour += 12;
-        if (ampm === 'am' && hour === 12) hour = 0;
-
-        const result = new Date(now.getFullYear(), month, day, hour, minute);
-        if (result.getTime() < now.getTime() - 60_000) {
-          result.setFullYear(now.getFullYear() + 1);
-        }
-        return result;
-      }
-    }
-
-    // Fallback: time-only "10pm", "10:30pm", "8am" — assume today (or tomorrow if past)
-    const timeMatch = dateStr.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i);
-    if (timeMatch) {
-      let hour = parseInt(timeMatch[1], 10);
-      const minute = timeMatch[2] ? parseInt(timeMatch[2], 10) : 0;
-      const ampm = timeMatch[3].toLowerCase();
-      if (ampm === 'pm' && hour < 12) hour += 12;
-      if (ampm === 'am' && hour === 12) hour = 0;
-
-      const result = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, minute);
-      // If the time already passed today, it means tomorrow
-      if (result.getTime() < now.getTime() - 60_000) {
-        result.setDate(result.getDate() + 1);
-      }
-      return result;
-    }
-
-    return null;
-  }
-
-  /** Compute a human-readable countdown like "in 3h 20m" from a reset date string. */
-  private computeResetCountdown(dateStr: string): string {
-    const target = this.parseResetDate(dateStr);
-    if (!target) return '';
-
-    const diff = target.getTime() - Date.now();
-    if (diff <= 0) return '';
-
-    const totalMinutes = Math.floor(diff / 60_000);
-    const hours = Math.floor(totalMinutes / 60);
-    const minutes = totalMinutes % 60;
-
-    if (hours > 0 && minutes > 0) return `in ${hours}h ${minutes}m`;
-    if (hours > 0) return `in ${hours}h`;
-    if (minutes > 0) return `in ${minutes}m`;
-    return 'in <1m';
-  }
 
   private usageLoadingTimer: ReturnType<typeof setTimeout> | null = null;
   private usageMinLoadingUntil = 0;
@@ -3508,63 +3373,9 @@ export class ActionCenterComponent implements OnInit, OnDestroy {
     return Number.isFinite(age) && age >= 0 && age < ActionCenterComponent.USAGE_CACHE_TTL_MS ? snap : null;
   }
 
-  retryUsageProbe(): void {
-    const id = this.activeSessionId();
-    if (!id || !this.isUsageSupportedSession()) return;
-    if (this.usageLoadingTimer) {
-      clearTimeout(this.usageLoadingTimer);
-      this.usageLoadingTimer = null;
-    }
-    this.store.dispatch(clearProviderUsageProbeError({ sessionId: id }));
-    this.usageError.set(null);
-    this.usageLoading.set(true);
-    // Same provider the panel shows (the composer chip's): probing the
-    // session's own provider returned bars the panel then discarded.
-    this.store.dispatch(probeProviderUsage({ sessionId: id, provider: this.usageProvider() ?? undefined, userInitiated: true }));
-    this.usageLoadingTimer = setTimeout(() => {
-      if (this.usageLoading()) this.usageLoading.set(false);
-    }, 32_000);
-  }
-
   /** Cooldown remaining (seconds) for the manual usage refresh button. */
   usageRefreshLockSec = signal(0);
   private usageRefreshTickHandle: ReturnType<typeof setInterval> | null = null;
-
-  /**
-   * Manual refresh from the accordion header. Dispatches a fresh probe and
-   * locks the button for 3s with a visible countdown to prevent spamming
-   * the CLI ephemeral spawn (and to make rate-limit failures less likely
-   * for the CLI-based providers).
-   */
-  manualRefreshUsage(event: Event): void {
-    event.stopPropagation();
-    if (this.usageRefreshLockSec() > 0) return;
-
-    const id = this.activeSessionId();
-    if (!id || !this.isUsageSupportedSession()) return;
-
-    this.store.dispatch(clearProviderUsageProbeError({ sessionId: id }));
-    this.usageError.set(null);
-    if (this.usageLoadingTimer) { clearTimeout(this.usageLoadingTimer); this.usageLoadingTimer = null; }
-    this.usageLoading.set(true);
-    this.usageMinLoadingUntil = Date.now() + 700;
-    this.store.dispatch(probeProviderUsage({ sessionId: id, provider: this.usageProvider() ?? undefined, userInitiated: true }));
-    this.usageLoadingTimer = setTimeout(() => {
-      if (this.usageLoading()) this.usageLoading.set(false);
-    }, 32_000);
-
-    this.usageRefreshLockSec.set(3);
-    this.clearRefreshTick();
-    this.usageRefreshTickHandle = setInterval(() => {
-      const v = this.usageRefreshLockSec();
-      if (v <= 1) {
-        this.usageRefreshLockSec.set(0);
-        this.clearRefreshTick();
-      } else {
-        this.usageRefreshLockSec.set(v - 1);
-      }
-    }, 1000);
-  }
 
   private clearRefreshTick(): void {
     if (this.usageRefreshTickHandle) {

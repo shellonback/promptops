@@ -13,7 +13,6 @@ import { NgbDropdownModule, NgbModal } from "@ng-bootstrap/ng-bootstrap";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import {
   PROVIDER_LABELS,
-  ProviderAccount,
   ProviderAccountsService,
   ProviderId,
 } from "../services/provider-accounts.service";

@@ -300,7 +300,6 @@
     "Page": "页",
     "All": "全部",
     "All categories": "所有分类",
-    "All statuses": "所有状态",
     "Cancel": "取消",
     "Filters": "筛选",
     "Close": "关闭",
@@ -985,7 +984,10 @@
       "Lock": "锁定 agent",
       "Unlock": "解锁 agent",
       "Exit focus": "退出专注模式",
-      "Focus mode": "隐藏侧边栏和面板（仅显示终端）"
+      "Focus mode": "隐藏侧边栏和面板（仅显示终端）",
+      "Switch database connection": "切换数据库连接",
+      "Add database connection": "添加数据库连接",
+      "Remove this connection": "移除此连接"
     },
     "INSTALL_GUIDE": {
       "Title": "未找到「{{provider}}」CLI",
@@ -1806,16 +1808,9 @@
     "Sub-Agents": "Agent",
     "available": "可用",
     "Active": "活动",
-    "Voice slot": "语音插槽",
-    "Suggested": "为此工作区推荐",
-    "Activate": "激活",
-    "Analyzing execution": "正在分析最佳执行方案...",
     "Terminate": "终止",
-    "No suggestions": "暂无 agent 建议",
-    "Analyzing": "正在分析工作区...",
     "Resume Sub-Agent": "恢复 Agent",
     "Resume Selected": "恢复所选",
-    "Resume previous session": "恢复上次会话",
     "Resume a previously closed sub-agent session": "恢复之前关闭的 agent 会话",
     "Search by name or role": "按名称或角色搜索...",
     "Loading": "加载中...",
@@ -3642,6 +3637,11 @@
       "Name": "Eco Mode",
       "Where": "底部栏 › 节能、每个终端下方的叶子，以及启动编辑器的节能模式",
       "Description": "让你的代理以简洁的风格回答以节省 token，共三个级别。默认关闭：开启后才会显示相关控件。关闭后它也会在所有会话中停止。"
+    },
+    "token-slayer": {
+      "Name": "Token Slayer",
+      "Where": "底部栏 › Token Slayer，以及每个 Claude Code 和 Codex 终端下方的双剑按钮",
+      "Description": "读取 Claude Code 和 Codex 在上下文将满时显示的建议，并在浪费 token 之前替你发送 /compact。它会等到回合结束，绝不覆盖草稿，也绝不自行清空对话。默认关闭：开启后即可使用开关，一个开关管理工作区内的所有代理。"
     }
   },
   "STORE_HEALTH": {
@@ -4829,7 +4829,10 @@
     "Copy code": "复制",
     "Copied": "已复制",
     "Copy message": "复制消息",
-    "Decision auto": "已由 Auto Approve 允许"
+    "Decision auto": "已由 Auto Approve 允许",
+    "Auto mode on": "自动模式已开启",
+    "Auto mode off": "自动模式已关闭",
+    "Auto mode tip": "开启：代理直接执行安全操作，无需询问。关闭：每次操作前都会询问。新聊天沿用你上次的选择。"
   },
   "VERSION_INFO": {
     "Update mode": "应用更新",
@@ -4897,5 +4900,49 @@
     "Folder access full disk hint": "设置显示已授予访问权限（例如<strong>完全磁盘访问权限</strong>），但仍被阻止？完全磁盘访问权限需要重启应用后才会生效；如果找不到该文件夹的开关，请重新向 macOS 申请授权。",
     "Relaunch PromptOps": "重启 PromptOps",
     "Reset permissions": "重置权限…"
+  },
+  "PROMPT_ARCHIVE": {
+    "ARCHIVE": "存档",
+    "HISTORY": "历史记录",
+    "ARCHIVE_SUB": "你选择保留的提示词，随时可以复用。",
+    "HISTORY_SUB": "你写给提供商的所有提示词，从本机读取。",
+    "SAVE_MORE": "从历史记录中保存更多",
+    "HERO_TITLE": "你最好的提示词早已写好",
+    "HERO_BODY": "{{provider}} 会阅读你最近的 {{count}} 条提示词，挑出值得复用的。保留哪些由你决定。",
+    "HERO_COST": "约消耗 {{provider}} 套餐的 {{tokens}} 个 token，另加 CLI 附带的上下文。",
+    "HERO_CTA": "找出我最好的提示词",
+    "SCANNING": "{{provider}} 正在阅读你的提示词，可能需要几分钟。",
+    "PICKS_TITLE": "{{count}} 条值得保留的提示词",
+    "PICKS_NONE": "这次没有找到可复用的提示词。你仍可从下方列表中保存任意一条。",
+    "SAVE_SELECTED": "将 {{count}} 条保存到存档",
+    "SAVE": "保存",
+    "SAVED": "已保存",
+    "CLOSE": "关闭",
+    "SEARCH_HISTORY": "搜索历史记录…",
+    "LOAD_MORE": "加载更多",
+    "HISTORY_EMPTY": "本机上没有 {{provider}} 的提示词。",
+    "NO_MATCH": "没有匹配的提示词。",
+    "HISTORY_ERROR": "无法读取历史记录。",
+    "SCAN_ERROR": "扫描未完成。请确认 {{provider}} 已安装并登录，然后重试。",
+    "RETRY": "重试",
+    "ARCHIVE_EMPTY_TITLE": "你的存档是空的",
+    "ARCHIVE_EMPTY_BODY": "保存最常用的提示词，在这里随时找到。",
+    "OPEN_HISTORY": "从历史记录中选择",
+    "SAVE_PARTIAL": "已保存 {{saved}}/{{total}} 条提示词。请重试以保存其余的。",
+    "SAVE_IN": "保存语言",
+    "ORIGINAL": "原文",
+    "TRANSLATE": "翻译",
+    "TRANSLATING_SHORT": "正在翻译…",
+    "TRANSLATING": "{{provider}} 正在翻译选出的提示词。",
+    "TRANSLATE_ERROR": "翻译未完成，文本仍为原文。"
+  },
+  "TOKEN_SLAYER": {
+    "Used": "上下文已使用 {{pct}}%",
+    "Run": "点击运行 {{command}}",
+    "Auto on": "正在监控此工作区的所有代理，达到 {{threshold}}% 时发送 /compact。点击关闭",
+    "Auto off": "此工作区已关闭。点击监控其所有代理",
+    "Sent": "Token Slayer：上下文 {{pct}}% 时已发送 /compact",
+    "Hint": "回合结束时，如果上下文超过阈值，向 Claude Code 和 Codex 发送 /compact",
+    "Threshold": "上下文阈值"
   }
 }

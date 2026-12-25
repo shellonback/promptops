@@ -22,9 +22,11 @@ if (injectedOs ? injectedOs === 'linux' : /Linux/.test(navigator.userAgent) && !
 }
 import 'iconify-icon';
 import { registerOfflineIcons } from './app/core/icons/offline-icons';
+import { runIconsOutsideAngular } from './app/core/icons/icons-outside-zone';
 
 // Icons ship with the app: no request to an icon service.
 registerOfflineIcons();
+runIconsOutsideAngular();
 
 console.info('PromptOps (open source) · https://github.com/shellonback/promptops');
 

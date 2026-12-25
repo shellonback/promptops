@@ -421,19 +421,6 @@ export class GitWriterService {
     }
   }
 
-  /** Clear draft + output, keep type/tone/provider/link so consecutive runs are fast. */
-  startOver(): void {
-    this.draft.set('');
-    this.recipient.set('');
-    this.resultSubject.set('');
-    this.resultBody.set('');
-    this.error.set('');
-    this.fileName.set('');
-    this.savedPath.set('');
-    this.saveError.set('');
-    this.overwritePending.set(false);
-  }
-
   /**
    * Save the current artifact into docs/ of the selected repo. First call
    * checks for an existing file and, if found, arms `overwritePending` so the

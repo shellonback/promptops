@@ -13,6 +13,10 @@
 //!    deltas, permissions as `control_request can_use_tool`, stop as
 //!    `control_request interrupt`.
 //!
+//! The chat starts in auto mode (as the terminal does: the provider decides
+//! what to run on its own); the switch in the composer turns it off, and the
+//! last choice also applies to new chats.
+//!
 //! Permissions are NEVER decided here: every request reaches the UI and
 //! waits for the user's answer.
 
@@ -94,6 +98,10 @@ pub enum ChatEvent {
         decision: String,
     },
     /// status: done | error | interrupted
+    /// Auto mode on or off, as the provider declares it.
+    AutoMode {
+        on: bool,
+    },
     #[serde(rename_all = "camelCase")]
     TurnEnd {
         status: String,
@@ -159,6 +167,10 @@ pub trait ChatAdapter: Send {
     fn user_message(&mut self, text: &str) -> Vec<String>;
     fn permission(&mut self, request_id: &str, decision: Decision) -> Vec<String>;
     fn interrupt(&mut self) -> Vec<String>;
+    /// Turns auto mode on or off; empty = the provider does not have it.
+    fn auto_mode(&mut self, _on: bool) -> Vec<String> {
+        Vec::new()
+    }
     fn parse(&mut self, line: &str) -> Parsed;
 }
 
@@ -224,7 +236,10 @@ pub struct ClaudeAdapter {
     tools_started: HashSet<String>,
     thinking: HashSet<String>,
     interrupt_seq: u64,
+    mode_seq: u64,
 }
+
+const MODE_REQUEST_PREFIX: &str = "promptops-mode-";
 
 impl ChatAdapter for ClaudeAdapter {
     fn command(&self, spawn: &ChatSpawn) -> (String, Vec<String>) {
@@ -297,6 +312,18 @@ impl ChatAdapter for ClaudeAdapter {
         .to_string()]
     }
 
+    // Once the process is up, not with `--permission-mode`: a CLI that does not
+    // know "auto" answers with an error instead of refusing to start.
+    fn auto_mode(&mut self, on: bool) -> Vec<String> {
+        self.mode_seq += 1;
+        vec![json!({
+            "type": "control_request",
+            "request_id": format!("{MODE_REQUEST_PREFIX}{}", self.mode_seq),
+            "request": { "subtype": "set_permission_mode", "mode": if on { "auto" } else { "default" } }
+        })
+        .to_string()]
+    }
+
     fn parse(&mut self, line: &str) -> Parsed {
         let mut out = Parsed::default();
         let Ok(p) = serde_json::from_str::<Value>(line.trim()) else {
@@ -316,6 +343,19 @@ impl ChatAdapter for ClaudeAdapter {
                             model: str_at(&p, "/model"),
                         });
                     }
+                }
+                if let Some(mode) = str_at(&p, "/permissionMode") {
+                    out.events.push(ChatEvent::AutoMode { on: mode == "auto" });
+                }
+            }
+            "control_response" => {
+                let refused =
+                    p.pointer("/response/subtype").and_then(|v| v.as_str()) == Some("error");
+                if refused
+                    && str_at(&p, "/response/request_id")
+                        .is_some_and(|id| id.starts_with(MODE_REQUEST_PREFIX))
+                {
+                    out.events.push(ChatEvent::AutoMode { on: false });
                 }
             }
             "stream_event" if !nested => {
@@ -697,6 +737,7 @@ struct Chat {
     interrupted: AtomicBool,
     turn_started: Mutex<Option<std::time::Instant>>,
     pending_permissions: Mutex<HashSet<String>>,
+    auto_mode: AtomicBool,
 }
 
 #[derive(Clone, Serialize)]
@@ -718,6 +759,7 @@ pub struct ChatSnapshot {
     pub turn_active: bool,
     /// Milliseconds since the current turn started.
     pub turn_elapsed_ms: u64,
+    pub auto_mode: bool,
 }
 
 #[derive(Default)]
@@ -764,6 +806,7 @@ impl Chat {
                 .lock()
                 .map(|t| t.elapsed().as_millis() as u64)
                 .unwrap_or(0),
+            auto_mode: self.auto_mode.load(Ordering::SeqCst),
         }
     }
 
@@ -829,6 +872,10 @@ impl Chat {
                     .map(|t| t.elapsed().as_millis() as u64)
                     .unwrap_or(0);
                 status = Some(SubAgentStatus::Idle);
+            }
+            // The provider repeats it on every turn.
+            ChatEvent::AutoMode { on } if self.auto_mode.swap(*on, Ordering::SeqCst) == *on => {
+                return;
             }
             _ => {}
         }
@@ -948,6 +995,11 @@ impl AgentChatManager {
         let generation = chat.generation.fetch_add(1, Ordering::SeqCst) + 1;
         *guard = Some(Proc { child, stdin });
         drop(guard);
+        // Only to turn it on: when off, the user's own mode stays.
+        if chat.auto_mode.load(Ordering::SeqCst) {
+            let lines = chat.adapter.lock().auto_mode(true);
+            chat.write_lines(&lines)?;
+        }
 
         let stderr_buf = Arc::new(Mutex::new(String::new()));
         if let Some(stderr) = stderr {
@@ -1042,6 +1094,82 @@ impl AgentChatManager {
 }
 
 // ── Commands ─────────────────────────────────────────────────────────────
+
+/// The user's choice for new chats: on until they turn it off.
+fn auto_mode_file() -> std::path::PathBuf {
+    crate::commands::hook::hook_data_dir().join("agent-chat-auto-mode")
+}
+
+fn auto_mode_default() -> bool {
+    std::fs::read_to_string(auto_mode_file())
+        .map(|s| s.trim() != "0")
+        .unwrap_or(true)
+}
+
+/// agent-chat:auto-mode — the switch in the composer. It applies right away,
+/// even mid-turn; a permission request already open waits for the user.
+#[tauri::command]
+pub fn agent_chat_auto_mode(
+    app: tauri::AppHandle,
+    sub_agent_id: String,
+    on: bool,
+) -> Result<(), String> {
+    let chat = global().get(&sub_agent_id)?;
+    let running = chat.proc.lock().is_some();
+    if running {
+        let lines = chat.adapter.lock().auto_mode(on);
+        chat.write_lines(&lines)?;
+    }
+    chat.publish(&app, ChatEvent::AutoMode { on });
+    let file = auto_mode_file();
+    if let Some(dir) = file.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    std::fs::write(file, if on { "1" } else { "0" }).map_err(|e| e.to_string())
+}
+
+// ── Chosen view, remembered across launches ──────────────────────────────
+
+const MAX_REMEMBERED_VIEWS: usize = 300;
+static VIEWS_LOCK: Mutex<()> = Mutex::new(());
+
+fn views_file() -> std::path::PathBuf {
+    crate::commands::hook::hook_data_dir().join("agent-chat-views.json")
+}
+
+fn read_views(path: &std::path::Path) -> Vec<String> {
+    std::fs::read(path)
+        .ok()
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default()
+}
+
+/// Updates the list of conversations shown as a chat (most recent last).
+fn remember_view_in(path: &std::path::Path, session_id: &str, chat: bool) {
+    let _guard = VIEWS_LOCK.lock();
+    let mut ids = read_views(path);
+    if !chat && !ids.iter().any(|id| id == session_id) {
+        return;
+    }
+    ids.retain(|id| id != session_id);
+    if chat {
+        ids.push(session_id.to_string());
+    }
+    let extra = ids.len().saturating_sub(MAX_REMEMBERED_VIEWS);
+    ids.drain(..extra);
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    if let Ok(json) = serde_json::to_vec(&ids) {
+        let _ = crate::commands::atomic_file::write(path, &json, true);
+    }
+}
+
+/// Was the conversation shown as a chat last time? Then it resumes as a chat
+/// (app restart, standby, session resume).
+pub fn was_in_chat(session_id: &str) -> bool {
+    read_views(&views_file()).iter().any(|id| id == session_id)
+}
 
 /// Marks the switch in progress; Drop clears it on errors too.
 struct Switching<'a>(&'a AgentChatManager, String);
@@ -1139,7 +1267,9 @@ fn attach(
         interrupted: AtomicBool::new(false),
         turn_started: Mutex::new(None),
         pending_permissions: Mutex::new(HashSet::new()),
+        auto_mode: AtomicBool::new(auto_mode_default()),
     });
+    remember_view_in(&views_file(), &chat.spawn.session_id, true);
     manager
         .chats
         .lock()
@@ -1183,6 +1313,35 @@ pub(crate) fn open_fresh(
         );
     }
     send_text(app, sub_agent_id, prompt, credit)
+}
+
+/// A resumed agent that was shown as a chat: its PTY only holds the shell, so
+/// the history is read back and the chat reopens without going through the TUI.
+pub(crate) fn open_resumed(
+    app: &tauri::AppHandle,
+    agents: &Arc<SubAgentManager>,
+    sub_agent_id: &str,
+) -> Result<(), String> {
+    let manager = global().clone();
+    let _switching = Switching::begin(&manager, sub_agent_id)?;
+    agents.chat_set_status(app, sub_agent_id, SubAgentStatus::Idle);
+    let target = agents.chat_target(sub_agent_id)?;
+    let adapter = adapter_for(&target.provider)
+        .ok_or_else(|| format!("Chat view is not available for {}", target.provider))?;
+    if let Some(tailer) = crate::commands::session_tailer::global_tailer() {
+        tailer.stop_tailing(sub_agent_id);
+    }
+    let history = load_history(&target.provider, &target.session_id, target.account.clone());
+    attach(
+        app,
+        &manager,
+        agents,
+        sub_agent_id,
+        target,
+        adapter,
+        history,
+    );
+    Ok(())
 }
 
 /// A user message opens a turn.
@@ -1244,6 +1403,7 @@ pub async fn agent_chat_close(
         return Err("The agent is busy: stop the turn first".into());
     }
     chat.kill();
+    remember_view_in(&views_file(), &chat.spawn.session_id, false);
     manager.chats.lock().remove(&sub_agent_id);
     let _ = app.emit(
         "agent-chat:mode",
@@ -1365,6 +1525,24 @@ mod tests {
     }
 
     #[test]
+    fn the_chosen_view_is_remembered_per_conversation() {
+        let path = std::env::temp_dir().join(format!("po-views-{}.json", uuid::Uuid::new_v4()));
+        remember_view_in(&path, "a", true);
+        remember_view_in(&path, "b", true);
+        remember_view_in(&path, "a", true);
+        assert_eq!(read_views(&path), vec!["b", "a"]);
+        remember_view_in(&path, "b", false);
+        assert_eq!(read_views(&path), vec!["a"]);
+        for i in 0..MAX_REMEMBERED_VIEWS {
+            remember_view_in(&path, &format!("s{i}"), true);
+        }
+        let ids = read_views(&path);
+        assert_eq!(ids.len(), MAX_REMEMBERED_VIEWS);
+        assert!(!ids.contains(&"a".to_string()), "the oldest one goes first");
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
     fn claude_command_resumes_before_print_and_never_sets_a_permission_mode() {
         let (bin, argv) = ClaudeAdapter::default().command(&ChatSpawn {
             cwd: "/w".into(),
@@ -1391,6 +1569,33 @@ mod tests {
         assert!(!argv
             .iter()
             .any(|a| a.contains("permission-mode") || a.contains("dangerously")));
+    }
+
+    #[test]
+    fn claude_auto_mode_is_a_control_request_and_follows_the_cli() {
+        let mut a = ClaudeAdapter::default();
+        let on: Value = serde_json::from_str(&a.auto_mode(true)[0]).unwrap();
+        assert_eq!(
+            on["request"],
+            json!({ "subtype": "set_permission_mode", "mode": "auto" })
+        );
+        let off: Value = serde_json::from_str(&a.auto_mode(false)[0]).unwrap();
+        assert_eq!(off["request"]["mode"], "default");
+        assert_ne!(on["request_id"], off["request_id"]);
+
+        let status = a
+            .parse(r#"{"type":"system","subtype":"status","permissionMode":"auto"}"#)
+            .events;
+        assert_eq!(status, [ChatEvent::AutoMode { on: true }]);
+        // A CLI that does not know "auto": the chat stays open, the switch turns off.
+        let refused = format!(
+            r#"{{"type":"control_response","response":{{"subtype":"error","request_id":{},"error":"x"}}}}"#,
+            on["request_id"]
+        );
+        assert_eq!(
+            a.parse(&refused).events,
+            [ChatEvent::AutoMode { on: false }]
+        );
     }
 
     #[test]

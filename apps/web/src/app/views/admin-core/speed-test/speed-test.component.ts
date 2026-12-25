@@ -494,10 +494,6 @@ export class SpeedTestComponent implements OnInit, OnDestroy, AfterViewChecked {
     return Math.min(100, Math.round((s.elapsedMs / s.timeoutMs) * 100));
   }
 
-  protected resultForModel(id: string): SpeedTestModelResult | undefined {
-    return this.svc.results().find((r) => r.modelId === id);
-  }
-
   protected selectMode(id: string): void {
     if (!this.svc.running()) this.svc.modeId.set(id);
   }

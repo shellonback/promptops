@@ -897,7 +897,6 @@ export class FccSetupComponent implements OnInit {
   apiKey = signal<string>('');
   baseUrl = signal<string>('');
   needsApiKey = signal(false);
-  availableModels = signal<string[]>([]);
   configured = signal(false);
 
   testing = signal(false);

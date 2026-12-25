@@ -129,11 +129,6 @@ export class SubAgentReviewService {
     });
   }
 
-  /** Convenience for the button badge in sub-agent-panel. */
-  countForTask(subAgentId: string): Signal<number> {
-    return computed(() => (this.runs().get(subAgentId) ?? []).length);
-  }
-
   hasActiveForTask(subAgentId: string): Signal<boolean> {
     return computed(() => (this.runs().get(subAgentId) ?? []).some((r) => r.status === 'running'));
   }
@@ -198,17 +193,6 @@ export class SubAgentReviewService {
   async cancel(runId: string): Promise<void> {
     if (!this.api?.cancelSubAgentReview) return;
     await this.api.cancelSubAgentReview(runId);
-  }
-
-  /** Wipe the cached history for a task (used by Clear-all). */
-  clearTask(subAgentId: string): void {
-    this.stopWatching(subAgentId);
-    this.hydrated.delete(subAgentId);
-    this.runs.update((m) => {
-      const next = new Map(m);
-      next.delete(subAgentId);
-      return next;
-    });
   }
 
   // Internal state updates

@@ -84,6 +84,29 @@ describe('SubAgentService — activeSubAgentsBySlot', () => {
     expect(list.map(s => s.slot)).toEqual([1, 2, 3, 4]);
   });
 
+  it('rename: bench, lock and order follow the new name', () => {
+    let updated: any;
+    const noop = () => () => {};
+    (window as any).promptops = {
+      onSubAgentCreated: noop, onSubAgentStatus: noop, onSubAgentDestroyed: noop,
+      onSubAgentUpdated: (cb: any) => { updated = cb; return () => {}; },
+    };
+    const a = makeAgent('a', '2026-01-01T00:00:00Z');
+    const b = makeAgent('b', '2026-01-02T00:00:00Z');
+    service.activeSubAgents.set([a, b]);
+    (service as any).customOrder.set(['agent:["custom","b"]', 'agent:["custom","a"]']);
+    service.bench('b');
+    service.toggleLock('b');
+    service.initListeners();
+    updated({}, { subAgent: { ...b, title: 'API', titleCustom: true }, parentSessionId: 'p1' });
+
+    expect(service.activeSubAgentsBySlot().map(s => s.title)).toEqual(['API', 'a']);
+    expect(service.isBenched('b')).toBeTrue();
+    expect(service.isLocked('b')).toBeTrue();
+    service.destroyListeners();
+    delete (window as any).promptops;
+  });
+
   it('skips IDs in customOrder that no longer exist', () => {
     service.activeSubAgents.set([
       makeAgent('a', '2026-01-01T00:00:00Z'),

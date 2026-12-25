@@ -4777,30 +4777,6 @@ export class SessionGitExplorerComponent implements OnInit, OnDestroy {
 
   // Stat parsing
 
-  private parseStat(raw: string): CommitStats {
-    const lines = raw.split('\n').filter(l => l.trim());
-    const files: { path: string; changes: string }[] = [];
-    let summary = '';
-    let filesChanged = 0, insertions = 0, deletions = 0;
-    for (const line of lines) {
-      const summaryMatch = line.match(/(\d+) files? changed/);
-      if (summaryMatch) {
-        summary = line.trim();
-        filesChanged = parseInt(summaryMatch[1], 10);
-        const insMatch = line.match(/(\d+) insertions?\(\+\)/);
-        const delMatch = line.match(/(\d+) deletions?\(-\)/);
-        if (insMatch) insertions = parseInt(insMatch[1], 10);
-        if (delMatch) deletions = parseInt(delMatch[1], 10);
-      } else {
-        const fileMatch = line.match(/^\s*(.+?)\s+\|\s+(.+)$/);
-        if (fileMatch) {
-          files.push({ path: fileMatch[1].trim(), changes: fileMatch[2].trim() });
-        }
-      }
-    }
-    return { files, summary, filesChanged, insertions, deletions };
-  }
-
   copySha(hash: string): void {
     navigator.clipboard.writeText(hash);
     this.copiedSha.set(true);

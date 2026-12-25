@@ -1,3 +1,5 @@
+import { readSessionsCache } from '@/store/sessions/session.state';
+import { pruneAgentOrders } from './agent-order-storage';
 import { Injectable, signal } from '@angular/core';
 import { isDetachedWindow } from '../../../../detached/detached-window';
 import {
@@ -66,6 +68,9 @@ export class UiRestoreService {
   attach(source: () => UiRestoreSource | null): () => void {
     this.source = source;
     if (this.enabled && !this.watcher) {
+      // Without a session list there is no telling who is alive: touch nothing.
+      const known = readSessionsCache();
+      if (known?.length) pruneAgentOrders(known);
       this.watcher = setInterval(() => void this.saveNow('change'), WATCH_INTERVAL_MS);
       window.addEventListener('pagehide', this.onHide);
       document.addEventListener('visibilitychange', this.onHide);

@@ -34,7 +34,7 @@ const PLUGINS_LAYOUT_KEY = 'po.plugins.layout';
 const BUILTIN_SECTION: Record<BuiltinKey, string> = {
   'agent-evals': 'pages', 'git-writer': 'pages', browser: 'pages',
   ssh: 'data', database: 'data', docker: 'data', 'multi-session': 'agent',
-  'ai-squad': 'agent', goal: 'agent', worker: 'agent', 'auto-approve': 'agent', 'floor-plan': 'pages', 'agents-dashboard': 'agent', automations: 'agent', 'eco-mode': 'agent', 'check-provider': 'agent',
+  'ai-squad': 'agent', goal: 'agent', worker: 'agent', 'auto-approve': 'agent', 'floor-plan': 'pages', 'agents-dashboard': 'agent', automations: 'agent', 'eco-mode': 'agent', 'check-provider': 'agent', 'token-slayer': 'agent',
 };
 
 /** Publishers shown for the official plugins (see publisherOf). */
@@ -774,7 +774,6 @@ export class PluginsComponent implements OnInit, OnDestroy {
   sort = signal<'name' | 'updated' | 'verified'>('name');
   private brokenAvatars = signal<string[]>([]);
 
-  publisherCount = computed(() => new Set(this.catalog().map((p) => p.publisher.id)).size);
   /** The featured sections only make sense with a large enough catalog and no filters. */
   showHighlights = computed(() => this.catalog().length > 6 && !this.category() && !this.query().trim() && !this.verifiedOnly());
   verifiedPlugins = computed(() => this.catalog().filter((p) => p.publisher.verified).slice(0, 6));

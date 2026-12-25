@@ -87,10 +87,6 @@ export class PromptFormComponent implements OnInit, OnDestroy {
     return !!this.queryService.promptSelected;
   }
 
-  get forkedFrom(): Prompt | null {
-    return this.queryService.promptSelected?.forked_from || null;
-  }
-
   ngOnInit(): void {
     void this.loadData().catch(() => this.loadError.set(true));
     this.sessionSubscription = this.store.select(getActiveSession).subscribe((session) => {
@@ -194,10 +190,6 @@ export class PromptFormComponent implements OnInit, OnDestroy {
     agents.forEach((a, i) => (a.execution_order = i));
     this.subAgents.set(agents);
     this.expandedSubAgent.set(newIndex);
-  }
-
-  protected toggleSubAgent(index: number): void {
-    this.expandedSubAgent.set(this.expandedSubAgent() === index ? null : index);
   }
 
   protected updateSubAgentField(index: number, field: keyof PromptSubAgentInterface, value: any): void {

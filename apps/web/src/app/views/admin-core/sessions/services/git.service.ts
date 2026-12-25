@@ -93,6 +93,12 @@ export interface DiscoveredRepo {
   branch: string;
 }
 
+/** Same files, in the same order, with the same state. */
+export function sameGitFiles(a: GitFile[], b: GitFile[]): boolean {
+  return a === b || (a.length === b.length && a.every((f, i) =>
+    f.path === b[i].path && f.status === b[i].status && f.statusCode === b[i].statusCode && f.staged === b[i].staged));
+}
+
 @Injectable({ providedIn: 'root' })
 export class GitService {
   private get api(): any {
@@ -134,7 +140,8 @@ export class GitService {
   }
 
   // State
-  files = signal<GitFile[]>([]);
+  /** Same status = same value: the trees built on it are not rebuilt at every check. */
+  files = signal<GitFile[]>([], { equal: sameGitFiles });
   branch = signal('');
   /** Whether the active workspace is a git repo (last definitive status check).
    *  Drives the always-on minimal quick-commit bar: it must stay visible while a
@@ -142,6 +149,9 @@ export class GitService {
    *  commit, instead of the whole bar vanishing. */
   isRepo = signal(false);
   loading = signal(false);
+  /** Nothing to show yet for this folder. Later checks run behind what is on screen. */
+  firstLoad = signal(false);
+  private statusCwd: string | null = null;
   selectedPaths = signal<Set<string>>(new Set());
   commitMessage = signal('');
   committing = signal(false);
@@ -234,6 +244,7 @@ export class GitService {
   });
 
   reset(): void {
+    this.statusCwd = null;
     this.files.set([]);
     this.branch.set('');
     this.selectedPaths.set(new Set());
@@ -291,6 +302,10 @@ export class GitService {
     if (!this.isDesktop || !cwd) return;
     this.latestRefreshCwd = cwd;
     this.loading.set(true);
+    if (cwd !== this.statusCwd) {
+      this.statusCwd = cwd;
+      this.firstLoad.set(true);
+    }
     try {
       const result: GitStatusResult = await this.api.getGitStatus(cwd);
       if (this.isStaleFor(cwd)) return;
@@ -302,6 +317,7 @@ export class GitService {
     } catch (err) {
     } finally {
       if (this.latestRefreshCwd === cwd) this.loading.set(false);
+      if (cwd === this.statusCwd) this.firstLoad.set(false);
     }
   }
 
@@ -330,10 +346,6 @@ export class GitService {
 
   selectAll(): void {
     this.selectedPaths.set(new Set(this.files().map(f => f.path)));
-  }
-
-  selectNone(): void {
-    this.selectedPaths.set(new Set());
   }
 
   async stageAll(cwd: string): Promise<void> {

@@ -300,7 +300,6 @@
     "Page": "Page",
     "All": "Tous",
     "All categories": "Toutes les catégories",
-    "All statuses": "Tous les statuts",
     "Cancel": "Annuler",
     "Filters": "Filtres",
     "Close": "Fermer",
@@ -985,7 +984,10 @@
       "Lock": "Verrouiller l'agent",
       "Unlock": "Déverrouiller l'agent",
       "Exit focus": "Quitter le mode focus",
-      "Focus mode": "Masquer la barre latérale et les panneaux (juste le terminal)"
+      "Focus mode": "Masquer la barre latérale et les panneaux (juste le terminal)",
+      "Switch database connection": "Changer de connexion à la base de données",
+      "Add database connection": "Ajouter une connexion à la base de données",
+      "Remove this connection": "Supprimer cette connexion"
     },
     "INSTALL_GUIDE": {
       "Title": "CLI \"{{provider}}\" non trouvé",
@@ -1806,16 +1808,9 @@
     "Sub-Agents": "Agents",
     "available": "disponibles",
     "Active": "Actifs",
-    "Voice slot": "Slot vocal",
-    "Suggested": "Suggérés pour cet espace de travail",
-    "Activate": "Activer",
-    "Analyzing execution": "Analyse de la meilleure exécution...",
     "Terminate": "Terminer",
-    "No suggestions": "Aucune suggestion de agent disponible",
-    "Analyzing": "Analyse de l'espace de travail...",
     "Resume Sub-Agent": "Reprendre un agent",
     "Resume Selected": "Reprendre la sélection",
-    "Resume previous session": "Reprendre une session précédente",
     "Resume a previously closed sub-agent session": "Reprendre une session de agent fermée précédemment",
     "Search by name or role": "Rechercher par nom ou rôle...",
     "Loading": "Chargement...",
@@ -3642,6 +3637,11 @@
       "Name": "Eco Mode",
       "Where": "Barre du bas › Éco, la feuille sous chaque terminal et le mode Éco du compositeur de lancement",
       "Description": "Demande à vos agents de répondre de façon concise pour économiser des tokens, sur trois niveaux. Désactivé par défaut : activez-le pour obtenir les commandes. Le désactiver l'arrête aussi sur chaque session."
+    },
+    "token-slayer": {
+      "Name": "Token Slayer",
+      "Where": "Barre du bas › Token Slayer, et le bouton aux épées sous chaque terminal Claude Code et Codex",
+      "Description": "Lit les conseils que Claude Code et Codex affichent quand le contexte se remplit et envoie /compact à votre place avant de gaspiller des tokens. Il attend la fin du tour, n’écrit jamais par-dessus un brouillon et ne vide jamais une conversation de lui-même. Désactivé par défaut : activez-le pour obtenir l’interrupteur, un seul pour tous les agents d’un workspace."
     }
   },
   "STORE_HEALTH": {
@@ -4829,7 +4829,10 @@
     "Copy code": "Copier",
     "Copied": "Copié",
     "Copy message": "Copier le message",
-    "Decision auto": "Autorisé par Auto Approve"
+    "Decision auto": "Autorisé par Auto Approve",
+    "Auto mode on": "Mode auto activé",
+    "Auto mode off": "Mode auto désactivé",
+    "Auto mode tip": "Activé : l'agent exécute les actions sûres sans demander. Désactivé : il demande avant chaque action. Les nouveaux chats gardent votre dernier choix."
   },
   "VERSION_INFO": {
     "Update mode": "Mises à jour de l'app",
@@ -4897,5 +4900,49 @@
     "Folder access full disk hint": "Les Réglages indiquent que l'accès est déjà accordé (par exemple <strong>Accès complet au disque</strong>) mais le blocage persiste ? L'accès complet au disque ne s'applique qu'après un redémarrage de l'app ; si vous ne trouvez aucun interrupteur pour le dossier, redemandez l'autorisation à macOS.",
     "Relaunch PromptOps": "Redémarrer PromptOps",
     "Reset permissions": "Réinitialiser les autorisations…"
+  },
+  "PROMPT_ARCHIVE": {
+    "ARCHIVE": "Archives",
+    "HISTORY": "Historique",
+    "ARCHIVE_SUB": "Les prompts que vous avez choisi de garder, prêts à réutiliser.",
+    "HISTORY_SUB": "Tous les prompts écrits à votre fournisseur, lus depuis cet ordinateur.",
+    "SAVE_MORE": "En enregistrer d'autres depuis l'historique",
+    "HERO_TITLE": "Vos meilleurs prompts sont déjà écrits",
+    "HERO_BODY": "{{provider}} lit vos {{count}} derniers prompts et choisit ceux qui méritent d'être réutilisés. Vous décidez lesquels garder.",
+    "HERO_COST": "Environ {{tokens}} tokens de votre forfait {{provider}}, plus le contexte ajouté par la CLI.",
+    "HERO_CTA": "Trouver mes meilleurs prompts",
+    "SCANNING": "{{provider}} lit vos prompts. Cela peut prendre quelques minutes.",
+    "PICKS_TITLE": "{{count}} prompts à garder",
+    "PICKS_NONE": "Aucun prompt réutilisable cette fois. Vous pouvez toujours en enregistrer un depuis la liste ci-dessous.",
+    "SAVE_SELECTED": "Enregistrer {{count}} dans les archives",
+    "SAVE": "Enregistrer",
+    "SAVED": "Enregistré",
+    "CLOSE": "Fermer",
+    "SEARCH_HISTORY": "Rechercher dans l'historique…",
+    "LOAD_MORE": "Charger plus",
+    "HISTORY_EMPTY": "Aucun prompt {{provider}} trouvé sur cet ordinateur.",
+    "NO_MATCH": "Aucun prompt ne correspond à votre recherche.",
+    "HISTORY_ERROR": "Impossible de lire l'historique.",
+    "SCAN_ERROR": "L'analyse n'a pas abouti. Vérifiez que {{provider}} est installé et connecté, puis réessayez.",
+    "RETRY": "Réessayer",
+    "ARCHIVE_EMPTY_TITLE": "Vos archives sont vides",
+    "ARCHIVE_EMPTY_BODY": "Enregistrez les prompts que vous utilisez le plus et retrouvez-les ici.",
+    "OPEN_HISTORY": "Choisir dans l'historique",
+    "SAVE_PARTIAL": "{{saved}} prompts enregistrés sur {{total}}. Réessayez pour les autres.",
+    "SAVE_IN": "Enregistrer en",
+    "ORIGINAL": "Langue d'origine",
+    "TRANSLATE": "Traduire",
+    "TRANSLATING_SHORT": "Traduction…",
+    "TRANSLATING": "{{provider}} traduit les prompts choisis.",
+    "TRANSLATE_ERROR": "La traduction n'a pas abouti. Le texte est toujours dans sa langue d'origine."
+  },
+  "TOKEN_SLAYER": {
+    "Used": "Contexte utilisé à {{pct}} %",
+    "Run": "cliquez pour exécuter {{command}}",
+    "Auto on": "surveille tous les agents de ce workspace, /compact à {{threshold}} %. Cliquez pour désactiver",
+    "Auto off": "désactivé dans ce workspace. Cliquez pour surveiller tous ses agents",
+    "Sent": "Token Slayer : /compact envoyé à {{pct}} % de contexte",
+    "Hint": "En fin de tour, envoie /compact à Claude Code et Codex quand le contexte dépasse le seuil",
+    "Threshold": "Seuil de contexte"
   }
 }

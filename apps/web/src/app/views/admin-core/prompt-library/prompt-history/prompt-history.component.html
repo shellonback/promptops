@@ -1,0 +1,115 @@
+<div class="pa-filters">
+<div class="pa-segment" role="group" [attr.aria-label]="'PROMPTS.Reference providers' | translate">
+  @for (p of providers; track p.value) {
+    <button type="button" [class.active]="history.provider() === p.value" [attr.aria-pressed]="history.provider() === p.value" (click)="selectProvider(p.value)">
+      <img [src]="logos[p.value]" alt="" />{{ p.name }}
+    </button>
+  }
+</div>
+<label class="pa-language">
+  <span class="pa-meta">{{ 'PROMPT_ARCHIVE.SAVE_IN' | translate }}</span>
+  <select class="form-select" [ngModel]="history.language()" (ngModelChange)="history.setLanguage($event)" [disabled]="busy() || saving() || !!savingId()">
+    @for (l of languages; track l.code) { <option [value]="l.code">{{ l.label }}</option> }
+    <option value="original">{{ 'PROMPT_ARCHIVE.ORIGINAL' | translate }}</option>
+  </select>
+</label>
+</div>
+
+@if (scan()?.status === 'done') {
+  <section class="pa-hero">
+    @if (scan()!.picks.length) {
+      <h3>{{ 'PROMPT_ARCHIVE.PICKS_TITLE' | translate: { count: scan()!.picks.length } }}</h3>
+      @if (scan()!.translationFailed) {
+        <div class="pa-actions" role="alert">
+          <span class="pa-error">{{ 'PROMPT_ARCHIVE.TRANSLATE_ERROR' | translate }}</span>
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="history.translatePicks()">{{ 'PROMPT_ARCHIVE.RETRY' | translate }}</button>
+        </div>
+      }
+      <div class="pa-list">
+        @for (pick of picks(); track pick.prompt.id) {
+          <div class="pa-row">
+            <input type="checkbox" class="form-check-input" [id]="'pick-' + pick.prompt.id"
+              [checked]="!excluded().has(pick.prompt.id)" [disabled]="saving() || history.isSaved(pick.prompt)" (change)="togglePick(pick.prompt.id)" />
+            <div class="pa-main">
+              <label class="pa-title" [for]="'pick-' + pick.prompt.id">{{ pick.text.title }}</label>
+              <p class="pa-reason">{{ pick.text.notes }}</p>
+              <button type="button" class="pa-text" [class.open]="expanded() === pick.prompt.id" [attr.aria-expanded]="expanded() === pick.prompt.id" (click)="toggleExpanded(pick.prompt.id)">{{ pick.text.body }}</button>
+            </div>
+          </div>
+        }
+      </div>
+      <div class="pa-actions">
+        <button type="button" class="btn btn-primary btn-sm" [disabled]="saving() || !selectedPicks().length" (click)="savePicks()">
+          @if (saving()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+          {{ 'PROMPT_ARCHIVE.SAVE_SELECTED' | translate: { count: selectedPicks().length } }}
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="saving()" (click)="history.clearScan()">{{ 'PROMPT_ARCHIVE.CLOSE' | translate }}</button>
+      </div>
+    } @else {
+      <p class="pa-lead">{{ 'PROMPT_ARCHIVE.PICKS_NONE' | translate }}</p>
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="history.clearScan()">{{ 'PROMPT_ARCHIVE.CLOSE' | translate }}</button>
+    }
+  </section>
+} @else if (estimate()?.prompts || scan()) {
+  <section class="pa-hero" aria-live="polite">
+    <h3>{{ 'PROMPT_ARCHIVE.HERO_TITLE' | translate }}</h3>
+    @if (busy()) {
+      <p class="pa-lead"><span class="spinner-border spinner-border-sm me-2"></span>{{ (scan()?.status === 'translating' ? 'PROMPT_ARCHIVE.TRANSLATING' : 'PROMPT_ARCHIVE.SCANNING') | translate: { provider: providerName() } }}</p>
+    } @else {
+      <p class="pa-lead">{{ 'PROMPT_ARCHIVE.HERO_BODY' | translate: { provider: providerName(), count: estimate()?.prompts ?? 100 } }}</p>
+      @if (scan()?.status === 'error') {
+        <p class="pa-error" role="alert">{{ 'PROMPT_ARCHIVE.SCAN_ERROR' | translate: { provider: providerName() } }}</p>
+      }
+      <div class="pa-actions">
+        <button type="button" class="btn btn-primary" [disabled]="!estimate()" (click)="startScan()">
+          <i class="ti ti-sparkles me-1"></i>{{ (scan()?.status === 'error' ? 'PROMPT_ARCHIVE.RETRY' : 'PROMPT_ARCHIVE.HERO_CTA') | translate }}
+        </button>
+        @if (estimate()) {
+          <span class="pa-meta">{{ 'PROMPT_ARCHIVE.HERO_COST' | translate: { tokens: tokens(scanTokens()), provider: providerName() } }}</span>
+        }
+      </div>
+    }
+  </section>
+}
+
+<div class="pa-search">
+  <i class="ti ti-search"></i>
+  <input type="search" class="form-control" [(ngModel)]="search" (ngModelChange)="onSearch()"
+    [placeholder]="'PROMPT_ARCHIVE.SEARCH_HISTORY' | translate" [attr.aria-label]="'PROMPT_ARCHIVE.SEARCH_HISTORY' | translate" />
+</div>
+
+@if (failed()) {
+  <div class="pa-empty" role="alert">
+    <p>{{ 'PROMPT_ARCHIVE.HISTORY_ERROR' | translate }}</p>
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="load(false)">{{ 'PROMPT_ARCHIVE.RETRY' | translate }}</button>
+  </div>
+} @else {
+  @if (prompts().length) {
+    <div class="pa-list" [attr.aria-busy]="loading()">
+      @for (prompt of prompts(); track prompt.id) {
+        <div class="pa-row">
+          <div class="pa-main">
+            <button type="button" class="pa-text strong" [class.open]="expanded() === prompt.id" [attr.aria-expanded]="expanded() === prompt.id" (click)="toggleExpanded(prompt.id)">{{ prompt.text }}</button>
+            <span class="pa-meta">{{ prompt.project }}@if (prompt.project) { · }{{ date(prompt.timestamp) }}</span>
+          </div>
+          @if (history.isSaved(prompt)) {
+            <span class="pa-meta pa-saved"><i class="ti ti-check"></i>{{ 'PROMPT_ARCHIVE.SAVED' | translate }}</span>
+          } @else {
+            <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="!!savingId()" (click)="saveOne(prompt)">
+              @if (savingId() === prompt.id) { <span class="spinner-border spinner-border-sm me-1"></span> } @else { <i class="ti ti-bookmark me-1"></i> }{{ 'PROMPT_ARCHIVE.SAVE' | translate }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+  @if (loading()) {
+    <div class="pa-empty" role="status"><div class="spinner-border spinner-border-sm"></div></div>
+  } @else if (!prompts().length) {
+    <div class="pa-empty">
+      <p>{{ (search ? 'PROMPT_ARCHIVE.NO_MATCH' : 'PROMPT_ARCHIVE.HISTORY_EMPTY') | translate: { provider: providerName() } }}</p>
+    </div>
+  } @else if (hasMore()) {
+    <div class="pa-more"><button type="button" class="btn btn-outline-secondary btn-sm" (click)="load(true)">{{ 'PROMPT_ARCHIVE.LOAD_MORE' | translate }}</button></div>
+  }
+}

@@ -14,21 +14,6 @@ export const getAllSessionTokenStats = createSelector(
   (state) => state.sessionStats,
 );
 
-export const getDashboardTokenStats = createSelector(
-  getTokenEfficiencyState,
-  (state) => state.dashboard,
-);
-
-export const getTokenEfficiencyLoading = createSelector(
-  getTokenEfficiencyState,
-  (state) => state.loading,
-);
-
-export const getTokenEfficiencyError = createSelector(
-  getTokenEfficiencyState,
-  (state) => state.error,
-);
-
 // Provider usage selectors
 export const getProviderUsage = (sessionId: string) =>
   createSelector(

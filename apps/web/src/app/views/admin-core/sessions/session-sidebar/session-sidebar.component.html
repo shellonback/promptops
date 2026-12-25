@@ -367,6 +367,9 @@
               <iconify-icon class="workspace-icon" icon="lucide:folder" width="16"></iconify-icon>
               <span class="workspace-name">{{ group.workspace.name }}</span>
               <ng-container *ngTemplateOutlet="sessionMetaTpl; context: { session: solo }"></ng-container>
+              @if ((solo.status === 'running' || solo.status === 'in_progress') && solo.id === activeSessionId()) {
+                <span class="po-running-ring" aria-hidden="true"><i></i></span>
+              }
             </div>
             @if (isWorkspaceExpanded(group.workspace.id)) {
               <div class="workspace-sessions">
@@ -459,6 +462,9 @@
                     <span class="session-name">{{ session.name }}</span>
                   </div>
                   <ng-container *ngTemplateOutlet="sessionMetaTpl; context: { session: session }"></ng-container>
+                  @if ((session.status === 'running' || session.status === 'in_progress') && session.id === activeSessionId()) {
+                    <span class="po-running-ring" aria-hidden="true"><i></i></span>
+                  }
                 </div>
                 <ng-container *ngTemplateOutlet="saListTpl; context: { sessionId: session.id }"></ng-container>
               }
@@ -561,6 +567,9 @@
               <span class="pending-badge">{{ session.pendingInteractionCount }}</span>
             }
           </div>
+          @if ((session.status === 'running' || session.status === 'in_progress') && session.id === activeSessionId()) {
+            <span class="po-running-ring" aria-hidden="true"><i></i></span>
+          }
         </div>
         <!-- Sub-agents for this session -->
         @for (sa of getSessionPanes(session.id); track sa.id) {

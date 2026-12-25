@@ -19,4 +19,9 @@
   if (window.__PROMPTOPS_INTEL_MAC__ === true) {
     document.documentElement.classList.add('po-lite-gfx');
   }
+  // WebKit on macOS (desktop app and Safari): blinks use a curve the GPU can
+  // animate on its own, see --po-blink-easing in styles.scss.
+  if ((!injectedOs || injectedOs === 'darwin') && /Macintosh/.test(ua) && /AppleWebKit/.test(ua) && !/Chrome|Chromium/.test(ua)) {
+    document.documentElement.classList.add('po-webkit-mac');
+  }
 })();

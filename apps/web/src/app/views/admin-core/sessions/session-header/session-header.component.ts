@@ -257,7 +257,7 @@ function pathSegments(path: string): string[] {
     }
     .dot-idle { background: var(--po-text-secondary); }
     .dot-running { background: var(--po-success); box-shadow: 0 0 4px rgba(63, 185, 80, 0.5); }
-    .dot-in_progress { background: #8b5cf6; box-shadow: 0 0 4px rgba(139, 92, 246, 0.5); animation: po-inprogress-pulse 1.6s steps(4) infinite; }
+    .dot-in_progress { background: #8b5cf6; box-shadow: 0 0 4px rgba(139, 92, 246, 0.5); animation: po-inprogress-pulse 1.6s var(--po-blink-easing, steps(4)) infinite; }
     @keyframes po-inprogress-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
     .dot-waiting_input { background: var(--po-warning); box-shadow: 0 0 4px rgba(210, 153, 34, 0.5); }
     .dot-completed { background: var(--po-info); }
@@ -604,7 +604,7 @@ function pathSegments(path: string): string[] {
       border-radius: 50%;
       background: var(--po-warning);
       flex-shrink: 0;
-      animation: tab-pulse 1s steps(4) infinite;
+      animation: tab-pulse 1s var(--po-blink-easing, steps(4)) infinite;
       box-shadow: 0 0 4px var(--po-warning);
     }
 

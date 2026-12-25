@@ -178,7 +178,7 @@ import { A11yClickDirective } from '@common/a11y-click.directive';
             </div>
           }
 
-          @if (git.loading()) {
+          @if (git.firstLoad()) {
             <div class="git-loading">
               <iconify-icon icon="lucide:refresh-cw" width="16" class="spinning"></iconify-icon>
               {{ 'SUBAGENTS.Loading' | translate }}
@@ -739,8 +739,6 @@ export class SessionGitPanelComponent implements OnInit, OnDestroy {
 
   onRefresh(e: Event): void { e.stopPropagation(); if (this.cwd) this.git.refresh(this.cwd); }
   stageAll(): void { if (this.cwd) this.git.stageAll(this.cwd); }
-  stageSelected(): void { if (this.cwd) this.git.stage(this.cwd); }
-  unstageSelected(): void { if (this.cwd) this.git.unstage(this.cwd); }
   allStaged(): boolean { return this.git.files().length > 0 && this.git.files().every(f => f.staged); }
   doCommit(): void { if (this.cwd) this.git.commit(this.cwd); }
   doPull(e: Event): void { e.stopPropagation(); if (this.cwd) this.git.pull(this.cwd); }
@@ -793,11 +791,6 @@ export class SessionGitPanelComponent implements OnInit, OnDestroy {
 
   createBranch(): void {
     if (this.cwd) this.git.createBranch(this.cwd);
-  }
-
-  viewDiff(e: Event, filePath: string): void {
-    e.stopPropagation();
-    if (this.cwd) this.git.viewFileDiff(this.cwd, filePath);
   }
 
   /** Memoized: a large diff is split once per content change, not on every change-detection pass. */

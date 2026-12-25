@@ -51,11 +51,6 @@ export class SpawnSelectionService {
     try { localStorage.setItem(SpawnSelectionService.MODEL_KEY, JSON.stringify(mem)); } catch { /* quota */ }
   }
 
-  /** Model remembered for the effective provider (convenience for spawn/create callers). */
-  effectiveModel(fallbackProvider?: string | null): string | null {
-    return this.recallModel(this.effectiveProvider(fallbackProvider));
-  }
-
   recallEffort(provider: string, model?: string | null): ReasoningEffort | null {
     try {
       const memory = JSON.parse(localStorage.getItem('promptops-spawn-effort-by-provider') ?? '{}');

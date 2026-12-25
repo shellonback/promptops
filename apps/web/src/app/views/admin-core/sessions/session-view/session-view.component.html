@@ -138,15 +138,15 @@
        `sa` is null on a main terminal — that pane has no review action and
        gets the cover toggle instead.
   -->
-  <ng-template #termToolbar let-sessionId="sessionId" let-sa="sa" let-provider="provider" let-cover="cover">
+  <ng-template #termToolbar let-sessionId="sessionId" let-sa="sa" let-provider="provider" let-cover="cover" let-inline="inline">
     @if (showTermToolbar(sessionId, provider, sa)) {
       @for (notice of actionNotices.notices(); track notice.id) {
         @if ((sa && notice.agentId === sa.id) || ((!sa || isMainPane(sa.id)) && notice.agentId === mainReviewTaskId(sessionId))) {
-          <button type="button" class="agent-action-notice" aria-live="polite"
+          <button type="button" class="agent-action-notice" [class.tb-inline]="inline" aria-live="polite"
                   (click)="$event.stopPropagation(); actionNotices.activate(notice)">{{ notice.label | translate }}</button>
         }
       }
-      <div class="term-toolbar" (click)="$event.stopPropagation()">
+      <div class="term-toolbar" [class.tb-inline]="inline" (click)="$event.stopPropagation()">
         @if (sa && agentChat.enabled() && agentChat.supports(sa.provider) && sa.executionMode !== 'worker' && !isMainPane(sa.id)) {
           <!-- Terminal | Chat: same conversation, two views. Bottom left, always visible. -->
           <div class="sa-view-switch" role="group" [attr.aria-label]="'AGENT_CHAT.View' | translate" [class.switching]="agentChat.isSwitching(sa.id)">
@@ -225,6 +225,15 @@
                   (click)="openCheckModal(sa, $event)"
                   [appTooltip]="'SUBAGENTS.REVIEW.Check with another provider' | translate">
             <iconify-icon icon="lucide:scan-eye" width="14"></iconify-icon>
+          </button>
+        }
+        @if (tokenSlayer.supports(provider) && (!sa || (sa.executionMode !== 'worker' && !agentChat.isChat(sa.id)))) {
+          @let slayer = slayerState(sessionId, sa);
+          <button type="button" class="btn-review-overlay btn-slayer"
+                  [class.slayer-auto]="tokenSlayer.isGuarding(sessionId)" [class.slayer-hot]="slayer.hot"
+                  (click)="$event.stopPropagation(); tokenSlayer.click(sessionId, slayer.agentId)"
+                  [appTooltip]="slayer.tip" [attr.aria-label]="slayer.tip">
+            <iconify-icon icon="lucide:swords" width="14"></iconify-icon>
           </button>
         }
         <!-- Eco — always available: one click flips eco for this terminal
@@ -1077,12 +1086,12 @@
                       </button>
                     </div>
                   }
-                  <app-session-terminal
+                  <app-live-session-terminal
                     [sessionId]="session.id"
                     [workspacePath]="$safeNavigationMigration(session.workspace?.path)"
                     (openFileRequest)="onTerminalFileLink($event)"
                     #terminalRef
-                  ></app-session-terminal>
+                  ></app-live-session-terminal>
                   <ng-container *ngTemplateOutlet="termToolbar; context: {
                     sessionId: session.id,
                     sa: null,
@@ -1154,31 +1163,48 @@
                       @if (subAgentTabMode()) {
                         <!-- Tab bar (a single agent: the Agent | Ports tabs are already in the pane header) -->
                         <div class="sa-tab-bar" [class.d-none]="saTabsInPane()">
-                          @for (sa of paneRoster(); track sa.id; let i = $index) {
-                            <div appA11yClick a11yRole="tab" class="sa-tab"
-                                 [class.sa-tab-active]="activeSubAgentTab() === sa.id"
-                                 [class.sa-tab-locked]="lockedSubAgents().has(sa.id)"
-                                 [class.sa-tab-needs-input]="sa.status === 'waiting_input'"
-                                 (click)="switchSubAgentTab(sa.id)">
-                              <span class="sa-tab-dot" [class]="'dot-' + sa.status" role="img" [attr.aria-label]="'SESSIONS.Status ' + sa.status | translate"></span>
-                              <img [src]="getProviderLogo(sa.provider)" width="11" height="11" alt="" class="provider-logo" [appTooltip]="getProviderLabel(sa.provider)" />
-                              <span [appTooltip]="sa.userPrompt || sa.autoPrompt">{{ sa.title }}</span>
-                              <span class="sa-tab-shortcut">{{ i + 1 }}</span>
-                              <button class="sa-tab-close" (click)="toggleLockSubAgent(sa.id, $event)"
-                                      [appTooltip]="lockedSubAgents().has(sa.id) ? ('SESSIONS.TOOLTIPS.Unlock' | translate) : ('SESSIONS.TOOLTIPS.Lock' | translate)">
-                                <iconify-icon [icon]="lockedSubAgents().has(sa.id) ? 'lucide:lock' : 'lucide:lock-open'" width="11"></iconify-icon>
-                              </button>
-                              <button class="sa-tab-close sa-tab-destroy" (click)="destroySubAgent(sa.id, $event)"
-                                      [appTooltip]="'SESSIONS.TOOLTIPS.Close sub-agent' | translate"
-                                      [class.disabled]="lockedSubAgents().has(sa.id)">
-                                <iconify-icon icon="lucide:circle-x" width="11"></iconify-icon>
-                              </button>
-                            </div>
+                          <div class="sa-tab-list" role="tablist">
+                            @for (sa of paneRoster(); track sa.id) {
+                              <div appA11yClick a11yRole="tab" class="sa-tab"
+                                   [class.sa-tab-active]="activeSubAgentTab() === sa.id"
+                                   [class.sa-tab-needs-input]="sa.status === 'waiting_input'"
+                                   [attr.aria-selected]="activeSubAgentTab() === sa.id"
+                                   (click)="switchSubAgentTab(sa.id)">
+                                <img [src]="getProviderLogo(sa.provider)" width="13" height="13" alt="" class="provider-logo" [appTooltip]="getProviderLabel(sa.provider)" />
+                                <span class="sa-tab-title" [appAgentRename]="sa" [appTooltip]="sa.userPrompt || sa.autoPrompt || sa.title">{{ sa.title }}</span>
+                                <!-- Status at rest, close on hover: same spot, the tab keeps its size. -->
+                                <span class="sa-tab-end">
+                                  @if (lockedSubAgents().has(sa.id)) {
+                                    <iconify-icon class="sa-lock-icon" icon="lucide:lock" width="11"></iconify-icon>
+                                  } @else {
+                                    <span class="sa-tab-dot" [class]="'dot-' + sa.status" role="img" [attr.aria-label]="'SESSIONS.Status ' + sa.status | translate"></span>
+                                    <button class="sa-tab-close" (click)="destroySubAgent(sa.id, $event)"
+                                            [attr.aria-label]="'SESSIONS.TOOLTIPS.Close sub-agent' | translate"
+                                            [appTooltip]="'SESSIONS.TOOLTIPS.Close sub-agent' | translate">
+                                      <iconify-icon icon="lucide:x" width="12"></iconify-icon>
+                                    </button>
+                                  }
+                                </span>
+                              </div>
+                            }
+                          </div>
+                          <!-- Status and actions of the active agent: the pane below does not repeat the header. -->
+                          @for (sa of paneRoster(); track sa.id) {
+                            @if (activeSubAgentTab() === sa.id) {
+                              <div class="sa-tab-actions">
+                                @if (sa.status === 'waiting_input') {
+                                  <span class="sa-attention-badge"><span class="sa-attention-dot"></span>{{ 'SESSIONS.Input required' | translate }}</span>
+                                } @else {
+                                  <span class="subagent-status" [class]="'sa-status-' + sa.status">{{ 'SESSIONS.Status ' + sa.status | translate }}</span>
+                                }
+                                <ng-container *ngTemplateOutlet="saPaneActionButtons; context: { sa: sa, noClose: true }"></ng-container>
+                              </div>
+                            }
                           }
                         </div>
 
                         <!-- Single active terminal -->
-                        <div class="subagents-terminals tab-mode">
+                        <div class="subagents-terminals tab-mode" [class.tab-bar-visible]="!saTabsInPane()">
                           @for (sa of paneRoster(); track sa.id) {
                             <div class="subagent-pane"
                                  [class.pane-focused]="focusedPaneId() === 'sa:' + sa.id"
@@ -1197,11 +1223,11 @@
                                 }
                                 <span class="subagent-pane-title">
                                   <img [src]="getProviderLogo(sa.provider)" width="13" height="13" alt="" class="provider-logo" [appTooltip]="getProviderLabel(sa.provider)" />
-                                  @if (sa.userPrompt || sa.autoPrompt) {
-                                    <span class="subagent-prompt-hint" [appTooltip]="sa.userPrompt || sa.autoPrompt">{{ (sa.userPrompt || sa.autoPrompt) | slice:0:60 }}{{ (sa.userPrompt || sa.autoPrompt).length > 60 ? '...' : '' }}</span>
+                                  @if (!sa.titleCustom && (sa.userPrompt || sa.autoPrompt)) {
+                                    <span class="subagent-prompt-hint" [appAgentRename]="sa" [appTooltip]="sa.userPrompt || sa.autoPrompt">{{ (sa.userPrompt || sa.autoPrompt) | slice:0:60 }}{{ (sa.userPrompt || sa.autoPrompt).length > 60 ? '...' : '' }}</span>
                                   } @else {
                                     <!-- Pane without a prompt (the demoted main): the title IS the label. -->
-                                    <span class="subagent-prompt-hint">{{ sa.title }}</span>
+                                    <span class="subagent-prompt-hint" [appAgentRename]="sa" [appTooltip]="sa.userPrompt || sa.autoPrompt || sa.title">{{ sa.title }}</span>
                                   }
                                 </span>
                                 <div class="subagent-pane-actions">
@@ -1221,20 +1247,22 @@
                               <div class="subagent-pane-terminal">
                                 @if (isMainPane(sa.id)) {
                                   <!-- The demoted main: same place, same tile, no privileges. -->
-                                  <app-session-terminal [sessionId]="sa.sessionId" [workspacePath]="$safeNavigationMigration(activeSession()?.workspace?.path)" [expanded]="expandedSubAgentId() === sa.id" (escapePressed)="expandedSubAgentId.set(null)" (openFileRequest)="onTerminalFileLink($event)"></app-session-terminal>
+                                  <app-live-session-terminal [sessionId]="sa.sessionId" [workspacePath]="$safeNavigationMigration(activeSession()?.workspace?.path)" [expanded]="expandedSubAgentId() === sa.id" (escapePressed)="expandedSubAgentId.set(null)" (openFileRequest)="onTerminalFileLink($event)"></app-live-session-terminal>
                                 } @else if (agentChat.isChat(sa.id)) {
-                                  <app-agent-chat [subAgentId]="sa.id" [workspacePath]="sa.cwd || activeSession()?.workspace?.path || null"></app-agent-chat>
+                                  <app-agent-chat [subAgentId]="sa.id" [workspacePath]="sa.cwd || activeSession()?.workspace?.path || null" [toolbar]="termToolbar" [toolbarContext]="{ sessionId: sa.sessionId, sa: sa, provider: sa.provider, cover: false, inline: true }"></app-agent-chat>
                                 } @else if (sa.executionMode === 'worker') {
                                   <app-worker-chat [subAgentId]="sa.id" [status]="sa.status"></app-worker-chat>
                                 } @else {
-                                  <app-sub-agent-terminal [subAgentId]="sa.id" [expanded]="expandedSubAgentId() === sa.id" (escapePressed)="expandedSubAgentId.set(null)" (openFileRequest)="onTerminalFileLink($event)"></app-sub-agent-terminal>
+                                  <app-live-sub-agent-terminal [subAgentId]="sa.id" [expanded]="expandedSubAgentId() === sa.id" (escapePressed)="expandedSubAgentId.set(null)" (openFileRequest)="onTerminalFileLink($event)"></app-live-sub-agent-terminal>
                                 }
-                                <ng-container *ngTemplateOutlet="termToolbar; context: {
-                                  sessionId: sa.sessionId,
-                                  sa: sa,
-                                  provider: sa.provider,
-                                  cover: false
-                                }"></ng-container>
+                                @if (isMainPane(sa.id) || !agentChat.isChat(sa.id)) {
+                                  <ng-container *ngTemplateOutlet="termToolbar; context: {
+                                    sessionId: sa.sessionId,
+                                    sa: sa,
+                                    provider: sa.provider,
+                                    cover: false
+                                  }"></ng-container>
+                                }
                                 @if (aaSelectMode() && sa.executionMode !== 'worker') {
                                   <div class="aa-select-overlay at-top">
                                     <ng-container *ngTemplateOutlet="aaPickerCard; context: { sessionId: sa.sessionId, target: sa.title, eyebrow: 'SESSIONS.VIEW.Agent', compact: subAgentService.activeRoster().length > 2 }"></ng-container>
@@ -1280,11 +1308,11 @@
                                 }
                                 <span class="subagent-pane-title">
                                   <img [src]="getProviderLogo(sa.provider)" width="13" height="13" alt="" class="provider-logo" [appTooltip]="getProviderLabel(sa.provider)" />
-                                  @if (sa.userPrompt || sa.autoPrompt) {
-                                    <span class="subagent-prompt-hint" [appTooltip]="sa.userPrompt || sa.autoPrompt">{{ (sa.userPrompt || sa.autoPrompt) | slice:0:60 }}{{ (sa.userPrompt || sa.autoPrompt).length > 60 ? '...' : '' }}</span>
+                                  @if (!sa.titleCustom && (sa.userPrompt || sa.autoPrompt)) {
+                                    <span class="subagent-prompt-hint" [appAgentRename]="sa" [appTooltip]="sa.userPrompt || sa.autoPrompt">{{ (sa.userPrompt || sa.autoPrompt) | slice:0:60 }}{{ (sa.userPrompt || sa.autoPrompt).length > 60 ? '...' : '' }}</span>
                                   } @else {
                                     <!-- Pane without a prompt (the demoted main): the title IS the label. -->
-                                    <span class="subagent-prompt-hint">{{ sa.title }}</span>
+                                    <span class="subagent-prompt-hint" [appAgentRename]="sa" [appTooltip]="sa.userPrompt || sa.autoPrompt || sa.title">{{ sa.title }}</span>
                                   }
                                 </span>
                                 <div class="subagent-pane-actions">
@@ -1304,20 +1332,22 @@
                               <div class="subagent-pane-terminal">
                                 @if (isMainPane(sa.id)) {
                                   <!-- The demoted main: same place, same tile, no privileges. -->
-                                  <app-session-terminal [sessionId]="sa.sessionId" [workspacePath]="$safeNavigationMigration(activeSession()?.workspace?.path)" [expanded]="expandedSubAgentId() === sa.id" (escapePressed)="expandedSubAgentId.set(null)" (openFileRequest)="onTerminalFileLink($event)"></app-session-terminal>
+                                  <app-live-session-terminal [sessionId]="sa.sessionId" [workspacePath]="$safeNavigationMigration(activeSession()?.workspace?.path)" [expanded]="expandedSubAgentId() === sa.id" (escapePressed)="expandedSubAgentId.set(null)" (openFileRequest)="onTerminalFileLink($event)"></app-live-session-terminal>
                                 } @else if (agentChat.isChat(sa.id)) {
-                                  <app-agent-chat [subAgentId]="sa.id" [workspacePath]="sa.cwd || activeSession()?.workspace?.path || null"></app-agent-chat>
+                                  <app-agent-chat [subAgentId]="sa.id" [workspacePath]="sa.cwd || activeSession()?.workspace?.path || null" [toolbar]="termToolbar" [toolbarContext]="{ sessionId: sa.sessionId, sa: sa, provider: sa.provider, cover: false, inline: true }"></app-agent-chat>
                                 } @else if (sa.executionMode === 'worker') {
                                   <app-worker-chat [subAgentId]="sa.id" [status]="sa.status"></app-worker-chat>
                                 } @else {
-                                  <app-sub-agent-terminal [subAgentId]="sa.id" [expanded]="expandedSubAgentId() === sa.id" (escapePressed)="expandedSubAgentId.set(null)" (openFileRequest)="onTerminalFileLink($event)"></app-sub-agent-terminal>
+                                  <app-live-sub-agent-terminal [subAgentId]="sa.id" [expanded]="expandedSubAgentId() === sa.id" (escapePressed)="expandedSubAgentId.set(null)" (openFileRequest)="onTerminalFileLink($event)"></app-live-sub-agent-terminal>
                                 }
-                                <ng-container *ngTemplateOutlet="termToolbar; context: {
-                                  sessionId: sa.sessionId,
-                                  sa: sa,
-                                  provider: sa.provider,
-                                  cover: false
-                                }"></ng-container>
+                                @if (isMainPane(sa.id) || !agentChat.isChat(sa.id)) {
+                                  <ng-container *ngTemplateOutlet="termToolbar; context: {
+                                    sessionId: sa.sessionId,
+                                    sa: sa,
+                                    provider: sa.provider,
+                                    cover: false
+                                  }"></ng-container>
+                                }
                                 @if (aaSelectMode() && sa.executionMode !== 'worker') {
                                   <div class="aa-select-overlay at-top">
                                     <ng-container *ngTemplateOutlet="aaPickerCard; context: { sessionId: sa.sessionId, target: sa.title, eyebrow: 'SESSIONS.VIEW.Sub-agent', compact: subAgentService.activeRoster().length > 2 }"></ng-container>
@@ -1380,11 +1410,11 @@
                                 <span class="subagent-pane-title sa-drag-handle"
                                       (pointerdown)="onSaDragPointerDown($event, sa.id)">
                                   <img [src]="getProviderLogo(sa.provider)" width="13" height="13" alt="" class="provider-logo" [appTooltip]="getProviderLabel(sa.provider)" />
-                                  @if (sa.userPrompt || sa.autoPrompt) {
-                                    <span class="subagent-prompt-hint" [appTooltip]="sa.userPrompt || sa.autoPrompt">{{ (sa.userPrompt || sa.autoPrompt) | slice:0:40 }}{{ (sa.userPrompt || sa.autoPrompt).length > 40 ? '...' : '' }}</span>
+                                  @if (!sa.titleCustom && (sa.userPrompt || sa.autoPrompt)) {
+                                    <span class="subagent-prompt-hint" [appAgentRename]="sa" [appTooltip]="sa.userPrompt || sa.autoPrompt">{{ (sa.userPrompt || sa.autoPrompt) | slice:0:40 }}{{ (sa.userPrompt || sa.autoPrompt).length > 40 ? '...' : '' }}</span>
                                   } @else {
                                     <!-- Pane without a prompt (the demoted main): the title IS the label. -->
-                                    <span class="subagent-prompt-hint">{{ sa.title }}</span>
+                                    <span class="subagent-prompt-hint" [appAgentRename]="sa" [appTooltip]="sa.userPrompt || sa.autoPrompt || sa.title">{{ sa.title }}</span>
                                   }
                                 </span>
                                 <div class="subagent-pane-actions">
@@ -1404,20 +1434,22 @@
                               <div class="subagent-pane-terminal">
                                 @if (isMainPane(sa.id)) {
                                   <!-- The demoted main: same place, same tile, no privileges. -->
-                                  <app-session-terminal [sessionId]="sa.sessionId" [workspacePath]="$safeNavigationMigration(activeSession()?.workspace?.path)" [expanded]="expandedSubAgentId() === sa.id" (escapePressed)="expandedSubAgentId.set(null)" (openFileRequest)="onTerminalFileLink($event)"></app-session-terminal>
+                                  <app-live-session-terminal [sessionId]="sa.sessionId" [workspacePath]="$safeNavigationMigration(activeSession()?.workspace?.path)" [expanded]="expandedSubAgentId() === sa.id" (escapePressed)="expandedSubAgentId.set(null)" (openFileRequest)="onTerminalFileLink($event)"></app-live-session-terminal>
                                 } @else if (agentChat.isChat(sa.id)) {
-                                  <app-agent-chat [subAgentId]="sa.id" [workspacePath]="sa.cwd || activeSession()?.workspace?.path || null"></app-agent-chat>
+                                  <app-agent-chat [subAgentId]="sa.id" [workspacePath]="sa.cwd || activeSession()?.workspace?.path || null" [toolbar]="termToolbar" [toolbarContext]="{ sessionId: sa.sessionId, sa: sa, provider: sa.provider, cover: false, inline: true }"></app-agent-chat>
                                 } @else if (sa.executionMode === 'worker') {
                                   <app-worker-chat [subAgentId]="sa.id" [status]="sa.status"></app-worker-chat>
                                 } @else {
-                                  <app-sub-agent-terminal [subAgentId]="sa.id" [expanded]="expandedSubAgentId() === sa.id" (escapePressed)="expandedSubAgentId.set(null)" (openFileRequest)="onTerminalFileLink($event)"></app-sub-agent-terminal>
+                                  <app-live-sub-agent-terminal [subAgentId]="sa.id" [expanded]="expandedSubAgentId() === sa.id" (escapePressed)="expandedSubAgentId.set(null)" (openFileRequest)="onTerminalFileLink($event)"></app-live-sub-agent-terminal>
                                 }
-                                <ng-container *ngTemplateOutlet="termToolbar; context: {
-                                  sessionId: sa.sessionId,
-                                  sa: sa,
-                                  provider: sa.provider,
-                                  cover: false
-                                }"></ng-container>
+                                @if (isMainPane(sa.id) || !agentChat.isChat(sa.id)) {
+                                  <ng-container *ngTemplateOutlet="termToolbar; context: {
+                                    sessionId: sa.sessionId,
+                                    sa: sa,
+                                    provider: sa.provider,
+                                    cover: false
+                                  }"></ng-container>
+                                }
                                 @if (aaSelectMode() && sa.executionMode !== 'worker') {
                                   <div class="aa-select-overlay at-top">
                                     <ng-container *ngTemplateOutlet="aaPickerCard; context: { sessionId: sa.sessionId, target: sa.title, eyebrow: 'SESSIONS.VIEW.Agent', compact: subAgentService.activeRoster().length > 2 }"></ng-container>
@@ -1562,7 +1594,7 @@
                         [class.active]="ideSelectedTerminal() === sa.id" [class.needs-input]="sa.status === 'waiting_input'" (click)="selectIdeTerminal(sa.id)"
                         [appTooltip]="sa.userPrompt || sa.autoPrompt || sa.title">
                         <img [src]="getProviderLogo(sa.provider)" width="13" height="13" alt="" class="provider-logo" />
-                        <span class="ide-tab-title">{{ sa.title }}</span>
+                        <span class="ide-tab-title" [appAgentRename]="sa">{{ sa.title }}</span>
                         <span class="sa-status-dot-compact" [class]="'sadc-' + sa.status" role="img" [attr.aria-label]="'SESSIONS.Status ' + sa.status | translate"></span>
                       </button>
                     }
@@ -1603,12 +1635,12 @@
                           </button>
                         </div>
                       }
-                      <app-session-terminal
+                      <app-live-session-terminal
                         [sessionId]="session.id"
                         [workspacePath]="$safeNavigationMigration(session.workspace?.path)"
                         (openFileRequest)="onTerminalFileLink($event)"
                         #terminalRef
-                      ></app-session-terminal>
+                      ></app-live-session-terminal>
                       <ng-container *ngTemplateOutlet="termToolbar; context: {
                         sessionId: session.id,
                         sa: null,
@@ -1628,11 +1660,11 @@
                                   <div class="subagent-pane-header">
                                     <span class="subagent-pane-title">
                                       <img [src]="getProviderLogo(sa.provider)" width="13" height="13" alt="" class="provider-logo" [appTooltip]="getProviderLabel(sa.provider)" />
-                                      @if (sa.userPrompt || sa.autoPrompt) {
-                                        <span class="subagent-prompt-hint" [appTooltip]="sa.userPrompt || sa.autoPrompt">{{ (sa.userPrompt || sa.autoPrompt) | slice:0:60 }}{{ (sa.userPrompt || sa.autoPrompt).length > 60 ? '...' : '' }}</span>
+                                      @if (!sa.titleCustom && (sa.userPrompt || sa.autoPrompt)) {
+                                        <span class="subagent-prompt-hint" [appAgentRename]="sa" [appTooltip]="sa.userPrompt || sa.autoPrompt">{{ (sa.userPrompt || sa.autoPrompt) | slice:0:60 }}{{ (sa.userPrompt || sa.autoPrompt).length > 60 ? '...' : '' }}</span>
                                       } @else {
                                         <!-- Pane without a prompt (the demoted main): the title IS the label. -->
-                                        <span class="subagent-prompt-hint">{{ sa.title }}</span>
+                                        <span class="subagent-prompt-hint" [appAgentRename]="sa" [appTooltip]="sa.userPrompt || sa.autoPrompt || sa.title">{{ sa.title }}</span>
                                       }
                                     </span>
                                     <div class="subagent-pane-actions">
@@ -1668,20 +1700,22 @@
                                   <div class="subagent-pane-terminal">
                                     @if (isMainPane(sa.id)) {
                                   <!-- The demoted main: same place, same tile, no privileges. -->
-                                  <app-session-terminal [sessionId]="sa.sessionId" [workspacePath]="$safeNavigationMigration(activeSession()?.workspace?.path)" [expanded]="expandedSubAgentId() === sa.id" (escapePressed)="expandedSubAgentId.set(null)" (openFileRequest)="onTerminalFileLink($event)"></app-session-terminal>
+                                  <app-live-session-terminal [sessionId]="sa.sessionId" [workspacePath]="$safeNavigationMigration(activeSession()?.workspace?.path)" [expanded]="expandedSubAgentId() === sa.id" (escapePressed)="expandedSubAgentId.set(null)" (openFileRequest)="onTerminalFileLink($event)"></app-live-session-terminal>
                                 } @else if (agentChat.isChat(sa.id)) {
-                                  <app-agent-chat [subAgentId]="sa.id" [workspacePath]="sa.cwd || activeSession()?.workspace?.path || null"></app-agent-chat>
+                                  <app-agent-chat [subAgentId]="sa.id" [workspacePath]="sa.cwd || activeSession()?.workspace?.path || null" [toolbar]="termToolbar" [toolbarContext]="{ sessionId: sa.sessionId, sa: sa, provider: sa.provider, cover: false, inline: true }"></app-agent-chat>
                                 } @else if (sa.executionMode === 'worker') {
                                   <app-worker-chat [subAgentId]="sa.id" [status]="sa.status"></app-worker-chat>
                                 } @else {
-                                  <app-sub-agent-terminal [subAgentId]="sa.id" [expanded]="expandedSubAgentId() === sa.id" (escapePressed)="expandedSubAgentId.set(null)" (openFileRequest)="onTerminalFileLink($event)"></app-sub-agent-terminal>
+                                  <app-live-sub-agent-terminal [subAgentId]="sa.id" [expanded]="expandedSubAgentId() === sa.id" (escapePressed)="expandedSubAgentId.set(null)" (openFileRequest)="onTerminalFileLink($event)"></app-live-sub-agent-terminal>
                                 }
-                                    <ng-container *ngTemplateOutlet="termToolbar; context: {
-                                      sessionId: sa.sessionId,
-                                      sa: sa,
-                                      provider: sa.provider,
-                                      cover: false
-                                    }"></ng-container>
+                                    @if (isMainPane(sa.id) || !agentChat.isChat(sa.id)) {
+                                      <ng-container *ngTemplateOutlet="termToolbar; context: {
+                                        sessionId: sa.sessionId,
+                                        sa: sa,
+                                        provider: sa.provider,
+                                        cover: false
+                                      }"></ng-container>
+                                    }
                                   </div>
                                 </div>
                               }
@@ -1700,7 +1734,7 @@
                               @for (sa of benchedPanes(); track sa.id) {
                                 <div appA11yClick class="ide-bench-item" (click)="switchSubAgentTab(sa.id)">
                                   <iconify-icon icon="lucide:bed" width="14" class="ide-bench-icon" [appTooltip]="getProviderLabel(sa.provider)"></iconify-icon>
-                                  <span class="ide-bench-name" [appTooltip]="sa.userPrompt || sa.autoPrompt">{{ sa.title }}</span>
+                                  <span class="ide-bench-name" [appAgentRename]="sa" [appTooltip]="sa.userPrompt || sa.autoPrompt">{{ sa.title }}</span>
                                   <button class="btn-expand-subagent bench-back" (click)="unbenchPane(sa, $event)"
                                           [appTooltip]="'SESSIONS.TOOLTIPS.Bring back sub-agent' | translate">
                                     <iconify-icon icon="lucide:activity" width="13"></iconify-icon>

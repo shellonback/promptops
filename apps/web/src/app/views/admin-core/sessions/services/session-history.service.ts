@@ -20,13 +20,11 @@ export class SessionHistoryService {
   setCategory(_categoryId: number | null, _sessionName: string, _sessionDbId?: string): void {}
 
   logWorkspaceCreated(_workspaceName: string, _projectPath: string): void {}
-  logSessionCreated(_sessionName: string, _provider?: string): void {}
   logStart(_provider?: string): void {}
   logClose(): void {}
   logSpawn(_agentTitle: string, _prompt: string): void {}
   logMerge(_agentTitle: string): void {}
   logPrompt(_promptText: string): void {}
-  logSlotExecuted(_slotLabel: string, _promptText: string): void {}
   logTabAdded(_sessionName: string): void {}
 
   /**

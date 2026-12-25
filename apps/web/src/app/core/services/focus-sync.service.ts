@@ -53,10 +53,6 @@ export class FocusSyncService implements OnDestroy {
     }
   }
 
-  getLatestBackendFocus(): BackendFocusState {
-    return { ...this.latestBackend };
-  }
-
   ngOnDestroy(): void {
     this.subs.unsubscribe();
     this.unsubscribeBackend?.();

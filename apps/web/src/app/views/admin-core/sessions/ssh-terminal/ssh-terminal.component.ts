@@ -15,7 +15,9 @@ import {
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
-import { attachUnicode11, attachWebglRenderer } from '../../../../core/helper/xterm-renderer';
+import { attachUnicode11, attachWebglRenderer, readTerminalPerfPrefs } from '../../../../core/helper/xterm-renderer';
+import { buildTerminalOptions, watchTerminalAppearance } from '@core/helper/terminal-appearance';
+import { createTerminalWriteBatcher, TerminalWriteBatcher } from '@core/helper/terminal-write-batcher';
 import { SshService, SshConnectionPublic, SshTarget } from '../services/ssh.service';
 import { openTerminalLink } from '@core/helper/terminal-link-handler';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -66,7 +68,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
       border: 1px solid var(--bs-border-color);
       border-radius: 6px;
       overflow: hidden;
-      background: #0b0d12;
+      background: #10121a;
     }
     .ssh-term-head {
       display: flex; justify-content: space-between; align-items: center;
@@ -120,13 +122,14 @@ export class SshTerminalComponent implements AfterViewInit, OnDestroy {
     await this.connect();
   }
 
+  private writeBatcher: TerminalWriteBatcher | null = null;
+  private unwatchAppearance: (() => void) | null = null;
+
   private initXterm(): void {
     if (!this.termHost) return;
     this.xterm = new Terminal({
-      fontFamily: 'ui-monospace, Menlo, monospace',
-      fontSize: 12,
-      cursorBlink: true,
-      theme: { background: '#0b0d12' },
+      ...buildTerminalOptions(),
+      cursorBlink: readTerminalPerfPrefs().cursorBlink,
       convertEol: true,
     });
     this.fit = new FitAddon();
@@ -134,7 +137,13 @@ export class SshTerminalComponent implements AfterViewInit, OnDestroy {
     attachUnicode11(this.xterm);
     this.xterm.loadAddon(new WebLinksAddon(openTerminalLink));
     this.xterm.open(this.termHost.nativeElement);
-    attachWebglRenderer(this.xterm);
+    if (readTerminalPerfPrefs().gpu) attachWebglRenderer(this.xterm);
+    this.unwatchAppearance = watchTerminalAppearance(this.xterm, () => {
+      try { this.fit?.fit(); } catch { /* noop */ }
+    });
+    this.writeBatcher = createTerminalWriteBatcher(this.xterm, {
+      element: () => this.termHost?.nativeElement,
+    });
 
     requestAnimationFrame(() => {
       try { this.fit?.fit(); } catch { /* noop */ }
@@ -208,6 +217,7 @@ export class SshTerminalComponent implements AfterViewInit, OnDestroy {
 
   async reconnect(): Promise<void> {
     await this.teardownSession();
+    this.writeBatcher?.flush();
     this.xterm?.reset();
     await this.connect();
   }
@@ -231,6 +241,8 @@ export class SshTerminalComponent implements AfterViewInit, OnDestroy {
   async ngOnDestroy(): Promise<void> {
     await this.teardownSession();
     this.resizeObserver?.disconnect();
+    this.unwatchAppearance?.();
+    this.writeBatcher?.dispose();
     this.xterm?.dispose();
     this.xterm = null;
   }

@@ -15,7 +15,9 @@ import { TranslateModule } from '@ngx-translate/core';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
-import { attachUnicode11, attachWebglRenderer } from '../../../../core/helper/xterm-renderer';
+import { attachUnicode11, attachWebglRenderer, readTerminalPerfPrefs } from '../../../../core/helper/xterm-renderer';
+import { buildTerminalOptions, watchTerminalAppearance } from '@core/helper/terminal-appearance';
+import { createTerminalWriteBatcher, TerminalWriteBatcher } from '@core/helper/terminal-write-batcher';
 import { TerminalManagerService } from '../services/terminal-manager.service';
 import { SessionService } from '../../sessions/services/session.service';
 import { openTerminalLink } from '@core/helper/terminal-link-handler';
@@ -141,35 +143,13 @@ export class TerminalInstanceComponent implements OnInit, AfterViewInit, OnDestr
     } catch { return ''; }
   }
 
+  private writeBatcher: TerminalWriteBatcher | null = null;
+  private unwatchAppearance: (() => void) | null = null;
+
   ngOnInit(): void {
     this.xterm = new Terminal({
-      cursorBlink: true,
-      fontSize: 14,
-      fontFamily: "'SF Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace",
-      theme: {
-        background: '#0d1117',
-        foreground: '#c9d1d9',
-        cursor: '#58a6ff',
-        selectionBackground: '#264f78',
-        black: '#0d1117',
-        red: '#ff7b72',
-        green: '#3fb950',
-        yellow: '#d29922',
-        blue: '#58a6ff',
-        magenta: '#bc8cff',
-        cyan: '#39c5cf',
-        white: '#c9d1d9',
-        brightBlack: '#484f58',
-        brightRed: '#ffa198',
-        brightGreen: '#56d364',
-        brightYellow: '#e3b341',
-        brightBlue: '#79c0ff',
-        brightMagenta: '#d2a8ff',
-        brightCyan: '#56d4dd',
-        brightWhite: '#f0f6fc',
-      },
-      scrollback: 5000,
-      allowProposedApi: true,
+      ...buildTerminalOptions(),
+      cursorBlink: readTerminalPerfPrefs().cursorBlink,
     });
 
     this.fitAddon = new FitAddon();
@@ -182,7 +162,13 @@ export class TerminalInstanceComponent implements OnInit, AfterViewInit, OnDestr
     const el = this.containerRef.nativeElement;
     this.xterm.open(el);
 
-    attachWebglRenderer(this.xterm);
+    if (readTerminalPerfPrefs().gpu) attachWebglRenderer(this.xterm);
+    this.unwatchAppearance = watchTerminalAppearance(this.xterm, () => this.refit(true));
+    const batcher = createTerminalWriteBatcher(this.xterm, {
+      element: () => el,
+      passthrough: !this.sessionService.isTauri,
+    });
+    this.writeBatcher = batcher;
 
     // If the host tab is display:none at open time, the container is 0×0:
     // xterm would initialize its renderer with bogus metrics and text would
@@ -251,7 +237,7 @@ export class TerminalInstanceComponent implements OnInit, AfterViewInit, OnDestr
       if (this.isDisposed) return;
       const out = liveTextAfterSnapshot(data, offset, writtenOffset);
       if (out === null) return;
-      this.xterm.write(out);
+      batcher.write(out);
       writtenOffset = offset;
     };
 
@@ -331,6 +317,8 @@ export class TerminalInstanceComponent implements OnInit, AfterViewInit, OnDestr
   ngOnDestroy(): void {
     this.isDisposed = true;
     this.resizeObserver?.disconnect();
+    this.unwatchAppearance?.();
+    this.writeBatcher?.dispose();
     this.xterm?.dispose();
   }
 }

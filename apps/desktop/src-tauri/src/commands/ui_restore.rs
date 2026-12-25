@@ -410,7 +410,8 @@ pub fn ui_restore_boot() -> Loaded {
 }
 
 /// ui_restore:save — writes the restore point (main window only).
-#[tauri::command]
+/// Off the main thread (two files with fsync); the web app queues the writes.
+#[tauri::command(async)]
 pub fn ui_restore_save(app: tauri::AppHandle, point: RestorePoint) -> Result<bool, String> {
     if !enabled() {
         return Ok(false);

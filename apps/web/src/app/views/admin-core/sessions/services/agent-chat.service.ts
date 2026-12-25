@@ -1,4 +1,4 @@
-import { Injectable, NgZone, computed, inject, signal } from '@angular/core';
+import { Injectable, NgZone, inject, signal } from '@angular/core';
 import { TERMINAL_PREFS_EVENT } from '@core/helper/terminal-appearance';
 import { ChatEvent, ChatTimeline, PermissionDecision } from '../agent-chat/chat-timeline';
 
@@ -9,6 +9,7 @@ interface ChatSnapshot {
   lastSeq: number;
   turnActive: boolean;
   turnElapsedMs: number;
+  autoMode?: boolean;
 }
 
 interface ChatEnvelope {
@@ -45,7 +46,6 @@ export class AgentChatService {
   /** Agents in the middle of a chat ⇄ terminal switch. */
   readonly switching = signal<ReadonlySet<string>>(new Set());
   readonly lastError = signal<{ subAgentId: string; message: string } | null>(null);
-  readonly anyChat = computed(() => this.chatIds().size > 0);
 
   /** Messages written while a turn runs: sent one by one as the agent frees up. */
   readonly queues = signal<ReadonlyMap<string, readonly string[]>>(new Map());
@@ -67,9 +67,11 @@ export class AgentChatService {
   }
 
   private readSetting(): void {
-    const on = !!(window as any).__TAURI__ && !!this.api && (window as any).__PO_UI_PREFS__?.agent_chat_view === true;
+    // On by default: preferences not loaded yet must not hide the switch, only an explicit `false` does.
+    const on = !!(window as any).__TAURI__ && !!this.api && (window as any).__PO_UI_PREFS__?.agent_chat_view !== false;
     this.enabled.set(on);
-    if (on) this.wire();
+    // Even with the setting off: an agent resumed in chat must go back to the terminal.
+    if ((window as any).__TAURI__ && this.api) this.wire();
   }
 
   /** Subscribe to the desktop app once, the first time the setting is on. */
@@ -78,12 +80,21 @@ export class AgentChatService {
     this.wired = true;
     this.api.onEvent((_e: unknown, env: ChatEnvelope) => this.onEnvelope(env));
     this.api.onMode((_e: unknown, mode: { subAgentId: string; chat: boolean }) => {
-      this.zone.run(() => this.setChat(mode.subAgentId, mode.chat));
+      this.zone.run(() => this.onMode(mode.subAgentId, mode.chat));
     });
     // Agents already in chat view (webview reload, second window).
     void Promise.resolve(this.api.active()).then((ids: string[]) => {
-      for (const id of ids ?? []) this.setChat(id, true);
+      for (const id of ids ?? []) this.onMode(id, true);
     });
+  }
+
+  /** The desktop app reopens in chat the agents that were in chat: with the setting off they go back to the terminal. */
+  private onMode(subAgentId: string, chat: boolean): void {
+    if (chat && (window as any).__PO_UI_PREFS__?.agent_chat_view === false) {
+      void this.api.close(subAgentId);
+      return;
+    }
+    this.setChat(subAgentId, chat);
   }
 
   supports(provider: string | undefined | null): boolean {
@@ -198,6 +209,12 @@ export class AgentChatService {
     return res?.ok ? true : this.fail(subAgentId, res?.error);
   }
 
+  /** The desktop app answers with an `auto_mode` event: the timeline follows it. */
+  async setAutoMode(subAgentId: string, on: boolean): Promise<boolean> {
+    const res: Result = await this.api.autoMode(subAgentId, on);
+    return res?.ok ? true : this.fail(subAgentId, res?.error);
+  }
+
   async stop(subAgentId: string): Promise<void> {
     await this.api.interrupt(subAgentId);
   }
@@ -207,6 +224,7 @@ export class AgentChatService {
     this.queue.delete(id);
     this.lastSeq.set(id, snapshot.lastSeq);
     this.timeline(id).reset(snapshot.events ?? [], snapshot.turnActive, snapshot.turnElapsedMs);
+    this.timeline(id).autoMode.set(snapshot.autoMode ?? null);
   }
 
   private onEnvelope(env: ChatEnvelope): void {

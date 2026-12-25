@@ -1,202 +1,100 @@
-<div class="my-prompts-container">
-  <!-- Header -->
-  <div class="my-prompts-header">
-    <h2 class="my-prompts-title">
-      <i class="ti ti-file-text"></i>
-      {{ "PROMPTS.My Prompts" | translate }}
-    </h2>
-    <div class="header-actions">
-      <button
-        class="btn btn-outline-primary btn-sm"
-        (click)="handleExplore()"
-      >
-        <i class="ti ti-world me-1"></i>
-        {{ "PROMPTS.Explore Public" | translate }}
-      </button>
-      <button class="btn btn-primary btn-sm" (click)="handleAddEntity()">
-        <i class="ti ti-plus me-1"></i>
-        {{ "PROMPTS.Create Prompt" | translate }}
-      </button>
+<div class="pa-page">
+  <header class="pa-header">
+    <div>
+      <h2>{{ 'PROMPTS.My Prompts' | translate }}</h2>
+      <p>{{ (view() === 'history' ? 'PROMPT_ARCHIVE.HISTORY_SUB' : 'PROMPT_ARCHIVE.ARCHIVE_SUB') | translate }}</p>
     </div>
-  </div>
-
-  <!-- Tabs -->
-  <div class="tabs-bar">
-    <button
-      class="tab-btn"
-      [class.active]="activeTab() === 'all'"
-      (click)="setTab('all')"
-    >
-      <i class="ti ti-list"></i>
-      {{ "PROMPTS.All" | translate }}
-    </button>
-    <button
-      class="tab-btn"
-      [class.active]="activeTab() === 'public'"
-      (click)="setTab('public')"
-    >
-      <i class="ti ti-world"></i>
-      {{ "PROMPTS.Public" | translate }}
-    </button>
-    <button
-      class="tab-btn"
-      [class.active]="activeTab() === 'private'"
-      (click)="setTab('private')"
-    >
-      <i class="ti ti-lock"></i>
-      {{ "PROMPTS.Private" | translate }}
-    </button>
-    <button
-      class="tab-btn"
-      [class.active]="activeTab() === 'starred'"
-      (click)="setTab('starred')"
-    >
-      <i class="ti ti-star"></i>
-      {{ "PROMPTS.Starred" | translate }}
-    </button>
-    @if (showSharedTab) {
-    <button
-      class="tab-btn"
-      [class.active]="activeTab() === 'shared'"
-      (click)="setTab('shared')"
-    >
-      <i class="ti ti-share"></i>
-      {{ "PROMPTS.Shared with me" | translate }}
-    </button>
-    }
-  </div>
-
-  <!-- Filters -->
-  @if (activeTab() !== 'starred' && activeTab() !== 'shared') {
-  <div class="filters-row">
-    <div class="search-wrapper">
-      <i class="ti ti-search search-icon"></i>
-      <input [attr.aria-label]="'PROMPTS.Search prompts' | translate"
-        type="text"
-        class="search-input"
-        [(ngModel)]="searchQuery"
-        [placeholder]="'PROMPTS.Search prompts' | translate"
-        (keyup.enter)="onSearch()"
-      />
-    </div>
-    <select [attr.aria-label]="'PROMPTS.Category' | translate"
-      class="filter-select"
-      [(ngModel)]="selectedCategoryId"
-      (ngModelChange)="onCategoryChange()"
-    >
-      <option [ngValue]="null">{{ "COMMON.All categories" | translate }}</option>
-      @for (cat of categories(); track cat.id) {
-      <option [ngValue]="cat.id">{{ cat | categoryName }}</option>
+    <div class="pa-actions">
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="handleAddEntity()"><i class="ti ti-plus me-1"></i>{{ 'PROMPTS.Create Prompt' | translate }}</button>
+      @if (history.available && view() === 'archive' && !isEmptyArchive()) {
+        <button type="button" class="btn btn-primary btn-sm" (click)="setView('history')"><i class="ti ti-history me-1"></i>{{ 'PROMPT_ARCHIVE.SAVE_MORE' | translate }}</button>
       }
-    </select>
-    @if (activeTab() === 'all') {
-    <select [attr.aria-label]="'PROMPTS.Status' | translate"
-      class="filter-select"
-      [(ngModel)]="selectedStatus"
-      (ngModelChange)="onStatusChange()"
-    >
-      <option [ngValue]="null">{{ "COMMON.All statuses" | translate }}</option>
-      <option value="draft">{{ "PROMPTS.Draft" | translate }}</option>
-      <option value="published">{{ "PROMPTS.Published" | translate }}</option>
-      <option value="archived">{{ "PROMPTS.Archived" | translate }}</option>
-    </select>
-    }
-    <select [attr.aria-label]="'A11Y_ADMIN_B.Sort by' | translate"
-      class="filter-select"
-      [(ngModel)]="sortBy"
-      (ngModelChange)="onSortChange()"
-    >
-      <option value="newest">{{ "PROMPTS.Newest" | translate }}</option>
-      <option value="updated">{{ "PROMPTS.Recently Updated" | translate }}</option>
-      <option value="stars">{{ "PROMPTS.Most Stars" | translate }}</option>
-      <option value="title">{{ "PROMPTS.Title A-Z" | translate }}</option>
-    </select>
-  </div>
-  } @else if (activeTab() === 'starred') {
-  <div class="filters-row">
-    <div class="search-wrapper">
-      <i class="ti ti-search search-icon"></i>
-      <input [attr.aria-label]="'PROMPTS.Search starred' | translate"
-        type="text"
-        class="search-input"
-        [(ngModel)]="searchQuery"
-        [placeholder]="'PROMPTS.Search starred' | translate"
-        (keyup.enter)="onSearch()"
-      />
     </div>
-  </div>
+  </header>
+
+  @if (history.available) {
+    <div class="pa-tabs">
+      <button type="button" [class.active]="view() === 'archive'" [attr.aria-pressed]="view() === 'archive'" (click)="setView('archive')">{{ 'PROMPT_ARCHIVE.ARCHIVE' | translate }}</button>
+      <button type="button" [class.active]="view() === 'history'" [attr.aria-pressed]="view() === 'history'" (click)="setView('history')">{{ 'PROMPT_ARCHIVE.HISTORY' | translate }}</button>
+    </div>
   }
 
-  <!-- Results count -->
-  @if (!loading() && pagination) {
-  <div class="results-count">
-    {{ pagination.total || 0 }} {{ "PROMPTS.Results" | translate }}
-  </div>
-  }
-
-  <!-- Loading -->
-  @if (loading()) {
-  <div class="list-loading">
-    <div class="spinner-border text-primary" role="status">
-      <span class="visually-hidden">Loading...</span>
-    </div>
-  </div>
-  } @else {
-    <!-- Card Grid -->
-    @if (prompts().length > 0) {
-    <div class="prompt-grid-card">
-      <div class="prompt-grid">
-        @for (prompt of prompts(); track prompt.id) {
-        <app-prompt-card
-          [prompt]="prompt"
-          [showAuthor]="activeTab() === 'starred' || activeTab() === 'shared'"
-          [isOwner]="activeTab() !== 'starred' && activeTab() !== 'shared'"
-          (starClicked)="toggleStar($event)"
-          (cardClicked)="openPrompt($event)"
-          (authorClicked)="openProfile($event)"
-          (injectClicked)="injectToSession($event)"
-          (deleteClicked)="deletePrompt($event)"
-        ></app-prompt-card>
+  @if (view() === 'history') {
+    <app-prompt-history (picksSaved)="showSaved()" />
+  } @else if (view() === 'archive') {
+    <div class="pa-filters">
+      <div class="pa-segment">
+        @for (tab of tabs; track tab.value) {
+          <button type="button" [class.active]="activeTab() === tab.value" [attr.aria-pressed]="activeTab() === tab.value" (click)="setTab(tab.value)">{{ tab.label | translate }}</button>
         }
       </div>
-
-      <!-- Pagination -->
-      @if (pagination && pagination.last_page > 1) {
-      <div class="pagination-bar">
-        <button [attr.aria-label]="'PROMPTS.Previous page' | translate"
-          class="page-btn"
-          [disabled]="pagination.current_page <= 1"
-          (click)="goToPage(pagination.current_page - 1)"
-        >
-          <i class="ti ti-chevron-left"></i>
-        </button>
-        <span class="page-info">
-          {{ "COMMON.Page" | translate }} {{ pagination.current_page }}
-          / {{ pagination.last_page }}
-        </span>
-        <button [attr.aria-label]="'PROMPTS.Next page' | translate"
-          class="page-btn"
-          [disabled]="pagination.current_page >= pagination.last_page"
-          (click)="goToPage(pagination.current_page + 1)"
-        >
-          <i class="ti ti-chevron-right"></i>
-        </button>
+      <div class="pa-search">
+        <i class="ti ti-search"></i>
+        <input type="search" class="form-control" [(ngModel)]="searchQuery" (ngModelChange)="onSearch()"
+          [placeholder]="'PROMPTS.Search prompts' | translate" [attr.aria-label]="'PROMPTS.Search prompts' | translate" />
       </div>
+      @if (isOwnTab()) {
+        <select class="form-select" [attr.aria-label]="'PROMPTS.Category' | translate" [(ngModel)]="selectedCategoryId" (ngModelChange)="loadData()">
+          <option [ngValue]="null">{{ 'COMMON.All categories' | translate }}</option>
+          @for (cat of categories(); track cat.id) { <option [ngValue]="cat.id">{{ cat | categoryName }}</option> }
+        </select>
+        <select class="form-select" [attr.aria-label]="'A11Y_ADMIN_B.Sort by' | translate" [(ngModel)]="sortBy" (ngModelChange)="loadData()">
+          <option value="created_at">{{ 'PROMPTS.Newest' | translate }}</option>
+          <option value="updated_at">{{ 'PROMPTS.Recently Updated' | translate }}</option>
+          <option value="title">{{ 'PROMPTS.Title A-Z' | translate }}</option>
+        </select>
       }
     </div>
+
+    @if (loading()) {
+      <div class="pa-empty" role="status"><div class="spinner-border spinner-border-sm"></div></div>
+    } @else if (isEmptyArchive()) {
+      <div class="pa-empty">
+        <h3>{{ 'PROMPT_ARCHIVE.ARCHIVE_EMPTY_TITLE' | translate }}</h3>
+        <p>{{ 'PROMPT_ARCHIVE.ARCHIVE_EMPTY_BODY' | translate }}</p>
+        @if (history.available) {
+          <button type="button" class="btn btn-primary btn-sm" (click)="setView('history')">{{ 'PROMPT_ARCHIVE.OPEN_HISTORY' | translate }}</button>
+        }
+      </div>
+    } @else if (!prompts().length) {
+      <div class="pa-empty"><p>{{ emptyKey() | translate }}</p></div>
     } @else {
-    <div class="list-empty">
-      @if (activeTab() === 'starred') {
-        <i class="ti ti-star-off"></i>
-        <p>{{ "PROMPTS.No starred prompts" | translate }}</p>
-      } @else if (activeTab() === 'shared') {
-        <i class="ti ti-share-off"></i>
-        <p>{{ "PROMPTS.No shared prompts" | translate }}</p>
-      } @else {
-        <i class="ti ti-file-off"></i>
-        <p>{{ "COMMON.No data" | translate }}</p>
+      <div class="pa-list">
+        @for (prompt of prompts(); track prompt.id) {
+          <div class="pa-row">
+            <div class="pa-main">
+              <button type="button" class="pa-title" (click)="openPrompt(prompt)">{{ prompt.title }}</button>
+              <div class="pa-text">{{ prompt.body }}</div>
+              <div class="pa-meta pa-meta-line">
+                @if (prompt.category) { <span>{{ prompt.category | categoryName }}</span> }
+              </div>
+            </div>
+            <div class="pa-actions">
+              <button type="button" class="btn btn-outline-secondary btn-sm" (click)="injectToSession(prompt)"><i class="ti ti-player-play me-1"></i>{{ 'PROMPTS.Send to Session' | translate }}</button>
+              @let starKey = prompt.is_starred ? 'PROMPTS.Unstar' : 'PROMPTS.Star';
+              <button type="button" class="pa-icon" [title]="starKey | translate" [attr.aria-label]="starKey | translate" (click)="toggleStar(prompt)"><i class="ti" [class.ti-star]="!prompt.is_starred" [class.ti-star-off]="prompt.is_starred"></i></button>
+              @if (isOwnTab()) {
+                @if (history.available) {
+                  <select #lang class="form-select form-select-sm pa-translate" [disabled]="translatingId() !== null" [attr.aria-label]="'PROMPT_ARCHIVE.TRANSLATE' | translate" (change)="translatePrompt(prompt, lang)">
+                    <option value="">{{ (translatingId() === prompt.id ? 'PROMPT_ARCHIVE.TRANSLATING_SHORT' : 'PROMPT_ARCHIVE.TRANSLATE') | translate }}</option>
+                    @for (l of languages; track l.code) { <option [value]="l.code">{{ l.label }}</option> }
+                  </select>
+                }
+                <button type="button" class="pa-icon" [title]="'PROMPTS.Delete' | translate" [attr.aria-label]="'PROMPTS.Delete' | translate" (click)="deletePrompt(prompt)"><i class="ti ti-trash"></i></button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+      @if (pagination?.last_page > 1) {
+        <div class="pa-more">
+          <button type="button" class="pa-icon" [attr.aria-label]="'PROMPTS.Previous page' | translate" [disabled]="pagination.current_page <= 1" (click)="loadData(pagination.current_page - 1)"><i class="ti ti-chevron-left"></i></button>
+          <span class="pa-meta">{{ 'COMMON.Page' | translate }} {{ pagination.current_page }} / {{ pagination.last_page }}</span>
+          <button type="button" class="pa-icon" [attr.aria-label]="'PROMPTS.Next page' | translate" [disabled]="pagination.current_page >= pagination.last_page" (click)="loadData(pagination.current_page + 1)"><i class="ti ti-chevron-right"></i></button>
+        </div>
       }
-    </div>
     }
+  } @else {
+    <div class="pa-empty" role="status"><div class="spinner-border spinner-border-sm"></div></div>
   }
 </div>

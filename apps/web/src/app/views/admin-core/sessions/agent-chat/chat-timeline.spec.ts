@@ -1,4 +1,4 @@
-import { ChatEvent, ChatTimeline, toolDetail } from './chat-timeline';
+import { ChatEvent, ChatTimeline, toolDetail, withoutPreamble } from './chat-timeline';
 
 const delta = (messageId: string, d: string): ChatEvent => ({ kind: 'text_delta', messageId, delta: d });
 
@@ -112,5 +112,11 @@ describe('ChatTimeline', () => {
     expect(toolDetail({ file_path: '/Users/x/projects/bank/api/src/cards.js' })).toBe('…/api/src/cards.js');
     expect(toolDetail({ command: '/usr/bin/env node build.js' })).toBe('/usr/bin/env node build.js');
     expect(toolDetail(null)).toBe('');
+  });
+
+  it('shows only what the user wrote when a spawned prompt carries the mode preamble', () => {
+    const pre = 'You are a specialized sub-agent running inside PromptOps Manager and executed via Claude Code.\n\nACTIVE MODE: Sprint\n\n---\n';
+    expect(withoutPreamble(pre + 'Package it.\n---\nThen stop.')).toBe('Package it.\n---\nThen stop.');
+    expect(withoutPreamble('Hello')).toBe('Hello');
   });
 });

@@ -1,3 +1,5 @@
+import { TokenSlayerService } from '../sessions/services/token-slayer.service';
+import { SLAYER_THRESHOLDS } from '../sessions/services/token-slayer';
 import {
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
@@ -14,7 +16,6 @@ import { filter, first } from "rxjs/operators";
 import { getUser } from "@/store/authentication/authentication.selector";
 import { UiPreferencesService, type ResolvedUiPreferences } from "@core/services/ui-preferences.service";
 import { SwalService } from "@core/services/swal.service";
-import type { UiPreferences } from "@core/models/user";
 import { NgbModal } from "@ng-bootstrap/ng-bootstrap";
 import { VoiceOnboardingModalComponent } from "@/app/components/voice-agent/voice-onboarding-modal.component";
 import { VoiceAgentService } from "@/app/components/voice-agent/voice-agent.service";
@@ -496,6 +497,20 @@ const MONO_FONT_OPTIONS = [
                 <span class="po-switch-slider"></span>
               </label>
             </div>
+            @if (tokenSlayer.available()) {
+            <div class="setting-row" id="setting-token-slayer">
+              <div class="setting-info">
+                <span class="setting-label">Token Slayer</span>
+                <span class="setting-hint">{{ "TOKEN_SLAYER.Hint" | translate }}</span>
+              </div>
+              <select [attr.aria-label]="'TOKEN_SLAYER.Threshold' | translate" class="form-select form-select-sm setting-select"
+                      [ngModel]="tokenSlayer.threshold()" (ngModelChange)="tokenSlayer.setThreshold($event)">
+                @for (pct of slayerThresholds; track pct) {
+                  <option [ngValue]="pct">{{ pct }}%</option>
+                }
+              </select>
+            </div>
+            }
             @if (sessionState.supported()) {
             <div class="setting-row" id="setting-context-management" [class.highlighted]="highlightRow() === 'context-management'">
               <div class="setting-info">
@@ -1145,6 +1160,8 @@ export class UserSettingsComponent implements OnInit {
   // Session/sub-agent toast prefs live here (localStorage-only) — must never
   // enter the saved ui-preferences payload.
   protected readonly hookService = inject(ClaudeHookService);
+  protected readonly tokenSlayer = inject(TokenSlayerService);
+  protected readonly slayerThresholds = SLAYER_THRESHOLDS;
   protected readonly sessionState = inject(SessionStateService);
 
   /** Settings → Context management: the desktop app owns the value. */

@@ -122,12 +122,6 @@ export class NativeMenuService implements OnDestroy {
     this.langSub = this.translate.onLangChange.subscribe(() => this.pushLabels());
   }
 
-  /** Updates the "Recent Workspaces" submenu after opening a workspace. */
-  refreshRecents(): void {
-    if (!this.isTauri || typeof this.api?.menuRefreshRecents !== 'function') return;
-    this.api.menuRefreshRecents().catch(() => undefined);
-  }
-
   private pushLabels(): void {
     if (typeof this.api?.menuApplyLabels !== 'function') return;
     const labels: Record<string, string> = {};

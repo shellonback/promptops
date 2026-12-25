@@ -21,7 +21,7 @@
 //!     TurnRunner, materializer/context-transfer) are not implemented yet and are
 //!     marked `// TODO:`; the command signatures are already in place.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::{Read, Write};
 use std::sync::{Arc, OnceLock};
 
@@ -151,6 +151,9 @@ pub struct SpawnSubAgentRequest {
     /// (`agent_ctl`), which goes through an anti-farming cap.
     #[serde(skip)]
     pub credit_prompt: Option<bool>,
+    /// Name given by the user (rename), carried over by the stash.
+    #[serde(default)]
+    pub title_custom: Option<bool>,
 }
 
 /// `SubAgent` — the serialized view returned to the renderer.
@@ -160,6 +163,9 @@ pub struct SubAgentView {
     pub id: String,
     pub role: String,
     pub title: String,
+    /// Name chosen by the user: panes show it instead of the prompt.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title_custom: Option<bool>,
     pub parent_session_id: String,
     pub session_id: String,
     pub status: SubAgentStatus,
@@ -316,6 +322,8 @@ pub struct StashEntry {
     pub execution_mode: Option<ExecutionMode>,
     pub role: String,
     pub title: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title_custom: Option<bool>,
     pub prompt: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub user_prompt: Option<String>,
@@ -354,6 +362,7 @@ impl StashEntry {
             execution_mode: view.execution_mode,
             role: cap_str(&view.role, MAX_STASH_ROLE),
             title: cap_str(&view.title, MAX_STASH_TITLE),
+            title_custom: view.title_custom,
             prompt: user_prompt.clone().unwrap_or_default(),
             user_prompt,
             icon: cap_str(&view.icon, MAX_STASH_TITLE),
@@ -1001,6 +1010,8 @@ pub struct SubAgentManager {
     /// by the bridge at boot, REPLACED on every webview reload). None/dead →
     /// chunks are dropped, the subagent_buffer replay covers the gap.
     output_channel: Mutex<Option<Channel<InvokeResponseBody>>>,
+    /// Agents whose live output the main window wants (None = all).
+    output_wanted: Mutex<Option<HashSet<String>>>,
     /// Autonomy loop of goal-driven workers (GoalLoopEngine).
     pub(crate) goal_loops: crate::commands::goal_loop::GoalLoopStore,
 }
@@ -1091,6 +1102,26 @@ impl SubAgentManager {
     /// Registers the prompt credit callback (called once at setup).
     pub fn set_credit_fn(&self, credit: CreditPromptFn) {
         *self.credit_fn.lock() = Some(credit);
+    }
+
+    /// Like `model_lookup`, by agent id.
+    pub(crate) fn model_lookup_by_agent(
+        &self,
+        sub_agent_id: &str,
+    ) -> Option<(
+        String,
+        Option<String>,
+        Option<String>,
+        Option<Option<String>>,
+    )> {
+        let session_id = self
+            .agents
+            .lock()
+            .get(sub_agent_id)?
+            .view
+            .session_id
+            .clone();
+        self.model_lookup(&session_id)
     }
 
     /// (provider, cwd, conversation id) of a sub-agent's child session.
@@ -1446,6 +1477,20 @@ impl SubAgentManager {
             }
         }
         Ok(())
+    }
+
+    /// Channel to the main window, if it is watching this agent.
+    fn live_output_channel(&self, sub_agent_id: &str) -> Option<Channel<InvokeResponseBody>> {
+        let wanted = self
+            .output_wanted
+            .lock()
+            .as_ref()
+            .is_none_or(|ids| ids.contains(sub_agent_id));
+        if wanted {
+            self.output_channel.lock().clone()
+        } else {
+            None
+        }
     }
 
     /// Replay buffer of a sub-agent.
@@ -1889,18 +1934,6 @@ fn default_shell() -> String {
         std::env::var("COMSPEC").unwrap_or_else(|_| "powershell.exe".into())
     } else {
         std::env::var("SHELL").unwrap_or_else(|_| "/bin/bash".into())
-    }
-}
-
-/// Truncates a prompt for the preview (200 chars + ellipsis, as in the
-/// list-pending handler; reused where needed).
-#[allow(dead_code)]
-fn prompt_preview(prompt: &str) -> String {
-    if prompt.chars().count() > 200 {
-        let truncated: String = prompt.chars().take(197).collect();
-        format!("{}…", truncated.trim_end())
-    } else {
-        prompt.to_string()
     }
 }
 
@@ -2626,7 +2659,20 @@ pub fn subagent_output_channel(
     manager: tauri::State<'_, Arc<SubAgentManager>>,
     on_output: Channel<InvokeResponseBody>,
 ) {
+    // New page: until it declares what it watches, it receives everything.
+    *manager.output_wanted.lock() = None;
     *manager.output_channel.lock() = Some(on_output);
+}
+
+/// Agents the main window is watching; `None` = all. The output of the others
+/// does not cross the IPC (it was dropped on arrival): it stays in the agent's
+/// buffer and `subagent_buffer` serves it when the terminal opens.
+#[tauri::command]
+pub fn subagent_output_wanted(
+    manager: tauri::State<'_, Arc<SubAgentManager>>,
+    ids: Option<Vec<String>>,
+) {
+    *manager.output_wanted.lock() = ids.map(HashSet::from_iter);
 }
 
 /// subagent:spawn-request — spawn with a cross-provider gate on context-transfer.
@@ -3206,6 +3252,7 @@ pub(crate) fn do_spawn(
         id: sub_agent_id.clone(),
         role: request.role.clone(),
         title: request.title.clone(),
+        title_custom: request.title_custom,
         parent_session_id: request.parent_session_id.clone(),
         session_id: session_id.clone(),
         // A freshly spawned session starts as 'spawning' until the TUI is ready
@@ -3402,7 +3449,7 @@ pub(crate) fn do_spawn(
     let fl_parent = request.parent_session_id.clone();
     let fl_manager = Arc::clone(manager);
     std::thread::spawn(move || {
-        let id_b = fl_id.into_bytes();
+        let id_b = fl_id.clone().into_bytes();
         let parent_b = fl_parent.into_bytes();
         let framable = id_b.len() <= 255 && parent_b.len() <= 255;
         let mut sent_total: u64 = 0;
@@ -3411,7 +3458,9 @@ pub(crate) fn do_spawn(
             // ALWAYS advance, even if the channel is dead: the offset describes the
             // stream, not what was delivered.
             sent_total += chunk.len() as u64;
-            let ch = fl_manager.output_channel.lock().clone();
+            // The check comes AFTER the chunk is in the buffer: if the agent is not
+            // watched here, whoever subscribes from now on finds it in the replay.
+            let ch = fl_manager.live_output_channel(&fl_id);
             let watched = crate::commands::output_watchers::has_subagent_watchers();
             if framable && (ch.is_some() || watched) {
                 let mut frame = Vec::with_capacity(10 + id_b.len() + parent_b.len() + chunk.len());
@@ -3506,7 +3555,23 @@ pub(crate) fn do_spawn(
         && !request.defer_prompt.unwrap_or(false)
         && should_inject_initial_prompt(skip_prompt_replay, is_resume)
         && crate::commands::agent_chat::supports_chat(&provider);
-    let launch_line = if reattached || chat_spawn {
+    // It was in chat view when the app closed (or went to standby): resume in
+    // chat. A missing transcript stays on the classic path, which has its own
+    // fallbacks.
+    let chat_resume = is_resume
+        && !ephemeral
+        && !goal_native
+        && remote.is_none()
+        && crate::commands::agent_chat::supports_chat(&provider)
+        && request.claude_session_id.as_deref().is_some_and(|sid| {
+            crate::commands::agent_chat::was_in_chat(sid)
+                && !crate::commands::agent_chat::transcript_missing(
+                    &provider,
+                    sid,
+                    account_explicit.clone(),
+                )
+        });
+    let launch_line = if reattached || chat_spawn || chat_resume {
         None
     } else {
         build_subagent_launch(
@@ -3646,6 +3711,17 @@ pub(crate) fn do_spawn(
                 credit,
             ) {
                 eprintln!("[SubAgentManager] chat spawn failed for {chat_id}: {err}");
+                chat_manager.chat_set_status(&chat_app, &chat_id, SubAgentStatus::Error);
+            }
+        });
+    } else if chat_resume {
+        let (chat_app, chat_manager, chat_id) =
+            (app.clone(), Arc::clone(manager), sub_agent_id.clone());
+        std::thread::spawn(move || {
+            if let Err(err) =
+                crate::commands::agent_chat::open_resumed(&chat_app, &chat_manager, &chat_id)
+            {
+                eprintln!("[SubAgentManager] chat resume failed for {chat_id}: {err}");
                 chat_manager.chat_set_status(&chat_app, &chat_id, SubAgentStatus::Error);
             }
         });
@@ -4342,6 +4418,7 @@ fn spawn_worker(
         id: sub_agent_id.to_string(),
         role: request.role.clone(),
         title: request.title.clone(),
+        title_custom: request.title_custom,
         parent_session_id: request.parent_session_id.clone(),
         session_id,
         status: if restored {
@@ -5665,6 +5742,59 @@ pub async fn subagent_buffer(
 
 // ── Commands: resize ──────────────────────────────────────────────────
 
+/// A name typed by the user → a single line, without control characters.
+fn clean_title(raw: &str) -> Option<String> {
+    let line: String = raw
+        .chars()
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .collect();
+    let title = cap_str(line.trim(), MAX_STASH_TITLE);
+    (!title.is_empty()).then_some(title)
+}
+
+/// subagent:rename — name chosen by the user. It is kept in the stash, so it
+/// survives restart and standby. Unique in the session, as at spawn.
+#[tauri::command]
+pub fn subagent_rename(
+    app: tauri::AppHandle,
+    manager: tauri::State<'_, Arc<SubAgentManager>>,
+    sub_agent_id: String,
+    title: String,
+) -> Result<SubAgentView, String> {
+    let title = clean_title(&title).ok_or("The name is empty")?;
+    let view = {
+        let mut agents = manager.agents.lock();
+        let parent = agents
+            .get(&sub_agent_id)
+            .map(|e| e.view.parent_session_id.clone())
+            .ok_or_else(|| format!("Agent not found: {sub_agent_id}"))?;
+        let title = {
+            let taken: std::collections::HashSet<&str> = agents
+                .values()
+                .filter(|e| e.view.parent_session_id == parent && e.view.id != sub_agent_id)
+                .map(|e| e.view.title.as_str())
+                .collect();
+            free_title(&taken, &title)
+        };
+        let entry = agents
+            .get_mut(&sub_agent_id)
+            .ok_or_else(|| format!("Agent not found: {sub_agent_id}"))?;
+        entry.view.title = title;
+        entry.view.title_custom = Some(true);
+        entry.view.clone()
+    };
+    let parent_id = view.parent_session_id.clone();
+    let _ = app.emit(
+        "subagent:updated",
+        UpdatedEvent {
+            sub_agent: view.clone(),
+            parent_session_id: parent_id.clone(),
+        },
+    );
+    push_stash_snapshot(&app, manager.inner(), &parent_id);
+    Ok(view)
+}
+
 /// subagent:resize — resizes the sub-agent's PTY (no-op for workers).
 #[tauri::command]
 pub fn subagent_resize(
@@ -6352,6 +6482,8 @@ pub struct RestoreStashEntry {
     #[serde(default)]
     pub title: String,
     #[serde(default)]
+    pub title_custom: Option<bool>,
+    #[serde(default)]
     pub prompt: String,
     #[serde(default)]
     pub user_prompt: Option<String>,
@@ -6503,6 +6635,7 @@ pub async fn subagent_restore_stash(
                     execution_mode: e.execution_mode,
                     goal_spec: None,
                     credit_prompt: None,
+                    title_custom: e.title_custom,
                 };
                 if let Err(err) = do_spawn(&app2, &mgr, request) {
                     eprintln!("[SubAgentManager] restore stash spawn failed: {err}");
@@ -6830,6 +6963,12 @@ mod account_switch_tests {
     }
 
     #[test]
+    fn renamed_title_is_one_clean_line() {
+        assert_eq!(clean_title("  API\nreview ").as_deref(), Some("API review"));
+        assert_eq!(clean_title(" \n\t "), None);
+    }
+
+    #[test]
     fn titles_taken_in_the_session_get_a_number() {
         let taken: std::collections::HashSet<&str> =
             ["test", "test 2", "Terminal"].into_iter().collect();
@@ -6883,6 +7022,25 @@ mod startup_dialog_tests {
     fn claude_trust_dialog_is_detected() {
         let buf = b" Do you trust the files in this folder?\r\n \xe2\x9d\xaf 1. Yes, proceed\r\n   2. No, exit\r\n";
         assert!(startup_dialog_visible(buf, "claude-code-cli"));
+    }
+
+    #[test]
+    fn only_watched_agents_cross_the_ipc() {
+        let m = SubAgentManager::default();
+        assert!(
+            m.live_output_channel("a").is_none(),
+            "nessuna finestra registrata"
+        );
+        *m.output_channel.lock() = Some(Channel::new(|_| Ok(())));
+        assert!(
+            m.live_output_channel("a").is_some(),
+            "without a declaration everything arrives"
+        );
+        *m.output_wanted.lock() = Some(HashSet::from(["a".to_string()]));
+        assert!(m.live_output_channel("a").is_some());
+        assert!(m.live_output_channel("b").is_none());
+        *m.output_wanted.lock() = Some(HashSet::new());
+        assert!(m.live_output_channel("a").is_none());
     }
 
     #[test]
@@ -7032,6 +7190,7 @@ mod lock_order_tests {
             defer_prompt: None,
             restored: None,
             created_at: now_iso(),
+            title_custom: None,
             mode: None,
             custom_config: None,
             soft_skill: None,

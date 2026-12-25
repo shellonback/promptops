@@ -833,11 +833,6 @@ export class VoiceAgentComponent {
     this.minimize.emit();
   }
 
-  onExpand(e: MouseEvent): void {
-    e.stopPropagation();
-    this.expand.emit();
-  }
-
   onToggle(e: MouseEvent): void {
     e.stopPropagation();
     if (this.voice.state() === 'listening') {

@@ -40,12 +40,90 @@ export function readTerminalPerfPrefs(): TerminalPerfPrefs {
  * WebGL context never breaks the terminal.
  */
 export function attachWebglRenderer(xterm: Terminal): void {
+  if (idleWebgl.delete(xterm) && webglAddons.has(xterm)) return;
+  // Contexts almost used up: terminals nobody is watching give theirs up first.
+  for (const idle of idleWebgl) {
+    if (webglTerminals.size < MAX_WEBGL_CONTEXTS) break;
+    releaseWebglRenderer(idle);
+  }
   webglTerminals.add(xterm);
-  try {
-    xterm.loadAddon({ activate() { /* noop */ }, dispose() { webglTerminals.delete(xterm); } });
-  } catch { /* terminal already disposed */ }
+  if (!cleanupHooked.has(xterm)) {
+    cleanupHooked.add(xterm);
+    try {
+      xterm.loadAddon({ activate() { /* noop */ }, dispose() { webglTerminals.delete(xterm); idleWebgl.delete(xterm); } });
+    } catch { /* terminal already disposed */ }
+  }
   tryAttachWebgl(xterm, 3);
 }
+
+/**
+ * Opens the terminal directly with the WebGL renderer.
+ *
+ * On its own `open()` creates the DOM renderer first, which injects its styles
+ * into the document and measures the characters: two recalculations of the whole
+ * page per terminal, thrown away a moment later (measured: ~215 ms out of the
+ * ~370 of the first opening of a session with 4 terminals). An addon loaded
+ * BEFORE `open()` activates itself during the opening and xterm skips the DOM
+ * renderer.
+ *
+ * Without WebGL the usual path stays: open with the DOM renderer.
+ */
+export function openTerminal(xterm: Terminal, container: HTMLElement, gpu: boolean): void {
+  if (!gpu || !webgl2Available()) {
+    xterm.open(container);
+    if (gpu) attachWebglRenderer(xterm);
+    return;
+  }
+  attachWebglRenderer(xterm);
+  xterm.open(container);
+  const addon = webglAddons.get(xterm) as (WebglAddon & { _renderer?: unknown }) | undefined;
+  // Context denied right now: xterm has already fallen back to the DOM renderer.
+  if (addon && !addon._renderer) releaseWebglRenderer(xterm);
+}
+
+let webgl2Supported: boolean | null = null;
+/** Tried only once; the probe context is given back right away. */
+function webgl2Available(): boolean {
+  if (webgl2Supported === null) {
+    try {
+      const gl = document.createElement('canvas').getContext('webgl2');
+      webgl2Supported = !!gl;
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    } catch {
+      webgl2Supported = false;
+    }
+  }
+  return webgl2Supported;
+}
+
+/**
+ * Frees the WebGL context of a parked terminal: the webview grants about
+ * fifteen in total. `attachWebglRenderer` takes it back.
+ */
+export function releaseWebglRenderer(xterm: Terminal): void {
+  idleWebgl.delete(xterm);
+  webglTerminals.delete(xterm);
+  const addon = webglAddons.get(xterm);
+  webglAddons.delete(xterm);
+  try { addon?.dispose(); } catch { /* context already lost */ }
+}
+
+/**
+ * Parked terminal that keeps its WebGL context: reopening it is the slowest part
+ * of coming back. `attachWebglRenderer` reuses it, or hands it to a terminal on
+ * screen when contexts are scarce.
+ */
+export function idleWebglRenderer(xterm: Terminal): void {
+  if (webglAddons.has(xterm)) idleWebgl.add(xterm);
+}
+
+/** Below the webview limit (~16), past which the webview closes the oldest ones. */
+export const MAX_WEBGL_CONTEXTS = 10;
+
+/** In ordine di parcheggio. */
+const idleWebgl = new Set<Terminal>();
+const webglAddons = new WeakMap<Terminal, WebglAddon>();
+const cleanupHooked = new WeakSet<Terminal>();
 
 /** Live terminals with a WebGL renderer (for the coordinated atlas clear). */
 const webglTerminals = new Set<Terminal>();
@@ -66,6 +144,22 @@ export function clearTextureAtlasShared(xterm: Terminal): void {
   for (const t of Array.from(targets)) {
     try { t.clearTextureAtlas(); } catch { webglTerminals.delete(t); }
   }
+}
+
+/**
+ * Keeps xterm's hidden textarea on the cursor row.
+ *
+ * xterm moves it only when the cursor moves: if the pane gets shorter while the
+ * agent is idle, it stays on the old row, below the edge. On the first typed
+ * letter the browser scrolls the container down to it and the terminal looks
+ * empty.
+ */
+export function keepInputInView(xterm: Terminal): void {
+  xterm.onResize(() => requestAnimationFrame(() => {
+    try { (xterm as unknown as { _core?: { _syncTextArea?: () => void } })._core?._syncTextArea?.(); } catch { /* disposed */ }
+    const container = xterm.element?.parentElement;
+    if (container?.scrollTop) container.scrollTop = 0;
+  }));
 }
 
 /**
@@ -91,12 +185,17 @@ export function attachUnicode11(xterm: Terminal): void {
  * fresh one after a short delay, up to `retriesLeft` times per loss chain.
  */
 function tryAttachWebgl(xterm: Terminal, retriesLeft: number): void {
+  // Parked or closed while waiting to retry.
+  if (!webglTerminals.has(xterm)) return;
   try {
     const webgl = new WebglAddon();
     let trailing: IDisposable | null = null;
     webgl.onContextLoss(() => {
       trailing?.dispose();
+      if (webglAddons.get(xterm) === webgl) webglAddons.delete(xterm);
       try { webgl.dispose(); } catch { /* already gone */ }
+      // Off screen: a new one is opened only on return.
+      if (idleWebgl.delete(xterm)) { webglTerminals.delete(xterm); return; }
       if (retriesLeft > 0) {
         setTimeout(() => tryAttachWebgl(xterm, retriesLeft - 1), 250);
       }
@@ -108,6 +207,7 @@ function tryAttachWebgl(xterm: Terminal, retriesLeft: number): void {
     webgl.onAddTextureAtlasCanvas(() => scheduleRepaintAllWebgl());
     webgl.onRemoveTextureAtlasCanvas(() => scheduleRepaintAllWebgl());
     xterm.loadAddon(webgl);
+    webglAddons.set(xterm, webgl);
     if (isLinuxDesktop()) trailing = attachTrailingRedraw(xterm);
   } catch {
     /* WebGL unavailable or terminal disposed — xterm keeps its DOM renderer */

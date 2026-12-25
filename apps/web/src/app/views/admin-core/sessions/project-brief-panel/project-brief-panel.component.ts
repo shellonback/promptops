@@ -736,11 +736,6 @@ export class ProjectBriefPanelComponent {
   catOf(e: BriefMemoryEntry): MemoryCategory { return memoryCategoryOf(e); }
   isDoc(root: string | null, rel: string): boolean { const s = this.section(); return s.kind === 'doc' && s.root === root && s.rel === rel; }
   isCat(cat: MemoryFilter): boolean { const s = this.section(); return s.kind === 'memories' && s.cat === cat; }
-  openFirstFile(): void {
-    const d = this.data();
-    const f = d?.contextFiles[0];
-    if (d && f) this.openDoc(d.workspacePath, f.fileName, f.fileName, 'codicon:markdown');
-  }
 
   isFiles(p: ProviderFilter): boolean { const s = this.section(); return s.kind === 'files' && s.provider === p; }
 

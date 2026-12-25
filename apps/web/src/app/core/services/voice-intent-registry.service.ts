@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { SupportedLang, VOICE_COMMANDS, VoiceCommand, VoiceCommandId } from '@/app/components/voice-agent/voice-commands-data';
+import { SupportedLang, VOICE_COMMANDS, VoiceCommand } from '@/app/components/voice-agent/voice-commands-data';
 
 export interface MatchedIntent {
   command: VoiceCommand;
@@ -330,8 +330,4 @@ export class VoiceIntentRegistryService {
     return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
-  /** Lookup a command by its canonical ID. */
-  getById(id: VoiceCommandId): VoiceCommand | undefined {
-    return VOICE_COMMANDS.find((c) => c.id === id);
-  }
 }

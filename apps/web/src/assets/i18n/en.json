@@ -300,7 +300,6 @@
     "Page": "Page",
     "All": "All",
     "All categories": "All categories",
-    "All statuses": "All statuses",
     "Cancel": "Cancel",
     "Filters": "Filters",
     "Close": "Close",
@@ -985,7 +984,10 @@
       "Lock": "Lock agent",
       "Unlock": "Unlock agent",
       "Exit focus": "Exit focus mode",
-      "Focus mode": "Hide sidebar and panels (just the terminal)"
+      "Focus mode": "Hide sidebar and panels (just the terminal)",
+      "Switch database connection": "Switch database connection",
+      "Add database connection": "Add database connection",
+      "Remove this connection": "Remove this connection"
     },
     "INSTALL_GUIDE": {
       "Title": "\"{{provider}}\" CLI not found",
@@ -1806,16 +1808,9 @@
     "Sub-Agents": "Agents",
     "available": "available",
     "Active": "Active",
-    "Voice slot": "Voice slot",
-    "Suggested": "Suggested for this workspace",
-    "Activate": "Activate",
-    "Analyzing execution": "Analyzing best execution...",
     "Terminate": "Terminate",
-    "No suggestions": "No agent suggestions available",
-    "Analyzing": "Analyzing workspace...",
     "Resume Sub-Agent": "Resume Agent",
     "Resume Selected": "Resume Selected",
-    "Resume previous session": "Resume previous session",
     "Resume a previously closed sub-agent session": "Resume a previously closed agent session",
     "Search by name or role": "Search by name or role...",
     "Loading": "Loading...",
@@ -3642,6 +3637,11 @@
       "Name": "Eco Mode",
       "Where": "Bottom bar › Eco, the leaf under each terminal, and the Eco mode of the spawn composer",
       "Description": "Tells your agents to answer in a terse style to save tokens, in three levels. Off by default: turn it on to get the controls. Turning it off also stops it on every session."
+    },
+    "token-slayer": {
+      "Name": "Token Slayer",
+      "Where": "Bottom bar › Token Slayer, and the swords button under each Claude Code and Codex terminal",
+      "Description": "Reads the advice Claude Code and Codex show when the context fills up, and sends /compact for you before you waste tokens. It waits for the end of the turn, never writes over a draft and never clears a conversation on its own. Off by default: turn it on to get the switch, one for all the agents of a workspace."
     }
   },
   "STORE_HEALTH": {
@@ -4829,7 +4829,10 @@
     "Copy code": "Copy",
     "Copied": "Copied",
     "Copy message": "Copy message",
-    "Decision auto": "Allowed by Auto Approve"
+    "Decision auto": "Allowed by Auto Approve",
+    "Auto mode on": "Auto mode on",
+    "Auto mode off": "Auto mode off",
+    "Auto mode tip": "On: the agent runs safe actions without asking. Off: it asks before each action. New chats keep your last choice."
   },
   "VERSION_INFO": {
     "Update mode": "App updates",
@@ -4897,5 +4900,49 @@
     "Folder access full disk hint": "Settings say access is already granted (for example <strong>Full Disk Access</strong>) but the block is still there? Full Disk Access only takes effect after the app restarts; if instead you can't find any switch for the folder, ask macOS for permission again.",
     "Relaunch PromptOps": "Restart PromptOps",
     "Reset permissions": "Reset permissions…"
+  },
+  "PROMPT_ARCHIVE": {
+    "ARCHIVE": "Archive",
+    "HISTORY": "History",
+    "ARCHIVE_SUB": "The prompts you chose to keep, ready to reuse.",
+    "HISTORY_SUB": "Every prompt you wrote to your provider, read from this computer.",
+    "SAVE_MORE": "Save more from history",
+    "HERO_TITLE": "Your best prompts are already written",
+    "HERO_BODY": "{{provider}} reads your last {{count}} prompts and picks the ones worth reusing. You choose which to keep.",
+    "HERO_COST": "About {{tokens}} tokens from your {{provider}} plan, plus the context the CLI adds.",
+    "HERO_CTA": "Find my best prompts",
+    "SCANNING": "{{provider}} is reading your prompts. This can take a couple of minutes.",
+    "PICKS_TITLE": "{{count}} prompts worth keeping",
+    "PICKS_NONE": "No reusable prompts found this time. You can still save any prompt from the list below.",
+    "SAVE_SELECTED": "Save {{count}} to archive",
+    "SAVE": "Save",
+    "SAVED": "Saved",
+    "CLOSE": "Close",
+    "SEARCH_HISTORY": "Search your history…",
+    "LOAD_MORE": "Load more",
+    "HISTORY_EMPTY": "No {{provider}} prompts found on this computer.",
+    "NO_MATCH": "No prompt matches your search.",
+    "HISTORY_ERROR": "Could not read the history.",
+    "SCAN_ERROR": "The scan did not finish. Check that {{provider}} is installed and signed in, then try again.",
+    "RETRY": "Try again",
+    "ARCHIVE_EMPTY_TITLE": "Your archive is empty",
+    "ARCHIVE_EMPTY_BODY": "Save the prompts you use most and find them here.",
+    "OPEN_HISTORY": "Choose from history",
+    "SAVE_PARTIAL": "Saved {{saved}} of {{total}} prompts. Try again to save the others.",
+    "SAVE_IN": "Save in",
+    "ORIGINAL": "Original language",
+    "TRANSLATE": "Translate",
+    "TRANSLATING_SHORT": "Translating…",
+    "TRANSLATING": "{{provider}} is translating the prompts it picked.",
+    "TRANSLATE_ERROR": "The translation did not finish. The text is still in its original language."
+  },
+  "TOKEN_SLAYER": {
+    "Used": "Context {{pct}}% used",
+    "Run": "click to run {{command}}",
+    "Auto on": "watching every agent in this workspace, /compact at {{threshold}}%. Click to turn it off",
+    "Auto off": "off in this workspace. Click to watch all its agents",
+    "Sent": "Token Slayer: /compact sent at {{pct}}% context",
+    "Hint": "At the end of a turn, sends /compact to Claude Code and Codex when the context passes the threshold",
+    "Threshold": "Context threshold"
   }
 }

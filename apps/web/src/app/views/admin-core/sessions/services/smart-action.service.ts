@@ -92,6 +92,21 @@ export class SmartActionService {
     }
   }
 
+  private readonly scansInFlight = new Map<string, Promise<any>>();
+
+  /** Header and suggestions ask for the same scan together: only one starts. */
+  private requestScan(workspacePath: string, forceRefresh: boolean): Promise<any> {
+    const running = forceRefresh ? undefined : this.scansInFlight.get(workspacePath);
+    if (running) return running;
+    const scan: Promise<any> = this.api.scanWorkspaceFolders(workspacePath, forceRefresh);
+    this.scansInFlight.set(workspacePath, scan);
+    const done = (): void => {
+      if (this.scansInFlight.get(workspacePath) === scan) this.scansInFlight.delete(workspacePath);
+    };
+    scan.then(done, done);
+    return scan;
+  }
+
   /**
    * Scan all sub-folders for available commands.
    * Called at session init and on-demand via re-map button.
@@ -103,7 +118,7 @@ export class SmartActionService {
     this.lastWorkspacePath.set(workspacePath);
     this.scanning.set(true);
     try {
-      const res = await this.api.scanWorkspaceFolders(workspacePath, forceRefresh);
+      const res = await this.requestScan(workspacePath, forceRefresh);
       if (res.ok) {
         this.folderMap.set(res.folderMap);
         return res.folderMap;

@@ -160,11 +160,6 @@ export interface RegistryPlugin {
   versions?: { id: number; version: string; status: VersionStatus; review_note: string | null; reviewed_at: string | null }[];
 }
 
-export interface PublisherOptions {
-  publishers: PluginPublisher[];
-  can_create: { user: boolean; teams: { id: number; name: string; avatar_url: string | null }[] };
-}
-
 /**
  * Plugin sections whose host is not in local mode: task sources feed the Teams
  * board, which this edition does not have.

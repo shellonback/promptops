@@ -220,10 +220,10 @@
               </div>
 
               <!-- Preview area -->
-              <div class="asset-preview">
-                @if (asset.isImage && thumbnailCache().get(asset.name)) {
+              <div class="asset-preview" [appInView]="thumbKey(asset)" (inView)="loadThumb(asset)">
+                @if (thumbUrl(asset); as src) {
                   <img
-                    [src]="thumbnailCache().get(asset.name)!"
+                    [src]="src"
                     [alt]="asset.name"
                   />
                 } @else {

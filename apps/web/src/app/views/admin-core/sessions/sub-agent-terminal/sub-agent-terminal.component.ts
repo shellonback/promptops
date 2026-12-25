@@ -19,9 +19,9 @@ import {
 import { isPaneResizing } from '../pane-resize-flag';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Terminal, IDisposable } from '@xterm/xterm';
-import { FitAddon } from '@xterm/addon-fit';
+import { EdgeFitAddon } from '../../../../core/helper/edge-fit-addon';
 import { WebLinksAddon } from '@xterm/addon-web-links';
-import { attachUnicode11, attachWebglRenderer, clearTextureAtlasShared, readTerminalPerfPrefs } from '../../../../core/helper/xterm-renderer';
+import { attachUnicode11, attachWebglRenderer, keepInputInView, openTerminal, idleWebglRenderer, releaseWebglRenderer, clearTextureAtlasShared, readTerminalPerfPrefs } from '../../../../core/helper/xterm-renderer';
 import { createFileLinkProvider } from '@core/helper/terminal-file-link-provider';
 import { attachBangCommandRunner } from '@core/helper/terminal-bang-command-runner';
 import { attachLinkCopier } from '@core/helper/terminal-link-copier';
@@ -39,6 +39,8 @@ import { decideTerminalClipboardAction } from '@core/helper/terminal-clipboard';
 import { decideTerminalLinuxUndoKey, decideTerminalMacLineKey } from '@core/helper/terminal-mac-line-keys';
 import { buildTerminalOptions, watchTerminalAppearance } from '@core/helper/terminal-appearance';
 import { createTerminalWriteBatcher, TerminalWriteBatcher } from '@core/helper/terminal-write-batcher';
+import { ParkableTerminal } from '../live-terminal/live-terminal-pool.service';
+import { ParkedOutput, rememberScroll } from '../live-terminal/parked-output';
 import { TerminalAssistComponent } from '../terminal-assist/terminal-assist.component';
 
 /**
@@ -133,10 +135,15 @@ import { TerminalAssistComponent } from '../terminal-assist/terminal-assist.comp
       width: calc(100% - 14px);
       height: calc(100% - 14px);
       overflow: hidden;
-      padding: 8px 4px 6px 10px;
-      background:
-        radial-gradient(120% 90% at 50% 0%, rgba(168, 85, 247, 0.05) 0%, transparent 55%),
-        #10121a;
+      padding: 8px 6px 6px 8px;
+      background: #10121a;
+    }
+    /* Thin scrollbar: it overlays the text (see EdgeFitAddon). */
+    :host ::ng-deep .xterm .xterm-scrollable-element > .scrollbar.vertical > .slider {
+      left: auto !important;
+      right: 1px;
+      width: 6px !important;
+      border-radius: 3px;
     }
     /* xterm DOM is created at runtime → needs ::ng-deep to pierce scoping */
     :host ::ng-deep .xterm-viewport {
@@ -187,7 +194,7 @@ import { TerminalAssistComponent } from '../terminal-assist/terminal-assist.comp
     }
   `,
 })
-export class SubAgentTerminalComponent implements OnInit, AfterViewInit, OnDestroy {
+export class SubAgentTerminalComponent implements OnInit, AfterViewInit, OnDestroy, ParkableTerminal {
   @Input({ required: true }) subAgentId!: string;
   /** When true, ESC key collapses the expansion instead of being sent to xterm */
   @Input() expanded = false;
@@ -206,7 +213,7 @@ export class SubAgentTerminalComponent implements OnInit, AfterViewInit, OnDestr
   private zone = inject(NgZone);
   private guard = new TerminalCommandGuard();
   private xterm!: Terminal;
-  private fitAddon!: FitAddon;
+  private fitAddon!: EdgeFitAddon;
   private fileLinkProvider: IDisposable | null = null;
   /** ▶ on Claude's `! <command>` lines (Claude provider only). */
   private bangRunner: IDisposable | null = null;
@@ -439,11 +446,12 @@ export class SubAgentTerminalComponent implements OnInit, AfterViewInit, OnDestr
       cursorBlink: perf.cursorBlink,
     });
 
-    this.fitAddon = new FitAddon();
+    this.fitAddon = new EdgeFitAddon();
     this.xterm.loadAddon(this.fitAddon);
     // CLI copies via OSC 52 (remote hosts: no pbcopy) → local clipboard.
     attachOsc52Clipboard(this.xterm, (text) => this.writeClipboard(text));
     attachUnicode11(this.xterm);
+    keepInputInView(this.xterm);
     if (perf.links) this.xterm.loadAddon(new WebLinksAddon(openTerminalLink));
   }
 
@@ -488,7 +496,7 @@ export class SubAgentTerminalComponent implements OnInit, AfterViewInit, OnDestr
     if (this.disposed || this.attached) return;
     this.attached = true;
     const perf = readTerminalPerfPrefs();
-    this.xterm.open(el);
+    openTerminal(this.xterm, el, perf.gpu);
     // Cmd/Ctrl+C from the app menu: a URL split by the TUI over several lines is
     // copied joined back together (same treatment as the context menu).
     if (!el.dataset['poJoinCopy']) {
@@ -503,7 +511,6 @@ export class SubAgentTerminalComponent implements OnInit, AfterViewInit, OnDestr
         ev.stopImmediatePropagation();
       }, true);
     }
-    if (perf.gpu) attachWebglRenderer(this.xterm);
     this.assist?.attach(this.xterm);
     this.unwatchAppearance = watchTerminalAppearance(this.xterm, () => {
       this.fontMeasured = false;
@@ -643,17 +650,29 @@ export class SubAgentTerminalComponent implements OnInit, AfterViewInit, OnDestr
     // carries its own absolute offset), so flushing the queue afterwards cannot
     // duplicate anything.
     let replayDone = false;
-    const queuedOutput: string[] = [];
+    const queuedOutput: { data: string; end?: number }[] = [];
+    let replayEnd = 0;
     const batcher = this.writeBatcher!;
     this.unsubOutput = this.subAgentService.onSubAgentOutput((event) => {
       if (event.subAgentId !== this.subAgentId) return;
+      if (event.restarted) {
+        this.lastEnd = null;
+        if (this.parked) { this.parked.lose(); this.onStale?.(); }
+        return;
+      }
+      const expected = this.lastEnd;
+      if (event.endOffset !== undefined) this.lastEnd = event.endOffset;
+      if (this.parked) {
+        if (!this.parked.push(event.data, event.startOffset, expected)) this.onStale?.();
+        return;
+      }
       this.sniffModelAnnouncement(event.data);
       if (!replayDone) {
-        queuedOutput.push(event.data);
+        queuedOutput.push({ data: event.data, end: event.endOffset });
         return;
       }
       batcher.write(event.data);
-    });
+    }, this.subAgentId);
 
     // Replay existing buffer — retry once after a delay if empty (sub-agent
     // may still be spawning after an app restart/update)
@@ -661,7 +680,9 @@ export class SubAgentTerminalComponent implements OnInit, AfterViewInit, OnDestr
     try {
       const replay = await this.subAgentService.getReplay(this.subAgentId);
       if (this.disposed) return;
+      if (replay.endOffset !== undefined) this.lastEnd = Math.max(this.lastEnd ?? 0, replay.endOffset);
       if (replay.data) {
+        replayEnd = replay.endOffset ?? 0;
         this.writeReplay(replay);
         gotBuffer = true;
       }
@@ -670,8 +691,11 @@ export class SubAgentTerminalComponent implements OnInit, AfterViewInit, OnDestr
     }
     if (this.disposed) return;
 
+    this.ready = true;
+    if (!gotBuffer) this.onPainted?.();
     replayDone = true;
-    for (const chunk of queuedOutput) batcher.write(chunk);
+    // Chunks that landed before the snapshot was taken are already in it.
+    for (const { data, end } of queuedOutput) if (end === undefined || end > replayEnd) batcher.write(data);
     queuedOutput.length = 0;
 
     // Retry buffer load after 3s if initial was empty (covers restore timing)
@@ -680,7 +704,7 @@ export class SubAgentTerminalComponent implements OnInit, AfterViewInit, OnDestr
         if (this.disposed) return;
         try {
           const replay = await this.subAgentService.getReplay(this.subAgentId);
-          if (this.disposed) return;
+          if (this.disposed || this.parked) return;
           if (replay.data) {
             this.writeReplay(replay);
           }
@@ -957,6 +981,7 @@ export class SubAgentTerminalComponent implements OnInit, AfterViewInit, OnDestr
     // Re-fit to the container + font re-measure + full refresh + PTY notify
     // (no-op while the container is hidden — the ResizeObserver picks it up).
     this.refit();
+    this.onPainted?.();
 
     // If the container now yields a different grid, refit() just queued a
     // REAL size change to the PTY — the kernel raises SIGWINCH and the TUI
@@ -1032,6 +1057,59 @@ export class SubAgentTerminalComponent implements OnInit, AfterViewInit, OnDestr
       if (!this.modelSessionId) return;
     }
     this.sessionModels.noteTerminalOutput(this.modelSessionId, data);
+  }
+
+  // Parcheggio (LiveTerminalPool)
+  onPainted: (() => void) | null = null;
+  onStale: (() => void) | null = null;
+  /** End of the last output chunk seen (absolute PTY offset). */
+  private lastEnd: number | null = null;
+  private ready = false;
+  private parked: ParkedOutput | null = null;
+  private restoreScroll: () => void = () => {};
+
+  park(): boolean {
+    if (!this.subAgentService.isTauri || this.disposed || !this.attached || !this.ready || this.parked) return false;
+    // Replay or forced redraw running: the screen is not the right one yet.
+    if (this.replayInFlight || this.tuiRepaintTimer !== null || this.isSpawning()) return false;
+    this.writeBatcher?.flush();
+    if (this.ptyResizeTimer !== null) { clearTimeout(this.ptyResizeTimer); this.ptyResizeTimer = null; }
+    if (this.settledRepaintTimer !== null) { clearTimeout(this.settledRepaintTimer); this.settledRepaintTimer = null; }
+    this.contextMenu.set(null);
+    this.parked = new ParkedOutput();
+    this.restoreScroll = rememberScroll(this.xterm);
+    idleWebglRenderer(this.xterm);
+    return true;
+  }
+
+  releaseGpu(): void {
+    if (this.parked && this.xterm) releaseWebglRenderer(this.xterm);
+  }
+
+  /** Call it with the element already in the DOM. */
+  unpark(): boolean {
+    const parked = this.parked;
+    this.parked = null;
+    if (!parked || parked.stale || this.disposed) return false;
+    if (readTerminalPerfPrefs().gpu) attachWebglRenderer(this.xterm);
+    else releaseWebglRenderer(this.xterm);
+    // Another view may have resized the PTY: always send the grid again.
+    this.lastSentCols = this.lastSentRows = -1;
+    this.lastSettledKey = '';
+    const missed = parked.take();
+    const settle = (): void => {
+      if (this.disposed || this.parked) return;
+      this.refit();
+      this.restoreScroll();
+    };
+    if (!missed) { settle(); return true; }
+    // The missed output was produced at the old grid: fit only afterwards.
+    this.replayInFlight = true;
+    this.xterm.write(missed, () => {
+      this.replayInFlight = false;
+      settle();
+    });
+    return true;
   }
 
   ngOnDestroy(): void {

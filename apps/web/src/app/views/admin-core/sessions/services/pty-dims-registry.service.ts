@@ -7,6 +7,17 @@ export interface PtyDims {
 
 const STORAGE_KEY = 'po_pty_dims';
 
+const DAY_MS = 86_400_000;
+/** A grid unused for this long belongs to a terminal that no longer exists. */
+const EXPIRE_DAYS = 60;
+/** The last-use date is refreshed rarely: it must not cost one write a day per entry. */
+const TOUCH_DAYS = 7;
+
+/** `at` = day of last use (missing in entries written by older versions). */
+interface StoredDims extends PtyDims {
+  at?: number;
+}
+
 /**
  * Remembers the last cols/rows actually sent to each PTY, keyed by
  * `sa:<subAgentId>` or `session:<sessionId>`.
@@ -22,36 +33,64 @@ const STORAGE_KEY = 'po_pty_dims';
  * dims, but the disk-restored buffer was generated at the OLD dims — the
  * stale entry here still matches the buffer content, so the replay stays
  * correct and the live stream is realigned by the first real resize.
+ *
+ * Storage is written only when something really changed, and always on top of
+ * what is there now: a detached window shares the same key, and must not erase
+ * the entries of the main one (nor the other way round). Entries unused for
+ * EXPIRE_DAYS are dropped at startup.
  */
 @Injectable({ providedIn: 'root' })
 export class PtyDimsRegistry {
-  private dims = new Map<string, PtyDims>();
+  private dims = new Map<string, StoredDims>();
 
   constructor() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Record<string, PtyDims>;
-        for (const [key, value] of Object.entries(parsed)) {
-          if (this.isValid(value)) this.dims.set(key, value);
-        }
-      }
-    } catch { /* corrupted/unavailable storage — start empty */ }
+    this.dims = this.read();
+    this.expire();
   }
 
   get(key: string): PtyDims | null {
     const value = this.dims.get(key);
-    return value && this.isValid(value) ? value : null;
+    if (!value) return null;
+    if (this.today() - (value.at ?? 0) >= TOUCH_DAYS) this.write(key, value.cols, value.rows);
+    return { cols: value.cols, rows: value.rows };
   }
 
   set(key: string, cols: number, rows: number): void {
     if (!this.isValid({ cols, rows })) return;
-    this.dims.set(key, { cols, rows });
-    this.persist();
+    const old = this.dims.get(key);
+    if (old && old.cols === cols && old.rows === rows && this.today() - (old.at ?? 0) < TOUCH_DAYS) return;
+    this.write(key, cols, rows);
   }
 
   remove(key: string): void {
-    if (this.dims.delete(key)) this.persist();
+    if (!this.dims.delete(key)) return;
+    this.persist((stored) => stored.delete(key));
+  }
+
+  private write(key: string, cols: number, rows: number): void {
+    const value: StoredDims = { cols, rows, at: this.today() };
+    this.dims.set(key, value);
+    this.persist((stored) => stored.set(key, value));
+  }
+
+  /** Entries without a date count from today. Expired ones go away. */
+  private expire(): void {
+    const today = this.today();
+    let changed = false;
+    for (const [key, value] of this.dims) {
+      if (value.at === undefined || value.at > today) {
+        value.at = today;
+        changed = true;
+      } else if (today - value.at > EXPIRE_DAYS) {
+        this.dims.delete(key);
+        changed = true;
+      }
+    }
+    if (changed) this.save(this.dims);
+  }
+
+  private today(): number {
+    return Math.floor(Date.now() / DAY_MS);
   }
 
   private isValid(value: PtyDims): boolean {
@@ -59,9 +98,27 @@ export class PtyDimsRegistry {
       && value.cols >= 2 && value.rows >= 2;
   }
 
-  private persist(): void {
+  private read(): Map<string, StoredDims> {
+    const out = new Map<string, StoredDims>();
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(this.dims)));
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Record<string, StoredDims>;
+      for (const [key, value] of Object.entries(parsed ?? {})) {
+        if (!this.isValid(value)) continue;
+        out.set(key, { cols: value.cols, rows: value.rows, ...(Number.isInteger(value.at) ? { at: value.at } : {}) });
+      }
+    } catch { /* corrupted/unavailable storage — start empty */ }
+    return out;
+  }
+
+  private persist(change: (stored: Map<string, StoredDims>) => void): void {
+    const stored = this.read();
+    change(stored);
+    this.save(stored);
+  }
+
+  private save(value: Map<string, StoredDims>): void {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(value)));
     } catch { /* storage full/unavailable — in-memory map still works */ }
   }
 }

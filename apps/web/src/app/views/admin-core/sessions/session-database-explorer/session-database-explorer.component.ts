@@ -10,7 +10,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { DatabaseService, DbFilter } from '../services/database.service';
+import { DatabaseService } from '../services/database.service';
 import { TooltipDirective } from '../../../../common/tooltip.directive';
 import { EscCloseDirective } from '../../../../common/esc-close.directive';
 import { A11yClickDirective } from '@common/a11y-click.directive';

@@ -15,21 +15,6 @@ export interface PromptInterface {
   visibility?: FormControl<string | null>;
 }
 
-export interface PromptFiltersInterface {
-  querySearch?: FormControl<string | null>;
-  category_id?: FormControl<number | null>;
-  status?: FormControl<string | null>;
-  ai_model?: FormControl<string | null>;
-}
-
-export interface PromptFiltersValues {
-  querySearch: string | null;
-  category_id: number | null;
-  status: string | null;
-  ai_model: string | null;
-  provider_ids?: string[] | null;
-}
-
 export interface PromptCategoryInterface {
   id: number;
   name: string;

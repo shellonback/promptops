@@ -43,10 +43,6 @@ pub fn global_port() -> u16 {
 
 /// `IpcChannels.HOOK_EVENT` — main → renderer push of every hook event.
 const HOOK_EVENT: &str = "hook:event";
-/// `IpcChannels.HOOK_NAVIGATE_SESSION` — main → renderer push on notification click.
-/// Reserved for the click→navigate TODO (the desktop plugin does not expose the click).
-#[allow(dead_code)]
-const HOOK_NAVIGATE_SESSION: &str = "hook:navigate-session";
 
 // ── Injected callbacks (HookServer.setAutoApproveCheckFn) ─────────────
 
@@ -132,11 +128,6 @@ impl HookManager {
         self.state.lock().set_claude_session_fn = Some(f);
     }
 
-    /// `HookServer.getPort`.
-    pub fn port(&self) -> u16 {
-        self.state.lock().port
-    }
-
     fn resolve_to_parent(&self, session_id: &str) -> String {
         match &self.state.lock().resolve_parent_fn {
             Some(f) => f(session_id),
@@ -214,13 +205,6 @@ pub fn hook_start(
     std::thread::spawn(move || accept_loop(listener, app_for_thread, manager_for_thread));
 
     Ok(port)
-}
-
-/// `HookServer.getPort` exposed as a command (hook scripts need it to know
-/// where to POST).
-#[tauri::command]
-pub fn hook_get_port(manager: tauri::State<'_, Arc<HookManager>>) -> u16 {
-    manager.port()
 }
 
 // ── Minimal HTTP/1.1 server ─────────────────────────────────────────
@@ -2164,29 +2148,6 @@ pub fn provider_hook_env(provider: &str, gemini_home: Option<&str>) -> Vec<(Stri
             crate::commands::agent_ctl::token().into(),
         ),
     ]
-}
-
-/// hook:write-settings — exposed command (also used by the native spawn).
-#[tauri::command]
-pub fn hook_write_settings(
-    manager: tauri::State<'_, Arc<HookManager>>,
-    workspace_path: String,
-    use_http_hooks: Option<bool>,
-) -> Result<(), String> {
-    let script = ensure_hook_script()?;
-    write_hook_settings(
-        &workspace_path,
-        &script.to_string_lossy(),
-        manager.port(),
-        use_http_hooks.unwrap_or(false),
-        None,
-    )
-}
-
-/// hook:cleanup-settings — exposed command.
-#[tauri::command]
-pub fn hook_cleanup_settings(workspace_path: String) {
-    cleanup_hook_settings(&workspace_path);
 }
 
 #[cfg(test)]

@@ -771,7 +771,6 @@ export class PluginStudioComponent implements OnInit, OnDestroy {
   placeCount(place: string): number {
     return this.runtime.sessionButtons().filter((b) => b.pluginId === this.plugin()?.pluginId && (b.button.place ?? 'terminal') === place).length;
   }
-  readonly zoneTitle = computed(() => ZONES.find((z) => z.id === this.plugin()?.zone)?.title ?? '');
   readonly guide = computed(() => GUIDE[this.plugin()?.zone ?? 'session-buttons']);
   readonly failures = computed(() => this.checks().filter((c) => c.state === 'fail').length + (this.linkError() ? 1 : 0));
 

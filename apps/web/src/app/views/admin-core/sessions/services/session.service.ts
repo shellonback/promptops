@@ -99,7 +99,7 @@ export class SessionService {
    * on the parent, where the agent's metrics are attributed.
    * Resolves false when the terminal refused the write (parked / no live PTY).
    */
-  async compactSession(sessionId: string, subAgentId?: string): Promise<boolean> {
+  async compactSession(sessionId: string, subAgentId?: string, enterDelayMs = 120): Promise<boolean> {
     try { await this.api.requestTokenCompact?.(sessionId); } catch { /* older bridge: still compact */ }
     const write = (data: string): Promise<{ ok?: boolean } | undefined> => subAgentId
       ? this.api.writeSubAgent(subAgentId, data)
@@ -111,7 +111,7 @@ export class SessionService {
       return false;
     }
     // Text then Enter as separate writes: the TUI treats a single chunk as a paste.
-    setTimeout(() => { write('\r').catch(() => {}); }, 120);
+    setTimeout(() => { write('\r').catch(() => {}); }, enterDelayMs);
     return true;
   }
 
@@ -528,8 +528,14 @@ export class SessionService {
 
   // Desktop State (session resume after update)
 
+  private desktopStateQueue: Promise<unknown> = Promise.resolve();
+
   saveDesktopState(data: { activeSessionName: string | null; subAgentsExpanded: boolean; focusedSubAgentRole: string | null }): Promise<{ ok: boolean }> {
-    return this.api.saveDesktopState(data);
+    // Queued: on the Rust side the write is off the main thread, and two saves
+    // close together could overtake each other.
+    const run = this.desktopStateQueue.then(() => this.api.saveDesktopState(data));
+    this.desktopStateQueue = run.catch(() => undefined);
+    return run;
   }
 
   getDesktopState(): Promise<{ activeSessionName: string | null; subAgentsExpanded: boolean; focusedSubAgentRole: string | null; savedAt: string } | null> {

@@ -300,7 +300,6 @@
     "Page": "Pagina",
     "All": "Alle",
     "All categories": "Alle categorieën",
-    "All statuses": "Alle statussen",
     "Cancel": "Annuleren",
     "Filters": "Filters",
     "Close": "Sluiten",
@@ -985,7 +984,10 @@
       "Lock": "Agent vergrendelen",
       "Unlock": "Agent ontgrendelen",
       "Exit focus": "Focusmodus verlaten",
-      "Focus mode": "Zijbalk en panelen verbergen (alleen de terminal)"
+      "Focus mode": "Zijbalk en panelen verbergen (alleen de terminal)",
+      "Switch database connection": "Databaseverbinding wisselen",
+      "Add database connection": "Databaseverbinding toevoegen",
+      "Remove this connection": "Deze verbinding verwijderen"
     },
     "INSTALL_GUIDE": {
       "Title": "\"{{provider}}\" CLI niet gevonden",
@@ -1806,16 +1808,9 @@
     "Sub-Agents": "Agents",
     "available": "beschikbaar",
     "Active": "Actief",
-    "Voice slot": "Stemsleuf",
-    "Suggested": "Aanbevolen voor deze workspace",
-    "Activate": "Activeren",
-    "Analyzing execution": "Beste uitvoering analyseren...",
     "Terminate": "Beëindigen",
-    "No suggestions": "Geen agent suggesties beschikbaar",
-    "Analyzing": "Workspace analyseren...",
     "Resume Sub-Agent": "Agent hervatten",
     "Resume Selected": "Geselecteerde hervatten",
-    "Resume previous session": "Vorige sessie hervatten",
     "Resume a previously closed sub-agent session": "Een eerder afgesloten agentsessie hervatten",
     "Search by name or role": "Zoeken op naam of rol...",
     "Loading": "Laden...",
@@ -3642,6 +3637,11 @@
       "Name": "Eco Mode",
       "Where": "Onderbalk › Eco, het blaadje onder elke terminal en de Eco-modus van de spawn-composer",
       "Description": "Laat je agents kort en bondig antwoorden om tokens te besparen, in drie niveaus. Standaard uit: zet het aan om de bediening te krijgen. Uitzetten stopt het ook in elke sessie."
+    },
+    "token-slayer": {
+      "Name": "Token Slayer",
+      "Where": "Onderste balk › Token Slayer, en de knop met de zwaarden onder elke Claude Code- en Codex-terminal",
+      "Description": "Leest het advies dat Claude Code en Codex tonen als de context vol raakt en stuurt /compact voor je voordat je tokens verspilt. Het wacht op het einde van de beurt, schrijft nooit over een concept heen en wist nooit uit zichzelf een gesprek. Standaard uit: zet het aan om de schakelaar te krijgen, één voor alle agents van een workspace."
     }
   },
   "STORE_HEALTH": {
@@ -4829,7 +4829,10 @@
     "Copy code": "Kopiëren",
     "Copied": "Gekopieerd",
     "Copy message": "Bericht kopiëren",
-    "Decision auto": "Toegestaan door Auto Approve"
+    "Decision auto": "Toegestaan door Auto Approve",
+    "Auto mode on": "Automodus aan",
+    "Auto mode off": "Automodus uit",
+    "Auto mode tip": "Aan: de agent voert veilige acties uit zonder te vragen. Uit: hij vraagt het vóór elke actie. Nieuwe chats onthouden je laatste keuze."
   },
   "VERSION_INFO": {
     "Update mode": "App-updates",
@@ -4897,5 +4900,49 @@
     "Folder access full disk hint": "Instellingen zeggen dat de toegang al is gegeven (bijvoorbeeld <strong>Volledige schijftoegang</strong>) maar de blokkade blijft? Volledige schijftoegang werkt pas na een herstart van de app; vind je geen schakelaar voor de map, vraag macOS dan opnieuw om toestemming.",
     "Relaunch PromptOps": "PromptOps herstarten",
     "Reset permissions": "Rechten opnieuw instellen…"
+  },
+  "PROMPT_ARCHIVE": {
+    "ARCHIVE": "Archief",
+    "HISTORY": "Geschiedenis",
+    "ARCHIVE_SUB": "De prompts die je wilde bewaren, klaar voor hergebruik.",
+    "HISTORY_SUB": "Alle prompts die je aan je provider schreef, gelezen van deze computer.",
+    "SAVE_MORE": "Meer bewaren uit geschiedenis",
+    "HERO_TITLE": "Je beste prompts zijn al geschreven",
+    "HERO_BODY": "{{provider}} leest je laatste {{count}} prompts en kiest welke het hergebruiken waard zijn. Jij bepaalt wat je bewaart.",
+    "HERO_COST": "Ongeveer {{tokens}} tokens van je {{provider}}-abonnement, plus de context die de CLI toevoegt.",
+    "HERO_CTA": "Vind mijn beste prompts",
+    "SCANNING": "{{provider}} leest je prompts. Dit kan een paar minuten duren.",
+    "PICKS_TITLE": "{{count}} prompts om te bewaren",
+    "PICKS_NONE": "Deze keer geen herbruikbare prompts gevonden. Je kunt nog steeds elke prompt uit de lijst hieronder bewaren.",
+    "SAVE_SELECTED": "{{count}} in archief bewaren",
+    "SAVE": "Bewaren",
+    "SAVED": "Bewaard",
+    "CLOSE": "Sluiten",
+    "SEARCH_HISTORY": "Zoek in je geschiedenis…",
+    "LOAD_MORE": "Meer laden",
+    "HISTORY_EMPTY": "Geen {{provider}}-prompts gevonden op deze computer.",
+    "NO_MATCH": "Geen prompt komt overeen met je zoekopdracht.",
+    "HISTORY_ERROR": "Kan de geschiedenis niet lezen.",
+    "SCAN_ERROR": "De scan is niet voltooid. Controleer of {{provider}} is geïnstalleerd en aangemeld en probeer het opnieuw.",
+    "RETRY": "Opnieuw proberen",
+    "ARCHIVE_EMPTY_TITLE": "Je archief is leeg",
+    "ARCHIVE_EMPTY_BODY": "Bewaar de prompts die je het meest gebruikt en vind ze hier terug.",
+    "OPEN_HISTORY": "Kiezen uit geschiedenis",
+    "SAVE_PARTIAL": "{{saved}} van {{total}} prompts bewaard. Probeer het opnieuw voor de rest.",
+    "SAVE_IN": "Bewaren in",
+    "ORIGINAL": "Oorspronkelijke taal",
+    "TRANSLATE": "Vertalen",
+    "TRANSLATING_SHORT": "Vertalen…",
+    "TRANSLATING": "{{provider}} vertaalt de gekozen prompts.",
+    "TRANSLATE_ERROR": "De vertaling is niet voltooid. De tekst staat nog in de oorspronkelijke taal."
+  },
+  "TOKEN_SLAYER": {
+    "Used": "Context {{pct}}% gebruikt",
+    "Run": "klik om {{command}} uit te voeren",
+    "Auto on": "bewaakt alle agents in deze workspace, /compact bij {{threshold}}%. Klik om uit te zetten",
+    "Auto off": "uit in deze workspace. Klik om alle agents te bewaken",
+    "Sent": "Token Slayer: /compact verstuurd bij {{pct}}% context",
+    "Hint": "Verstuurt aan het einde van een beurt /compact naar Claude Code en Codex als de context de drempel passeert",
+    "Threshold": "Contextdrempel"
   }
 }

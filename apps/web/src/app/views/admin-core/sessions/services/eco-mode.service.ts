@@ -38,9 +38,6 @@ export class EcoModeService {
    */
   private readonly _enabledSessions = signal<Set<string>>(new Set());
 
-  /** Whether any session has eco active. */
-  readonly hasActiveSession = computed(() => this.available() && (this.enabled() || this._enabledSessions().size > 0));
-
   private get api(): any {
     return (window as any).promptops;
   }
@@ -110,44 +107,10 @@ export class EcoModeService {
     return newState;
   }
 
-  /** Toggle eco mode for a specific session. Only works when global is ON. */
-  async toggleSession(sessionId: string): Promise<void> {
-    if (!this.enabled()) return;
-
-    const disabled = new Set(this._disabledSessions());
-    if (disabled.has(sessionId)) {
-      // Re-enable eco for this session
-      disabled.delete(sessionId);
-      this._disabledSessions.set(disabled);
-      if (this.isDesktop) {
-        await this.injectInstruction(sessionId, ECO_INSTRUCTIONS[this.level()]);
-      }
-    } else {
-      // Disable eco for this session
-      disabled.add(sessionId);
-      this._disabledSessions.set(disabled);
-      if (this.isDesktop) {
-        await this.injectInstruction(sessionId, DEACTIVATE_INSTRUCTION);
-      }
-    }
-
-    this.persist();
-  }
-
   /** Set intensity level. */
   setLevel(level: EcoLevel): void {
     this.level.set(level);
     this.persist();
-  }
-
-  /** Get the eco instruction for the current level. */
-  getInstruction(): string {
-    return ECO_INSTRUCTIONS[this.level()];
-  }
-
-  /** Get the current eco level for passing to sub-agent spawn. */
-  getSpawnEcoLevel(): EcoLevel | undefined {
-    return this.available() && this.enabled() ? this.level() : undefined;
   }
 
   // Modal bridge

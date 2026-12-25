@@ -1828,12 +1828,6 @@ export class IntentModalComponent implements OnInit {
     this.modal.dismiss();
   }
 
-  /** Discard everything and close — only when there is nothing executing. */
-  discardAndClose(): void {
-    this.intentService.hardReset();
-    this.modal.dismiss();
-  }
-
   startNewIntent(): void {
     this.intentService.hardReset();
     this.intentText = '';

@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, effect, inject, OnDestroy, signal, computed, viewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, effect, inject, OnDestroy, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { NgbModal, NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { CommandActionModalComponent } from '../../views/admin-core/sessions/command-action-modal/command-action-modal.component';
@@ -18,7 +18,8 @@ import { Subscription, of } from 'rxjs';
 import { VersionService } from '@core/services/version.service';
 import { DesktopUpdateService } from '@core/services/desktop-update.service';
 import { SmartActionService } from '../../views/admin-core/sessions/services/smart-action.service';
-import { EcoModeService, EcoLevel } from '../../views/admin-core/sessions/services/eco-mode.service';
+import { TokenSlayerService } from '../../views/admin-core/sessions/services/token-slayer.service';
+import { EcoModeService } from '../../views/admin-core/sessions/services/eco-mode.service';
 import { APP_VERSION } from '@environment/version';
 import { getActiveSession } from '@/store/sessions/session.selectors';
 import { getSessionTokenStats } from '@/store/token-efficiency/token-efficiency.selectors';
@@ -107,6 +108,19 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
           @if (ecoMode()) {
             <span class="eco-badge">{{ 'BOTTOM_BAR.On' | translate }}</span>
           }
+        </button>
+      }
+
+      <!-- Token Slayer (built-in plugin): one switch for every agent of the workspace -->
+      @if (tokenSlayer.available() && inSession() && activeSessionId(); as sid) {
+        @let guarding = tokenSlayer.isGuarding(sid);
+        @let slayerTip = (guarding ? 'TOKEN_SLAYER.Auto on' : 'TOKEN_SLAYER.Auto off') | translate: { threshold: tokenSlayer.threshold() };
+        <button type="button" class="slayer-btn" role="switch" [class.active]="guarding" [attr.aria-checked]="guarding"
+                [title]="slayerTip" [attr.aria-label]="'Token Slayer: ' + slayerTip" (click)="tokenSlayer.toggleGuard(sid)">
+          <iconify-icon icon="lucide:swords" width="12"></iconify-icon>
+          Token Slayer
+          @if (guarding) { <span class="slayer-count">{{ tokenSlayer.watchedCount(sid) }}</span> }
+          <span class="slayer-switch" aria-hidden="true"></span>
         </button>
       }
 
@@ -798,7 +812,7 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
     .update-dot {
       width: 5px; height: 5px; border-radius: var(--po-radius-pill);
       background: var(--po-accent);
-      animation: pulse-dot 2s steps(4) infinite;
+      animation: pulse-dot 2s var(--po-blink-easing, steps(4)) infinite;
     }
     @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 
@@ -1257,6 +1271,28 @@ const OPTIMIZATION_META: Record<string, { name: string; icon: string; descriptio
       letter-spacing: 0.06em;
     }
 
+    /* TOKEN SLAYER SWITCH */
+    .slayer-btn {
+      display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+      height: 100%; padding: 0 var(--po-space-3);
+      border: none; border-left: 1px solid var(--po-border-subtle); background: transparent;
+      color: var(--po-text-secondary); font-size: var(--po-text-xs); font-weight: var(--po-weight-semibold);
+      white-space: nowrap; cursor: pointer;
+    }
+    .slayer-btn:hover { background: var(--po-bg-3); color: var(--po-text-primary); }
+    .slayer-btn.active { color: var(--po-text-primary); }
+    .slayer-count { font-variant-numeric: tabular-nums; color: var(--po-text-secondary); }
+    .slayer-switch {
+      position: relative; width: 20px; height: 11px; border-radius: 6px;
+      background: var(--po-border-strong); transition: background 0.15s;
+    }
+    .slayer-switch::after {
+      content: ''; position: absolute; top: 2px; left: 2px; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--po-bg-1, #fff); transition: transform 0.15s;
+    }
+    .slayer-btn.active .slayer-switch { background: var(--po-text-secondary); }
+    .slayer-btn.active .slayer-switch::after { transform: translateX(9px); }
+
     /* ECO MODAL */
     .eco-modal { width: 640px; max-height: none; overflow-y: visible; }
     .eco-body { padding: 0; }
@@ -1413,6 +1449,7 @@ export class BottomBarComponent implements OnDestroy {
   desktopUpdate = inject(DesktopUpdateService);
   smartActionService = inject(SmartActionService);
   ecoService = inject(EcoModeService);
+  protected tokenSlayer = inject(TokenSlayerService);
   // Minimal: header controls relocated into the bottom bar.
   /** True inside the desktop shell: the locked "Connect mobile" entry shows only there. */
   readonly isDesktop = !!(window as { promptops?: unknown }).promptops;
@@ -1552,16 +1589,6 @@ export class BottomBarComponent implements OnDestroy {
 
   fmtPct(n: number): string { return n.toFixed(1); }
 
-  /** Provider prompt cache: real data from the provider, not a PromptOps saving. */
-  cacheTooltip(): string {
-    const st = this.stats();
-    if (!st) return '';
-    const parts = [`Provider prompt cache: ${this.fmtNum(st.cacheReadTokens ?? 0)} input tokens read from cache`];
-    if ((st.cacheSavedUsd ?? 0) > 0) parts.push(`~$${st.cacheSavedUsd!.toFixed(2)} discount applied by the provider`);
-    if ((st.costUsd ?? 0) > 0) parts.push(`~$${st.costUsd!.toFixed(2)} list-price cost`);
-    if ((st.coldResumeCount ?? 0) > 0) parts.push(`${st.coldResumeCount} resume(s) after cache expiry re-wrote ${this.fmtNum(st.coldResumeTokens ?? 0)} tokens`);
-    return parts.join(' · ');
-  }
   fmtExact(n: number): string { return n.toLocaleString('en-US'); }
 
   srcPct(val: number): string {
@@ -1652,13 +1679,6 @@ export class BottomBarComponent implements OnDestroy {
         break;
       }
     }
-  }
-
-  /** name and description are translation keys: shown untranslated they read "BOTTOM_BAR.ENGINES…". */
-  chipTooltip(opt: OptimizationEntry): string {
-    const saved = opt.analytics?.tokensSaved;
-    const savedLine = saved ? ` · -${this.fmtNum(saved)} tok` : '';
-    return `${this.translate.instant(opt.name)}${savedLine}\n${this.translate.instant(opt.description)}`;
   }
 
   barW(saved: number): number {

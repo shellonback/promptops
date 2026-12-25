@@ -160,7 +160,11 @@ const SESSIONS_SEEN_KEY = 'promptops_sessions_seen_v1';
 
 export function writeSessionsCache(sessions: SessionSummary[]): void {
   try {
-    localStorage.setItem(SESSIONS_CACHE_KEY, JSON.stringify(sessions));
+    // Live fields are dropped on read anyway: leaving them out here means an
+    // unchanged list is not written again at every poll (measured: 1,300 writes
+    // and 130 MB on disk in less than 5 hours).
+    const json = JSON.stringify(sessions.map((s) => ({ ...s, status: 'idle', pendingInteractionCount: 0 })));
+    if (localStorage.getItem(SESSIONS_CACHE_KEY) !== json) localStorage.setItem(SESSIONS_CACHE_KEY, json);
     if (sessions.length > 0) localStorage.setItem(SESSIONS_SEEN_KEY, '1');
   } catch { /* quota/serialization issues are non-critical */ }
 }

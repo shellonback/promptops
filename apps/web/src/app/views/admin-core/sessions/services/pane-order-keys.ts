@@ -8,7 +8,6 @@
  * locks and agent order (sub-agent.service.ts).
  */
 export const PANE_ORDER_V2_KEY = 'promptops_sa_pane_order_v2';
-export const PANE_ORDER_LEGACY_KEY = 'promptops_sa_pane_order';
 /** Key of the main/lead tile. */
 export const MAIN_PANE_KEY = '@main';
 const MAX_SESSIONS = 400;

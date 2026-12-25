@@ -101,15 +101,6 @@ export class AgentWorktreeService {
   }
 
   /**
-   * Worktree chosen for a terminal, or null if it works in the session
-   * folder. Null `agent` = main. Loads the list the first time it is needed.
-   */
-  selectedFor(sessionId: string, agent: SubAgent | null | undefined, root: string | undefined): GitWorktree | null {
-    const at = this.locate(sessionId, agent, root);
-    return at?.specific ? at.wt : null;
-  }
-
-  /**
    * Where a terminal really works. `specific` = a worktree chosen on purpose:
    * in the main checkout it is just the session's current branch.
    */

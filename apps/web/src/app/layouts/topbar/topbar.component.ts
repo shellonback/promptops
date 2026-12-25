@@ -23,9 +23,7 @@ import {
   NgbTooltipModule,
 } from "@ng-bootstrap/ng-bootstrap";
 import { Store } from "@ngrx/store";
-import { appData, languages } from "./data";
 import { SimplebarAngularModule } from "simplebar-angular";
-import { splitArray } from "@core/helper/utils";
 import { User } from "@core/models/user";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { SwalService } from "@core/services/swal.service";
@@ -431,8 +429,6 @@ interface TopbarSearchGroup {
   `,
 })
 export class TopbarComponent implements OnInit, OnDestroy {
-  languageList = languages;
-  appsChunks = splitArray(appData, 3);
 
   /** UI style: minimal is the default, the switcher overrides it
    *  (saved in the local profile as ui_preferences.ui_style). */

@@ -963,7 +963,7 @@ fn project_marker(dir: &Path) -> Option<String> {
 
 /// fs:scan-projects — immediate children of `path` that are projects (git repo
 /// or manifest). Used by the "folder of projects" import → folder + workspace.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn fs_scan_projects(path: String) -> Result<ScanProjectsResponse, String> {
     let root = resolve_single(&path);
     let root_str = root.to_string_lossy().into_owned();

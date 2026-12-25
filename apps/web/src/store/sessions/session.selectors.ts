@@ -26,16 +26,6 @@ export const getActiveSessionInteractions = createSelector(
   },
 );
 
-export const getAllPendingInteractionsCount = createSelector(
-  getSessionsState,
-  (state) => state.sessions.reduce((sum, s) => sum + s.pendingInteractionCount, 0),
-);
-
-export const getProfiles = createSelector(
-  getSessionsState,
-  (state) => state.profiles,
-);
-
 export const getSessionsLoading = createSelector(
   getSessionsState,
   (state) => state.loading,
@@ -51,11 +41,6 @@ export const getSessionsListLoadFailed = createSelector(
   (state) => state.listLoadFailed,
 );
 
-export const getSessionsError = createSelector(
-  getSessionsState,
-  (state) => state.error,
-);
-
 export const getWaitingInputSessionsCount = createSelector(
   getSessionsState,
   (state) => state.sessions.filter((s) => s.status === 'waiting_input' || s.pendingInteractionCount > 0).length,
@@ -66,12 +51,3 @@ export const getSessionsByWorkspaceId = (workspaceId: string) =>
     getSessionsState,
     (state) => state.sessions.filter((s) => s.workspaceId === workspaceId),
   );
-
-// Sessions that are not bound to any workspace (workspace_id IS NULL).
-// Global counterpart of the per-component `standaloneSessions()` computed in
-// session-sidebar.component — exposed at store level so effects and guards
-// can reason about standalone-only sessions consistently.
-export const getStandaloneSessions = createSelector(
-  getSessionsState,
-  (state) => state.sessions.filter((s) => !s.workspaceId),
-);

@@ -58,9 +58,9 @@ export class QuickAccessComponent implements OnInit, OnDestroy {
   private quickAccessService = inject(QuickAccessService);
   protected sessionService = inject(SessionService);
   private workspaceApi = inject(WorkspaceApiService);
-  private router = inject(Router);
   private appRef = inject(ApplicationRef);
   private document = inject(DOCUMENT);
+  private router = inject(Router);
   private store = inject(Store);
 
   @ViewChild('sessionPickerTpl') sessionPickerTpl!: TemplateRef<any>;
@@ -123,12 +123,6 @@ export class QuickAccessComponent implements OnInit, OnDestroy {
   openTarget(shortcut: MenuShortcutInterface): void {
     if (!shortcut.target_id || (shortcut.type !== 'session' && shortcut.type !== 'workspace')) return;
     void openSessionTarget(this.router, this.store, shortcut.type, shortcut.target_id);
-  }
-
-  navigateToPrompt(shortcut: MenuShortcutInterface): void {
-    if (!this.editMode()) {
-      this.router.navigate(['/admin/prompt-library', shortcut.prompt_id]);
-    }
   }
 
   onDrop(event: CdkDragDrop<MenuShortcutInterface[]>): void {
@@ -197,10 +191,4 @@ export class QuickAccessComponent implements OnInit, OnDestroy {
     this.editingShortcutId.set(null);
   }
 
-  getEditingShortcutIcon(): string {
-    const id = this.editingShortcutId();
-    if (!id) return 'ti-bolt';
-    const shortcut = this.shortcuts().find((s) => s.id === id);
-    return shortcut?.icon ?? 'ti-bolt';
-  }
 }

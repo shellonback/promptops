@@ -8,6 +8,7 @@ import { InteractionService } from './interaction.service';
 import { SubAgentService } from './sub-agent.service';
 import { AgentWorktreeService } from './agent-worktree.service';
 import { SessionTokenStats } from '../../../../../store/token-efficiency/token-efficiency.state';
+import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
 import { UiStyleService } from '../../../../core/services/ui-style.service';
 
 export interface HookEvent {
@@ -233,6 +234,8 @@ export class ClaudeHookService implements OnDestroy {
     // Minimal UI only — classic is frozen.
     this.unsubscribeCtxPressure = this.sessionService.onTokenContextPressure((data) => {
       if (this.uiStyle.style() !== 'minimal' || !this.compactSuggestions()) return;
+      // Token Slayer handles a full context by itself: one voice, not two.
+      if (this.injector.get(BuiltinPluginsService).isOn('token-slayer')) return;
       // Only for the session on screen: the CTA acts on what the user sees.
       if (!this.isViewingSession(data.sessionId)) return;
       // Shown: the main process starts the cooldown only now, so a session that
@@ -298,13 +301,6 @@ export class ClaudeHookService implements OnDestroy {
       if (entry.timeout !== null) clearTimeout(entry.timeout);
     });
     this.autoDismissTimers.clear();
-  }
-
-  /** Toggle auto-navigation on/off */
-  toggleAutoNavigate(): void {
-    const newVal = !this.autoNavigate();
-    this.autoNavigate.set(newVal);
-    localStorage.setItem(AUTO_NAV_KEY, String(newVal));
   }
 
   /** Set toast auto-dismiss duration (clamped) — applies to new toasts only */

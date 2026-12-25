@@ -91,7 +91,7 @@ const QUICK_KEYS: { label: string; title: string; seq: string }[] = [
     .arm-title small { font-family: var(--arm-mono); font-size: 0.66rem; color: var(--arm-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: lowercase; }
     .arm-dot { width: 7px; height: 7px; border-radius: 1px; flex: none; }
     .d-waiting { background: var(--po-warning, #d29922); } .d-error { background: var(--po-error, #f85149); }
-    .d-idle { background: var(--arm-accent); } .d-working { background: var(--po-success, #3fb950); animation: arm-pulse 1.6s ease-in-out infinite; }
+    .d-idle { background: var(--arm-accent); } .d-working { background: var(--po-success, #3fb950); animation: arm-pulse 1.6s var(--po-blink-easing, steps(4)) infinite; }
     @keyframes arm-pulse { 50% { opacity: .35; } }
     .arm-nav { display: flex; align-items: center; gap: 2px; }
     .arm-pos { font-family: var(--arm-mono); font-size: 0.66rem; color: var(--arm-muted); font-variant-numeric: tabular-nums; min-width: 34px; text-align: center; }
@@ -313,7 +313,7 @@ export class AgentReplyModalComponent implements AfterViewInit, OnDestroy {
     };
     this.unsubOutput = kind === 'session'
       ? this.sessions.onSessionOutput((ev) => { if (ev.sessionId === id && this.attached?.id === id) push(ev.data, ev.endOffset); })
-      : this.subAgents.onSubAgentOutput((ev) => { if (ev.subAgentId === id && this.attached?.id === id) push(ev.data); });
+      : this.subAgents.onSubAgentOutput((ev) => { if (ev.subAgentId === id && this.attached?.id === id) push(ev.data, ev.endOffset); }, id);
 
     let data = '';
     let cols: number | undefined;
@@ -325,7 +325,7 @@ export class AgentReplyModalComponent implements AfterViewInit, OnDestroy {
         ok = r.ok; data = r.data; cols = r.cols; rows = r.rows; replayEnd = r.endOffset ?? 0;
       } else {
         const r = await this.subAgents.getReplay(id);
-        data = r.data; cols = r.cols; rows = r.rows;
+        data = r.data; cols = r.cols; rows = r.rows; replayEnd = r.endOffset ?? 0;
       }
     } catch { ok = false; }
     if (seq !== this.attachSeq || this.xterm !== term) return;
@@ -333,7 +333,7 @@ export class AgentReplyModalComponent implements AfterViewInit, OnDestroy {
     if (!ok) this.unavailable.set(true);
     term.write(data, () => {
       replayed = true;
-      // Sessions: chunks already inside the replay (offset) are not rewritten. For sub-agents the bridge already drops them.
+      // Chunks already inside the replay (offset) are not rewritten.
       for (const q of queued) if (!replayEnd || q.end === undefined || q.end > replayEnd) term.write(q.text);
       queued.length = 0;
       term.scrollToBottom();

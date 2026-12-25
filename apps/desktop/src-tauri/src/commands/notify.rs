@@ -43,16 +43,6 @@ fn label_store() -> &'static Mutex<NotifyLabels> {
     LABELS.get_or_init(|| Mutex::new(NotifyLabels::default()))
 }
 
-/// Title for an input request.
-pub fn input_title() -> String {
-    label_store().lock().input.clone()
-}
-
-/// Title for a human action request.
-pub fn action_title() -> String {
-    label_store().lock().action.clone()
-}
-
 /// Updated by `on_window_event` in lib.rs.
 pub fn set_window_focused(focused: bool) {
     WINDOW_FOCUSED.store(focused, Ordering::Relaxed);
@@ -137,37 +127,10 @@ pub fn set_pending_badge(app: &AppHandle, count: usize) {
     }
 }
 
-/// Called by the InteractionManager as soon as it creates a pending request.
-///
-/// `pending` is the total of pending requests AFTER this one: the badge must
-/// reflect the real state, not increment blindly.
-pub fn on_interaction_created(
-    app: &AppHandle,
-    title: &str,
-    prompt: &str,
-    pending: usize,
-    session_id: &str,
-) {
-    set_pending_badge(app, pending);
-    crate::commands::tray::refresh(app);
-    notify_if_unfocused(app, title, &truncate(prompt, 140), Some(session_id));
-}
-
 /// Call when a request is resolved or expires.
 pub fn on_pending_changed(app: &AppHandle, pending: usize) {
     set_pending_badge(app, pending);
     crate::commands::tray::refresh(app);
-}
-
-/// A notification body is not a terminal: we truncate, without splitting
-/// multibyte characters.
-fn truncate(text: &str, max: usize) -> String {
-    let trimmed = text.trim();
-    if trimmed.chars().count() <= max {
-        return trimmed.to_string();
-    }
-    let cut: String = trimmed.chars().take(max).collect();
-    format!("{cut}…")
 }
 
 /// notify:native — explicit notification requested by the renderer.
@@ -211,24 +174,5 @@ pub fn notify_set_labels(input: Option<String>, action: Option<String>) {
         .filter(|s| !s.is_empty())
     {
         labels.action = text;
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::truncate;
-
-    #[test]
-    fn truncate_keeps_short_text() {
-        assert_eq!(truncate("  hello  ", 10), "hello");
-    }
-
-    #[test]
-    fn truncate_cuts_on_char_boundary() {
-        // 'à' is multibyte: cutting at a byte boundary would split the string.
-        let text = "à".repeat(200);
-        let out = truncate(&text, 5);
-        assert_eq!(out.chars().count(), 6); // 5 + ellipsis
-        assert!(out.ends_with('…'));
     }
 }

@@ -827,6 +827,19 @@ impl SessionManager {
         Some(bytes[start..].to_vec())
     }
 
+    /// Bytes of the main terminal's screen and the grid they are drawn on; None when
+    /// the session has no live terminal.
+    pub(crate) fn live_screen(&self, session_id: &str) -> Option<(Vec<u8>, u16, u16)> {
+        let buffer = {
+            let guard = self.state.lock();
+            let session = guard.sessions.get(session_id).filter(|s| s.has_terminal)?;
+            session.pty.as_ref()?.buffer.clone()
+        };
+        let buf = buffer.lock();
+        let (cols, rows) = buf.vt.dims();
+        Some((buf.data.clone(), cols, rows))
+    }
+
     fn replay_payload(&self, session_id: &str) -> Result<Vec<u8>, String> {
         let raw = |(bytes, end_offset): (Vec<u8>, u64)| {
             let mut payload = Vec::with_capacity(8 + bytes.len());
@@ -4276,7 +4289,8 @@ pub(crate) fn account_mismatch(
 /// session:account-check — does the conversation belong to an account other
 /// than the one the next resume would use? A claude conversation lives in the
 /// account's config dir: it cannot be reopened on another one.
-#[tauri::command]
+/// Off the main thread: it looks for the transcript in every project folder.
+#[tauri::command(async)]
 pub fn session_account_check(
     manager: tauri::State<'_, Arc<SessionManager>>,
     session_id: String,
@@ -4599,7 +4613,7 @@ fn create_session(
     Ok(summary)
 }
 
-fn provider_home_for_config(
+pub(crate) fn provider_home_for_config(
     provider: &str,
     provider_account_id: Option<Option<String>>,
 ) -> Option<String> {
@@ -7439,14 +7453,6 @@ fn api_destroy_sync(auth: &AuthSnapshot, db_id: &str) {
     }
 }
 
-/// `sessions.delete` — fire-and-forget (internal thread).
-#[allow(dead_code)]
-fn api_destroy(auth: &AuthSnapshot, db_id: &str) {
-    let auth = auth.clone();
-    let db_id = db_id.to_string();
-    std::thread::spawn(move || api_destroy_sync(&auth, &db_id));
-}
-
 /// `sessions.persist` — batch save (the store upserts by id or name). BLOCKING.
 fn api_persist(auth: &AuthSnapshot, sessions: JsonValue) -> bool {
     let body = serde_json::json!({ "sessions": sessions });
@@ -8045,6 +8051,12 @@ pub(crate) fn apply_terminal_env(cmd: &mut portable_pty::CommandBuilder) {
     }
     if std::env::var("LANG").is_err() {
         cmd.env("LANG", "en_US.UTF-8");
+    }
+    // Claude Code wraps every redraw in a synchronized frame (DEC 2026) only in
+    // the terminals it recognizes. xterm.js 6 supports it but does not answer
+    // XTVERSION: without this variable, half-drawn frames were visible.
+    if std::env::var_os("CLAUDE_CODE_FORCE_SYNC_OUTPUT").is_none() {
+        cmd.env("CLAUDE_CODE_FORCE_SYNC_OUTPUT", "1");
     }
 }
 

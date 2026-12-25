@@ -12,8 +12,8 @@
     </div>
     <div class="cm-body">
       <div class="cm-host cm-host-live">
-        @if (frameSrc(); as src) {
-          <img class="cm-frame" [src]="src" [alt]="'BROWSER_PAGE.Your chrome window' | translate" draggable="false" />
+        @if (hasFrame()) {
+          <img #mirrorImg class="cm-frame" [alt]="'BROWSER_PAGE.Your chrome window' | translate" draggable="false" />
         } @else if (windowStatus()) {
           <div class="cm-empty cm-empty-col">
             <i class="ti" [class.ti-lock]="windowStatus()!.permission" [class.ti-browser-off]="!windowStatus()!.permission"></i>
@@ -30,7 +30,7 @@
           <div class="cm-empty"><i class="ti ti-loader-2 cm-spin"></i> {{ 'BROWSER_PAGE.Capturing' | translate }}</div>
         }
       </div>
-      @if (windowStatus() && frameSrc()) {
+      @if (windowStatus() && hasFrame()) {
         <div class="cm-error"><i class="ti ti-alert-triangle"></i> {{ windowStatus()!.message }}</div>
       }
     </div>
@@ -144,8 +144,8 @@
            (mousemove)="onMouseMove($event)" (mousedown)="onMouseDown($event)" (mouseup)="onMouseUp($event)"
            (wheel)="onWheel($event)" (contextmenu)="onContextMenu($event)"
            (keydown)="onKey($event)" (keyup)="onKey($event)">
-        @if (frameSrc(); as src) {
-          <img #mirrorImg class="cm-frame" [src]="src" [alt]="'BROWSER_PAGE.Mirror alt' | translate" draggable="false" />
+        @if (hasFrame()) {
+          <img #mirrorImg class="cm-frame" [alt]="'BROWSER_PAGE.Mirror alt' | translate" draggable="false" />
         } @else if (mirrorId()) {
           <div class="cm-empty"><i class="ti ti-loader-2 cm-spin"></i> {{ 'BROWSER_PAGE.First frame' | translate }}</div>
         } @else {

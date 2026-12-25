@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { EMPTY, from, of, forkJoin, merge } from 'rxjs';
+import { EMPTY, firstValueFrom, from, of, forkJoin, merge } from 'rxjs';
 import { map, switchMap, catchError, withLatestFrom, debounceTime, filter, groupBy, mergeMap, tap, finalize } from 'rxjs/operators';
 import { isDataError } from '../../app/core/data/data-backend';
 import {
@@ -45,6 +45,7 @@ import { SwalService } from '../../app/core/services/swal.service';
 import { SubAgentStashService } from '../../app/views/admin-core/sessions/services/sub-agent-stash.service';
 import { SessionAccountGuardService } from '../../app/views/admin-core/sessions/services/session-account-guard.service';
 import { TodoStoreService } from '../../app/views/admin-core/sessions/services/todo-store.service';
+import { purgeAgentOrder } from '../../app/views/admin-core/sessions/services/agent-order-storage';
 import { purgeBenchStorage, purgeLockStorage } from '../../app/views/admin-core/sessions/services/sub-agent-bench-storage';
 import { DesktopSessionApiService } from '../../app/views/admin-core/sessions/services/desktop-session-api.service';
 import { SessionHistoryService } from '../../app/views/admin-core/sessions/services/session-history.service';
@@ -286,6 +287,8 @@ export class SessionEffects {
             try {
               await this.sessionService.destroySession(sessionId);
             } catch { /* already gone */ }
+            // After the agents close, since they rewrite the order while leaving.
+            if (session) purgeAgentOrder(session);
           }
 
           // Delete from local store by ID only — never fall back to name-based
@@ -640,26 +643,35 @@ export class SessionEffects {
    * Updates the session's deviceWorkspace.status to 'invalid_path' if the path doesn't exist.
    */
   private async validateSessionPaths(sessions: SessionSummary[]): Promise<void> {
-    for (const session of sessions) {
-      if (session.deviceWorkspace?.localPath && session.deviceWorkspace.status === 'configured') {
-        try {
-          const result = await this.sessionService.validateWorkspacePath(session.deviceWorkspace.localPath);
-          if (!result.valid) {
-            // Update the session in the store with invalid_path status
-            this.store.dispatch(updateSessionSuccess({
-              session: {
-                ...session,
-                deviceWorkspace: {
-                  ...session.deviceWorkspace,
-                  status: 'invalid_path',
-                },
-              },
-            }));
-          }
-        } catch {
-          // Best-effort validation
+    const paths = new Set(sessions
+      .filter((s) => s.deviceWorkspace?.localPath && s.deviceWorkspace.status === 'configured')
+      .map((s) => s.deviceWorkspace!.localPath));
+    for (const path of paths) {
+      // One check per folder, not per session, and not again right after a good one.
+      if (Date.now() - (this.validPaths.get(path) ?? -Infinity) < VALID_PATH_TTL_MS) continue;
+      try {
+        const result = await this.sessionService.validateWorkspacePath(path);
+        if (result.valid) {
+          this.validPaths.set(path, Date.now());
+          continue;
         }
+        this.validPaths.delete(path);
+        // From the store: the list may have changed while checking, and a
+        // session already marked must not be replaced again at every reload.
+        const current = await firstValueFrom(this.store.select(getSessions));
+        for (const session of current) {
+          if (session.deviceWorkspace?.localPath !== path || session.deviceWorkspace.status === 'invalid_path') continue;
+          this.store.dispatch(updateSessionSuccess({
+            session: { ...session, deviceWorkspace: { ...session.deviceWorkspace, status: 'invalid_path' } },
+          }));
+        }
+      } catch {
+        // Best-effort validation
       }
     }
   }
+  /** Folders found valid, with the time of the check. */
+  private readonly validPaths = new Map<string, number>();
 }
+
+const VALID_PATH_TTL_MS = 10_000;

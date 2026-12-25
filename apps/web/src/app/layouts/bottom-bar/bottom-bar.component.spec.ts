@@ -82,19 +82,6 @@ describe('BottomBarComponent workspace commands', () => {
   });
 });
 
-/** The engine chips' tooltip: name and description are translation keys. */
-describe('BottomBarComponent engine chip tooltip', () => {
-  it('shows translated text, not the keys', () => {
-    const proto = BottomBarComponent.prototype as any;
-    const ctx = {
-      fmtNum: proto.fmtNum,
-      translate: { instant: (k: string) => ({ 'K.Name': 'Context Cache', 'K.Desc': 'Repeated reads avoided' } as any)[k] ?? k },
-    };
-    const tip = proto.chipTooltip.call(ctx, { key: 'used_cache', name: 'K.Name', description: 'K.Desc', icon: '', analytics: { tokensSaved: 1500 } });
-    expect(tip).toBe('Context Cache · -1.5K tok\nRepeated reads avoided');
-  });
-});
-
 /** Support has no in-app page in this edition: it opens the project's GitHub issues. */
 describe('BottomBarComponent support link', () => {
   it('opens GitHub issues in the system browser', () => {

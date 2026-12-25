@@ -160,16 +160,6 @@ export class DesktopSessionApiService {
   }
 
   /**
-   * Deletes a session by name.
-   * Used when the live desktop session ID differs from the stored id.
-   */
-  destroyByName(name: string): Observable<boolean> {
-    return call$(this.data, 'sessions.deleteByName', { name }).pipe(
-      map(() => true),
-      catchError(() => of(false)),
-    );
-  }
-
   /** Saves the tab order of a workspace. */
   reorderSessions(workspaceId: string, sessionIds: string[]): Observable<boolean> {
     return call$(this.data, 'sessions.reorder', { workspace_id: workspaceId, session_ids: sessionIds }).pipe(
@@ -207,17 +197,6 @@ export class DesktopSessionApiService {
     return call$(this.data, 'sessions.updateByName', { lookup_name: sessionName, sub_agents: subAgents }).pipe(
       map(() => true),
       catchError(() => of(false)),
-    );
-  }
-
-  /** The stored sub-agents of the session with this name. */
-  getSessionSubAgentsByName(sessionName: string): Observable<any[]> {
-    return scoped$<any[]>(this.data, this.injector, 'sessions.list').pipe(
-      map((list) => {
-        const session = (list ?? []).find((s: any) => s.name === sessionName);
-        return session?.sub_agents ?? [];
-      }),
-      catchError(() => of([])),
     );
   }
 

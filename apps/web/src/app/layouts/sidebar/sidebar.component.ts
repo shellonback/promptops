@@ -12,7 +12,7 @@ import {
 import { basePath } from "@common/constants";
 import { NavigationEnd, Router, RouterModule } from "@angular/router";
 import { Store } from "@ngrx/store";
-import { findAllParent, findMenuItem } from "@core/helper/utils";
+import { findAllParent } from "@core/helper/utils";
 import {
   NgbCollapseModule,
   NgbModal,

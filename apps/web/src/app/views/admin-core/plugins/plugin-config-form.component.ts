@@ -101,14 +101,6 @@ export class PluginConfigFormComponent implements OnChanges {
     }
   }
 
-  /** true if every required field has a value (for secrets: already saved or just typed). */
-  isComplete(): boolean {
-    const cfg = this.config();
-    if (!cfg) return false;
-    return (cfg.fields || []).every((f) => !f.required
-      || (f.type === 'secret' ? cfg.secretsSet.includes(f.key) || !!this.secrets[f.key] : this.values[f.key] !== '' && this.values[f.key] != null));
-  }
-
   async save(): Promise<void> {
     this.saving.set(true);
     this.error.set(null);

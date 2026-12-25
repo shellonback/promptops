@@ -233,6 +233,18 @@ pub fn resolve(
     result_of(model, source, "no-model-in-tail")
 }
 
+/// Tail of the conversation log, empty when it is not found.
+pub(crate) fn conversation_tail(
+    provider: &str,
+    cwd: Option<&str>,
+    provider_session_id: Option<&str>,
+    provider_home: Option<&str>,
+) -> Vec<String> {
+    find_log_file(provider, cwd, provider_session_id, provider_home)
+        .and_then(|file| read_tail_lines(&file, 1024 * 1024).ok())
+        .unwrap_or_default()
+}
+
 /// Last messages written by the USER in the conversation (claude
 /// transcript / codex rollout), from oldest to newest. They feed
 /// the switch handoff: rules given "only in conversation" must

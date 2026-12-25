@@ -312,6 +312,60 @@ fn chrome_binary() -> Option<PathBuf> {
     candidates.into_iter().find(|p| p.exists())
 }
 
+/// Copy of Chrome the agent browser starts from. With the same bundle macOS
+/// considers Chrome "already open": clicking its icon brings the agent browser
+/// back to the front instead of opening the user's Chrome with their profiles.
+/// From another path the two instances are distinct. The copy is an APFS clone
+/// (no extra space), stays signed by Google and is redone when Chrome updates.
+/// `None` = the copy failed: the original Chrome is used.
+#[cfg(target_os = "macos")]
+fn agent_chrome_copy(root: &std::path::Path, binary: &std::path::Path) -> Option<PathBuf> {
+    use std::process::Command;
+    // `…/Google Chrome.app/Contents/MacOS/Google Chrome` → the bundle.
+    let bundle = binary.ancestors().nth(3)?;
+    let out = Command::new("/usr/bin/plutil")
+        .args(["-extract", "CFBundleShortVersionString", "raw", "-o", "-"])
+        .arg(bundle.join("Contents/Info.plist"))
+        .output()
+        .ok()?;
+    let version = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    if !out.status.success()
+        || version.is_empty()
+        || !version.chars().all(|c| c.is_ascii_digit() || c == '.')
+    {
+        return None;
+    }
+    let copies = root.join("chrome-agent-app");
+    let dir = copies.join(&version);
+    let copied = dir
+        .join(bundle.file_name()?)
+        .join(binary.strip_prefix(bundle).ok()?);
+    if copied.is_file() {
+        return Some(copied);
+    }
+    // Copy into a temporary folder: an interrupted copy is never used.
+    let tmp = copies.join(format!("tmp-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp);
+    std::fs::create_dir_all(&tmp).ok()?;
+    let done = Command::new("/bin/cp")
+        .arg("-cR")
+        .arg(bundle)
+        .arg(&tmp)
+        .status()
+        .is_ok_and(|st| st.success());
+    if !done || std::fs::rename(&tmp, &dir).is_err() {
+        let _ = std::fs::remove_dir_all(&tmp);
+        return copied.is_file().then_some(copied);
+    }
+    // Drop the copies of earlier versions.
+    for old in std::fs::read_dir(&copies).into_iter().flatten().flatten() {
+        if old.path() != dir {
+            let _ = std::fs::remove_dir_all(old.path());
+        }
+    }
+    Some(copied)
+}
+
 fn which_on_path(name: &str) -> Option<PathBuf> {
     let path = std::env::var_os("PATH")?;
     std::env::split_paths(&path)
@@ -638,6 +692,15 @@ pub async fn browser_chrome_launch(
     let binary = chrome_binary().ok_or_else(|| {
         "Google Chrome not found — install Chrome or launch it manually with --remote-debugging-port".to_string()
     })?;
+    #[cfg(target_os = "macos")]
+    let binary = {
+        let (root, original) = (browser_data_root(&app), binary.clone());
+        tokio::task::spawn_blocking(move || agent_chrome_copy(&root, &original))
+            .await
+            .ok()
+            .flatten()
+            .unwrap_or(binary)
+    };
     let profile = agent_profile_dir(&app);
     std::fs::create_dir_all(&profile).map_err(|e| e.to_string())?;
     let mut cmd = crate::commands::util_cmd::cmd(&binary);
@@ -2172,11 +2235,13 @@ pub fn browser_window_mirror_stop(
 }
 
 // ── The user's Chrome stays reachable ────────────────────────────────
-// The agent Chrome is the same bundle as the normal Chrome: if it runs alone,
-// for macOS "Google Chrome" is already open and a click on the Dock icon (or
-// `open -a`) activates it, and it has no window in view: nothing opens for
-// the user. So: when the agent Chrome comes to the front without us having
-// just launched it, we bring the user's Chrome forward, starting it as a
+// The agent Chrome normally starts from a copy (`agent_chrome_copy`) and macOS
+// tells the two apart. This is the safety net for when the copy fails or an
+// agent Chrome started from the original is still running: same bundle, so if
+// it runs alone, for macOS "Google Chrome" is already open and a click on the
+// Dock icon (or `open -a`) activates it, and it has no window in view: nothing
+// opens for the user. So: when the agent Chrome comes to the front without us
+// having just launched it, we bring the user's Chrome forward, starting it as a
 // separate instance if it is not running.
 
 static AGENT_LAUNCHED_AT: AtomicU64 = AtomicU64::new(0);
@@ -2217,7 +2282,8 @@ fn open_user_chrome(app: &tauri::AppHandle) -> Result<(), String> {
                     .any(|a| a.to_string_lossy().starts_with(&prefix))
         })
         .and_then(|p| p.exe().map(PathBuf::from));
-    let Some(exe) = agent_exe.or_else(chrome_binary) else {
+    // The real app first: the agent browser runs from a copy, never to be opened for the user.
+    let Some(exe) = chrome_binary().or(agent_exe) else {
         return Err("Google Chrome not found".to_string());
     };
     let user_pid = sys
@@ -2420,6 +2486,28 @@ mod trust_tests {
 #[cfg(test)]
 mod mirror_event_tests {
     use super::MirrorEvent;
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn the_agent_chrome_runs_from_its_own_copy() {
+        let root = std::env::temp_dir().join(format!("po-chrome-copy-{}", std::process::id()));
+        let bundle = root.join("Fake Chrome.app");
+        let binary = bundle.join("Contents/MacOS/Fake Chrome");
+        std::fs::create_dir_all(binary.parent().unwrap()).unwrap();
+        std::fs::write(&binary, "x").unwrap();
+        let set_version = |v: &str| {
+            let plist = format!("<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleShortVersionString</key><string>{v}</string></dict></plist>");
+            std::fs::write(bundle.join("Contents/Info.plist"), plist).unwrap();
+        };
+        set_version("1.0");
+        let first = super::agent_chrome_copy(&root, &binary).unwrap();
+        assert!(first.is_file() && first != binary);
+        assert_eq!(super::agent_chrome_copy(&root, &binary).unwrap(), first);
+        set_version("2.0");
+        let second = super::agent_chrome_copy(&root, &binary).unwrap();
+        assert!(second.is_file() && second != first && !first.exists());
+        let _ = std::fs::remove_dir_all(&root);
+    }
 
     #[test]
     fn a_frame_reaches_the_webapp_with_camel_case_fields() {

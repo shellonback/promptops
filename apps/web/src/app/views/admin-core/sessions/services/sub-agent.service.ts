@@ -1,8 +1,9 @@
+import { LiveTerminalPool } from '../live-terminal/live-terminal-pool.service';
 import { agentOrderKeys, orderAgents, rememberAgentOrder } from './agent-display-order';
 import { Injectable, inject, signal, computed, effect, untracked } from '@angular/core';
 import { OrgPolicyService } from '@core/services/org-policy.service';
 import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
-import { firstValueFrom, filter, take, timeout } from 'rxjs';
+import { Subject, firstValueFrom, filter, take, timeout } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Actions, ofType } from '@ngrx/effects';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -18,6 +19,7 @@ import { wakeSession, wakeSessionFailure, wakeSessionSuccess } from '../../../..
 import { SessionSummary } from '../../../../../store/sessions/session.state';
 
 /** localStorage key prefix for per-session benched sub-agent identities. */
+import { AGENT_ORDER_KEY_PREFIX, touchAgentOrder } from './agent-order-storage';
 import { BENCHED_SUB_AGENTS_KEY_PREFIX, LOCKED_SUB_AGENTS_KEY_PREFIX } from './sub-agent-bench-storage';
 
 /**
@@ -96,6 +98,8 @@ export interface SubAgent {
   id: string;
   role: string;
   title: string;
+  /** Name chosen by the user: panes show it instead of the prompt. */
+  titleCustom?: boolean;
   parentSessionId: string;
   sessionId: string;
   status: SubAgentStatus;
@@ -272,6 +276,8 @@ export function mergeArchivedEntries(
  */
 /** Pane replay; with `vtSnapshot` the data is the host screen picture at `cols`×`rows`. */
 export interface SubAgentReplay {
+  /** Absolute PTY offset that `data` reaches. */
+  endOffset?: number;
   data: string;
   vtSnapshot: boolean;
   cols?: number;
@@ -311,6 +317,7 @@ export class SubAgentService {
   suggestions = signal<SubAgentSuggestion[]>([]);
 
   /** Active sub-agents for the active session */
+  private readonly terminalPool = inject(LiveTerminalPool);
   activeSubAgents = signal<SubAgent[]>([]);
 
   /** Max sub-agents allowed on the bench (panchinari) — they stay active. */
@@ -636,7 +643,15 @@ export class SubAgentService {
 
   private orderStorageKeys(parentSessionId: string): string[] {
     return this.benchCandidateKeys(parentSessionId).map(key =>
-      key.replace(BENCHED_SUB_AGENTS_KEY_PREFIX, 'promptops_agent_order_v1_'));
+      key.replace(BENCHED_SUB_AGENTS_KEY_PREFIX, AGENT_ORDER_KEY_PREFIX));
+  }
+
+  /** Orders already dated in this run: reads are frequent, the date is not. */
+  private touchedOrders = new Set<string>();
+  private touchOrder(key: string): void {
+    if (this.touchedOrders.has(key)) return;
+    this.touchedOrders.add(key);
+    touchAgentOrder(key);
   }
 
   private readAgentOrder(parentSessionId: string): string[] | null {
@@ -645,7 +660,10 @@ export class SubAgentService {
       if (cached) return cached;
       try {
         const value = JSON.parse(localStorage.getItem(key) ?? 'null');
-        if (Array.isArray(value) && value.every(item => typeof item === 'string')) return value;
+        if (Array.isArray(value) && value.every(item => typeof item === 'string')) {
+          this.touchOrder(key);
+          return value;
+        }
       } catch { /* A corrupt cache must not prevent loading the session. */ }
     }
     return null;
@@ -659,6 +677,7 @@ export class SubAgentService {
     for (const key of this.orderStorageKeys(parentSessionId)) {
       if (JSON.stringify(this.orderCache.get(key)) === serialized) continue;
       this.orderCache.set(key, stable);
+      this.touchOrder(key);
       try { localStorage.setItem(key, serialized); } catch { /* Keep memory fallback. */ }
     }
   }
@@ -719,7 +738,6 @@ export class SubAgentService {
 
   /** Quick computed for UI */
   hasActiveSubAgents = computed(() => this.activeSubAgents().length > 0);
-  subAgentCount = computed(() => this.activeSubAgents().length);
 
   /**
    * Active sub-agents annotated with a 1-based `slot`, used by
@@ -810,7 +828,10 @@ export class SubAgentService {
 
     this.cleanupFns.push(
       this.api.onSubAgentStatus((_event: unknown, data: { subAgentId: string; parentSessionId: string; status: string; promptPending?: boolean }) => {
-        const updateStatus = (list: SubAgent[]) =>
+        // Status already known: same list, so no effect or recalculation starts for nothing.
+        const same = (sa: SubAgent) =>
+          sa.id !== data.subAgentId || (sa.status === data.status && !!sa.promptPending === !!data.promptPending);
+        const updateStatus = (list: SubAgent[]) => list.every(same) ? list :
           list.map((sa) => sa.id === data.subAgentId
             ? { ...sa, status: data.status as SubAgentStatus, promptPending: data.promptPending ?? false }
             : sa);
@@ -832,6 +853,8 @@ export class SubAgentService {
     if (this.api.onSubAgentUpdated) {
       this.cleanupFns.push(
         this.api.onSubAgentUpdated((_event: unknown, data: { subAgent: SubAgent; parentSessionId: string }) => {
+          const prev = this.activeSubAgents().find((sa) => sa.id === data.subAgent.id);
+          if (prev && prev.title !== data.subAgent.title) this.moveIdentity(prev, data.subAgent);
           const merge = (list: SubAgent[]) =>
             list.map((sa) => sa.id === data.subAgent.id ? { ...sa, ...data.subAgent } : sa);
           this.activeSubAgents.update(merge);
@@ -842,6 +865,7 @@ export class SubAgentService {
 
     this.cleanupFns.push(
       this.api.onSubAgentDestroyed((_event: unknown, data: { subAgentId: string; parentSessionId: string }) => {
+        this.terminalPool.drop(`sa:${data.subAgentId}`);
         // Log merge event before removing from lists
         const sa = this.activeSubAgents().find((a) => a.id === data.subAgentId)
           ?? this.allSubAgents().find((a) => a.id === data.subAgentId);
@@ -1313,47 +1337,6 @@ export class SubAgentService {
   // Actions
 
   /**
-   * Spawn a sub-agent from a suggestion.
-   * Runs the pre-subagent execution guard before spawning.
-   */
-  async spawnFromSuggestion(suggestion: SubAgentSuggestion): Promise<SubAgent | null> {
-    if (!this.isDesktop) return null;
-
-    // Pre-subagent execution guard
-    const guardResult = await this.runExecutionGuard(
-      suggestion.parentSessionId,
-      suggestion.autoPrompt,
-    );
-    if (guardResult !== 'proceed') return null;
-
-    try {
-      await this.ensureParentAwake(suggestion.parentSessionId);
-      const ecoLevel = this.builtinPlugins.isOn('eco-mode') && localStorage.getItem('po-eco-mode') === 'true'
-        ? (localStorage.getItem('po-eco-level') || 'full')
-        : undefined;
-      const result = await this.api.requestSpawnSubAgent({
-        parentSessionId: suggestion.parentSessionId,
-        role: suggestion.role,
-        title: suggestion.title,
-        prompt: suggestion.autoPrompt,
-        icon: suggestion.icon,
-        ...(suggestion.mode ? { mode: suggestion.mode } : {}),
-        ...(ecoLevel ? { ecoLevel } : {}),
-      });
-
-      if (result?.ok && result.subAgent) {
-        // The push event will add it to activeSubAgents
-        return result.subAgent;
-      }
-      // If pendingSpawnId is present, the context-transfer modal is handling
-      // the decision. The sub-agent will arrive via SUBAGENT_CREATED push.
-    } catch (err) {
-      console.warn('[SubAgentService] spawn from suggestion failed', err);
-    }
-    return null;
-  }
-
-  /**
    * Spawn a sub-agent with a custom prompt (e.g., from main agent orchestration).
    * Throws on spawn failure (the main process reports it as {ok:false, error});
    * resolves null when no spawn occurred (guard declined, context-transfer
@@ -1543,6 +1526,49 @@ export class SubAgentService {
     }
   }
 
+  /** Agent renamed: emitted BEFORE the lists hold the new name. */
+  readonly agentRenamed$ = new Subject<{ prev: SubAgent; next: SubAgent }>();
+  /** The lead's name is the session's name: session-view does that rename. */
+  readonly leadRename$ = new Subject<{ sessionId: string; name: string }>();
+
+  get canRename(): boolean {
+    return typeof this.api?.renameSubAgent === 'function';
+  }
+
+  /** Renames an agent. The name lives in Rust and in the stash: it survives restart and standby. */
+  async rename(agent: SubAgent, title: string): Promise<void> {
+    if (!this.canRename) return;
+    if (agent.id === SubAgentService.MAIN_PANE_ID) {
+      this.leadRename$.next({ sessionId: agent.sessionId, name: title });
+      return;
+    }
+    try {
+      await this.api.renameSubAgent(agent.id, title); // subagent:updated refreshes the lists
+    } catch (err) {
+      console.error('[SubAgentService] rename failed:', err);
+    }
+  }
+
+  /** Bench, lock and order are saved by role+title: they follow the new name. */
+  private moveIdentity(prev: SubAgent, next: SubAgent): void {
+    this.agentRenamed$.next({ prev, next });
+    const swap = (keys: string[], from: string, to: string) => keys.map((k) => (k === from ? to : k));
+    if (this.benchedKeys().includes(this.benchKeyOf(prev))) {
+      this.benchedKeys.update((keys) => swap(keys, this.benchKeyOf(prev), this.benchKeyOf(next)));
+      this.persistBenched();
+    }
+    if (this.lockedKeys().includes(this.lockKeyOf(prev))) {
+      this.lockedKeys.update((keys) => swap(keys, this.lockKeyOf(prev), this.lockKeyOf(next)));
+      this.persistLocked();
+    }
+    // Twins (same role and title) are ranked by age: a rename can shift the rank of the others.
+    const siblings = this.allSubAgents().filter((a) => a.parentSessionId === prev.parentSessionId && a.id !== prev.id);
+    const before = agentOrderKeys([...siblings, prev]);
+    const after = agentOrderKeys([...siblings, next]);
+    const moved = new Map([...before].map(([id, key]) => [key, after.get(id) ?? key]));
+    this.customOrder.update((order) => order.map((key) => moved.get(key) ?? key));
+  }
+
   /** Move a sub-agent to another worktree in the same pane. */
   async switchWorktree(subAgentId: string, path: string, prompt: string): Promise<{ ok: boolean; error?: string }> {
     if (!this.isDesktop || !this.api.switchSubAgentWorktree) return { ok: false };
@@ -1646,7 +1672,7 @@ export class SubAgentService {
     if (!this.isDesktop) return { data: '', vtSnapshot: false };
     const result = await this.api.getSubAgentBuffer(subAgentId);
     if (!result.ok) return { data: '', vtSnapshot: false };
-    return { data: result.data, vtSnapshot: !!result.vtSnapshot, cols: result.cols, rows: result.rows };
+    return { data: result.data, vtSnapshot: !!result.vtSnapshot, cols: result.cols, rows: result.rows, endOffset: result.endOffset };
   }
 
   /**
@@ -1835,10 +1861,12 @@ export class SubAgentService {
   }
 
   /**
-   * Register a callback for sub-agent output.
+   * Register a callback for sub-agent output. With `subAgentId` only that agent
+   * is delivered live: the desktop app does not send the output of agents nobody
+   * listens to. Subscribe BEFORE reading the replay, which covers what came before.
    */
-  onSubAgentOutput(callback: (data: { subAgentId: string; parentSessionId: string; data: string }) => void): () => void {
+  onSubAgentOutput(callback: (data: { subAgentId: string; parentSessionId: string; data: string; startOffset?: number; endOffset?: number; restarted?: boolean }) => void, subAgentId?: string): () => void {
     if (!this.isDesktop) return () => {};
-    return this.api.onSubAgentOutput((_event: unknown, data: any) => callback(data));
+    return this.api.onSubAgentOutput((_event: unknown, data: any) => callback(data), subAgentId);
   }
 }

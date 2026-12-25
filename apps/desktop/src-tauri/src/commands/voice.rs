@@ -15,8 +15,6 @@
 //!   voice:get-api-key           → voice_get_api_key
 //!   voice:set-api-key           → voice_set_api_key
 //!   voice:test-api-key          → voice_test_api_key
-//!   voice:hotkey-toggle         → voice_hotkey_toggle   (emits the push event)
-//!   voice:hotkey-cancel         → voice_hotkey_cancel   (emits the push event)
 //!   voice:get-shortcut-config   → voice_get_shortcut_config
 //!   voice:set-shortcut-config   → voice_set_shortcut_config
 //!   voice:open-system-settings  → voice_open_system_settings
@@ -706,27 +704,6 @@ fn transcribe_err(msg: &str, details: Option<String>) -> TranscribeResult {
 }
 
 // =====================================================================
-//  voice:hotkey-toggle / hotkey-cancel — push events to the renderer
-// =====================================================================
-
-/// voice:hotkey-toggle — emits the `voice:hotkey-toggle` push event.
-/// In the original the main process sends it when the hold-fire triggers
-/// (`win.webContents.send`); here we also expose a command to invoke it
-/// (e.g. from an alternative hotkey source) or for manual forwarding.
-#[tauri::command]
-pub fn voice_hotkey_toggle(app: AppHandle) -> Result<(), String> {
-    app.emit("voice:hotkey-toggle", ())
-        .map_err(|e| e.to_string())
-}
-
-/// voice:hotkey-cancel — emits the `voice:hotkey-cancel` push event.
-#[tauri::command]
-pub fn voice_hotkey_cancel(app: AppHandle) -> Result<(), String> {
-    app.emit("voice:hotkey-cancel", ())
-        .map_err(|e| e.to_string())
-}
-
-// =====================================================================
 //  voice:get-shortcut-config / set-shortcut-config
 // =====================================================================
 
@@ -1397,7 +1374,7 @@ pub fn apply_voice_shortcut_registration(app: &AppHandle, enabled: bool) {
 
 /// Handler of the plugin events (wired in `lib.rs`). Pressed arms a
 /// `holdMs` timer; if the combo is still pressed when it expires it emits
-/// `voice:hotkey-toggle` (same push as `voice_hotkey_toggle`). Windows
+/// `voice:hotkey-toggle`. Windows
 /// keydown auto-repeat is disarmed by the `pressed` flag.
 pub fn handle_voice_shortcut_event(
     app: &AppHandle,

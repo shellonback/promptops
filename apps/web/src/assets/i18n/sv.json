@@ -300,7 +300,6 @@
     "Page": "Sida",
     "All": "Alla",
     "All categories": "Alla kategorier",
-    "All statuses": "Alla statusar",
     "Cancel": "Avbryt",
     "Filters": "Filter",
     "Close": "Stäng",
@@ -985,7 +984,10 @@
       "Lock": "Lås agent",
       "Unlock": "Lås upp agent",
       "Exit focus": "Avsluta fokusläge",
-      "Focus mode": "Dölj sidofält och paneler (bara terminalen)"
+      "Focus mode": "Dölj sidofält och paneler (bara terminalen)",
+      "Switch database connection": "Byt databasanslutning",
+      "Add database connection": "Lägg till databasanslutning",
+      "Remove this connection": "Ta bort anslutningen"
     },
     "INSTALL_GUIDE": {
       "Title": "\"{{provider}}\" CLI hittades inte",
@@ -1806,16 +1808,9 @@
     "Sub-Agents": "Agents",
     "available": "tillgängliga",
     "Active": "Aktiv",
-    "Voice slot": "Röstplats",
-    "Suggested": "Föreslagna för den här workspace",
-    "Activate": "Aktivera",
-    "Analyzing execution": "Analyserar bästa körning...",
     "Terminate": "Avsluta",
-    "No suggestions": "Inga agent-förslag tillgängliga",
-    "Analyzing": "Analyserar workspace...",
     "Resume Sub-Agent": "Återuppta Agent",
     "Resume Selected": "Återuppta valda",
-    "Resume previous session": "Återuppta tidigare session",
     "Resume a previously closed sub-agent session": "Återuppta en tidigare stängd agentsession",
     "Search by name or role": "Sök på namn eller roll...",
     "Loading": "Laddar...",
@@ -3642,6 +3637,11 @@
       "Name": "Eco Mode",
       "Where": "Nedre fältet › Eco, lövet under varje terminal och Eco-läget i spawn-composern",
       "Description": "Ber dina agenter svara kortfattat för att spara tokens, i tre nivåer. Av som standard: slå på det för att få kontrollerna. Stänger du av det stoppas det också i alla sessioner."
+    },
+    "token-slayer": {
+      "Name": "Token Slayer",
+      "Where": "Nedre fältet › Token Slayer, och knappen med svärden under varje Claude Code- och Codex-terminal",
+      "Description": "Läser råden som Claude Code och Codex visar när kontexten fylls och skickar /compact åt dig innan du slösar tokens. Det väntar tills turen är klar, skriver aldrig över ett utkast och tömmer aldrig en konversation på egen hand. Av som standard: slå på det för att få reglaget, ett för alla agenter i en workspace."
     }
   },
   "STORE_HEALTH": {
@@ -4829,7 +4829,10 @@
     "Copy code": "Kopiera",
     "Copied": "Kopierat",
     "Copy message": "Kopiera meddelande",
-    "Decision auto": "Tillåtet av Auto Approve"
+    "Decision auto": "Tillåtet av Auto Approve",
+    "Auto mode on": "Autoläge på",
+    "Auto mode off": "Autoläge av",
+    "Auto mode tip": "På: agenten utför säkra åtgärder utan att fråga. Av: den frågar före varje åtgärd. Nya chattar behåller ditt senaste val."
   },
   "VERSION_INFO": {
     "Update mode": "Appuppdateringar",
@@ -4897,5 +4900,49 @@
     "Folder access full disk hint": "Inställningarna säger att åtkomsten redan finns (till exempel <strong>Full skivåtkomst</strong>) men blockeringen kvarstår? Full skivåtkomst gäller först efter att appen startats om; hittar du i stället ingen reglage för mappen, be macOS om behörighet igen.",
     "Relaunch PromptOps": "Starta om PromptOps",
     "Reset permissions": "Återställ behörigheter…"
+  },
+  "PROMPT_ARCHIVE": {
+    "ARCHIVE": "Arkiv",
+    "HISTORY": "Historik",
+    "ARCHIVE_SUB": "Promptarna du valde att behålla, redo att återanvändas.",
+    "HISTORY_SUB": "Alla promptar du har skrivit till din leverantör, lästa från den här datorn.",
+    "SAVE_MORE": "Spara fler från historiken",
+    "HERO_TITLE": "Dina bästa promptar är redan skrivna",
+    "HERO_BODY": "{{provider}} läser dina senaste {{count}} promptar och väljer dem som är värda att återanvända. Du bestämmer vilka du behåller.",
+    "HERO_COST": "Cirka {{tokens}} tokens från din {{provider}}-plan, plus kontexten som CLI:t lägger till.",
+    "HERO_CTA": "Hitta mina bästa promptar",
+    "SCANNING": "{{provider}} läser dina promptar. Det kan ta ett par minuter.",
+    "PICKS_TITLE": "{{count}} promptar värda att behålla",
+    "PICKS_NONE": "Inga återanvändbara promptar hittades den här gången. Du kan ändå spara valfri prompt från listan nedan.",
+    "SAVE_SELECTED": "Spara {{count}} i arkivet",
+    "SAVE": "Spara",
+    "SAVED": "Sparad",
+    "CLOSE": "Stäng",
+    "SEARCH_HISTORY": "Sök i historiken…",
+    "LOAD_MORE": "Läs in fler",
+    "HISTORY_EMPTY": "Inga {{provider}}-promptar hittades på den här datorn.",
+    "NO_MATCH": "Ingen prompt matchar din sökning.",
+    "HISTORY_ERROR": "Det gick inte att läsa historiken.",
+    "SCAN_ERROR": "Genomsökningen slutfördes inte. Kontrollera att {{provider}} är installerat och inloggat och försök igen.",
+    "RETRY": "Försök igen",
+    "ARCHIVE_EMPTY_TITLE": "Ditt arkiv är tomt",
+    "ARCHIVE_EMPTY_BODY": "Spara promptarna du använder mest och hitta dem här.",
+    "OPEN_HISTORY": "Välj från historiken",
+    "SAVE_PARTIAL": "{{saved}} av {{total}} promptar sparades. Försök igen för att spara resten.",
+    "SAVE_IN": "Spara på",
+    "ORIGINAL": "Originalspråk",
+    "TRANSLATE": "Översätt",
+    "TRANSLATING_SHORT": "Översätter…",
+    "TRANSLATING": "{{provider}} översätter de valda promptarna.",
+    "TRANSLATE_ERROR": "Översättningen slutfördes inte. Texten är kvar på originalspråket."
+  },
+  "TOKEN_SLAYER": {
+    "Used": "Kontexten är {{pct}} % använd",
+    "Run": "klicka för att köra {{command}}",
+    "Auto on": "bevakar alla agenter i denna workspace, /compact vid {{threshold}} %. Klicka för att stänga av",
+    "Auto off": "av i denna workspace. Klicka för att bevaka alla agenter",
+    "Sent": "Token Slayer: /compact skickat vid {{pct}} % kontext",
+    "Hint": "Skickar /compact till Claude Code och Codex i slutet av en tur när kontexten passerar gränsen",
+    "Threshold": "Kontextgräns"
   }
 }

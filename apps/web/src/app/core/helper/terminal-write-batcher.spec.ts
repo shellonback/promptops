@@ -1,5 +1,5 @@
 import type { Terminal } from '@xterm/xterm';
-import { createTerminalWriteBatcher } from './terminal-write-batcher';
+import { createTerminalWriteBatcher, writeGap } from './terminal-write-batcher';
 
 function fakeXterm() {
   const writes: string[] = [];
@@ -93,6 +93,14 @@ describe('terminal-write-batcher', () => {
       b.dispose();
     });
 
+    it('keeps the focused terminal fluid even for small streamed updates', () => {
+      expect(writeGap('darwin', true, true)).toBe(0);
+      expect(writeGap('darwin', false, true)).toBe(33);
+      expect(writeGap('windows', true, true)).toBe(33);
+      expect(writeGap('windows', false, true)).toBe(100);
+      expect(writeGap('linux', false, false)).toBe(33);
+    });
+
     it('releases waiting output right after user input', () => {
       const { writes, xterm } = fakeXterm();
       let input: () => void = () => {};
@@ -109,8 +117,9 @@ describe('terminal-write-batcher', () => {
       b.write('b');
       jasmine.clock().tick(10);
       input();
-      jasmine.clock().tick(50);
       expect(writes).toEqual(['a', 'b']);
+      b.write('c'); // eco: nessun frame di attesa
+      expect(writes).toEqual(['a', 'b', 'c']);
       b.dispose();
     });
   });

@@ -53,11 +53,11 @@ function agentFixture() {
   const storage = new Map();
   const localStorage = { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) };
   const proto = methods('services/sub-agent.service.ts', 'SubAgentService',
-    ['orderStorageKeys', 'readAgentOrder', 'rememberOrder', 'reorderSubAgents', 'trackSession'],
-    { firstValueFrom, rememberAgentOrder, localStorage, BENCHED_SUB_AGENTS_KEY_PREFIX: 'bench_', console: { error() {} } });
+    ['orderStorageKeys', 'touchOrder', 'readAgentOrder', 'rememberOrder', 'reorderSubAgents', 'trackSession'],
+    { firstValueFrom, rememberAgentOrder, localStorage, BENCHED_SUB_AGENTS_KEY_PREFIX: 'bench_', AGENT_ORDER_KEY_PREFIX: 'promptops_agent_order_v1_', touchAgentOrder() {}, console: { error() {} } });
   const fixture = Object.assign(Object.create(proto), {
     currentParentId: signal('p1'), customOrder: signal([]), activeSubAgents: signal([agent('a'), agent('b'), agent('c')]),
-    allSubAgents: signal([]), orderCache: new Map(), orderWrites: new Map(),
+    allSubAgents: signal([]), orderCache: new Map(), orderWrites: new Map(), touchedOrders: new Set(),
     benchCandidateKeys: parent => ['bench_' + parent], desktopSessionApi: { updateSubAgentsOrder: () => of(undefined) },
   });
   return { fixture, storage };

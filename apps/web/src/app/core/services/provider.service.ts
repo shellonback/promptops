@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { OrgPolicyService } from '@core/services/org-policy.service';
-import { ProviderCapability, ProviderId, ProviderTier } from '../providers/provider-capability';
+import { ProviderCapability, ProviderId } from '../providers/provider-capability';
 import { User } from '@core/models/user';
 
 declare global {
@@ -228,10 +228,6 @@ export class ProviderService {
     await this.load();
     // Organization policy (Enterprise): only the providers the admin allows.
     return this.orgPolicy.filterProviders(this._manifests(), (p) => p.id);
-  }
-
-  async getProvidersByTier(tier: ProviderTier): Promise<ProviderCapability[]> {
-    return (await this.listProviders()).filter((p) => p.tier === tier);
   }
 
   isDetected(id: ProviderId): boolean {

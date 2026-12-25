@@ -1,253 +1,55 @@
-import {
-  Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  inject,
-  OnInit,
-  signal,
-  ChangeDetectionStrategy
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, OnDestroy, OnInit, signal } from "@angular/core";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import { FormsModule } from "@angular/forms";
-import { ActivatedRoute, Router, RouterModule } from "@angular/router";
+import { ActivatedRoute, Router } from "@angular/router";
 import { SwalService } from "@core/services/swal.service";
-import { LOCAL_MODE } from "@core/local-mode";
 import { PromptQueryService } from "../services/prompt-query.service";
+import { PromptHistoryService } from "../services/prompt-history.service";
+import { PromptHistoryComponent } from "../prompt-history/prompt-history.component";
 import { Prompt } from "@core/models/prompt";
-import { PromptCardComponent } from "@components/prompt-card/prompt-card.component";
 import { CategoryNamePipe } from "@core/category-name.pipe";
 import { PromptInjectSessionModalComponent, PromptInjectTarget } from "@components/prompt-inject-session-modal/prompt-inject-session-modal.component";
-import {
-  PromptCategoryInterface,
-} from "@core/interfaces/prompt.interface";
+import { PromptCategoryInterface } from "@core/interfaces/prompt.interface";
+import { AVAILABLE_LANGUAGES } from "@components/language-picker-modal/language-picker-modal.component";
 import { NgbModal } from "@ng-bootstrap/ng-bootstrap";
 import { PromptInjectionService } from "../../sessions/services/prompt-injection.service";
 import { Store } from "@ngrx/store";
 import { createSession } from "../../../../../store/sessions/session.actions";
 
-type TabType = "all" | "public" | "private" | "starred" | "shared";
+/** Local library: nobody to publish to or share with, so two tabs. */
+type TabType = "all" | "starred";
+type ViewType = "archive" | "history";
 
 @Component({
   selector: "app-prompt-list",
   standalone: true,
-  imports: [
-    FormsModule,
-    RouterModule,
-    TranslateModule,
-    PromptCardComponent,
-    CategoryNamePipe,
-  ],
+  imports: [FormsModule, TranslateModule, CategoryNamePipe, PromptHistoryComponent],
   templateUrl: "./prompt-list.component.html",
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  styleUrl: "../prompt-archive.scss",
   changeDetection: ChangeDetectionStrategy.Eager,
-  styles: `
-    .my-prompts-container {
-      padding: 1.5rem;
-    }
-
-    /* Header */
-    .my-prompts-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 1.5rem;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-    }
-    .my-prompts-title {
-      font-size: 1.35rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin: 0;
-    }
-    .my-prompts-title .ti { font-size: 1.3rem; color: var(--po-accent-text); }
-    .header-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-
-    /* Tabs */
-    .tabs-bar {
-      display: flex;
-      gap: 0;
-      border-bottom: 2px solid var(--bs-border-color);
-      margin-bottom: 1.25rem;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    .tab-btn {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.65rem 1rem;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--bs-secondary-color);
-      background: none;
-      border: none;
-      border-bottom: 2px solid transparent;
-      margin-bottom: -2px;
-      cursor: pointer;
-      transition: all 0.2s;
-      white-space: nowrap;
-    }
-    .tab-btn:hover { color: var(--po-accent-text); }
-    .tab-btn.active {
-      color: var(--po-accent-text);
-      border-bottom-color: var(--po-accent);
-    }
-    .tab-count {
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 0.05rem 0.4rem;
-      border-radius: 10px;
-      background: rgba(99, 102, 241, 0.08);
-      color: var(--po-accent-text);
-    }
-    .tab-btn.active .tab-count {
-      background: rgba(99, 102, 241, 0.15);
-    }
-
-    /* Filters inline */
-    .filters-row {
-      display: flex;
-      gap: 0.5rem;
-      margin-bottom: 1.25rem;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .search-wrapper {
-      position: relative;
-      flex: 1;
-      min-width: 200px;
-      max-width: 360px;
-    }
-    .search-icon {
-      position: absolute;
-      left: 0.75rem;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--bs-secondary-color);
-      font-size: 0.9rem;
-    }
-    .search-input {
-      width: 100%;
-      padding: 0.5rem 0.75rem 0.5rem 2.2rem;
-      border: 1px solid var(--bs-border-color);
-      border-radius: 10px;
-      font-size: 0.82rem;
-      background: var(--bs-secondary-bg);
-      color: var(--bs-body-color);
-      transition: all 0.2s;
-    }
-    .search-input:focus {
-      outline: none;
-      border-color: rgba(var(--bs-primary-rgb), 0.4);
-      box-shadow: 0 0 0 3px rgba(var(--bs-primary-rgb), 0.08);
-    }
-
-    .filter-select {
-      padding: 0.5rem 0.75rem;
-      border: 1px solid var(--bs-border-color);
-      border-radius: 10px;
-      font-size: 0.82rem;
-      background: var(--bs-secondary-bg);
-      color: var(--bs-body-color);
-      cursor: pointer;
-    }
-    .filter-select:focus {
-      outline: none;
-      border-color: rgba(var(--bs-primary-rgb), 0.4);
-    }
-
-    /* Results count */
-    .results-count {
-      font-size: 0.78rem;
-      color: var(--bs-secondary-color);
-      margin-bottom: 0.75rem;
-      font-weight: 500;
-    }
-
-    /* Card wrapper */
-    .prompt-grid-card {
-      background: var(--bs-secondary-bg);
-      border: 1px solid var(--bs-border-color);
-      border-radius: 16px;
-      padding: 1.25rem;
-    }
-
-    /* Card Grid */
-    .prompt-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 1rem;
-    }
-
-    /* Pagination */
-    .pagination-bar {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.75rem;
-      padding: 1.5rem 0 0.5rem;
-    }
-    .page-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      border: 1px solid var(--bs-border-color);
-      background: var(--bs-secondary-bg);
-      color: var(--bs-secondary-color);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .page-btn:hover:not(:disabled) {
-      border-color: rgba(99, 102, 241, 0.3);
-      color: var(--po-accent-text);
-    }
-    .page-btn:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
-    }
-    .page-info {
-      font-size: 0.78rem;
-      color: var(--bs-secondary-color);
-      font-weight: 500;
-    }
-
-    /* Loading & Empty */
-    .list-loading {
-      display: flex;
-      justify-content: center;
-      padding: 4rem 0;
-    }
-    .list-empty {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 4rem;
-      color: var(--bs-secondary-color);
-    }
-    .list-empty .ti { font-size: 2.5rem; }
-    .list-empty p { font-size: 0.9rem; margin: 0; }
-  `,
 })
-export class PromptListComponent implements OnInit {
-  protected activeTab = signal<TabType>("all");
-  /** Nobody can share prompts with you in local mode, so that tab is hidden. */
-  protected readonly showSharedTab = !LOCAL_MODE;
-  protected prompts = signal<Prompt[]>([]);
-  protected categories = signal<PromptCategoryInterface[]>([]);
-  protected loading = signal<boolean>(true);
+export class PromptListComponent implements OnInit, OnDestroy {
+  protected readonly tabs: { value: TabType; label: string }[] = [
+    { value: "all", label: "PROMPTS.All" },
+    { value: "starred", label: "PROMPTS.Starred" },
+  ];
+  protected readonly languages = AVAILABLE_LANGUAGES;
+  protected readonly translatingId = signal<number | null>(null);
+  /** null until we know whether the archive already holds something. */
+  protected readonly view = signal<ViewType | null>(null);
+  protected readonly activeTab = signal<TabType>("all");
+  protected readonly isOwnTab = computed(() => this.activeTab() === "all");
+  protected readonly prompts = signal<Prompt[]>([]);
+  protected readonly categories = signal<PromptCategoryInterface[]>([]);
+  protected readonly loading = signal(true);
+  protected readonly isEmptyArchive = signal(false);
   protected pagination: any = null;
 
   protected searchQuery = "";
   protected selectedCategoryId: number | null = null;
-  protected selectedStatus: string | null = null;
-  protected sortBy = "newest";
+  protected sortBy = "created_at";
 
+  protected readonly history = inject(PromptHistoryService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly queryService = inject(PromptQueryService);
@@ -257,124 +59,90 @@ export class PromptListComponent implements OnInit {
   private readonly promptInjection = inject(PromptInjectionService);
   private readonly store = inject(Store);
 
-  ngOnInit(): void {
-    this.loadCategories();
-    this.loadData();
+  private searchTimer?: ReturnType<typeof setTimeout>;
+  private request = 0;
+
+  async ngOnInit(): Promise<void> {
+    void this.loadCategories();
+    await this.loadData();
+    // First visit: start from the prompts already written, not from an empty archive.
+    if (this.view() === null) {
+      this.view.set(this.isEmptyArchive() && this.history.available ? "history" : "archive");
+    }
   }
 
-  // Tab switching
+  ngOnDestroy(): void {
+    clearTimeout(this.searchTimer);
+  }
+
+  protected setView(view: ViewType): void {
+    if (this.view() === view) return;
+    this.view.set(view);
+    if (view === "archive") void this.loadData();
+  }
+
+  protected showSaved(): void {
+    this.activeTab.set("all");
+    this.searchQuery = "";
+    this.selectedCategoryId = null;
+    this.sortBy = "created_at";
+    this.setView("archive");
+  }
 
   protected setTab(tab: TabType): void {
     if (this.activeTab() === tab) return;
     this.activeTab.set(tab);
-    this.pagination = null;
-    this.loadData(1);
+    void this.loadData();
   }
-
-  // Filters
 
   protected onSearch(): void {
-    this.loadData(1);
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => void this.loadData(), 300);
   }
 
-  protected onCategoryChange(): void {
-    this.loadData(1);
+  protected emptyKey(): string {
+    if (this.searchQuery) return "PROMPT_ARCHIVE.NO_MATCH";
+    if (this.activeTab() === "starred") return "PROMPTS.No starred prompts";
+    return "COMMON.No data";
   }
 
-  protected onStatusChange(): void {
-    this.loadData(1);
-  }
-
-  protected onSortChange(): void {
-    this.loadData(1);
-  }
-
-  // Data Loading
-
-  protected async loadData(page: number = 1): Promise<void> {
+  protected async loadData(page = 1): Promise<void> {
+    const request = ++this.request;
     this.loading.set(true);
     try {
-      const tab = this.activeTab();
-
-      if (tab === "starred") {
-        await this.loadStarred();
-      } else if (tab === "shared") {
-        await this.loadShared(page);
-      } else {
-        await this.loadOwn(tab, page);
-      }
+      const { prompts, pagination } = await this.fetch(page);
+      if (request !== this.request) return;
+      this.prompts.set(prompts);
+      this.pagination = pagination;
+      this.isEmptyArchive.set(
+        this.activeTab() === "all" && !this.searchQuery && !this.selectedCategoryId && pagination?.total === 0
+      );
     } catch (err: any) {
-      this.swalService.error(
-        err?.message ||
-          this.translateService.instant("MESSAGE.Generic error")
-      );
-    } finally {
-      this.loading.set(false);
+      if (request !== this.request) return;
+      this.showError(err);
     }
+    this.loading.set(false);
   }
 
-  private async loadOwn(tab: TabType, page: number): Promise<void> {
-    const filter: any = {
-      searchQuery: this.searchQuery || null,
+  private async fetch(page: number): Promise<{ prompts: Prompt[]; pagination: any }> {
+    const tab = this.activeTab();
+    if (tab === "starred") {
+      const q = this.searchQuery.trim().toLowerCase();
+      const { prompts } = await this.queryService.getStarredPrompts();
+      return {
+        prompts: (prompts ?? []).filter((p) => !q || `${p.title} ${p.body}`.toLowerCase().includes(q)),
+        pagination: null,
+      };
+    }
+    const result = await this.queryService.getList({
+      searchQuery: this.searchQuery.trim() || null,
+      category_id: this.selectedCategoryId,
       page,
-      perPage: 18,
-      fieldSort: null,
-      fieldDir: null,
-      suggest: null,
-    };
-
-    if (this.selectedCategoryId) filter.category_id = this.selectedCategoryId;
-    if (this.selectedStatus) filter.status = this.selectedStatus;
-
-    // Tab-specific visibility filter
-    if (tab === "public") filter.visibility = "public";
-    else if (tab === "private") filter.visibility = "private";
-
-    // Sort
-    if (this.sortBy === "newest") {
-      filter.fieldSort = "created_at";
-      filter.fieldDir = "desc";
-    } else if (this.sortBy === "updated") {
-      filter.fieldSort = "updated_at";
-      filter.fieldDir = "desc";
-    } else if (this.sortBy === "stars") {
-      filter.fieldSort = "stars_count";
-      filter.fieldDir = "desc";
-    } else if (this.sortBy === "title") {
-      filter.fieldSort = "title";
-      filter.fieldDir = "asc";
-    }
-
-    const result = await this.queryService.getList(filter);
-    this.prompts.set(result.prompts());
-    this.pagination = result.pagination;
-  }
-
-  private async loadStarred(): Promise<void> {
-    const result = await this.queryService.getStarredPrompts();
-    let prompts = result.prompts || [];
-
-    // Apply local search filter
-    if (this.searchQuery) {
-      const q = this.searchQuery.toLowerCase();
-      prompts = prompts.filter(
-        (p) =>
-          p.title?.toLowerCase().includes(q) ||
-          p.body?.toLowerCase().includes(q)
-      );
-    }
-
-    this.prompts.set(prompts);
-    this.pagination = null;
-  }
-
-  private async loadShared(page: number): Promise<void> {
-    const result = await this.queryService.getSharedWithMe({
-      page,
-      perPage: 18,
-    });
-    this.prompts.set(result.prompts || []);
-    this.pagination = result.pagination;
+      perPage: 20,
+      fieldSort: this.sortBy,
+      fieldDir: this.sortBy === "title" ? "asc" : "desc",
+    } as any);
+    return { prompts: result.prompts(), pagination: result.pagination };
   }
 
   private async loadCategories(): Promise<void> {
@@ -388,53 +156,45 @@ export class PromptListComponent implements OnInit {
     this.router.navigate([prompt.id], { relativeTo: this.route });
   }
 
-  protected editPrompt(prompt: Prompt): void {
-    this.router.navigate([prompt.id, "edit"], { relativeTo: this.route });
-  }
-
-  protected async toggleStar(prompt: Prompt): Promise<void> {
-    try {
-      const result = await this.queryService.toggleStar(prompt.id!);
-      const updated = this.prompts()
-        .map((p) =>
-          p.id === prompt.id
-            ? ({
-                ...p,
-                is_starred: result.starred,
-                stars_count: result.stars_count,
-              } as Prompt)
-            : p
-        )
-        // An unstarred prompt leaves the Starred tab right away.
-        .filter((p) => this.activeTab() !== "starred" || p.is_starred);
-      this.prompts.set(updated);
-    } catch (err: any) {
-      this.swalService.error(
-        err?.message ||
-          this.translateService.instant("MESSAGE.Generic error")
-      );
-    }
-  }
-
-  protected openProfile(user: any): void {
-    if (user?.username) {
-      this.router.navigate(["/admin/profile", user.username]);
-    }
-  }
-
   protected handleAddEntity(): void {
     this.queryService.clearEntitySelected();
     this.router.navigate(["new"], { relativeTo: this.route });
   }
 
-  protected handleExplore(): void {
-    this.router.navigate(["explore"], { relativeTo: this.route });
+  /** Replaces the text; the original stays in the version history. */
+  protected async translatePrompt(prompt: Prompt, select: HTMLSelectElement): Promise<void> {
+    const language = select.value;
+    select.value = "";
+    if (!language || this.translatingId() !== null) return;
+    this.translatingId.set(prompt.id!);
+    try {
+      const [text] = await this.history.translateTexts(
+        [{ title: prompt.title ?? "", notes: prompt.notes ?? "", body: prompt.body ?? "" }],
+        language
+      );
+      await this.queryService.updateEntity({ id: prompt.id, ...text, notes: text.notes || null });
+      await this.loadData(this.pagination?.current_page ?? 1);
+    } catch (err) {
+      console.error("[prompt-list] translation failed", err);
+      this.swalService.error(this.translateService.instant("PROMPT_ARCHIVE.TRANSLATE_ERROR"));
+    }
+    this.translatingId.set(null);
   }
 
-  protected goToPage(page: number): void {
-    if (page < 1 || (this.pagination && page > this.pagination.last_page))
-      return;
-    this.loadData(page);
+  protected async toggleStar(prompt: Prompt): Promise<void> {
+    try {
+      const { starred } = await this.queryService.toggleStar(prompt.id!);
+      // An unstarred prompt leaves the Starred tab right away.
+      this.prompts.update((list) => list
+        .map((p) => (p.id === prompt.id ? ({ ...p, is_starred: starred } as Prompt) : p))
+        .filter((p) => this.isOwnTab() || p.is_starred));
+    } catch (err: any) {
+      this.showError(err);
+    }
+  }
+
+  private showError(err: any): void {
+    this.swalService.error(err?.message || this.translateService.instant("MESSAGE.Generic error"));
   }
 
   protected injectToSession(prompt: Prompt): void {

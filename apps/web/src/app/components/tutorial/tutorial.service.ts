@@ -27,7 +27,6 @@ export class TutorialService {
   readonly currentStepData = computed(() => this.steps()[this.state().currentStep] ?? null);
   readonly isFirstStep = computed(() => this.state().currentStep === 0);
   readonly isLastStep = computed(() => this.state().currentStep === this.state().totalSteps - 1);
-  readonly hasCompleted = computed(() => localStorage.getItem(STORAGE_KEY) === 'true');
 
   start(customSteps?: TutorialStep[]): void {
     const all = customSteps ?? APP_TUTORIAL_STEPS;

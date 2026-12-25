@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
-import { AgentChatComponent, formatElapsed } from './agent-chat.component';
+import { AgentChatComponent, CHAT_WINDOW, chatWindowStart, formatElapsed } from './agent-chat.component';
 import { AgentChatService } from '../services/agent-chat.service';
 import { ChatTimeline } from './chat-timeline';
 import { SessionAssetsService } from '../services/session-assets.service';
@@ -24,6 +24,7 @@ class FakeChatService {
   timeline = () => this.tl;
   hydrate = jasmine.createSpy('hydrate').and.resolveTo();
   send = jasmine.createSpy('send').and.resolveTo(true);
+  setAutoMode = jasmine.createSpy('setAutoMode').and.resolveTo(true);
   stop = jasmine.createSpy('stop').and.resolveTo();
   answerPermission = jasmine.createSpy('answerPermission').and.resolveTo(true);
 }
@@ -54,6 +55,19 @@ describe('AgentChatComponent', () => {
     expect(formatElapsed(900)).toBe('0s');
     expect(formatElapsed(42_000)).toBe('42s');
     expect(formatElapsed(187_000)).toBe('3m 07s');
+  });
+
+  it('shows the auto mode switch only when the app reports it, and flips it', () => {
+    expect(el().querySelector('.ac-auto')).toBeNull();
+    svc.tl.apply([{ kind: 'auto_mode', on: true }]);
+    fixture.detectChanges();
+    const button = el().querySelector<HTMLButtonElement>('.ac-auto')!;
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    button.click();
+    expect(svc.setAutoMode).toHaveBeenCalledWith('sa1', false);
+    svc.tl.apply([{ kind: 'auto_mode', on: false }]);
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('asks for the log when it mounts empty', () => {
@@ -87,12 +101,15 @@ describe('AgentChatComponent', () => {
     expect(copy.getAttribute('tabindex')).toBe('0');
 
     const written: string[] = [];
-    (window as any).promptops = { ...((window as any).promptops ?? {}), clipboardWrite: (t: string) => { written.push(t); return Promise.resolve({ ok: true }); } };
+    const bridge = (window as any).promptops;
+    (window as any).promptops = { ...(bridge ?? {}), clipboardWrite: (t: string) => { written.push(t); return Promise.resolve({ ok: true }); } };
     copy.click();
     await fixture.whenStable();
     await Promise.resolve();
     expect(written).toEqual(['const a = 1;']);
-    delete (window as any).promptops.clipboardWrite;
+    // Put back as it was: a leftover empty bridge makes other specs believe they run in the desktop app.
+    if (bridge === undefined) delete (window as any).promptops;
+    else (window as any).promptops = bridge;
   });
 
   it('sends on Enter, not on Shift+Enter, and clears the draft', async () => {
@@ -199,5 +216,82 @@ describe('AgentChatComponent', () => {
     (el().querySelector('.ac-jump') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(pinned()).toBeTrue();
+  });
+
+  describe('long conversations', () => {
+    const rows = (from: number, to: number) =>
+      Array.from({ length: to - from }, (_, i) => ({ kind: 'user' as const, id: `u${from + i}`, text: `line ${from + i}` }));
+    const shown = () => Array.from(el().querySelectorAll('.ac-user-bubble')).map((e) => e.textContent);
+    const settle = async () => { fixture.detectChanges(); await new Promise((r) => setTimeout(r, 60)); fixture.detectChanges(); };
+    const setup = async (count: number) => {
+      const box = el();
+      box.style.height = '300px';
+      (box.querySelector('.agent-chat') as HTMLElement).style.height = '300px';
+      svc.tl.reset(rows(0, count), false);
+      await settle();
+      return box.querySelector('.ac-scroll') as HTMLElement;
+    };
+    const readBack = async (scroller: HTMLElement, top: number) => {
+      scroller.dispatchEvent(new WheelEvent('wheel', { deltaY: -40 }));
+      scroller.scrollTop = top;
+      scroller.dispatchEvent(new Event('scroll')); // the browser delivers its own late when the tab is throttled
+      await settle();
+    };
+
+    it('picks the first row to draw', () => {
+      expect(chatWindowStart(10, null, true)).toBe(0);
+      expect(chatWindowStart(500, null, true)).toBe(500 - CHAT_WINDOW);
+      expect(chatWindowStart(501, 420, true)).toBe(420);
+      expect(chatWindowStart(600, 420, true)).toBe(600 - CHAT_WINDOW);
+      expect(chatWindowStart(600, 420, false)).toBe(420);
+      expect(chatWindowStart(3, 420, true)).toBe(0);
+    });
+
+    it('draws only the latest rows and stays at the bottom', async () => {
+      const scroller = await setup(400);
+      expect(shown().length).toBe(CHAT_WINDOW);
+      expect(shown().at(-1)).toBe('line 399');
+      const gap = () => scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+      for (let i = 0; i < 40 && gap() >= 2; i++) await settle(); // the size observer runs with the next frame
+      expect(gap()).toBeLessThan(2);
+    });
+
+    it('brings back every earlier row, in order, without moving the text on screen', async () => {
+      const scroller = await setup(400);
+      const row = el().querySelectorAll('.ac-user-bubble')[5] as HTMLElement;
+      scroller.dispatchEvent(new WheelEvent('wheel', { deltaY: -40 }));
+      scroller.scrollTop = 200;
+      const before = row.getBoundingClientRect().top;
+      scroller.dispatchEvent(new Event('scroll'));
+      await settle();
+      expect(shown().length).toBeGreaterThan(CHAT_WINDOW);
+      expect(Math.abs(row.getBoundingClientRect().top - before)).toBeLessThan(2);
+      for (let i = 0; i < 12 && shown().length < 400; i++) await readBack(scroller, 0);
+      expect(shown()).toEqual(rows(0, 400).map((r) => r.text));
+    });
+
+    it('takes nothing away while the user reads back, and trims once back at the bottom', async () => {
+      const scroller = await setup(400);
+      await readBack(scroller, 200);
+      const first = shown()[0];
+      svc.tl.apply(rows(400, 700));
+      await settle();
+      expect(shown()[0]).toBe(first);
+      (el().querySelector('.ac-jump') as HTMLButtonElement).click();
+      await settle();
+      expect(shown().length).toBe(CHAT_WINDOW);
+      expect(shown().at(-1)).toBe('line 699');
+    });
+
+    it('never drops a request still waiting for the user', async () => {
+      await setup(10);
+      svc.tl.apply([
+        { kind: 'turn_start' },
+        { kind: 'permission_request', requestId: 'r9', toolName: 'Write', title: 'x', input: {}, canAlways: false },
+        ...rows(10, 400),
+      ]);
+      await settle();
+      expect(el().querySelector('.ac-permission-actions')).not.toBeNull();
+    });
   });
 });

@@ -1275,6 +1275,7 @@ pub async fn smart_action_run_terminal(
         execution_mode: None,
         goal_spec: None,
         credit_prompt: None,
+        title_custom: None,
     };
     match crate::commands::subagent::do_spawn(&app, &subagents, request) {
         Ok(view) => Ok(RunTerminalResponse {

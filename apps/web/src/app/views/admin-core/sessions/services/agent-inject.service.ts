@@ -1,8 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { firstValueFrom, of } from 'rxjs';
-import { map, catchError } from 'rxjs/operators';
-import { environment } from '@environment/environment';
+import { firstValueFrom } from 'rxjs';
 
 // Plugin (MCP servers from external registry)
 
@@ -80,8 +78,6 @@ export class AgentInjectService {
   plugins = signal<MarketplacePlugin[]>([]);
   skills = signal<AgentSkill[]>([]);
   customSkills = signal<AgentSkill[]>([]);
-  loadingPlugins = signal(false);
-  loadingSkills = signal(false);
   loadingCatalog = signal(false);
   importingSkill = signal(false);
   importError = signal<string | null>(null);
@@ -504,16 +500,6 @@ export class AgentInjectService {
     } finally {
       this.importingSkill.set(false);
     }
-  }
-
-  /**
-   * Remove a previously imported custom skill.
-   */
-  removeCustomSkill(id: number): void {
-    const updated = this.customSkills().filter(s => s.id !== id);
-    this.customSkills.set(updated);
-    this.persistCustomSkills(updated);
-    this.skills.update(list => list.filter(s => s.id !== id));
   }
 
   // Helpers

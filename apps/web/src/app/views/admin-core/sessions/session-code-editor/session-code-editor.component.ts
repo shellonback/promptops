@@ -22,7 +22,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TooltipDirective } from '../../../../common/tooltip.directive';
 import { TerminalBootLoaderComponent } from '../../terminal/terminal-boot-loader.component';
-import { GitService, GitFile } from '../services/git.service';
+import { GitService } from '../services/git.service';
 import { SessionService } from '../services/session.service';
 import { SessionTerminalComponent } from '../session-terminal/session-terminal.component';
 import { isPdfPath, isRasterImagePath, toDataUrl } from '../services/image-file.util';
@@ -1453,6 +1453,8 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
   }
   get cwd(): string { return this._cwd; }
 
+  private destroyed = false;
+
   /** Monotonic token bumped on cwd change / refresh — used to drop stale fetches. */
   private treeFetchToken = 0;
   /** Folder paths with an in-flight shallow fetch (dedup rapid expand clicks). */
@@ -1622,6 +1624,7 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
     if (this.quickSearchDebounce) clearTimeout(this.quickSearchDebounce);
     if (this.globalSearchDebounce) clearTimeout(this.globalSearchDebounce);
     if (this.fsWatchFlushTimer) clearTimeout(this.fsWatchFlushTimer);
@@ -1793,7 +1796,7 @@ export class SessionCodeEditorComponent implements OnInit, OnDestroy, AfterViewI
   private async initMonaco(): Promise<void> {
     await loadMonaco();
     const monaco = (window as any).monaco;
-    if (!monaco || !this.monacoContainerRef) return;
+    if (!monaco || !this.monacoContainerRef || this.destroyed) return;
 
     this.editor = monaco.editor.create(this.monacoContainerRef.nativeElement, {
       theme: 'promptops-dark',

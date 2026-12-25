@@ -8,9 +8,6 @@
 //! Mutex) holds:
 //!  - an `id → Interaction` map with state (pending/responded/approved/denied/
 //!    expired);
-//!  - per-session dedup within `DEDUP_WINDOW_MS`;
-//!  - `createInputRequest` / `createActionRequest` (expire the previous pending ones
-//!    of the same session and emit `interaction:created`);
 //!  - `respond` (translates the action into input to inject into the terminal and emits
 //!    `interaction:resolved`);
 //!  - `listPending` / `get` / `clearSession` / `expireSessionPending`.
@@ -29,22 +26,16 @@
 
 use std::collections::HashMap;
 use std::sync::Arc;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter};
-use uuid::Uuid;
 
 // ── Push channels ─────────────────────────────────────────────────────
-const INTERACTION_CREATED: &str = "interaction:created";
 const INTERACTION_RESOLVED: &str = "interaction:resolved";
 const AUTO_APPROVE_CHANGED: &str = "auto-approve:changed";
 const TAILER_AUTO_APPROVED: &str = "tailer:auto-approved";
-
-/// `InteractionManager.DEDUP_WINDOW_MS`.
-const DEDUP_WINDOW_MS: u128 = 500;
 
 // ── Domain types (shared with the web UI) ──────────────────────────────
 
@@ -118,23 +109,13 @@ pub struct Interaction {
     pub created_at: String,
 }
 
+/// Part of the event format: nothing in the app creates a request at the moment.
+#[allow(dead_code)]
 #[derive(Clone, Copy, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum InteractionKind {
     InputRequest,
     HumanActionRequest,
-}
-
-/// `ParsedInteraction` — result of the pattern matcher (terminal-engine).
-#[derive(Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ParsedInteraction {
-    pub prompt: String,
-    pub input_type: InputType,
-    #[serde(default)]
-    pub action_type: Option<ActionType>,
-    #[serde(default)]
-    pub details: Option<Value>,
 }
 
 /// `InteractionResponse` (payload of the `interaction_respond` command).
@@ -213,136 +194,6 @@ pub struct InteractionManager {
 impl InteractionManager {
     pub fn new() -> Self {
         Self::default()
-    }
-
-    /// `isDuplicate` — ignores matches within DEDUP_WINDOW_MS of the last one.
-    fn is_duplicate(state: &ManagerState, session_id: &str) -> bool {
-        match state.last_interaction_time.get(session_id) {
-            Some(&last) => now_ms().saturating_sub(last) < DEDUP_WINDOW_MS,
-            None => false,
-        }
-    }
-
-    /// `createInputRequest` — creates an InputRequest from a parsed match.
-    /// Returns `None` if duplicate. Emits `interaction:created`.
-    pub fn create_input_request(
-        &self,
-        app: &AppHandle,
-        session_id: &str,
-        parsed: ParsedInteraction,
-        buffer_context: Option<Vec<String>>,
-    ) -> Option<Interaction> {
-        let mut state = self.state.lock();
-        if Self::is_duplicate(&state, session_id) {
-            return None;
-        }
-        // Expire the previous pending ones (superseded).
-        Self::expire_session_pending_locked(app, &mut state, session_id);
-
-        let interaction = Interaction {
-            id: Uuid::new_v4().to_string(),
-            session_id: session_id.to_string(),
-            kind: InteractionKind::InputRequest,
-            status: InteractionStatus::Pending,
-            prompt: Some(parsed.prompt),
-            input_type: Some(parsed.input_type),
-            choices: None,
-            default_value: None,
-            description: None,
-            action_type: None,
-            details: None,
-            context: buffer_context,
-            created_at: now_iso(),
-        };
-
-        state
-            .interactions
-            .insert(interaction.id.clone(), interaction.clone());
-        state
-            .last_interaction_time
-            .insert(session_id.to_string(), now_ms());
-        drop(state);
-
-        let _ = app.emit(INTERACTION_CREATED, json!({ "interaction": interaction }));
-        // Native chrome: system notification (only when the window is not focused) +
-        // dock badge. The lock is already released, list_pending can take it again.
-        crate::commands::notify::on_interaction_created(
-            app,
-            &crate::commands::notify::input_title(),
-            interaction.prompt.as_deref().unwrap_or_default(),
-            self.list_pending(None).len(),
-            &interaction.session_id,
-        );
-        Some(interaction)
-    }
-
-    /// `createActionRequest` — creates a HumanActionRequest from a parsed match.
-    pub fn create_action_request(
-        &self,
-        app: &AppHandle,
-        session_id: &str,
-        parsed: ParsedInteraction,
-        buffer_context: Option<Vec<String>>,
-    ) -> Option<Interaction> {
-        let mut state = self.state.lock();
-        if Self::is_duplicate(&state, session_id) {
-            return None;
-        }
-        Self::expire_session_pending_locked(app, &mut state, session_id);
-
-        let interaction = Interaction {
-            id: Uuid::new_v4().to_string(),
-            session_id: session_id.to_string(),
-            kind: InteractionKind::HumanActionRequest,
-            status: InteractionStatus::Pending,
-            prompt: None,
-            input_type: None,
-            choices: None,
-            default_value: None,
-            description: Some(parsed.prompt),
-            action_type: Some(parsed.action_type.unwrap_or(ActionType::Other)),
-            details: Some(parsed.details.unwrap_or_else(|| json!({}))),
-            context: buffer_context,
-            created_at: now_iso(),
-        };
-
-        state
-            .interactions
-            .insert(interaction.id.clone(), interaction.clone());
-        state
-            .last_interaction_time
-            .insert(session_id.to_string(), now_ms());
-        drop(state);
-
-        let _ = app.emit(INTERACTION_CREATED, json!({ "interaction": interaction }));
-        crate::commands::notify::on_interaction_created(
-            app,
-            &crate::commands::notify::action_title(),
-            interaction.description.as_deref().unwrap_or_default(),
-            self.list_pending(None).len(),
-            &interaction.session_id,
-        );
-        Some(interaction)
-    }
-
-    /// `expireSessionPending` — marks all of the session's pending ones as expired,
-    /// emitting `interaction:resolved` with action="expired".
-    fn expire_session_pending_locked(app: &AppHandle, state: &mut ManagerState, session_id: &str) {
-        let ids: Vec<String> = state
-            .interactions
-            .iter()
-            .filter(|(_, i)| i.session_id == session_id && i.status == InteractionStatus::Pending)
-            .map(|(id, _)| id.clone())
-            .collect();
-        for id in ids {
-            if let Some(i) = state.interactions.get_mut(&id) {
-                i.status = InteractionStatus::Expired;
-            }
-            let _ = app.emit(
-                INTERACTION_RESOLVED,
-                json!({ "interactionId": id, "sessionId": session_id, "action": "expired" }),
-            );
-        }
     }
 
     /// `listPending` — the pending ones, optionally filtered by session.
@@ -561,31 +412,6 @@ pub fn interaction_respond(
     }
 }
 
-/// `INTERACTION_RESPOND` variant with a test/direct-exposure value:
-/// creates an InputRequest (used by the terminal's pattern matcher).
-#[tauri::command]
-pub fn interaction_create_input(
-    app: AppHandle,
-    manager: tauri::State<'_, Arc<InteractionManager>>,
-    session_id: String,
-    parsed: ParsedInteraction,
-    buffer_context: Option<Vec<String>>,
-) -> Option<Interaction> {
-    manager.create_input_request(&app, &session_id, parsed, buffer_context)
-}
-
-/// Creates a HumanActionRequest (used by the terminal's pattern matcher).
-#[tauri::command]
-pub fn interaction_create_action(
-    app: AppHandle,
-    manager: tauri::State<'_, Arc<InteractionManager>>,
-    session_id: String,
-    parsed: ParsedInteraction,
-    buffer_context: Option<Vec<String>>,
-) -> Option<Interaction> {
-    manager.create_action_request(&app, &session_id, parsed, buffer_context)
-}
-
 /// `AUTO_APPROVE_GET` — flags of one session, or all if `session_id` is None.
 /// TODO: wire the tailer.
 #[tauri::command]
@@ -657,23 +483,6 @@ fn status_label(s: InteractionStatus) -> &'static str {
         InteractionStatus::Denied => "denied",
         InteractionStatus::Expired => "expired",
     }
-}
-
-fn now_ms() -> u128 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_millis()
-}
-
-/// ISO-ish UTC without extra dependencies (same as the other modules'
-/// `now_iso`).
-/// TODO: an exact RFC3339 format with `Z` would require `chrono`/`time`.
-fn now_iso() -> String {
-    let dur = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default();
-    format!("{:020}.{:03}", dur.as_secs(), dur.subsec_millis())
 }
 
 #[cfg(test)]

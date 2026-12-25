@@ -354,7 +354,46 @@
   // Without it, every pane attach loses the chunks that arrived between snapshot and
   // subscription or writes them twice — and with virtualized panes attaching is
   // no longer a rare event.
+  var gitStatusBurst = {};
+  var saSeenEnd = {}; // subAgentId -> end of the last frame received
   var saReplayCut = {}; // subAgentId -> endOffset of the last replay served
+  // Agents someone is watching: Rust sends only their output. The text of the
+  // others stays in its buffer and comes with the replay when they are opened.
+  // Whoever subscribes without naming an agent receives them all.
+  var saListeners = {}; // subAgentId -> number of subscribers
+  var saListenAll = 0;
+  var saWantedSync = Promise.resolve(); // queued: the last state is always the one that stays
+  var saWantedQueued = false;
+  function syncWantedOutput() {
+    if (!IS_MAIN_WINDOW || saWantedQueued) return;
+    saWantedQueued = true;
+    saWantedSync = saWantedSync.then(function () {
+      saWantedQueued = false;
+      return invoke('subagent_output_wanted', { ids: saListenAll ? null : Object.keys(saListeners) });
+    }).catch(function () {});
+  }
+  function listenSubAgentOutput(cb, subAgentId) {
+    var off = pushCb(saOutCbs, cb);
+    var done = false;
+    if (!subAgentId) saListenAll++;
+    else if (saListeners[subAgentId]) saListeners[subAgentId]++;
+    else {
+      saListeners[subAgentId] = 1;
+      // After a gap we start again from the replay: no state from earlier frames.
+      delete saSeenEnd[subAgentId];
+      delete saReplayCut[subAgentId];
+      delete saDecoders[subAgentId];
+    }
+    syncWantedOutput();
+    return function () {
+      off();
+      if (done) return;
+      done = true;
+      if (!subAgentId) saListenAll--;
+      else if (--saListeners[subAgentId] <= 0) delete saListeners[subAgentId];
+      syncWantedOutput();
+    };
+  }
   (function () {
     var ch = new Channel();
     ch.onmessage = function (m) {
@@ -375,6 +414,14 @@
       var from = odv.getUint32(0, true) + odv.getUint32(4, true) * 4294967296;
       var chunk = u8.subarray(start);
       var to = from + chunk.length;
+      // The offset goes back only with a new PTY. The cut below can drop its
+      // first bytes: whoever holds a parked terminal must be told.
+      if (from < (saSeenEnd[id] || 0)) {
+        for (var r = 0; r < saOutCbs.length; r++) {
+          try { saOutCbs[r](undefined, { subAgentId: id, parentSessionId: parent, data: '', restarted: true }); } catch (_) {}
+        }
+      }
+      saSeenEnd[id] = to;
       var cut = saReplayCut[id] || 0;
       if (to <= cut) return; // fully covered by the replay just written
       if (from < cut) chunk = chunk.subarray(cut - from); // partial overlap
@@ -384,12 +431,18 @@
         subAgentId: id,
         parentSessionId: parent,
         data: dec.decode(chunk, { stream: true }),
+        // Absolute position: a parked terminal checks that it lost no bytes.
+        startOffset: to - chunk.length,
+        endOffset: to,
       };
       for (var i = 0; i < saOutCbs.length; i++) {
         try { saOutCbs[i](undefined, payload); } catch (_) {}
       }
     };
-    if (IS_MAIN_WINDOW) invoke('subagent_output_channel', { onOutput: ch }).catch(function () {});
+    if (IS_MAIN_WINDOW) {
+      saWantedSync = invoke('subagent_output_channel', { onOutput: ch }).catch(function () {});
+      syncWantedOutput();
+    }
     // Session child window: a COPY of the frames (Rust), without taking the channel from the main window.
     else if (WINDOW_LABEL.indexOf('detached-session-') === 0) invoke('subagent_output_watch', { onOutput: ch }).catch(function () {});
   })();
@@ -968,7 +1021,16 @@
     },
 
     // ── Git ──────────────────────────────────────────────────────────────
-    getGitStatus: function (cwd) { return call('git_status', { cwd: cwd }); },
+    // On a session switch the header and the Git panel ask together: requests
+    // made at the same moment share a single `git status`.
+    getGitStatus: function (cwd) {
+      var shared = gitStatusBurst[cwd];
+      if (shared) return shared;
+      var run = call('git_status', { cwd: cwd });
+      gitStatusBurst[cwd] = run;
+      setTimeout(function () { delete gitStatusBurst[cwd]; }, 0);
+      return run;
+    },
     gitStage: function (cwd, paths) { return call('git_stage', { cwd: cwd, paths: paths }); },
     gitUnstage: function (cwd, paths) { return call('git_unstage', { cwd: cwd, paths: paths }); },
     gitCommit: function (cwd, message) { return call('git_commit', { cwd: cwd, message: message }); },
@@ -1143,6 +1205,9 @@
         .then(function (subAgent) { return { ok: true, subAgent: subAgent }; })
         .catch(function (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; });
     },
+    renameSubAgent: function (subAgentId, title) {
+      return call('subagent_rename', { subAgentId: subAgentId, title: title });
+    },
     switchSubAgentWorktree: function (request) {
       return call('subagent_switch_worktree', { request: request })
         .then(function (subAgent) { return { ok: true, subAgent: subAgent }; })
@@ -1152,14 +1217,16 @@
     // getSessionBuffer. The endOffset arms the live channel dedup
     // (saReplayCut); the contract toward the webapp stays { ok, data }.
     getSubAgentBuffer: function (subAgentId) {
-      return invoke('subagent_buffer', { subAgentId: subAgentId })
+      // Rust learns that the agent is watched first, then the buffer is snapshotted:
+      // every byte is either in the snapshot or arrives live.
+      return saWantedSync.then(function () { return invoke('subagent_buffer', { subAgentId: subAgentId }); })
         .then(function (r) {
           var u8 = toBytes(r);
           if (u8.length < 8) return { ok: true, data: '' };
           var head = readReplayHeader(u8);
           if (head.end > 0) saReplayCut[subAgentId] = head.end;
           return {
-            ok: true, data: new TextDecoder().decode(u8.subarray(head.body)),
+            ok: true, data: new TextDecoder().decode(u8.subarray(head.body)), endOffset: head.end,
             vtSnapshot: head.vt, cols: head.cols || undefined, rows: head.rows || undefined,
           };
         })
@@ -1235,7 +1302,7 @@
     onSubAgentResumeFallback: function (cb) { return on('subagent:resume-fallback', cb); },
     // RAW output from the global channel, already statefully decoded per agent
     // (payload unchanged toward the webapp: { subAgentId, parentSessionId, data }).
-    onSubAgentOutput: function (cb) { return pushCb(saOutCbs, cb); },
+    onSubAgentOutput: listenSubAgentOutput,
 
     // ── Worker chat (headless sub-agents) ────────────────────────────────
     // Envelope {ok, items} / {ok} / {ok:false, error}
@@ -1290,6 +1357,11 @@
       },
       interrupt: function (subAgentId) {
         return call('agent_chat_interrupt', { subAgentId: subAgentId })
+          .then(function () { return { ok: true }; })
+          .catch(function (e) { return { ok: false, error: String(e) }; });
+      },
+      autoMode: function (subAgentId, enabled) {
+        return call('agent_chat_auto_mode', { subAgentId: subAgentId, on: enabled })
           .then(function () { return { ok: true }; })
           .catch(function (e) { return { ok: false, error: String(e) }; });
       },
@@ -1453,6 +1525,9 @@
     },
     onTokenUsageUpdated: function (cb) { return on('token:usage-updated', cb); },
     onTokenContextPressure: function (cb) { return on('token:context-pressure', cb); },
+    readTokenSlayer: function (sessionId, subAgentId) {
+      return call('token_slayer_read', { sessionId: sessionId, subAgentId: subAgentId || null });
+    },
     requestTokenCompact: function (sessionId) { return call('token_request_compact', { sessionId: sessionId }); },
     tokenContextPressureShown: function (sessionId, subAgentId) {
       return call('token_context_pressure_shown', { sessionId: sessionId, subAgentId: subAgentId || null });
@@ -1548,6 +1623,12 @@
     // ── Intent ───────────────────────────────────────────────────────────
     generateIntentPlan: function (params) { return call('intent_generate_plan', params); },
     enhanceIntentPrompt: function (params) { return call('intent_enhance_prompt', params); },
+
+    // ── Provider prompt history ──────────────────────────────────────────
+    listPromptHistory: function (params) { return call('prompt_history_list', params); },
+    estimatePromptScan: function (provider) { return call('prompt_history_estimate', { provider: provider }); },
+    scanPromptHistory: function (params) { return call('prompt_history_scan', params); },
+    translatePrompts: function (params) { return call('prompt_history_translate', params); },
 
     // ── Shared Context (cross-provider) ──────────────────────────────────
     getSharedContext: function (workspacePath) {

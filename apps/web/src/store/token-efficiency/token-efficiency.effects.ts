@@ -1,7 +1,7 @@
 import { Injectable, inject, NgZone } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { from, of } from 'rxjs';
-import { map, switchMap, catchError, tap } from 'rxjs/operators';
+import { map, switchMap, catchError } from 'rxjs/operators';
 import {
   loadSessionTokenStats,
   loadSessionTokenStatsSuccess,
@@ -18,7 +18,7 @@ import {
   probeProviderUsage,
   providerUsageProbeFailed,
 } from './token-efficiency.actions';
-import { SessionTokenStats, ProviderUsageSnapshot, ProviderUsageProbeError } from './token-efficiency.state';
+import { SessionTokenStats, ProviderUsageProbeError } from './token-efficiency.state';
 import { TokenEfficiencyApiService } from '../../app/views/admin-core/sessions/services/token-efficiency-api.service';
 import { SessionService } from '../../app/views/admin-core/sessions/services/session.service';
 import { Store } from '@ngrx/store';

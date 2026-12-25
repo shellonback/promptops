@@ -300,7 +300,6 @@
     "Page": "Pagina",
     "All": "Tutti",
     "All categories": "Tutte le categorie",
-    "All statuses": "Tutti gli stati",
     "Cancel": "Annulla",
     "Filters": "Filtri",
     "Close": "Chiudi",
@@ -985,7 +984,10 @@
       "Lock": "Blocca agent",
       "Unlock": "Sblocca agent",
       "Exit focus": "Esci da modalità focus",
-      "Focus mode": "Nascondi sidebar e pannelli (solo il terminale)"
+      "Focus mode": "Nascondi sidebar e pannelli (solo il terminale)",
+      "Switch database connection": "Cambia connessione al database",
+      "Add database connection": "Aggiungi connessione al database",
+      "Remove this connection": "Rimuovi questa connessione"
     },
     "INSTALL_GUIDE": {
       "Title": "CLI \"{{provider}}\" non trovato",
@@ -1806,16 +1808,9 @@
     "Sub-Agents": "Agenti",
     "available": "disponibili",
     "Active": "Attivi",
-    "Voice slot": "Slot vocale",
-    "Suggested": "Suggeriti per questo workspace",
-    "Activate": "Attiva",
-    "Analyzing execution": "Analisi esecuzione ottimale...",
     "Terminate": "Termina",
-    "No suggestions": "Nessun agente suggerito",
-    "Analyzing": "Analisi workspace in corso...",
     "Resume Sub-Agent": "Riprendi Agent",
     "Resume Selected": "Riprendi selezionato",
-    "Resume previous session": "Riprendi sessione precedente",
     "Resume a previously closed sub-agent session": "Riprendi una sessione agent chiusa in precedenza",
     "Search by name or role": "Cerca per nome o ruolo...",
     "Loading": "Caricamento...",
@@ -3642,6 +3637,11 @@
       "Name": "Eco Mode",
       "Where": "Barra in basso › Eco, la foglia sotto ogni terminale e la modalità Eco del composer di spawn",
       "Description": "Chiede ai tuoi agenti di rispondere in modo asciutto per risparmiare token, su tre livelli. Spento di default: accendilo per avere i controlli. Spegnerlo lo ferma anche su ogni sessione."
+    },
+    "token-slayer": {
+      "Name": "Token Slayer",
+      "Where": "Barra in basso › Token Slayer, e il pulsante con le spade sotto ogni terminale Claude Code e Codex",
+      "Description": "Legge i consigli che Claude Code e Codex mostrano quando il contesto si riempie e invia /compact al posto tuo prima di sprecare token. Aspetta la fine del turno, non scrive mai sopra una bozza e non svuota mai una conversazione da solo. Spento di default: accendilo per avere l’interruttore, uno per tutti gli agenti di un workspace."
     }
   },
   "STORE_HEALTH": {
@@ -4829,7 +4829,10 @@
     "Copy code": "Copia",
     "Copied": "Copiato",
     "Copy message": "Copia messaggio",
-    "Decision auto": "Consentito da Auto Approve"
+    "Decision auto": "Consentito da Auto Approve",
+    "Auto mode on": "Auto mode attiva",
+    "Auto mode off": "Auto mode spenta",
+    "Auto mode tip": "Attiva: l'agente esegue le azioni sicure senza chiedere. Spenta: chiede prima di ogni azione. Le nuove chat mantengono l'ultima scelta."
   },
   "VERSION_INFO": {
     "Update mode": "Aggiornamenti dell'app",
@@ -4897,5 +4900,49 @@
     "Folder access full disk hint": "Le Impostazioni dicono che l'accesso c'è già (per esempio <strong>Accesso completo al disco</strong>) ma il blocco resta? L'Accesso completo al disco vale solo dopo un riavvio dell'app; se invece per la cartella non trovi nessun interruttore, richiedi di nuovo l'autorizzazione a macOS.",
     "Relaunch PromptOps": "Riavvia PromptOps",
     "Reset permissions": "Ripristina permessi…"
+  },
+  "PROMPT_ARCHIVE": {
+    "ARCHIVE": "Archivio",
+    "HISTORY": "Cronologia",
+    "ARCHIVE_SUB": "I prompt che hai scelto di tenere, pronti da riusare.",
+    "HISTORY_SUB": "Tutti i prompt che hai scritto al tuo provider, letti da questo computer.",
+    "SAVE_MORE": "Salvane altri dalla cronologia",
+    "HERO_TITLE": "I tuoi prompt migliori li hai già scritti",
+    "HERO_BODY": "{{provider}} legge i tuoi ultimi {{count}} prompt e sceglie quelli che vale la pena riusare. Decidi tu quali tenere.",
+    "HERO_COST": "Circa {{tokens}} token del tuo piano {{provider}}, più il contesto aggiunto dalla CLI.",
+    "HERO_CTA": "Trova i miei prompt migliori",
+    "SCANNING": "{{provider}} sta leggendo i tuoi prompt. Può volerci un paio di minuti.",
+    "PICKS_TITLE": "{{count}} prompt da tenere",
+    "PICKS_NONE": "Questa volta nessun prompt riutilizzabile. Puoi comunque salvarne uno qualsiasi dall'elenco qui sotto.",
+    "SAVE_SELECTED": "Salva {{count}} in archivio",
+    "SAVE": "Salva",
+    "SAVED": "Salvato",
+    "CLOSE": "Chiudi",
+    "SEARCH_HISTORY": "Cerca nella cronologia…",
+    "LOAD_MORE": "Carica altri",
+    "HISTORY_EMPTY": "Nessun prompt di {{provider}} su questo computer.",
+    "NO_MATCH": "Nessun prompt corrisponde alla ricerca.",
+    "HISTORY_ERROR": "Impossibile leggere la cronologia.",
+    "SCAN_ERROR": "La scansione non è terminata. Controlla che {{provider}} sia installato e connesso, poi riprova.",
+    "RETRY": "Riprova",
+    "ARCHIVE_EMPTY_TITLE": "Il tuo archivio è vuoto",
+    "ARCHIVE_EMPTY_BODY": "Salva i prompt che usi di più e li ritrovi qui.",
+    "OPEN_HISTORY": "Scegli dalla cronologia",
+    "SAVE_PARTIAL": "Salvati {{saved}} prompt su {{total}}. Riprova per salvare gli altri.",
+    "SAVE_IN": "Salva in",
+    "ORIGINAL": "Lingua originale",
+    "TRANSLATE": "Traduci",
+    "TRANSLATING_SHORT": "Traduzione…",
+    "TRANSLATING": "{{provider}} sta traducendo i prompt scelti.",
+    "TRANSLATE_ERROR": "La traduzione non è terminata. Il testo è ancora nella lingua originale."
+  },
+  "TOKEN_SLAYER": {
+    "Used": "Contesto usato al {{pct}}%",
+    "Run": "clic per eseguire {{command}}",
+    "Auto on": "sorveglia tutti gli agenti di questo workspace, /compact al {{threshold}}%. Clic per spegnerlo",
+    "Auto off": "spento in questo workspace. Clic per sorvegliare tutti i suoi agenti",
+    "Sent": "Token Slayer: /compact inviato al {{pct}}% di contesto",
+    "Hint": "A fine turno invia /compact a Claude Code e Codex quando il contesto supera la soglia",
+    "Threshold": "Soglia di contesto"
   }
 }

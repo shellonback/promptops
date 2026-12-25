@@ -21,9 +21,11 @@ import type { Terminal } from '@xterm/xterm';
  * Pacing: the WebGL renderer redraws and presents the WHOLE canvas at every
  * write, even for the few bytes of a working agent's spinner. GPU cost follows
  * the number of writes, not the bytes. After a pause the first chunk goes out on
- * the next frame; the following ones keep a minimum distance: wide for tiny
- * updates, narrow for bulk output, none while the user is typing or scrolling in
- * the terminal (the echo stays immediate).
+ * the next frame; the following ones keep a minimum distance (`writeGap`):
+ * streamed text comes in tiny chunks too, so the focused terminal stays smooth
+ * and only the others save work, where the GPU is the bottleneck. While the user
+ * types or scrolls there is no wait, not even a frame: xterm already coalesces
+ * its draws, one more rAF would only delay the echo.
  *
  * Schedulers run outside the Angular zone (`runOutside`): a rAF inside the
  * zone would trigger change detection on every frame of output.
@@ -32,14 +34,20 @@ const MAX_PENDING = 2 * 1024 * 1024;
 const HIDDEN_RECHECK_MS = 250;
 /** rAF does not run while the window is minimized: a timer guarantees the flush. */
 const FALLBACK_MS = 50;
-/** Minimum distance between two writes when only a few bytes arrive (spinner). */
+/** A few bytes in a terminal without focus, Windows and Linux (~10 per second). */
 const SMALL_GAP_MS = 100;
-/** Minimum distance between two writes with bulk output (~30 per second). */
-const BULK_GAP_MS = 33;
+/** Minimum distance between two writes in every other case (~30 per second). */
+const SMOOTH_GAP_MS = 33;
 /** From this queued size on, output counts as bulk. */
 const BULK_SIZE = 2048;
 /** For this long after user input no distance applies. */
 const INPUT_GRACE_MS = 500;
+
+/** Minimum distance between two writes; 0 = one per frame. */
+export function writeGap(os: string | undefined, focused: boolean, small: boolean): number {
+  if (os === 'darwin') return focused ? 0 : SMOOTH_GAP_MS;
+  return focused || !small ? SMOOTH_GAP_MS : SMALL_GAP_MS;
+}
 
 export interface TerminalWriteBatcher {
   write(data: string): void;
@@ -87,6 +95,11 @@ export function createTerminalWriteBatcher(
     return getComputedStyle(el).visibility === 'hidden';
   };
 
+  const isFocused = (): boolean => {
+    const el = opts.element?.();
+    return !!el && document.hasFocus() && el.contains(document.activeElement);
+  };
+
   const flush = () => {
     cancel();
     if (disposed || pending.length === 0) return;
@@ -113,17 +126,18 @@ export function createTerminalWriteBatcher(
   };
 
   const schedule = () => {
+    if (Date.now() - lastInputAt < INPUT_GRACE_MS) { tick(); return; }
     if (raf !== null || timer !== null) return;
     const now = Date.now();
     const small = pendingSize < BULK_SIZE;
-    const typing = now - lastInputAt < INPUT_GRACE_MS;
     if (gapTimer !== null) {
       // Already waiting: reschedule only if it now has to go out sooner.
-      if (!typing && !(gapIsSmall && !small)) return;
+      if (!gapIsSmall || small) return;
       clearTimeout(gapTimer);
       gapTimer = null;
     }
-    const gap = typing ? 0 : small ? SMALL_GAP_MS : BULK_GAP_MS;
+    const os = (window as { __PROMPTOPS_OS__?: string }).__PROMPTOPS_OS__;
+    const gap = writeGap(os, isFocused(), small);
     const wait = Math.min(gap, lastWriteAt + gap - now);
     run(() => {
       if (wait <= 0) { nextFrame(); return; }
@@ -136,7 +150,7 @@ export function createTerminalWriteBatcher(
   // after is the reply to the user. The waiting queue goes out right away too.
   const onInput = () => {
     lastInputAt = Date.now();
-    if (gapTimer !== null) schedule();
+    if (pending.length > 0) schedule();
   };
   const inputSubs = opts.passthrough ? [] : [xterm.onData?.(onInput), xterm.onBinary?.(onInput)];
 

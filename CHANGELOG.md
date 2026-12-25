@@ -12,9 +12,25 @@ PromptOps Desktop, the hosted edition, have their own release notes.
   that tab only.
 - Automations: when an agent proposes one, you choose in the terminal whether
   to create it right away or to review it in the Automations panel.
+- Token Slayer, a new built-in plugin (off by default): one switch per workspace
+  that sends `/compact` to Claude Code and Codex at the end of a turn, when the
+  context passes the threshold you set. It never writes over a draft.
+- My Prompts: the history of the prompts you wrote to Claude Code and Codex, read
+  from this computer, a scan that suggests the ones worth keeping, and
+  translation into the 15 app languages. The scan runs through your own CLI and
+  only when you start it.
+- Chat view: a switch for auto mode, and agents left in chat come back in chat
+  after a restart.
+- Rename an agent with a double click on its name, in panes, tabs and sidebar.
 
 ### Changed
 
+- Switching back to one of the last three sessions is immediate: its terminals
+  stay alive in the background instead of being rebuilt.
+- Terminals use the full width of their pane.
+- Tabs layout: the agent name, status and actions are no longer repeated under
+  the tab, and the chat has a single composer bar.
+- Assets load small thumbnails, only for the files in view.
 - Less GPU work while agents run: terminal output is drawn at a steady pace
   (your own typing stays immediate) and the status dots pulse in steps.
 - The agent Chrome no longer keeps every tab painting in the background, the
@@ -23,6 +39,12 @@ PromptOps Desktop, the hosted edition, have their own release notes.
 
 ### Fixed
 
+- Memory no longer grows for hours with the Browser tab open.
+- Token history and app state are written off the main thread, so the interface
+  no longer freezes for a moment while saving.
+- Claude Code redraws no longer show half-drawn frames.
+- macOS: clicking the Chrome icon opens your own Chrome, not the agent browser.
+- Several agents with the same name keep their order.
 - Sessions reattached after a restart no longer show lines broken at the wrong
   width.
 - Linux: voice input works. The microphone permission is granted to the app's

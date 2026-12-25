@@ -1,12 +1,5 @@
 import { Injectable, signal, computed } from '@angular/core';
 
-export interface DbConnectionInfo {
-  type: string;
-  host?: string;
-  port?: number;
-  database?: string;
-}
-
 export interface SavedDbConnection {
   id: string;
   name: string;
@@ -20,12 +13,6 @@ export interface DbFilter {
   column: string;
   operator: '=' | 'like' | '>' | '<' | '>=' | '<=';
   value: string;
-}
-
-export interface DbQueryResult {
-  columns: string[];
-  rows: Record<string, unknown>[];
-  total: number;
 }
 
 @Injectable({ providedIn: 'root' })

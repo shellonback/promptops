@@ -272,5 +272,3 @@ export class VoiceOnboardingModalComponent implements OnDestroy {
     this.hotkeyUnsubscribe?.();
   }
 }
-
-export const VOICE_ONBOARDED_KEY = ONBOARDED_KEY;

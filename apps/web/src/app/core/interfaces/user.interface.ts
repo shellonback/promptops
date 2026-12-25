@@ -1,6 +1,5 @@
 import { FormControl } from "@angular/forms";
 import type { RoleInterface } from "./role.interface";
-import { User } from "@core/models/user";
 
 export interface UserInterface {
   first_name?: FormControl<string | null>;
@@ -14,10 +13,6 @@ export interface UserInterface {
   provider?: FormControl<string | null>;
   password?: FormControl<string | null>;
   password_confirmation?: FormControl<string | null>;
-}
-
-export interface UserModalInterface {
-  user: User;
 }
 
 export interface UserFiltersInterface {

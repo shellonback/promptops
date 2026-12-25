@@ -8,7 +8,7 @@ import { Injectable, inject, signal } from '@angular/core';
  * disappears from the interface (menu item, badge, button or chip), nothing is deleted.
  * The choice stays on this device.
  */
-export type BuiltinKey = 'agent-evals' | 'git-writer' | 'browser' | 'ssh' | 'database' | 'docker' | 'ai-squad' | 'goal' | 'worker' | 'auto-approve' | 'multi-session' | 'floor-plan' | 'agents-dashboard' | 'automations' | 'eco-mode' | 'check-provider';
+export type BuiltinKey = 'agent-evals' | 'git-writer' | 'browser' | 'ssh' | 'database' | 'docker' | 'ai-squad' | 'goal' | 'worker' | 'auto-approve' | 'multi-session' | 'floor-plan' | 'agents-dashboard' | 'automations' | 'eco-mode' | 'check-provider' | 'token-slayer';
 
 export interface BuiltinPlugin {
   key: BuiltinKey;
@@ -26,6 +26,8 @@ export interface BuiltinPlugin {
 }
 
 export const BUILTIN_PLUGINS: BuiltinPlugin[] = [
+  { key: 'token-slayer', pluginId: 'promptops.token-slayer', name: 'Token Slayer', category: 'Terminal toolbar', where: 'Bottom bar › Token Slayer, and the swords button under each Claude Code and Codex terminal', isNew: true,
+    description: 'Reads the advice Claude Code and Codex show when the context fills up, and sends /compact for you before you waste tokens. It waits for the end of the turn, never writes over a draft and never clears a conversation on its own. Off by default: turn it on to get the switch, one for all the agents of a workspace.' },
   { key: 'agents-dashboard', pluginId: 'promptops.agents-dashboard', name: 'Agents Dashboard', category: 'Session sidebar', where: 'Session sidebar › Agents Dashboard, at the top', isNew: true,
     description: 'One brain over every session: all your active agents as a list or a pipeline (needs you, error, done, working), what changed since your last look, and a button that takes you straight to each terminal.' },
   { key: 'automations', pluginId: 'promptops.automations', name: 'Automations', category: 'Session sidebar', where: 'Session sidebar › Automations, at the top', isNew: true,
@@ -83,7 +85,7 @@ export const ABSORBED_BY_BUILTIN: Record<string, BuiltinKey> = {
 
 const STORAGE_KEY = 'po.builtinPlugins.off';
 /** Built-ins that start off: they turn on only by an explicit choice, saved in ENABLED_KEY. */
-const DEFAULT_OFF: ReadonlySet<BuiltinKey> = new Set<BuiltinKey>(['auto-approve', 'floor-plan', 'eco-mode', 'check-provider']);
+const DEFAULT_OFF: ReadonlySet<BuiltinKey> = new Set<BuiltinKey>(['auto-approve', 'floor-plan', 'eco-mode', 'check-provider', 'token-slayer']);
 const ENABLED_KEY = 'po.builtinPlugins.on';
 /** Uninstalled: they disappear from Installed and stay in the Catalog with "Install". They are also off. */
 const REMOVED_KEY = 'po.builtinPlugins.removed';

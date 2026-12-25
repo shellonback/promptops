@@ -18,6 +18,8 @@ export interface ParkedSubAgentEntry {
   executionMode?: 'interactive' | 'worker';
   role: string;
   title: string;
+  /** Name chosen by the user: panes show it instead of the prompt. */
+  titleCustom?: boolean;
   prompt: string;
   userPrompt?: string;
   icon: string;

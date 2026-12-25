@@ -1,3 +1,4 @@
+import { TokenSlayerService } from './views/admin-core/sessions/services/token-slayer.service';
 import { Component, inject, NgZone, ViewChild, type OnInit, type OnDestroy, ChangeDetectionStrategy } from "@angular/core";
 import {
   NavigationCancel,
@@ -61,6 +62,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private notificationCenter = inject(NotificationCenterService);
   private agentMove = inject(AgentMoveService);
   private automations = inject(AutomationsService);
+  private tokenSlayer = inject(TokenSlayerService);
   private linuxPerf = inject(LinuxPerformanceService);
   private detachedBridge = inject(DetachedBridgeService);
   private zone = inject(NgZone);
@@ -96,6 +98,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.agentMove.init();
     // Scheduled automations (desktop app only): listens for `automation:due`.
     this.automations.init();
+    this.tokenSlayer.init();
     // Detached windows (Floor plan): their links to other pages open here.
     void this.detachedBridge.init();
     this.linuxPerf.init();

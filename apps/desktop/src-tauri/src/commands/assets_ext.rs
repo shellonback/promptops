@@ -1918,7 +1918,7 @@ pub struct LocalSkill {
 /// `~/.agents` (cross-harness convention, linked via symlink). Looks for
 /// `~/.agents/skills/<skill>/SKILL.md` and `~/.agents/<skill>/SKILL.md`,
 /// following symlinks. Read-only: touches nothing.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn extensions_local_skills() -> Value {
     let home = {
         let var = if cfg!(windows) { "USERPROFILE" } else { "HOME" };

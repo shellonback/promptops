@@ -108,13 +108,6 @@ export class GitSetupService {
     return new Set(d.issues.map(i => i.step as SetupStep));
   });
 
-  canRetry = computed(() => {
-    const d = this.diagnosis();
-    if (!d) return false;
-    const errs = d.issues.filter(i => i.severity === 'error');
-    return errs.length === 0;
-  });
-
   // Lifecycle
   async open(cwd: string, lastError?: string, provider?: ProviderType): Promise<void> {
     this.cwd.set(cwd);

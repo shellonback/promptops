@@ -1,6 +1,6 @@
 import { sessionsReducer } from './session.reducer';
-import { loadSessionsSuccess } from './session.actions';
-import { initialSessionsState, SessionSummary, SessionsState } from './session.state';
+import { loadSessionsSuccess, sessionStandbyChanged, sessionStatusChanged } from './session.actions';
+import { initialSessionsState, readSessionsCache, SessionSummary, SessionsState, writeSessionsCache } from './session.state';
 
 function session(id: string, name: string, workspaceId: string | null = 'ws-1'): SessionSummary {
   return {
@@ -100,5 +100,39 @@ describe('sessionsReducer after the boot restore (sessions:restored → loadSess
     const state = sessionsReducer(before, loadSessionsSuccess({ sessions: many('b') }));
     expect(state.sessions.length).toBe(500);
     expect(state.activeSessionId).toBe('b321');
+  });
+});
+
+describe('sessionsReducer live updates', () => {
+  it('returns the same state when nothing changes, a new one when it does', () => {
+    const state = stateWith([session('a', 'A'), session('b', 'B')], 'a');
+    expect(sessionsReducer(state, sessionStatusChanged({ sessionId: 'a', status: 'idle' }))).toBe(state);
+    expect(sessionsReducer(state, sessionStatusChanged({ sessionId: 'zzz', status: 'running' }))).toBe(state);
+    const running = sessionsReducer(state, sessionStatusChanged({ sessionId: 'a', status: 'running' }));
+    expect(running.sessions[0].status).toBe('running');
+    expect(running.sessions[1]).toBe(state.sessions[1]);
+
+    const parked = sessionsReducer(state, sessionStandbyChanged({ sessionId: 'b', standbyAt: '2026-01-02T00:00:00Z' }));
+    expect(parked.sessions[1].standbyAt).toBe('2026-01-02T00:00:00Z');
+    expect(sessionsReducer(parked, sessionStandbyChanged({ sessionId: 'b', standbyAt: '2026-01-02T00:00:00Z' }))).toBe(parked);
+    expect(sessionsReducer(parked, sessionStandbyChanged({ sessionId: 'b', standbyAt: null })).sessions[1].standbyAt).toBeNull();
+  });
+});
+
+describe('sessions boot cache', () => {
+  const KEYS = ['promptops_sessions_cache_v1', 'promptops_sessions_seen_v1'];
+  let saved: (string | null)[];
+  beforeEach(() => { saved = KEYS.map((k) => localStorage.getItem(k)); KEYS.forEach((k) => localStorage.removeItem(k)); });
+  afterEach(() => KEYS.forEach((k, i) => (saved[i] === null ? localStorage.removeItem(k) : localStorage.setItem(k, saved[i]!))));
+
+  it('is written again only when something it keeps has changed', () => {
+    const write = spyOn(Storage.prototype, 'setItem').and.callThrough();
+    const writes = () => write.calls.allArgs().filter(([k]) => k === KEYS[0]).length;
+    writeSessionsCache([session('a', 'A')]);
+    writeSessionsCache([{ ...session('a', 'A'), status: 'running', pendingInteractionCount: 2 }]);
+    expect(writes()).toBe(1);
+    writeSessionsCache([session('a', 'Rinominata')]);
+    expect(writes()).toBe(2);
+    expect(readSessionsCache()).toEqual([session('a', 'Rinominata')]);
   });
 });

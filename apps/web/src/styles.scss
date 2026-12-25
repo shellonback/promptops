@@ -882,16 +882,22 @@ img[src*="shellonback"] {
   .sa-drag-ghost { transition: none; }
 }
 
+// Indicators that are always in view (status dots, waiting badges): use
+// `var(--po-blink-easing, steps(4))`, never a hand-written curve, and animate
+// only opacity/transform (never background or box-shadow).
+// - Chromium (Windows) and WebKitGTK: in steps. A single 7px dot with a smooth
+//   curve makes the browser compose a frame at every display refresh (60/s
+//   measured against 5/s with steps) for as long as an agent works.
+// - WebKit on macOS (class set by boot/graphics-flags.js): linear. There
+//   `steps()` takes the animation off the GPU and the main thread repaints it.
+:root { --po-blink-easing: steps(4); }
+html.po-webkit-mac { --po-blink-easing: linear; }
+
 // Nobody is using the app (class set by core/helper/idle-animations.ts
 // after a few minutes without input or with the window hidden): the infinite
 // animations of indicators, spinners and borders stay still instead of
 // compositing a frame 60 times a second for nothing. They resume on the
 // first input.
-//
-// Indicators that are always in view (status dots, waiting badges): use
-// `steps(4)`, not `ease-in-out`. A single 7px dot with a smooth curve makes the
-// browser compose a frame at every display refresh (60/s measured against 5/s
-// with steps) for as long as an agent works.
 html.po-anim-idle *,
 html.po-anim-idle *::before,
 html.po-anim-idle *::after {

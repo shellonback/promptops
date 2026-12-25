@@ -17,13 +17,3 @@ export const getActiveWorkspace = createSelector(
   getWorkspacesState,
   (state) => state.workspaces.find((w) => w.id === state.activeWorkspaceId) ?? null,
 );
-
-export const getWorkspacesLoading = createSelector(
-  getWorkspacesState,
-  (state) => state.loading,
-);
-
-export const getWorkspacesError = createSelector(
-  getWorkspacesState,
-  (state) => state.error,
-);

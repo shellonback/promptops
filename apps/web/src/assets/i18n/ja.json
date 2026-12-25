@@ -300,7 +300,6 @@
     "Page": "ページ",
     "All": "すべて",
     "All categories": "すべてのカテゴリ",
-    "All statuses": "すべてのステータス",
     "Cancel": "キャンセル",
     "Filters": "フィルター",
     "Close": "閉じる",
@@ -985,7 +984,10 @@
       "Lock": "エージェントをロック",
       "Unlock": "エージェントをアンロック",
       "Exit focus": "フォーカスモードを終了",
-      "Focus mode": "サイドバーとパネルを非表示（ターミナルのみ）"
+      "Focus mode": "サイドバーとパネルを非表示（ターミナルのみ）",
+      "Switch database connection": "データベース接続を切り替え",
+      "Add database connection": "データベース接続を追加",
+      "Remove this connection": "この接続を削除"
     },
     "INSTALL_GUIDE": {
       "Title": "\"{{provider}}\" CLIが見つかりません",
@@ -1806,16 +1808,9 @@
     "Sub-Agents": "エージェント",
     "available": "利用可能",
     "Active": "アクティブ",
-    "Voice slot": "音声スロット",
-    "Suggested": "このワークスペースへの提案",
-    "Activate": "有効化",
-    "Analyzing execution": "最適な実行方法を分析中...",
     "Terminate": "終了",
-    "No suggestions": "エージェントの提案はありません",
-    "Analyzing": "ワークスペースを分析中...",
     "Resume Sub-Agent": "エージェントを再開",
     "Resume Selected": "選択を再開",
-    "Resume previous session": "前のセッションを再開",
     "Resume a previously closed sub-agent session": "以前に閉じたエージェントセッションを再開",
     "Search by name or role": "名前または役割で検索...",
     "Loading": "読み込み中...",
@@ -3642,6 +3637,11 @@
       "Name": "Eco Mode",
       "Where": "下部バー › エコ、各ターミナル下の葉、および起動コンポーザーのエコモード",
       "Description": "トークンを節約するため、エージェントに簡潔な文体で答えるよう指示します（3 段階）。既定ではオフ：オンにするとコントロールが表示されます。オフにするとすべてのセッションでも停止します。"
+    },
+    "token-slayer": {
+      "Name": "Token Slayer",
+      "Where": "下部バー › Token Slayer、および各 Claude Code・Codex ターミナルの下にある剣のボタン",
+      "Description": "コンテキストがいっぱいになると Claude Code と Codex が表示するアドバイスを読み取り、トークンを無駄にする前に /compact を代わりに送信します。ターンの終わりを待ち、下書きに上書きすることも、会話を勝手に消去することもありません。既定ではオフです。オンにすると、ワークスペースの全エージェント共通のスイッチが使えます。"
     }
   },
   "STORE_HEALTH": {
@@ -4829,7 +4829,10 @@
     "Copy code": "コピー",
     "Copied": "コピーしました",
     "Copy message": "メッセージをコピー",
-    "Decision auto": "Auto Approve により許可"
+    "Decision auto": "Auto Approve により許可",
+    "Auto mode on": "自動モード オン",
+    "Auto mode off": "自動モード オフ",
+    "Auto mode tip": "オン：安全な操作は確認なしで実行します。オフ：操作のたびに確認します。新しいチャットには最後の選択が引き継がれます。"
   },
   "VERSION_INFO": {
     "Update mode": "アプリのアップデート",
@@ -4897,5 +4900,49 @@
     "Folder access full disk hint": "設定ではすでにアクセスが許可されている（たとえば<strong>フルディスクアクセス</strong>）のに、ブロックが続いていますか？フルディスクアクセスはアプリの再起動後にのみ有効になります。フォルダのスイッチが見つからない場合は、macOS にもう一度許可を求めてください。",
     "Relaunch PromptOps": "PromptOps を再起動",
     "Reset permissions": "権限をリセット…"
+  },
+  "PROMPT_ARCHIVE": {
+    "ARCHIVE": "アーカイブ",
+    "HISTORY": "履歴",
+    "ARCHIVE_SUB": "残すと決めたプロンプト。いつでも再利用できます。",
+    "HISTORY_SUB": "プロバイダーに書いたすべてのプロンプトを、このコンピューターから読み込みます。",
+    "SAVE_MORE": "履歴からさらに保存",
+    "HERO_TITLE": "最高のプロンプトは、もう書いてあります",
+    "HERO_BODY": "{{provider}} が直近 {{count}} 件のプロンプトを読み、再利用する価値のあるものを選びます。残すものはあなたが決めます。",
+    "HERO_COST": "{{provider}} プランから約 {{tokens}} トークンと、CLI が追加するコンテキスト分を使います。",
+    "HERO_CTA": "最高のプロンプトを探す",
+    "SCANNING": "{{provider}} がプロンプトを読んでいます。数分かかることがあります。",
+    "PICKS_TITLE": "残す価値のあるプロンプト {{count}} 件",
+    "PICKS_NONE": "今回は再利用できるプロンプトが見つかりませんでした。下の一覧から好きなものを保存できます。",
+    "SAVE_SELECTED": "{{count}} 件をアーカイブに保存",
+    "SAVE": "保存",
+    "SAVED": "保存済み",
+    "CLOSE": "閉じる",
+    "SEARCH_HISTORY": "履歴を検索…",
+    "LOAD_MORE": "さらに読み込む",
+    "HISTORY_EMPTY": "このコンピューターに {{provider}} のプロンプトはありません。",
+    "NO_MATCH": "検索に一致するプロンプトはありません。",
+    "HISTORY_ERROR": "履歴を読み込めませんでした。",
+    "SCAN_ERROR": "スキャンが完了しませんでした。{{provider}} がインストールされ、ログイン済みか確認してから再試行してください。",
+    "RETRY": "再試行",
+    "ARCHIVE_EMPTY_TITLE": "アーカイブは空です",
+    "ARCHIVE_EMPTY_BODY": "よく使うプロンプトを保存すると、ここに表示されます。",
+    "OPEN_HISTORY": "履歴から選ぶ",
+    "SAVE_PARTIAL": "{{total}} 件中 {{saved}} 件を保存しました。残りは再試行してください。",
+    "SAVE_IN": "保存する言語",
+    "ORIGINAL": "元の言語",
+    "TRANSLATE": "翻訳",
+    "TRANSLATING_SHORT": "翻訳中…",
+    "TRANSLATING": "{{provider}} が選んだプロンプトを翻訳しています。",
+    "TRANSLATE_ERROR": "翻訳が完了しませんでした。テキストは元の言語のままです。"
+  },
+  "TOKEN_SLAYER": {
+    "Used": "コンテキスト使用率 {{pct}}%",
+    "Run": "クリックで {{command}} を実行",
+    "Auto on": "このワークスペースの全エージェントを監視中、{{threshold}}% で /compact。クリックでオフ",
+    "Auto off": "このワークスペースではオフ。クリックで全エージェントを監視",
+    "Sent": "Token Slayer: コンテキスト {{pct}}% で /compact を送信しました",
+    "Hint": "ターン終了時にコンテキストがしきい値を超えていれば、Claude Code と Codex に /compact を送信します",
+    "Threshold": "コンテキストのしきい値"
   }
 }

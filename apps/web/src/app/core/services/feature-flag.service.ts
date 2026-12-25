@@ -54,11 +54,6 @@ export class FeatureFlagService {
     return this.userIsPro();
   }
 
-  /** Check if a feature requires PRO tier */
-  isProFeature(key: string): boolean {
-    return FEATURES[key] === 'pro';
-  }
-
   /**
    * Check if the current user can access a feature.
    * Free features → always accessible.
@@ -70,16 +65,6 @@ export class FeatureFlagService {
     if (!tier) return true;
     if (tier === 'free') return true;
     return this.userIsPro();
-  }
-
-  /** Get the tier of a feature */
-  getTier(key: string): Tier | null {
-    return FEATURES[key] ?? null;
-  }
-
-  /** Get all features with tier info */
-  getAllFeatures(): { key: string; tier: Tier }[] {
-    return Object.entries(FEATURES).map(([key, tier]) => ({ key, tier }));
   }
 
   /** Re-reads the PRO status (kept for the app start sequence). */

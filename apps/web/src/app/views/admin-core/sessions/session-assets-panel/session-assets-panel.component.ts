@@ -17,6 +17,9 @@ import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SessionAssetsService, AssetInfo, AssetIntent } from '../services/session-assets.service';
+import { AssetThumbnailsService, base64ToBlob } from '../services/asset-thumbnails.service';
+import { onDragMouseMove } from '../../../../core/helper/drag-mousemove';
+import { InViewDirective } from '../../../../common/in-view.directive';
 import { IntentService, EnhanceDepth } from '../services/intent.service';
 import { SubAgentProvider } from '../services/sub-agent.service';
 import { TooltipDirective } from '../../../../common/tooltip.directive';
@@ -27,7 +30,7 @@ import { EscCloseDirective } from '../../../../common/esc-close.directive';
 @Component({
   selector: 'app-session-assets-panel',
   standalone: true,
-  imports: [FormsModule, TranslateModule, TooltipDirective, KebabMenuComponent, FileDropZoneDirective, EscCloseDirective],
+  imports: [InViewDirective, FormsModule, TranslateModule, TooltipDirective, KebabMenuComponent, FileDropZoneDirective, EscCloseDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './session-assets-panel.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -915,7 +918,8 @@ export class SessionAssetsPanelComponent {
     const time = (a: AssetInfo) => Date.parse(a.modifiedAt || a.createdAt) || 0;
     return list.sort((a, b) => time(b) - time(a));
   });
-  thumbnailCache = signal<Map<string, string>>(new Map());
+  private readonly thumbs = inject(AssetThumbnailsService);
+  private readonly dragMove = onDragMouseMove(() => this.resizing, (e) => this.onResizeMove(e));
 
   hasSelection = computed(() => this.selectedAssets().size > 0);
   selectedCount = computed(() => this.selectedAssets().size);
@@ -937,6 +941,7 @@ export class SessionAssetsPanelComponent {
   private copyStateTimer: ReturnType<typeof setTimeout> | null = null;
   private copyStateCleanup = this.destroyRef.onDestroy(() => {
     if (this.copyStateTimer) clearTimeout(this.copyStateTimer);
+    this.closePreview();
   });
 
   /**
@@ -948,8 +953,8 @@ export class SessionAssetsPanelComponent {
   private loadEffect = effect(() => {
     const ws = this.workspacePath();
     if (ws) {
+      this.thumbs.keepOnly(ws);
       this.assetsService.loadAssets(ws)
-        .then(() => this.loadThumbnails())
         .catch(err => {
           // Outside the desktop app there is no bridge: nothing to report.
           if ((window as any).promptops) this.reportError('ASSETS.Load failed', err);
@@ -965,7 +970,6 @@ export class SessionAssetsPanelComponent {
     }
     this.highlightedAssets.set(new Set(names));
     setTimeout(() => this.highlightedAssets.set(new Set()), 1600);
-    this.loadThumbnails();
     queueMicrotask(() => this.assetsService.lastUploadedNames.set([]));
   });
 
@@ -1063,7 +1067,6 @@ export class SessionAssetsPanelComponent {
     document.body.style.userSelect = 'none';
   }
 
-  @HostListener('document:mousemove', ['$event'])
   onResizeMove(event: MouseEvent): void {
     if (!this.resizing) return;
     // Panel grows upward, so dragging up (negative deltaY) increases height
@@ -1085,22 +1088,17 @@ export class SessionAssetsPanelComponent {
     this.layoutChanged.emit();
   }
 
-  private async loadThumbnails(): Promise<void> {
-    const ws = this.workspacePath();
-    if (!ws) return;
+  thumbKey(asset: AssetInfo): string {
+    return this.thumbs.key(this.workspacePath() ?? '', asset);
+  }
 
-    const cache = new Map<string, string>();
-    for (const asset of this.assets()) {
-      if (asset.isImage) {
-        try {
-          const { data, mimeType } = await this.assetsService.readAssetBase64(ws, asset.name);
-          cache.set(asset.name, `data:${mimeType};base64,${data}`);
-        } catch { /* skip */ }
-      }
-    }
-    // Workspace switched while reading: these thumbnails belong to the old one.
-    if (ws !== this.workspacePath()) return;
-    this.thumbnailCache.set(cache);
+  thumbUrl(asset: AssetInfo): string | null {
+    return this.thumbs.url(this.workspacePath() ?? '', asset);
+  }
+
+  loadThumb(asset: AssetInfo): void {
+    const ws = this.workspacePath();
+    if (ws) this.thumbs.request(ws, asset);
   }
 
   // Drop Zone Handlers (enter/leave/highlight via appFileDropZone)
@@ -1127,7 +1125,6 @@ export class SessionAssetsPanelComponent {
     try {
       const added = await this.assetsService.importPaths(ws, paths);
       if (!added) return;
-      await this.loadThumbnails();
       const names = added.map(a => a.name);
       if (names.length > 0) {
         this.highlightedAssets.set(new Set(names));
@@ -1151,8 +1148,7 @@ export class SessionAssetsPanelComponent {
         const added = await this.assetsService.pickAndImport(ws);
         if (added) {
           if (added.length > 0) {
-            await this.loadThumbnails();
-            this.highlightedAssets.set(new Set(added.map(a => a.name)));
+                  this.highlightedAssets.set(new Set(added.map(a => a.name)));
             setTimeout(() => this.highlightedAssets.set(new Set()), 1600);
           }
           return;
@@ -1189,7 +1185,6 @@ export class SessionAssetsPanelComponent {
     this.actionError.set(null);
     try {
       await this.assetsService.uploadFiles(ws, files);
-      await this.loadThumbnails();
       // Highlight newly added assets
       const newNames = this.assets()
         .filter(a => !existingNames.has(a.name))
@@ -1419,7 +1414,8 @@ export class SessionAssetsPanelComponent {
 
     try {
       const { data, mimeType } = await this.assetsService.readAssetBase64(ws, asset.name);
-      this.previewDataUrl.set(`data:${mimeType};base64,${data}`);
+      this.closePreview();
+      this.previewDataUrl.set(URL.createObjectURL(base64ToBlob(data, mimeType)));
       this.previewAsset.set(asset);
     } catch (err) {
       this.reportError('ASSETS.Preview failed', err);
@@ -1427,8 +1423,10 @@ export class SessionAssetsPanelComponent {
   }
 
   closePreview(): void {
+    const url = this.previewDataUrl();
     this.previewAsset.set(null);
     this.previewDataUrl.set(null);
+    if (url) URL.revokeObjectURL(url);
   }
 
   // AI Composer
@@ -1504,10 +1502,6 @@ export class SessionAssetsPanelComponent {
   /** Send via the remembered default destination (primary split-button action). */
   sendDefault(): void {
     this.send(this.aiDestination());
-  }
-
-  onDestinationPick(id: string): void {
-    this.send(id === 'subagent' ? 'subagent' : 'session');
   }
 
   closeComposer(): void {

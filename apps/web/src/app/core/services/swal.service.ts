@@ -51,10 +51,6 @@ export class SwalService {
     );
   }
 
-  showSuccess(_title: string, message: string) {
-    this.success(message);
-  }
-
   success(message: string) {
     void this.open({ variant: "success", html: message, confirmText: this.translate.instant("BUTTONS.Ok"), confirmClass: "btn-success" });
   }

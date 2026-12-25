@@ -53,14 +53,6 @@ export class InteractionService {
    */
   readonly nativeResidualWarning = signal<{ sessionId: string; provider: string } | null>(null);
 
-  /** @deprecated — use getFlags(sessionId) for per-session checks. */
-  readonly autoApproveEnabled = computed(() => {
-    for (const [, f] of this.sessionFlags()) {
-      if (f.quick || f.ai) return true;
-    }
-    return false;
-  });
-
   /** All pending interactions across all sessions. */
   readonly pendingInteractions = this._pendingInteractions.asReadonly();
 
@@ -221,7 +213,4 @@ export class InteractionService {
     return this.api.respondToInteraction({ interactionId, action: 'deny' });
   }
 
-  pendingForSession(sessionId: string): Interaction[] {
-    return this._pendingInteractions().filter((i) => i.sessionId === sessionId);
-  }
 }

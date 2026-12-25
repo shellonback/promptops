@@ -150,14 +150,15 @@ export const sessionsReducer = createReducer(
     ),
   })),
 
-  on(sessionStatusChanged, (state, { sessionId, status }): SessionsState => ({
-    ...state,
-    sessions: state.sessions.map((s) =>
-      s.id === sessionId ? { ...s, status } : s,
-    ),
-  })),
+  // Same value (or unknown session): same state, so nothing is redrawn.
+  on(sessionStatusChanged, (state, { sessionId, status }): SessionsState =>
+    state.sessions.some((s) => s.id === sessionId && s.status !== status)
+      ? { ...state, sessions: state.sessions.map((s) => (s.id === sessionId ? { ...s, status } : s)) }
+      : state,
+  ),
 
   on(sessionStandbyChanged, (state, { sessionId, standbyAt }): SessionsState => {
+    if (!state.sessions.some((s) => s.id === sessionId && s.standbyAt !== standbyAt)) return state;
     const sessions = state.sessions.map((s) =>
       s.id === sessionId ? { ...s, standbyAt } : s,
     );

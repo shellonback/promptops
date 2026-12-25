@@ -19,9 +19,9 @@ import {
 import { isPaneResizing } from '../pane-resize-flag';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Terminal, IDisposable } from '@xterm/xterm';
-import { FitAddon } from '@xterm/addon-fit';
+import { EdgeFitAddon } from '../../../../core/helper/edge-fit-addon';
 import { WebLinksAddon } from '@xterm/addon-web-links';
-import { attachUnicode11, attachWebglRenderer, clearTextureAtlasShared, readTerminalPerfPrefs } from '../../../../core/helper/xterm-renderer';
+import { attachUnicode11, attachWebglRenderer, keepInputInView, openTerminal, idleWebglRenderer, releaseWebglRenderer, clearTextureAtlasShared, readTerminalPerfPrefs } from '../../../../core/helper/xterm-renderer';
 import { createFileLinkProvider } from '@core/helper/terminal-file-link-provider';
 import { attachBangCommandRunner } from '@core/helper/terminal-bang-command-runner';
 import { canAutoFocus } from '@core/helper/terminal-focus-guard';
@@ -43,6 +43,8 @@ import { TerminalReplayStream, TerminalReplayChunk } from '@core/helper/terminal
 import { readClipboardImageAsFile } from '@core/helper/terminal-clipboard-image';
 import { buildTerminalOptions, watchTerminalAppearance } from '@core/helper/terminal-appearance';
 import { createTerminalWriteBatcher, TerminalWriteBatcher } from '@core/helper/terminal-write-batcher';
+import { ParkableTerminal } from '../live-terminal/live-terminal-pool.service';
+import { ParkedOutput, rememberScroll } from '../live-terminal/parked-output';
 import { TerminalAssistComponent } from '../terminal-assist/terminal-assist.component';
 
 /**
@@ -161,12 +163,10 @@ interface DetachedTerminal {
       /* content-box: FitAddon does not subtract the container padding (see sub-agent-terminal). */
       box-sizing: content-box;
       overflow: hidden;
-      padding: 10px 4px 6px 12px;
+      padding: 10px 6px 6px 8px;
       z-index: 2;
       opacity: 1;
-      background:
-        radial-gradient(120% 90% at 50% 0%, rgba(99, 102, 241, 0.05) 0%, transparent 55%),
-        #10121a;
+      background: #10121a;
     }
     /* Back slot: laid out (so fit() measures the real size) but invisible and
        click-through until it is promoted by commitSwap(). */
@@ -174,6 +174,13 @@ interface DetachedTerminal {
       z-index: 1;
       opacity: 0;
       pointer-events: none;
+    }
+    /* Thin scrollbar: it overlays the text (see EdgeFitAddon). */
+    :host ::ng-deep .xterm .xterm-scrollable-element > .scrollbar.vertical > .slider {
+      left: auto !important;
+      right: 1px;
+      width: 6px !important;
+      border-radius: 3px;
     }
     /* xterm DOM is created at runtime → needs ::ng-deep to pierce scoping */
     :host ::ng-deep .xterm-viewport {
@@ -224,7 +231,7 @@ interface DetachedTerminal {
     }
   `,
 })
-export class SessionTerminalComponent implements AfterViewInit, OnChanges, OnDestroy {
+export class SessionTerminalComponent implements AfterViewInit, OnChanges, OnDestroy, ParkableTerminal {
   @Input({ required: true }) sessionId!: string;
   @Input() workspacePath?: string | null;
   /** Pane expanded in the roster: Esc collapses it, same as sub-agents. */
@@ -241,7 +248,7 @@ export class SessionTerminalComponent implements AfterViewInit, OnChanges, OnDes
   visibleSlot = signal<'a' | 'b'>('a');
 
   /** Container the live xterm is attached to (or is being built into). */
-  private get containerEl(): HTMLDivElement {
+  get containerEl(): HTMLDivElement {
     return (this.activeSlot() === 'a' ? this.slotARef : this.slotBRef).nativeElement;
   }
 
@@ -257,7 +264,7 @@ export class SessionTerminalComponent implements AfterViewInit, OnChanges, OnDes
   private subAgentService = inject(SubAgentService);
   private guard = new TerminalCommandGuard();
   private xterm: Terminal | null = null;
-  private fitAddon: FitAddon | null = null;
+  private fitAddon: EdgeFitAddon | null = null;
   private fileLinkProvider: IDisposable | null = null;
   /** ▶ on Claude's `! <command>` lines (Claude provider only). */
   private bangRunner: IDisposable | null = null;
@@ -844,6 +851,7 @@ export class SessionTerminalComponent implements AfterViewInit, OnChanges, OnDes
     // Re-fit to the container + font re-measure + full refresh + PTY notify
     // (no-op while the container is hidden — the ResizeObserver picks it up).
     this.refit();
+    this.onPainted?.();
 
     // If the grid changed, refit() just queued a REAL size change → SIGWINCH
     // → the TUI repaints itself. A same-size resize never signals, so when
@@ -897,6 +905,54 @@ export class SessionTerminalComponent implements AfterViewInit, OnChanges, OnDes
     await this.sessionService.resizeSession(sessionId, this.xterm.cols, this.xterm.rows);
   }
 
+  // Parcheggio (LiveTerminalPool): vedi SubAgentTerminalComponent.
+  onPainted: (() => void) | null = null;
+  onStale: (() => void) | null = null;
+  private lastEnd: number | null = null;
+  private ready = false;
+  private parked: ParkedOutput | null = null;
+  private restoreScroll: () => void = () => {};
+
+  park(): boolean {
+    if (!this.doubleBuffer || !this.xterm || !this.ready || this.parked || this.detached) return false;
+    if (this.replayInFlight || this.tuiRepaintTimer !== null || this.resuming() || this.switching()) return false;
+    this.writeBatcher?.flush();
+    if (this.ptyResizeTimer !== null) { clearTimeout(this.ptyResizeTimer); this.ptyResizeTimer = null; }
+    if (this.settledRepaintTimer !== null) { clearTimeout(this.settledRepaintTimer); this.settledRepaintTimer = null; }
+    this.contextMenu.set(null);
+    this.parked = new ParkedOutput();
+    this.restoreScroll = rememberScroll(this.xterm);
+    idleWebglRenderer(this.xterm);
+    return true;
+  }
+
+  releaseGpu(): void {
+    if (this.parked && this.xterm) releaseWebglRenderer(this.xterm);
+  }
+
+  unpark(): boolean {
+    const parked = this.parked;
+    this.parked = null;
+    const xterm = this.xterm;
+    if (!parked || parked.stale || !xterm) return false;
+    if (readTerminalPerfPrefs().gpu) attachWebglRenderer(xterm);
+    else releaseWebglRenderer(xterm);
+    this.lastSentCols = this.lastSentRows = -1;
+    this.lastSettledKey = '';
+    const gen = this.setupGeneration;
+    const done = (): void => {
+      if (gen !== this.setupGeneration) return;
+      this.replayInFlight = false;
+      if (this.parked) return;
+      this.refit();
+      this.restoreScroll();
+    };
+    const missed = parked.take();
+    if (missed) { this.replayInFlight = true; xterm.write(missed, done); } else done();
+    setTimeout(() => { if (gen === this.setupGeneration && !this.parked) this.autoFocusXterm(); }, 0);
+    return true;
+  }
+
   ngOnDestroy(): void {
     this.setupGeneration++;
     this.endResumeVeil();
@@ -909,6 +965,8 @@ export class SessionTerminalComponent implements AfterViewInit, OnChanges, OnDes
   private async initTerminal(): Promise<void> {
     const gen = ++this.setupGeneration;
     const sessionId = this.sessionId;
+    this.ready = false;
+    this.lastEnd = null;
 
     // A frozen frame is on screen: this init owns the swap. Cap it so a failed
     // buffer fetch (or a session with no buffer at all) can't leave the old
@@ -942,14 +1000,15 @@ export class SessionTerminalComponent implements AfterViewInit, OnChanges, OnDes
     // Wake in flight: keep the boot screen untypeable until the resume lands.
     if (this.resuming()) this.xterm.options.disableStdin = true;
 
-    this.fitAddon = new FitAddon();
+    this.fitAddon = new EdgeFitAddon();
     this.xterm.loadAddon(this.fitAddon);
     // CLI copies via OSC 52 (remote hosts: no pbcopy) → local clipboard.
     attachOsc52Clipboard(this.xterm, (text) => this.writeClipboard(text));
     attachUnicode11(this.xterm);
+    keepInputInView(this.xterm);
     if (perf.links) this.xterm.loadAddon(new WebLinksAddon(openTerminalLink));
     const el = this.containerEl;
-    this.xterm.open(el);
+    openTerminal(this.xterm, el, perf.gpu);
     // Cmd/Ctrl+C from the app menu: a URL split by the TUI over several lines is
     // copied joined back together (same treatment as the context menu).
     if (!el.dataset['poJoinCopy']) {
@@ -964,7 +1023,6 @@ export class SessionTerminalComponent implements AfterViewInit, OnChanges, OnDes
         ev.stopImmediatePropagation();
       }, true);
     }
-    if (perf.gpu) attachWebglRenderer(this.xterm);
     this.assist?.attach(this.xterm);
     this.unwatchAppearance = watchTerminalAppearance(this.xterm, () => {
       this.fontMeasured = false;
@@ -1117,6 +1175,13 @@ export class SessionTerminalComponent implements AfterViewInit, OnChanges, OnDes
     if (earlySubscribe) {
       this.unsubOutput = this.sessionService.onSessionOutput((event) => {
         if (event.sessionId !== sessionId) return;
+        const expected = this.lastEnd;
+        if (event.endOffset !== undefined) this.lastEnd = event.endOffset;
+        if (this.parked) {
+          const start = event.bytes && event.endOffset !== undefined ? event.endOffset - event.bytes.length : undefined;
+          if (!this.parked.push(replayStream.output(event), start, expected)) this.onStale?.();
+          return;
+        }
         this.noteLiveOutputForResume();
         this.sessionModels.noteTerminalOutput(sessionId, event.data);
         this.providerLimit.sniffOutput(sessionId, null, event.data);
@@ -1135,6 +1200,7 @@ export class SessionTerminalComponent implements AfterViewInit, OnChanges, OnDes
       const result = await this.sessionService.getSessionBuffer(sessionId);
       if (gen !== this.setupGeneration) return; // Session changed while awaiting
       if (result.ok && result.data) {
+        if (result.endOffset !== undefined) this.lastEnd = Math.max(this.lastEnd ?? 0, result.endOffset);
         let replay = replayStream.snapshot(result);
         // Parse the queued suffix at the replay grid too. Otherwise the replay
         // callback can refit before these already-produced ANSI bytes are parsed.
@@ -1157,7 +1223,9 @@ export class SessionTerminalComponent implements AfterViewInit, OnChanges, OnDes
       this.replayInFlight = false;
       this.commitSwap(gen);
       this.refit();
+      this.onPainted?.();
     }
+    this.ready = true;
 
     // Capture xterm reference for closures (survives rapid session switches)
     const xterm = this.xterm;

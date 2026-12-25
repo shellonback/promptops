@@ -15,14 +15,6 @@
 //  scoped under [data-po-ui="minimal"] so the toggle is fully reversible.
 // =============================================================================
 
-// Registered once for the running-state conic ring; inert outside the minimal
-// scope — only .po-running-surface animates it.
-@property --po-spin-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
 // Bootstrap contextual state → (po solid token, on-color token). Drives the
 // button variants and the subtle sets so the two can never drift apart.
 $po-minimal-states: (
@@ -1229,26 +1221,40 @@ html[data-po-ui="minimal"] {
   .po-running-surface { position: relative; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .po-running-surface::before {
-      content: "";
+    // The gradient itself is static and the GPU turns it (transform). It used
+    // to be a registered angle animated inside the gradient: same picture, but
+    // the whole row was repainted on every frame (6-12% of a core, always).
+    .po-running-ring {
+      display: block;
       position: absolute;
       inset: 0;
       border-radius: inherit;
       padding: 1px;
-      background: conic-gradient(
-        from var(--po-spin-angle),
-        transparent 0deg,
-        var(--po-success) 40deg,
-        transparent 110deg,
-        transparent 360deg
-      );
+      overflow: hidden;
       -webkit-mask:
         linear-gradient(#000 0 0) content-box,
         linear-gradient(#000 0 0);
       -webkit-mask-composite: xor;
       mask-composite: exclude;
-      animation: po-spin-border 3.6s linear infinite;
       pointer-events: none;
+
+      // Square, same center as the row, always wider than its diagonal.
+      > i {
+        position: absolute;
+        left: -50px;
+        top: 50%;
+        width: calc(100% + 100px);
+        aspect-ratio: 1;
+        margin-top: calc(-50% - 50px);
+        background: conic-gradient(
+          transparent 0deg,
+          var(--po-success) 40deg,
+          transparent 110deg,
+          transparent 360deg
+        );
+        animation: po-spin-border 3.6s linear infinite;
+        will-change: transform;
+      }
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -1256,8 +1262,11 @@ html[data-po-ui="minimal"] {
   }
 }
 
+// Classic look and reduced motion: no ring.
+.po-running-ring { display: none; }
+
 @keyframes po-spin-border {
-  to { --po-spin-angle: 360deg; }
+  to { transform: rotate(360deg); }
 }
 
 // ── Dark theme (default) ────────────────────────────────────────────────────

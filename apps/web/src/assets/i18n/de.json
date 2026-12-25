@@ -300,7 +300,6 @@
     "Page": "Seite",
     "All": "Alle",
     "All categories": "Alle Kategorien",
-    "All statuses": "Alle Status",
     "Cancel": "Abbrechen",
     "Filters": "Filter",
     "Close": "Schließen",
@@ -985,7 +984,10 @@
       "Lock": "Agent sperren",
       "Unlock": "Agent entsperren",
       "Exit focus": "Fokusmodus beenden",
-      "Focus mode": "Seitenleiste und Panels ausblenden (nur das Terminal)"
+      "Focus mode": "Seitenleiste und Panels ausblenden (nur das Terminal)",
+      "Switch database connection": "Datenbankverbindung wechseln",
+      "Add database connection": "Datenbankverbindung hinzufügen",
+      "Remove this connection": "Diese Verbindung entfernen"
     },
     "INSTALL_GUIDE": {
       "Title": "\"{{provider}}\" CLI nicht gefunden",
@@ -1806,16 +1808,9 @@
     "Sub-Agents": "Agents",
     "available": "verfügbar",
     "Active": "Aktiv",
-    "Voice slot": "Voice-Slot",
-    "Suggested": "Für diesen Workspace vorgeschlagen",
-    "Activate": "Aktivieren",
-    "Analyzing execution": "Beste Ausführung wird analysiert...",
     "Terminate": "Beenden",
-    "No suggestions": "Keine Agent-Vorschläge verfügbar",
-    "Analyzing": "Workspace wird analysiert...",
     "Resume Sub-Agent": "Agent fortsetzen",
     "Resume Selected": "Auswahl fortsetzen",
-    "Resume previous session": "Vorherige Sitzung fortsetzen",
     "Resume a previously closed sub-agent session": "Eine zuvor geschlossene Agent-Sitzung fortsetzen",
     "Search by name or role": "Nach Name oder Rolle suchen...",
     "Loading": "Wird geladen...",
@@ -3642,6 +3637,11 @@
       "Name": "Eco Mode",
       "Where": "Untere Leiste › Eco, das Blatt unter jedem Terminal und der Eco-Modus des Spawn-Composers",
       "Description": "Weist deine Agenten an, knapp zu antworten, um Tokens zu sparen, in drei Stufen. Standardmäßig aus: Schalte es ein, um die Bedienelemente zu erhalten. Ausschalten stoppt es auch in jeder Session."
+    },
+    "token-slayer": {
+      "Name": "Token Slayer",
+      "Where": "Untere Leiste › Token Slayer und die Schwerter-Schaltfläche unter jedem Claude-Code- und Codex-Terminal",
+      "Description": "Liest die Hinweise, die Claude Code und Codex bei vollem Kontext anzeigen, und sendet /compact für dich, bevor du Tokens verschwendest. Es wartet das Ende des Turns ab, überschreibt nie einen Entwurf und leert nie von sich aus eine Unterhaltung. Standardmäßig aus: Schalte es ein, um den Schalter zu erhalten, einen für alle Agenten eines Workspace."
     }
   },
   "STORE_HEALTH": {
@@ -4829,7 +4829,10 @@
     "Copy code": "Kopieren",
     "Copied": "Kopiert",
     "Copy message": "Nachricht kopieren",
-    "Decision auto": "Von Auto Approve erlaubt"
+    "Decision auto": "Von Auto Approve erlaubt",
+    "Auto mode on": "Auto-Modus an",
+    "Auto mode off": "Auto-Modus aus",
+    "Auto mode tip": "An: Der Agent führt sichere Aktionen ohne Rückfrage aus. Aus: Er fragt vor jeder Aktion. Neue Chats übernehmen deine letzte Wahl."
   },
   "VERSION_INFO": {
     "Update mode": "App-Updates",
@@ -4897,5 +4900,49 @@
     "Folder access full disk hint": "Die Einstellungen zeigen den Zugriff bereits an (zum Beispiel <strong>Festplattenvollzugriff</strong>), aber die Sperre bleibt? Der Festplattenvollzugriff greift erst nach einem Neustart der App; findest du für den Ordner dagegen keinen Schalter, fordere die Berechtigung bei macOS erneut an.",
     "Relaunch PromptOps": "PromptOps neu starten",
     "Reset permissions": "Berechtigungen zurücksetzen…"
+  },
+  "PROMPT_ARCHIVE": {
+    "ARCHIVE": "Archiv",
+    "HISTORY": "Verlauf",
+    "ARCHIVE_SUB": "Die Prompts, die du behalten wolltest, bereit zur Wiederverwendung.",
+    "HISTORY_SUB": "Alle Prompts, die du deinem Anbieter geschrieben hast, von diesem Computer gelesen.",
+    "SAVE_MORE": "Weitere aus dem Verlauf speichern",
+    "HERO_TITLE": "Deine besten Prompts sind schon geschrieben",
+    "HERO_BODY": "{{provider}} liest deine letzten {{count}} Prompts und wählt die aus, die sich wiederverwenden lassen. Du entscheidest, welche bleiben.",
+    "HERO_COST": "Etwa {{tokens}} Token aus deinem {{provider}}-Tarif, plus der Kontext, den die CLI ergänzt.",
+    "HERO_CTA": "Meine besten Prompts finden",
+    "SCANNING": "{{provider}} liest deine Prompts. Das kann ein paar Minuten dauern.",
+    "PICKS_TITLE": "{{count}} Prompts zum Behalten",
+    "PICKS_NONE": "Diesmal keine wiederverwendbaren Prompts gefunden. Du kannst trotzdem jeden Prompt aus der Liste unten speichern.",
+    "SAVE_SELECTED": "{{count}} im Archiv speichern",
+    "SAVE": "Speichern",
+    "SAVED": "Gespeichert",
+    "CLOSE": "Schließen",
+    "SEARCH_HISTORY": "Verlauf durchsuchen…",
+    "LOAD_MORE": "Mehr laden",
+    "HISTORY_EMPTY": "Keine {{provider}}-Prompts auf diesem Computer gefunden.",
+    "NO_MATCH": "Kein Prompt passt zu deiner Suche.",
+    "HISTORY_ERROR": "Der Verlauf konnte nicht gelesen werden.",
+    "SCAN_ERROR": "Der Scan wurde nicht abgeschlossen. Prüfe, ob {{provider}} installiert und angemeldet ist, und versuche es erneut.",
+    "RETRY": "Erneut versuchen",
+    "ARCHIVE_EMPTY_TITLE": "Dein Archiv ist leer",
+    "ARCHIVE_EMPTY_BODY": "Speichere deine meistgenutzten Prompts und finde sie hier wieder.",
+    "OPEN_HISTORY": "Aus dem Verlauf wählen",
+    "SAVE_PARTIAL": "{{saved}} von {{total}} Prompts gespeichert. Versuche es für die übrigen erneut.",
+    "SAVE_IN": "Speichern auf",
+    "ORIGINAL": "Originalsprache",
+    "TRANSLATE": "Übersetzen",
+    "TRANSLATING_SHORT": "Wird übersetzt…",
+    "TRANSLATING": "{{provider}} übersetzt die ausgewählten Prompts.",
+    "TRANSLATE_ERROR": "Die Übersetzung wurde nicht abgeschlossen. Der Text ist noch in der Originalsprache."
+  },
+  "TOKEN_SLAYER": {
+    "Used": "Kontext zu {{pct}} % belegt",
+    "Run": "klicken, um {{command}} auszuführen",
+    "Auto on": "überwacht alle Agenten in diesem Workspace, /compact bei {{threshold}} %. Zum Ausschalten klicken",
+    "Auto off": "in diesem Workspace aus. Klicken, um alle Agenten zu überwachen",
+    "Sent": "Token Slayer: /compact bei {{pct}} % Kontext gesendet",
+    "Hint": "Sendet am Ende eines Durchgangs /compact an Claude Code und Codex, wenn der Kontext den Schwellenwert überschreitet",
+    "Threshold": "Kontext-Schwellenwert"
   }
 }

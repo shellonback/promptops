@@ -254,7 +254,7 @@ import { PROVIDER_LABELS } from '../services/provider-limit.service';
 
     .wa-dot { width: 6px; height: 6px; border-radius: 1px; flex: none; display: inline-block; }
     .d-waiting { background: var(--wa-warning); } .d-error { background: var(--wa-error); }
-    .d-idle { background: var(--wa-accent); } .d-working { background: var(--wa-success); animation: wa-pulse 1.6s steps(4) infinite; }
+    .d-idle { background: var(--wa-accent); } .d-working { background: var(--wa-success); animation: wa-pulse 1.6s var(--po-blink-easing, steps(4)) infinite; }
     @keyframes wa-pulse { 50% { opacity: .35; } }
 
     .wa-body { flex: 1; min-height: 0; overflow: auto; padding: 4px 0 8px; }

@@ -300,7 +300,6 @@
     "Page": "Página",
     "All": "Todos",
     "All categories": "Todas las categorías",
-    "All statuses": "Todos los estados",
     "Cancel": "Cancelar",
     "Filters": "Filtros",
     "Close": "Cerrar",
@@ -985,7 +984,10 @@
       "Lock": "Bloquear agente",
       "Unlock": "Desbloquear agente",
       "Exit focus": "Salir del modo enfoque",
-      "Focus mode": "Ocultar barra lateral y paneles (solo el terminal)"
+      "Focus mode": "Ocultar barra lateral y paneles (solo el terminal)",
+      "Switch database connection": "Cambiar conexión de base de datos",
+      "Add database connection": "Añadir conexión de base de datos",
+      "Remove this connection": "Eliminar esta conexión"
     },
     "INSTALL_GUIDE": {
       "Title": "CLI \"{{provider}}\" no encontrado",
@@ -1806,16 +1808,9 @@
     "Sub-Agents": "Agentes",
     "available": "disponibles",
     "Active": "Activos",
-    "Voice slot": "Slot de voz",
-    "Suggested": "Sugeridos para este espacio de trabajo",
-    "Activate": "Activar",
-    "Analyzing execution": "Analizando la mejor ejecución...",
     "Terminate": "Terminar",
-    "No suggestions": "No hay sugerencias de agentes disponibles",
-    "Analyzing": "Analizando espacio de trabajo...",
     "Resume Sub-Agent": "Reanudar Agent",
     "Resume Selected": "Reanudar seleccionado",
-    "Resume previous session": "Reanudar sesión anterior",
     "Resume a previously closed sub-agent session": "Reanudar una sesión de agente cerrada anteriormente",
     "Search by name or role": "Buscar por nombre o rol...",
     "Loading": "Cargando...",
@@ -3642,6 +3637,11 @@
       "Name": "Eco Mode",
       "Where": "Barra inferior › Eco, la hoja bajo cada terminal y el modo Eco del compositor de lanzamiento",
       "Description": "Pide a tus agentes que respondan de forma concisa para ahorrar tokens, en tres niveles. Desactivado por defecto: actívalo para tener los controles. Desactivarlo también lo detiene en todas las sesiones."
+    },
+    "token-slayer": {
+      "Name": "Token Slayer",
+      "Where": "Barra inferior › Token Slayer, y el botón de las espadas bajo cada terminal de Claude Code y Codex",
+      "Description": "Lee los consejos que Claude Code y Codex muestran cuando el contexto se llena y envía /compact por ti antes de malgastar tokens. Espera al final del turno, nunca escribe sobre un borrador y nunca vacía una conversación por su cuenta. Desactivado por defecto: actívalo para tener el interruptor, uno para todos los agentes de un workspace."
     }
   },
   "STORE_HEALTH": {
@@ -4829,7 +4829,10 @@
     "Copy code": "Copiar",
     "Copied": "Copiado",
     "Copy message": "Copiar mensaje",
-    "Decision auto": "Permitido por Auto Approve"
+    "Decision auto": "Permitido por Auto Approve",
+    "Auto mode on": "Modo auto activado",
+    "Auto mode off": "Modo auto desactivado",
+    "Auto mode tip": "Activado: el agente ejecuta las acciones seguras sin preguntar. Desactivado: pregunta antes de cada acción. Los chats nuevos mantienen tu última elección."
   },
   "VERSION_INFO": {
     "Update mode": "Actualizaciones de la app",
@@ -4897,5 +4900,49 @@
     "Folder access full disk hint": "¿Ajustes dice que el acceso ya está concedido (por ejemplo <strong>Acceso total al disco</strong>) pero el bloqueo sigue? El acceso total al disco solo se aplica tras reiniciar la app; si en cambio no encuentras ningún interruptor para la carpeta, vuelve a pedir permiso a macOS.",
     "Relaunch PromptOps": "Reiniciar PromptOps",
     "Reset permissions": "Restablecer permisos…"
+  },
+  "PROMPT_ARCHIVE": {
+    "ARCHIVE": "Archivo",
+    "HISTORY": "Historial",
+    "ARCHIVE_SUB": "Los prompts que decidiste guardar, listos para reutilizar.",
+    "HISTORY_SUB": "Todos los prompts que escribiste a tu proveedor, leídos desde este ordenador.",
+    "SAVE_MORE": "Guardar más desde el historial",
+    "HERO_TITLE": "Tus mejores prompts ya están escritos",
+    "HERO_BODY": "{{provider}} lee tus últimos {{count}} prompts y elige los que merece la pena reutilizar. Tú decides cuáles guardar.",
+    "HERO_COST": "Unos {{tokens}} tokens de tu plan de {{provider}}, más el contexto que añade la CLI.",
+    "HERO_CTA": "Encontrar mis mejores prompts",
+    "SCANNING": "{{provider}} está leyendo tus prompts. Puede tardar un par de minutos.",
+    "PICKS_TITLE": "{{count}} prompts que vale la pena guardar",
+    "PICKS_NONE": "Esta vez no hay prompts reutilizables. Aun así, puedes guardar cualquiera de la lista de abajo.",
+    "SAVE_SELECTED": "Guardar {{count}} en el archivo",
+    "SAVE": "Guardar",
+    "SAVED": "Guardado",
+    "CLOSE": "Cerrar",
+    "SEARCH_HISTORY": "Buscar en el historial…",
+    "LOAD_MORE": "Cargar más",
+    "HISTORY_EMPTY": "No hay prompts de {{provider}} en este ordenador.",
+    "NO_MATCH": "Ningún prompt coincide con tu búsqueda.",
+    "HISTORY_ERROR": "No se pudo leer el historial.",
+    "SCAN_ERROR": "El análisis no terminó. Comprueba que {{provider}} esté instalado y con la sesión iniciada, y vuelve a intentarlo.",
+    "RETRY": "Reintentar",
+    "ARCHIVE_EMPTY_TITLE": "Tu archivo está vacío",
+    "ARCHIVE_EMPTY_BODY": "Guarda los prompts que más usas y encuéntralos aquí.",
+    "OPEN_HISTORY": "Elegir del historial",
+    "SAVE_PARTIAL": "Guardados {{saved}} de {{total}} prompts. Reinténtalo para guardar los demás.",
+    "SAVE_IN": "Guardar en",
+    "ORIGINAL": "Idioma original",
+    "TRANSLATE": "Traducir",
+    "TRANSLATING_SHORT": "Traduciendo…",
+    "TRANSLATING": "{{provider}} está traduciendo los prompts elegidos.",
+    "TRANSLATE_ERROR": "La traducción no terminó. El texto sigue en su idioma original."
+  },
+  "TOKEN_SLAYER": {
+    "Used": "Contexto usado al {{pct}} %",
+    "Run": "haz clic para ejecutar {{command}}",
+    "Auto on": "vigila todos los agentes de este workspace, /compact al {{threshold}} %. Haz clic para desactivarlo",
+    "Auto off": "desactivado en este workspace. Haz clic para vigilar todos sus agentes",
+    "Sent": "Token Slayer: /compact enviado al {{pct}} % de contexto",
+    "Hint": "Al final del turno, envía /compact a Claude Code y Codex cuando el contexto supera el umbral",
+    "Threshold": "Umbral de contexto"
   }
 }

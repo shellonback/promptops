@@ -12,7 +12,7 @@ import { setActiveWorkspace } from '@/store/workspaces/workspace.actions';
 import { SessionService } from '@/app/views/admin-core/sessions/services/session.service';
 import { SubAgentService } from '@/app/views/admin-core/sessions/services/sub-agent.service';
 import { VoiceIntentRegistryService, MatchedIntent } from './voice-intent-registry.service';
-import { SupportedLang, VoiceCommandId, VOICE_COMMANDS } from '@/app/components/voice-agent/voice-commands-data';
+import { SupportedLang, VoiceCommandId } from '@/app/components/voice-agent/voice-commands-data';
 
 import { SpawnSelectionService } from '../../views/admin-core/sessions/services/spawn-selection.service';
 import type { SubAgentProvider } from '../../views/admin-core/sessions/services/sub-agent.service';
@@ -94,17 +94,6 @@ export class VoiceCommandRouterService {
       error: result.error,
     });
     return result;
-  }
-
-  /**
-   * Programmatic entry point for UI quick actions (voice quick panel):
-   * runs a command by id with the same side effects as the spoken phrase,
-   * skipping speech matching entirely.
-   */
-  async executeCommand(id: VoiceCommandId, opts: { n?: number; param?: string } = {}): Promise<RouteResult> {
-    const command = VOICE_COMMANDS.find((c) => c.id === id);
-    if (!command) return { ok: false, error: 'unknown-command' };
-    return this.execute({ command, n: opts.n, param: opts.param, score: 1, matchedLang: 'en' });
   }
 
   /**
@@ -614,21 +603,6 @@ export class VoiceCommandRouterService {
       return res?.ok ? res.state : null;
     } catch {
       return null;
-    }
-  }
-
-  private async listSubAgentsForSession(sessionId: string): Promise<any[]> {
-    const api = (window as any).promptops;
-    if (!api?.listSubAgents) return [];
-    try {
-      const res = await api.listSubAgents(sessionId);
-      const list = res?.subAgents ?? res ?? [];
-      // Sort by createdAt ASC to match backend slot order
-      return list.slice().sort((a: any, b: any) =>
-        String(a.createdAt ?? '').localeCompare(String(b.createdAt ?? '')),
-      );
-    } catch {
-      return [];
     }
   }
 

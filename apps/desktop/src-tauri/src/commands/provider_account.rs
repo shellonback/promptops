@@ -1069,6 +1069,24 @@ pub(crate) fn claude_config_roots() -> Vec<(String, PathBuf)> {
     dirs
 }
 
+/// The default CODEX_HOME plus the one of every managed Codex account.
+pub(crate) fn codex_home_roots() -> Vec<PathBuf> {
+    let mut dirs = vec![PathBuf::from(home_dir()).join(".codex")];
+    if let Some(manager) = GLOBAL_MANAGER.get() {
+        let guard = manager.state.lock();
+        dirs.extend(
+            guard
+                .accounts
+                .iter()
+                .filter(|a| {
+                    a.provider == "codex" && a.command_alias.is_none() && !a.config_dir.is_empty()
+                })
+                .map(|a| PathBuf::from(&a.config_dir)),
+        );
+    }
+    dirs
+}
+
 /// Claude config dir of the active account (`~/.claude` without an account).
 pub(crate) fn active_claude_root() -> PathBuf {
     resolve_account_env("claude-code-cli", None)

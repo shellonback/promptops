@@ -491,7 +491,8 @@ fn device_workspace_migrate_blocking(creds: &DeviceWorkspaceCreds) -> MigrateRes
 
 /// device-workspace:validate-path — { localPath } → existsSync + statSync.isDirectory.
 /// The error does not propagate: it always returns ok:true with valid:false.
-#[tauri::command]
+// async: on a slow network disk the check would freeze the whole interface.
+#[tauri::command(async)]
 pub fn device_workspace_validate_path(local_path: String) -> ValidatePathResult {
     match std::fs::metadata(&local_path) {
         Ok(meta) => {
@@ -655,13 +656,17 @@ fn save_desktop_state_in(
 }
 
 /// desktop-state:save — merge over the existing state + savedAt = now.
-#[tauri::command]
+/// Off the main thread: it runs on every session switch and does an fsync.
+#[tauri::command(async)]
 pub fn desktop_state_save(
     app: tauri::AppHandle,
     data: DesktopStateSavePayload,
 ) -> Result<OkResult, String> {
     let store =
         crate::local_store::get().ok_or_else(|| "The local store is not available.".to_string())?;
+    // Read-modify-write: one at a time.
+    static SAVE: parking_lot::Mutex<()> = parking_lot::Mutex::new(());
+    let _guard = SAVE.lock();
     save_desktop_state_in(store, desktop_state_path(&app).as_deref(), data)?;
     Ok(OkResult {
         ok: true,
@@ -731,14 +736,6 @@ pub struct FocusState {
     /// 1-based slot of the focused sub-agent, or null for the main terminal.
     pub sub_agent_slot: Option<u32>,
     pub sub_agent_id: Option<String>,
-}
-
-/// WriteTarget — active write destination.
-#[derive(Clone, Debug, Serialize)]
-pub struct WriteTarget {
-    #[serde(rename = "type")]
-    pub kind: String, // 'session' | 'subagent'
-    pub id: String,
 }
 
 /// Patch of focus:set-active. The three fields are optional; `Option<Option<_>>`
@@ -880,23 +877,6 @@ impl FocusManager {
         }
         *self.state.lock() = next.clone();
         (next, true)
-    }
-
-    /// getWriteTarget() — current write destination.
-    #[allow(dead_code)]
-    pub fn get_write_target(&self) -> Option<WriteTarget> {
-        let s = self.state.lock();
-        if let Some(id) = &s.sub_agent_id {
-            Some(WriteTarget {
-                kind: "subagent".into(),
-                id: id.clone(),
-            })
-        } else {
-            s.session_id.as_ref().map(|id| WriteTarget {
-                kind: "session".into(),
-                id: id.clone(),
-            })
-        }
     }
 }
 

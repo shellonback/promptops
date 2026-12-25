@@ -19,15 +19,6 @@ export type MenuItemType = {
   fromPlugin?: string;
 };
 
-export type SubMenus = {
-  item: MenuItemType;
-  linkClassName?: string;
-  subMenuClassName?: string;
-  activeMenuItems?: Array<string>;
-  toggleMenu?: (item: MenuItemType, status: boolean) => void;
-  className?: string;
-};
-
 // The sidebar is grouped into intentional blocks (rendered via `isTitle`
 // section headers). "Sessions", the core of the product, leads the list.
 // Features that need a server live in a single collapsed "PromptOps Desktop"
@@ -222,5 +213,3 @@ export const MENU_ITEMS_MINIMAL: MenuItemType[] = [
 ];
 
 export const MENU_ITEMS_THEME: MenuItemType[] = [];
-
-export const HORIZONTAL_MENU_ITEM: MenuItemType[] = [];

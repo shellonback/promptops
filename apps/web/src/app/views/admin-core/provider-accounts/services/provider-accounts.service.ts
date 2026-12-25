@@ -206,17 +206,6 @@ export class ProviderAccountsService {
     return res.ok;
   }
 
-  async updateMetadata(
-    id: string,
-    patch: { name?: string; color?: string; notes?: string },
-  ): Promise<boolean> {
-    const api = this.api();
-    if (!api?.updateProviderAccount) return false;
-    const res = await api.updateProviderAccount(id, patch);
-    if (!res.ok) this.error.set(res.error);
-    return res.ok;
-  }
-
   async duplicate(id: string, newName: string): Promise<ProviderAccount | null> {
     const api = this.api();
     if (!api?.duplicateProviderAccount) return null;
@@ -250,21 +239,6 @@ export class ProviderAccountsService {
     const api = this.api();
     if (!api?.openProviderAccountFolder) return;
     await api.openProviderAccountFolder(id);
-  }
-
-  async importExisting(args: {
-    name: string;
-    provider: ProviderId;
-    sourceDir?: string;
-  }): Promise<ProviderAccount | null> {
-    const api = this.api();
-    if (!api?.importProviderAccount) return null;
-    const res = await api.importProviderAccount(args);
-    if (!res.ok) {
-      if (res.error !== "Import canceled") this.error.set(res.error);
-      return null;
-    }
-    return res.account;
   }
 
   clearError(): void {

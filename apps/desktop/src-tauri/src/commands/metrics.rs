@@ -556,6 +556,9 @@ pub struct TokenTracker {
     store: Mutex<TokenStore>,
     config: TokenConfig,
     history: Mutex<TokenHistory>,
+    /// History writes, one at a time; holds the last revision on disk.
+    /// Lock order: history_io -> history -> store.
+    history_io: Mutex<u64>,
     /// transcript_path → incremental read cursor.
     transcripts: Mutex<HashMap<String, TranscriptCursor>>,
     pressure_notified_at: Mutex<HashMap<String, i64>>,
@@ -567,6 +570,8 @@ struct TokenHistory {
     entries: HashMap<String, SessionTokenState>,
     bindings: HashMap<String, String>,
     loaded: bool,
+    /// Grows on every change to `entries`.
+    revision: u64,
 }
 
 impl TokenHistory {
@@ -605,24 +610,26 @@ impl TokenHistory {
             self.entries.remove(&key);
         }
     }
+}
 
-    fn save(&mut self) -> std::io::Result<()> {
-        self.prune();
-        if let Some(parent) = self.path.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
-        let tmp = self.path.with_extension("json.tmp");
-        let mut file = std::fs::File::create(&tmp)?;
-        serde_json::to_writer(&mut file, &self.entries)?;
-        file.sync_all()?;
-        drop(file);
-        if let Ok(raw) = std::fs::read(&self.path) {
-            if serde_json::from_slice::<HashMap<String, SessionTokenState>>(&raw).is_ok() {
-                std::fs::copy(&self.path, self.path.with_extension("json.bak"))?;
-            }
-        }
-        std::fs::rename(tmp, &self.path)
+/// Writes the already serialized history, keeping the last valid file as backup.
+/// In a single `write`: `to_writer` on the file made one system call per JSON
+/// token (~350,000 for 1.1 MB, 0.9 s per save).
+fn write_token_history(path: &std::path::Path, raw: &[u8]) -> std::io::Result<()> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)?;
     }
+    let tmp = path.with_extension("json.tmp");
+    let mut file = std::fs::File::create(&tmp)?;
+    file.write_all(raw)?;
+    file.sync_all()?;
+    drop(file);
+    if let Ok(current) = std::fs::read(path) {
+        if serde_json::from_slice::<HashMap<String, SessionTokenState>>(&current).is_ok() {
+            std::fs::copy(path, path.with_extension("json.bak"))?;
+        }
+    }
+    std::fs::rename(tmp, path)
 }
 
 fn merge_token_history(state: &mut SessionTokenState, history: &SessionTokenState) {
@@ -699,7 +706,9 @@ impl TokenTracker {
                 entries: HashMap::new(),
                 bindings: HashMap::new(),
                 loaded: false,
+                revision: 0,
             }),
+            history_io: Mutex::new(0),
             transcripts: Mutex::new(HashMap::new()),
             pressure_notified_at: Mutex::new(HashMap::new()),
             compact_requested_at: Mutex::new(HashMap::new()),
@@ -753,6 +762,12 @@ impl TokenTracker {
     }
 
     fn persist_session(&self, session_id: &str) {
+        self.stash_session(session_id);
+        self.flush_history();
+    }
+
+    /// Copies the session state into the in-memory history, without writing.
+    fn stash_session(&self, session_id: &str) {
         let mut history = self.history.lock();
         history.load();
         let state = self.store.lock().sessions.get(session_id).cloned();
@@ -764,8 +779,33 @@ impl TokenTracker {
                 .cloned()
                 .unwrap_or_else(|| format!("local:{session_id}"));
             history.entries.insert(key, state);
-            if let Err(err) = history.save() {
-                eprintln!("[TokenEfficiency] Could not persist history: {err}");
+            history.revision += 1;
+        }
+    }
+
+    /// Writes the history to disk. `history` is held only while serializing: the
+    /// agent hooks and the token bar wait for it on every session switch. Whoever
+    /// finds their own change already written by someone else leaves.
+    fn flush_history(&self) {
+        let mut written = self.history_io.lock();
+        let pending = {
+            let mut history = self.history.lock();
+            (history.revision != *written).then(|| {
+                history.prune();
+                (
+                    history.path.clone(),
+                    history.revision,
+                    serde_json::to_vec(&history.entries),
+                )
+            })
+        };
+        if let Some((path, revision, raw)) = pending {
+            match raw
+                .map_err(std::io::Error::other)
+                .and_then(|raw| write_token_history(&path, &raw))
+            {
+                Ok(()) => *written = revision,
+                Err(err) => eprintln!("[TokenEfficiency] Could not persist history: {err}"),
             }
         }
     }
@@ -798,8 +838,9 @@ impl TokenTracker {
             if chars > 0 {
                 self.estimate_from_output(app, &id, chars);
             }
-            self.persist_session(&id);
+            self.stash_session(&id);
         }
+        self.flush_history();
     }
 
     /// Initialize missing state without discarding an in-flight turn.
@@ -1770,7 +1811,8 @@ fn add_analytics(state: &mut SessionTokenState, key: &str, saved: i64, occurrenc
 // ── token:* commands ──────────────────────────────────────────────────────
 
 /// token:get-stats — stats of a session (null if missing).
-#[tauri::command]
+/// Off the main thread: it runs on every session switch and may wait for the history.
+#[tauri::command(async)]
 pub fn token_get_stats(
     app: AppHandle,
     tracker: tauri::State<'_, Arc<TokenTracker>>,
@@ -2517,7 +2559,7 @@ fn build_trend(entries: &[&UsageEntry], window: &str, now: i64) -> Vec<UsageTren
 // ── usage:* commands ───────────────────────────────────────────────────────
 
 /// usage:get-summary — summary per window ('24h'|'7d'|'30d'|'all', default 7d).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn usage_get_summary(
     aggregator: tauri::State<'_, Arc<UsageAggregator>>,
     window: Option<String>,
@@ -2541,7 +2583,7 @@ pub struct ExportResult {
 /// with the default name `promptops-usage-<window>-<YYYY-MM-DD>.<fmt>`;
 /// the native file picker must be wired with `tauri-plugin-dialog` when available
 /// (replacing the default_path line → return 'canceled' on cancel).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn usage_export(
     aggregator: tauri::State<'_, Arc<UsageAggregator>>,
     window: Option<String>,
@@ -6025,6 +6067,37 @@ mod tests {
     }
 
     #[test]
+    fn concurrent_token_saves_keep_every_session() {
+        let dir = std::env::temp_dir().join(format!("token-concurrent-{}", uuid_like()));
+        let path = dir.join("history.json");
+        let tracker = TokenTracker::with_history_path(path.clone());
+        std::thread::scope(|scope| {
+            for i in 0..8i64 {
+                let tracker = &tracker;
+                scope.spawn(move || {
+                    let id = format!("s{i}");
+                    for round in 1..=10 {
+                        {
+                            let mut store = tracker.store.lock();
+                            TokenTracker::init_session(&mut store, &id);
+                            store.sessions.get_mut(&id).unwrap().tokens_used = i * 100 + round;
+                        }
+                        tracker.persist_session(&id);
+                    }
+                });
+            }
+        });
+        let saved: HashMap<String, SessionTokenState> =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        for i in 0..8i64 {
+            assert_eq!(saved[&format!("local:s{i}")].tokens_used, i * 100 + 10);
+        }
+        assert_eq!(*tracker.history_io.lock(), tracker.history.lock().revision);
+        assert!(!path.with_extension("json.tmp").exists());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn token_history_survives_restart_late_binding_and_session_end() {
         let dir = std::env::temp_dir().join(format!("token-history-{}", uuid_like()));
         let path = dir.join("history.json");
@@ -6099,8 +6172,9 @@ mod tests {
             history
                 .entries
                 .insert("history:live".into(), SessionTokenState::default());
-            history.save().unwrap();
+            history.revision += 1;
         }
+        tracker.flush_history();
         let reopened = TokenTracker::with_history_path(path);
         let mut history = reopened.history.lock();
         history.load();

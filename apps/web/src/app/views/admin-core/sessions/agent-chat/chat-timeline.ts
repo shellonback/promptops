@@ -20,6 +20,7 @@ export type ChatEvent =
       canAlways: boolean;
     }
   | { kind: 'permission_resolved'; requestId: string; decision: PermissionDecision }
+  | { kind: 'auto_mode'; on: boolean }
   | { kind: 'turn_end'; status: TurnStatus; durationMs: number; error?: string | null }
   | { kind: 'exited'; code?: number | null; stderr: string };
 
@@ -50,6 +51,12 @@ export type ChatItem =
   | { id: string; kind: 'tool'; tool: WritableSignal<ToolState> }
   | { id: string; kind: 'permission'; permission: WritableSignal<PermissionState> }
   | { id: string; kind: 'turn'; status: TurnStatus; durationMs: number; error: string | null };
+
+/** An agent born from Spawn receives the prompt preceded by the instructions of
+*  its mode (subagent_modes.rs): the chat shows only what the user wrote. */
+export function withoutPreamble(text: string): string {
+  return text.replace(/^You are a specialized sub-agent running inside PromptOps Manager[\s\S]*?\n---\n\s*/, '') || text;
+}
 
 /** An absolute path keeps its last three segments: the row is one line. */
 function shortPath(value: string): string {
@@ -87,6 +94,8 @@ export class ChatTimeline {
   /** The provider process is gone (it restarts on the next message). */
   readonly exited = signal(false);
   readonly pendingPermissions = signal(0);
+  /** Auto mode of the agent; null = the desktop app does not report it. */
+  readonly autoMode = signal<boolean | null>(null);
 
   private list: ChatItem[] = [];
   private readonly assistants = new Map<string, WritableSignal<string>>();
@@ -125,7 +134,7 @@ export class ChatTimeline {
     for (const ev of events) {
       switch (ev.kind) {
         case 'user':
-          push({ id: ev.id || `u${++this.seq}`, kind: 'user', text: ev.text });
+          push({ id: ev.id || `u${++this.seq}`, kind: 'user', text: withoutPreamble(ev.text) });
           break;
         case 'turn_start':
           this.turnActive.set(true);
@@ -194,6 +203,9 @@ export class ChatTimeline {
           break;
         case 'exited':
           this.exited.set(true);
+          break;
+        case 'auto_mode':
+          this.autoMode.set(ev.on);
           break;
         case 'session_init':
           break;

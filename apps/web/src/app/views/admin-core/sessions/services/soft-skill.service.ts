@@ -89,16 +89,6 @@ export class SoftSkillService {
     return { id: skill.id, name: skill.name, instructions: skill.instructions };
   }
 
-  /**
-   * Turn a catalog skill (SKILL.md markdown payload) into plain instructions:
-   * the YAML frontmatter is dropped, the body is kept verbatim.
-   */
-  instructionsFromSkillMarkdown(markdown: string): string {
-    const text = (markdown ?? '').replace(/\r\n/g, '\n');
-    const m = /^---\n[\s\S]*?\n---\n?/.exec(text);
-    return (m ? text.slice(m[0].length) : text).trim();
-  }
-
   private load(): SoftSkill[] {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);

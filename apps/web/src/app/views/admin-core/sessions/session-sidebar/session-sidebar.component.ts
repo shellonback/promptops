@@ -5,11 +5,9 @@ import { AGENTS_MODEL } from '../agents/agents-model.token';
 import { AgentRosterService } from '../agents/agent-roster.service';
 import { CommonModule } from '@angular/common';
 import { Store } from '@ngrx/store';
-import { firstValueFrom } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SessionSummary, DeviceWorkspaceStatus } from '../../../../../store/sessions/session.state';
 import { WorkspaceSummary } from '../../../../../store/workspaces/workspace.state';
-import { loadSessions } from '../../../../../store/sessions/session.actions';
 import { SubAgentService, SubAgent } from '../services/sub-agent.service';
 import { SessionService } from '../services/session.service';
 import { DesktopSessionApiService } from '../services/desktop-session-api.service';
@@ -21,7 +19,7 @@ import { ScrollHitTestFixDirective } from '../../../../common/scroll-hit-test-fi
 import { UiStyleService } from '@core/services/ui-style.service';
 import { SessionProfileSwitcherComponent } from '../session-profile-switcher/session-profile-switcher.component';
 import { SidebarFoldersService } from '../services/sidebar-folders.service';
-import { applyManualToggle, applyParkTransitions, isExpanded, parseIdSet } from './workspace-expand-state';
+import { applyManualToggle, applyParkTransitions, isExpanded } from './workspace-expand-state';
 import { SidebarFolder } from '../services/sidebar-folder-api.service';
 import { environment } from '@environment/environment';
 import { BuiltinPluginsService } from '../../plugins/builtin-plugins.service';
@@ -88,10 +86,11 @@ const NO_SUB_AGENTS: SubAgent[] = [];
 @Component({
   selector: 'app-session-sidebar',
   standalone: true,
+  // Only signals in the template: it redraws when its data changes, not on every app event.
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, TranslateModule, TooltipDirective, FileDropZoneDirective, ScrollHitTestFixDirective, SessionProfileSwitcherComponent, FloorPlanViewComponent, A11yClickDirective],
   templateUrl: './session-sidebar.component.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     /* ── Project search: outside the scrolling area, above Floor plan ── */
     .project-search { position: relative; flex: none; margin: 6px 8px 2px; }
@@ -713,7 +712,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       border-radius: 50%;
       background: var(--po-warning);
       flex-shrink: 0;
-      animation: pulse-attention 1.5s steps(4) infinite;
+      animation: pulse-attention 1.5s var(--po-blink-easing, steps(4)) infinite;
       box-shadow: 0 0 4px var(--po-warning);
     }
 
@@ -929,7 +928,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       border-radius: 50%;
       background: var(--po-warning);
       box-shadow: 0 0 4px var(--po-warning);
-      animation: pulse-attention 1.5s steps(4) infinite;
+      animation: pulse-attention 1.5s var(--po-blink-easing, steps(4)) infinite;
     }
 
     /* Collapsed rail: workspace groups & monogram avatars */
@@ -1068,7 +1067,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       justify-content: center;
       flex-shrink: 0;
       color: var(--po-error);
-      animation: aa-indicator-pulse 1.6s steps(4) infinite;
+      animation: aa-indicator-pulse 1.6s var(--po-blink-easing, steps(4)) infinite;
     }
     .aa-indicator.small {
       font-size: 0;
@@ -1123,7 +1122,7 @@ const NO_SUB_AGENTS: SubAgent[] = [];
       border-radius: 50%;
       background: var(--po-error);
       box-shadow: 0 0 5px rgba(248, 81, 73, 0.8);
-      animation: aa-indicator-pulse 1.6s steps(4) infinite;
+      animation: aa-indicator-pulse 1.6s var(--po-blink-easing, steps(4)) infinite;
     }
 
     /* Context menu */
@@ -1993,22 +1992,6 @@ export class SessionSidebarComponent {
 
   isFolderExpanded(folderId: string): boolean {
     return this.searching() || (this.folderExpandedMap().get(folderId) ?? true);
-  }
-
-  private loadBooleanMapFromStorage(key: string): Map<string, boolean> {
-    try {
-      const raw = localStorage.getItem(key);
-      if (!raw) return new Map();
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object') return new Map();
-      const map = new Map<string, boolean>();
-      for (const [k, v] of Object.entries(parsed)) {
-        if (typeof v === 'boolean') map.set(k, v);
-      }
-      return map;
-    } catch {
-      return new Map();
-    }
   }
 
   private saveBooleanMapToStorage(key: string, map: Map<string, boolean>): void {

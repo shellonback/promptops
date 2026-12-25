@@ -184,16 +184,6 @@ export class PromptQueryService {
     this.tags.set(await this.data.call<PromptTagInterface[]>("promptTags.list"));
   }
 
-  async createCategory(
-    name: string,
-    description?: string,
-    color?: string
-  ): Promise<PromptCategoryInterface> {
-    const category = await this.data.call<PromptCategoryInterface>("promptCategories.create", { name, description, color });
-    await this.loadCategories();
-    return category;
-  }
-
   async createTag(name: string): Promise<PromptTagInterface> {
     const tag = await this.data.call<PromptTagInterface>("promptTags.create", { name });
     await this.loadTags();

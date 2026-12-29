@@ -22,7 +22,7 @@
 <h3 align="center"><a href="https://github.com/shellonback/promptops/releases/latest"><ins>Download PromptOps Desktop</ins></a></h3>
 
 <p align="center">
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/seven-agents.jpg"><img src="docs/assets/readme/seven-agents.gif" alt="Seven agents working side by side in one PromptOps session: one opened from the prompt box, five opened by the lead through MCP" width="960" /></picture>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/seven-agents.jpg"><img src="docs/assets/readme/seven-agents.gif" alt="Seven agents working side by side in one PromptOps session: the lead opened the other six through MCP" width="960" /></picture>
 </p>
 
 <p align="center">
@@ -79,7 +79,7 @@ Ask your lead agent to split the work: through the built-in MCP server it opens 
 </tr>
 <tr>
 <td width="50%">
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/right-agent.jpg"><img src="docs/assets/readme/right-agent.gif" alt="Spawning sub-agents with different providers and models" width="100%" /></picture>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/right-agent.jpg"><img src="docs/assets/readme/right-agent.gif" alt="Choosing provider, model and effort before spawning an agent" width="100%" /></picture>
 </td>
 <td width="50%" valign="middle">
 
@@ -98,7 +98,7 @@ When Claude suggests a command, hit play next to it: it runs in the terminal and
 
 </td>
 <td width="50%">
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/one-click-run.jpg"><img src="docs/assets/readme/one-click-run.gif" alt="Running a suggested command with one click, then restoring the session" width="100%" /></picture>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/one-click-run.jpg"><img src="docs/assets/readme/one-click-run.gif" alt="Running a command suggested by Claude Code with one click" width="100%" /></picture>
 </td>
 </tr>
 <tr>
@@ -127,7 +127,7 @@ When a sub-agent prompt is just a command, PromptOps offers to run it straight i
 </tr>
 <tr>
 <td width="50%">
-  <a href="https://www.promptoperations.ai/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/teams.jpg"><img src="docs/assets/readme/teams.gif" alt="Teams in PromptOps Desktop: virtual office, chat and boards" width="100%" /></picture></a>
+  <a href="https://www.promptoperations.ai/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/teams.jpg"><img src="docs/assets/readme/teams.gif" alt="Teams in PromptOps Desktop: a board task started with one click and picked up by an agent" width="100%" /></picture></a>
 </td>
 <td width="50%" valign="middle">
 
@@ -151,7 +151,7 @@ Teams needs a server, so it lives in [PromptOps Desktop](https://www.promptopera
 
 </td>
 <td width="50%" align="center">
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/remote.jpg"><img src="docs/assets/readme/remote.gif" alt="PromptOps Remote on a phone: live sessions, an agent waiting for input, prompts from the phone" width="240" /></picture>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/remote.jpg"><img src="docs/assets/readme/remote.gif" alt="PromptOps Remote on a phone: live sessions, an agent waiting for input, prompts from the phone" width="300" /></picture>
 </td>
 </tr>
 </table>
